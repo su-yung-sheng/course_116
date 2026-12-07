@@ -241,3 +241,29 @@ table.t th{background:var(--soft);font-weight:800}
 .k12{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;font-size:.75rem;font-weight:800;color:var(--ink-soft)}
 .k12-c{border:1px solid var(--line);border-radius:999px;padding:.1rem .5rem;background:#fff;color:#334155}
 .k12-c small{font-weight:700;color:var(--ink-soft)}
+/* 💊 學期主線（shared/capsule.js）：闖關地圖的膠囊卡、單元頁上方的主線橫幅。主線色固定青色，不跟單元變 */
+.cap{--cap:#0e7490;--cap-bg:#ecfeff;--cap-line:#a5f3fc;border-top:6px solid var(--cap)}
+.cap .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cap-slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.45rem}
+.cap-slot{position:relative;border:2px dashed var(--line);border-radius:.8rem;padding:.5rem .4rem;text-align:center;background:#fafaf9;color:var(--ink-soft)}
+.cap-slot b{display:block;font-size:.9rem}
+.cap-slot small{display:block;font-size:.7rem;line-height:1.35}
+.cap-ic{font-size:1.8rem;display:block;filter:grayscale(1);opacity:.6}
+.cap-slot.on{border:2px solid var(--cap);background:var(--cap-bg);color:var(--ink)}
+.cap-slot.on .cap-ic{filter:none;opacity:1}
+.cap-slot.on .cap-n{color:var(--cap);font-weight:800}
+.cap-slot.bonus{border-style:dotted}
+.cap .bar>i{background:linear-gradient(90deg,#06b6d4,#0e7490)}
+.cap-story{background:var(--cap-bg);border-left:4px solid var(--cap);border-radius:.6rem;padding:.6rem .9rem;line-height:1.85}
+.cap-story p{margin:.15rem 0}
+.cap.sealed .cap-slots .on .cap-ic{animation:cap-glow 2.4s ease-in-out infinite}
+@keyframes cap-glow{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.cap.sealed .cap-slots .on .cap-ic{animation:none}}
+.cap-banner{padding:.75rem 1rem}
+.cap-banner>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem}
+.cap-banner>summary::-webkit-details-marker{display:none}
+.cap-banner>summary::before{content:'▸';font-weight:900;color:var(--cap)}
+.cap-banner[open]>summary::before{content:'▾'}
+.cap-sum{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem}
+.cap-chip.on{background:var(--cap-bg);border-color:var(--cap-line);color:var(--cap)}
+.modal .cap-story{--cap:#0e7490;--cap-bg:#ecfeff}

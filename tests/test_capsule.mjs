@@ -1,0 +1,93 @@
+// 💊 下學期主線「雲端時光膠囊」：闖關地圖主線卡（序章、零件槽、封存典禮）、各單元頁的主線橫幅、學習卡印零件
+// 進度用 STORE.saveLevel 直接寫（這支只測主線外框，關卡本身由其他測試負責）
+import { launch, login, BASE, SHOTS } from './harness.mjs';
+import fs from 'fs'; fs.mkdirSync(SHOTS, { recursive: true });
+const { browser, context } = await launch({ viewport: { width: 1280, height: 900 } });
+const page = await context.newPage();
+const errors = []; let bad = 0;
+page.on('pageerror', e => errors.push(e.message));
+page.on('dialog', d => d.accept());
+const ok = (c, ...m) => { if (!c) bad++; console.log(c ? '  ✔' : '  ✘', ...m); };
+const seed = (mod, ids, rec = { stars: 1 }) => page.evaluate(([mod, ids, rec]) => ids.forEach(id => STORE.saveLevel(mod, id, rec)), [mod, ids, rec]);
+const L = (p, a, b) => Array.from({ length: b - a + 1 }, (_, i) => p + (a + i));
+
+await page.goto(BASE + '/11602/hub.html'); await login(page, '904', '7', '膠囊生'); await page.reload();
+await page.waitForSelector('#cap-hub');
+ok(await page.$eval('#cap-hub', e => e.textContent.includes('雲端時光膠囊')), '闖關地圖有主線卡');
+ok((await page.$$('#cap-hub .cap-slot')).length === 6, '五個零件槽＋一個加分槽');
+ok(await page.$eval('#cap-hub', e => e.textContent.includes('隨身碟')), '第一次來：序章直接展開在卡片裡（不跳對話框）');
+ok(!(await page.$('.modal')), '沒有自動跳出對話框');
+await page.screenshot({ path: SHOTS + 'capsule_hub_prologue.png', fullPage: false });
+await page.click('#cap-hub [data-cap="go"]');
+ok(await page.$eval('#cap-hub', e => e.textContent.includes('下一個零件') && e.textContent.includes('影像晶片')), '按「出發」後顯示下一個零件');
+await page.click('#cap-hub [data-cap="prologue"]');
+ok(await page.$eval('.modal', e => e.textContent.includes('五個零件槽')), '📜 序章可以重看（對話框）');
+await page.click('.modal [data-close]');
+
+// 單元四：只做一部分 → 橫幅顯示進度；全部完成 → 零件到手
+await page.goto(BASE + '/11602/media.html'); await page.waitForSelector('#capsule details');
+ok(await page.$eval('#capsule details', e => e.open), '第一次進單元四：主線橫幅展開');
+ok(await page.$eval('#capsule', e => e.textContent.includes('第一章') && e.textContent.includes('0/16')), '橫幅顯示第一章、零件進度 0/16');
+await page.screenshot({ path: SHOTS + 'capsule_media_banner.png' });
+await seed('media', [...L('M', 1, 4), ...L('A', 1, 6)]);
+ok(await page.$eval('#capsule', e => e.textContent.includes('10/16')), '拿到星星後橫幅即時更新 10/16');
+await seed('media', L('W', 0, 5), { done: true });
+await page.waitForTimeout(400);
+ok(await page.$eval('#capsule', e => e.textContent.includes('✅') && e.textContent.includes('存進')), '單元四完成：橫幅換成結尾台詞');
+ok(await page.$eval('#capsule details', e => e.open), '剛拿到零件時橫幅自動展開');
+await page.reload(); await page.waitForSelector('#capsule details');
+ok(!(await page.$eval('#capsule details', e => e.open)), '再來一次就收起來（不佔版面）');
+
+// 網路世界（修仙篇）上方也有橫幅，故事還在
+await page.goto(BASE + '/11602/network.html'); await page.waitForSelector('#capsule details');
+ok(await page.$eval('#capsule', e => e.textContent.includes('天網宗')), '單元五橫幅：接上科技修仙篇');
+ok(!!(await page.$('#app')), '修仙篇照常載入');
+await page.screenshot({ path: SHOTS + 'capsule_network_banner.png' });
+await seed('network', L('N', 1, 10));
+
+// 單元六三個部分
+for (const [pg, mod, ids, name] of [['unit6', null, null, '整理、統計、上鎖'], ['data', 'data', L('D', 1, 4), '資料索引卡'], ['sheet', 'sheet', L('T', 1, 5), '全班統計表'], ['cipher', 'cipher', L('K', 1, 6), '膠囊密碼鎖']]) {
+  await page.goto(BASE + '/11602/' + pg + '.html'); await page.waitForSelector('#capsule details');
+  ok(await page.$eval('#capsule', (e, n) => e.textContent.includes(n), name), pg + '.html 有主線橫幅（' + name + '）');
+  if (mod) await seed(mod, ids);
+}
+await page.goto(BASE + '/11602/review.html'); await page.waitForSelector('#capsule details');
+ok(await page.$eval('#capsule', e => e.textContent.includes('封存封條')), '總複習：封存前總檢查（加分收藏）');
+
+// 回闖關地圖：五個零件 → 封存典禮
+await page.goto(BASE + '/11602/hub.html'); await page.waitForSelector('#cap-hub');
+ok(await page.$eval('#cap-hub .chip', e => e.textContent.includes('5 / 5')), '零件 5 / 5');
+ok((await page.$$('#cap-hub .cap-slot.on')).length === 5, '五個零件槽都亮（加分槽還沒）');
+ok(!!(await page.$('#cap-hub [data-cap="seal"]')), '出現「舉行封存典禮」');
+await page.click('#cap-hub [data-cap="seal"]');
+ok(await page.$eval('.modal', e => e.textContent.includes('2031') && e.textContent.includes('畢業快樂')), '封存典禮台詞（2031 年打開）');
+await page.click('.modal [data-close]');
+ok(!!(await page.$('#cap-hub [data-cap="finale"]')), '之後可以重看封存典禮');
+await page.screenshot({ path: SHOTS + 'capsule_hub_sealed.png' });
+
+// 學習卡：單元四印上零件
+await page.selectOption('#lc-mod', '0');
+await page.fill('#lc-a', '我學會用三句話規劃一支三十秒的廣告影片');
+await page.fill('#lc-b', '我還想知道專業剪輯師怎麼決定每一鏡的長度');
+await page.click('#lc-make'); await page.waitForSelector('#lc-canvas');
+const png = await page.$eval('#lc-canvas', c => c.toDataURL('image/png'));
+fs.writeFileSync(SHOTS + 'capsule_learncard.png', Buffer.from(png.split(',')[1], 'base64'));
+ok(png.length > 20000, '學習卡畫得出來（含膠囊零件）');
+
+// 上學期不受影響
+await page.goto(BASE + '/11601/hub.html'); await page.waitForSelector('#hub .card');
+ok(!(await page.$('#cap-hub')), '上學期闖關地圖沒有主線卡');
+
+// 手機寬度：主線卡不橫向捲動
+const m = await context.newPage(); await m.setViewportSize({ width: 375, height: 800 });
+for (const u of ['/11602/hub.html', '/11602/media.html', '/11602/network.html']) {
+  await m.goto(BASE + u); await m.waitForSelector(u.includes('hub') ? '#cap-hub' : '#capsule details');
+  ok(await m.evaluate(() => document.documentElement.scrollWidth <= 376), '手機 ' + u + ' 沒有橫向捲動');
+}
+await m.screenshot({ path: SHOTS + 'capsule_mobile_network.png', fullPage: false });
+await m.goto(BASE + '/11602/hub.html'); await m.waitForSelector('#cap-hub'); await (await m.$('#cap-hub')).screenshot({ path: SHOTS + 'capsule_mobile_hub.png' });
+
+ok(!errors.length, 'errors', errors);
+await browser.close();
+console.log(bad ? '✘ ' + bad + ' 項失敗' : '✔ 全部通過');
+process.exit(bad ? 1 : 0);

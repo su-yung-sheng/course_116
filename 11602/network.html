@@ -10,6 +10,8 @@
 <script src="../shared/k12.js"></script>
 <script src="../shared/store.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="capsule-story.js"></script>
+<script src="../shared/capsule.js"></script>
 <script src="../shared/api.js"></script>
 <script src="../shared/cardgame.js"></script>
 <script src="../shared/net-labs.js"></script>
@@ -22,10 +24,12 @@
 <body class="xianxia">
 <main class="wrap">
   <header id="topbar"></header>
+  <div id="capsule"></div>
   <div id="app"></div>
 </main>
 <script>
 UI.topbar('#topbar', { title: '🌐 網路世界', kicker: '單元五 · 3下 第 2 章 · ☁️ 科技修仙篇' });
+CAPSULE.banner('#capsule', 'network');   // 💊 主線橫幅（雲端時光膠囊）
 CARDGAME.mount({ app: '#app', levels: NET_LEVELS, mod: 'network', story: window.NET_STORY, headline: '拜入天網宗：先讀功法玉簡（概念小卡），再渡雷劫證明你懂了' });
 </script>
 </body>

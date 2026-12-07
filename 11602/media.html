@@ -12,6 +12,8 @@
 <script src="../shared/k12.js"></script>
 <script src="../shared/store.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="capsule-story.js"></script>
+<script src="../shared/capsule.js"></script>
 <script src="../shared/api.js"></script>
 <script src="../shared/cardgame.js"></script>
 <script src="../shared/labkit.js"></script>
@@ -23,6 +25,7 @@
 <body>
 <main class="wrap">
   <header id="topbar"></header>
+  <div id="capsule"></div>
   <nav id="ucards" class="ucards" aria-label="課程小卡：選一個部分開始"></nav>
   <div id="games"></div>
   <div id="demo" class="hidden"></div>
@@ -31,5 +34,6 @@
   <nav id="tab-pager" aria-label="上一部分／下一部分"></nav>
 </main>
 <script src="../shared/media-studio.js"></script>
+<script>CAPSULE.banner('#capsule', 'media');   // 💊 主線橫幅（雲端時光膠囊）</script>
 </body>
 </html>

@@ -49,6 +49,12 @@
       ctx.fillStyle = '#475569'; ctx.font = '700 24px ' + F;
       y = wrap(ctx, '📚 108 課綱：' + codes.map(function (c) { return c + ' ' + K12.CODES[c]; }).join('、'), 60, y + 10, W - 120, 36, 4) + 10;
     }
+    // 💊 學期主線的膠囊零件（有載入 capsule.js 才有）
+    var cp = window.CAPSULE ? CAPSULE.forModule(m.id) : [];
+    if (cp.length) {
+      ctx.fillStyle = '#0e7490'; ctx.font = '800 26px ' + F;
+      y = wrap(ctx, '💊 時光膠囊零件：' + cp.map(function (p) { return p.icon + ' ' + p.name + (p.ok ? ' ✅ 已裝上' : ' 🔒 還沒裝上'); }).join('　'), 60, y + 14, W - 120, 38, 3) + 10;
+    }
     function box(title, text, color) {
       ctx.fillStyle = color; ctx.font = '900 34px ' + F; ctx.fillText(title, 60, y + 40);
       ctx.fillStyle = '#fff'; ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(60, y + 60, W - 120, 250, 20) : ctx.rect(60, y + 60, W - 120, 250); ctx.fill(); ctx.stroke();

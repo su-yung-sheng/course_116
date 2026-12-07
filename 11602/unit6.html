@@ -9,17 +9,21 @@
 <script src="config.js"></script>
 <script src="../shared/store.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="capsule-story.js"></script>
+<script src="../shared/capsule.js"></script>
 <script src="../shared/unit.js"></script>
 </head>
 <body>
 <main class="wrap">
   <header id="topbar"></header>
+  <div id="capsule"></div>
   <section class="card pop" id="intro"></section>
   <nav id="ucards"></nav>
   <section class="card" id="tips"></section>
 </main>
 <script>
 UI.topbar('#topbar', { title: '🗂️ 單元六：進階資料處理', kicker: '單元六 · 3下 第 3 章 · 三個部分' });
+CAPSULE.banner('#capsule', 'unit6');   // 💊 主線橫幅（雲端時光膠囊）
 UI.requireLogin(function () {
   var u = UNIT.find('unit6'), esc = UI.esc;
   var got = u.parts.reduce(function (a, p) { return a + STORE.moduleStars(p.id); }, 0);

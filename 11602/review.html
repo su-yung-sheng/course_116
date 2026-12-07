@@ -10,6 +10,8 @@
 <script src="../shared/k12.js"></script>
 <script src="../shared/store.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="capsule-story.js"></script>
+<script src="../shared/capsule.js"></script>
 <script src="../shared/api.js"></script>
 <script src="../shared/cardgame.js"></script>
 <script src="../shared/net-labs.js"></script>
@@ -29,6 +31,7 @@
 <body>
 <main class="wrap">
   <header id="topbar"></header>
+  <div id="capsule"></div>
   <div id="app"></div>
 </main>
 <script>
@@ -36,6 +39,7 @@
    ⭐ 基礎＝各關題庫隨機抽（答案在驗證伺服器，網頁看不到）→ ⭐⭐ 操作＝🎲 出題器混合 → ⭐⭐⭐ 挑戰＝🧪 實驗站混合（較難版）
    紀錄存在 review 模組，不算進闖關地圖的單元進度。 */
 UI.topbar('#topbar', { title: '🎓 會考前總複習', kicker: '九年級上下學期混合 · 每次打開重新抽題' });
+CAPSULE.banner('#capsule', 'review');   // 💊 主線橫幅（雲端時光膠囊）
 (function () {
   function rnd(n) { return Math.floor(Math.random() * n); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
