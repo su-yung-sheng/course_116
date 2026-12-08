@@ -22,7 +22,7 @@
 
   // ⚠️ 要在登入前就換掉：按鈕的 onclick 已經改成 answerReview(題號, this)，原本的函式接不住
   if (unit) hookReview();
-  var names = { '1': '1-1 二進位原理', '2': '1-2 文字數位化', '3': '1-3 音訊數位化', '4': '1-4 影像數位化' };
+  var names = { '1': '1-1 二進位原理', '2': '1-2 文字數位化', '3': '1-3 聲音數位化', '4': '1-4 影像數位化' };
 
   /* 快速檢核：對錯、錯幾次、星星都在驗證伺服器（來源 private/11601/digital/review.json）
      一課一局（和 5016B 同一套）：第一次作答時開局（dqs）→ 每按一次送「第幾題、按鈕上的字」（dq）
@@ -95,8 +95,8 @@
     bits: '🃏 權重紙牌：十進位換成二進位（3 題）', bonanza: '💎 BINARY BONANZA：從 4 個二進位挑出正確的（4 題）', quiz: '🔁 雙向換算：紙牌讀數字＋除法樓梯（4 題）',
     int: '🧱 正整數置物櫃：8／16 位元儲存要補 0（3 題）', ascii: '🔍 ASCII 查表偵探：把位元組查成英文字（2 題）', codec: '🔤 編碼實驗室：ASCII、Big-5、Unicode（3 題）',
     listen: '📻 收報員：把摩斯電碼解成單字（2 題）', send: '📡 發報員：把單字發報成摩斯電碼（2 題）',
-    wave: '🎚️ 聲音三要素：響度、音調、音色（4 題）', digit: '📉 取樣與量化（3 題）', format: '💾 格式與容量：WAV、MP3、MIDI（3 題）',
-    explorer: '🔍 像素探險家：像素與色彩位元（3 題）', decode: '🎨 色彩解碼：RGB 的 0 和 1（3 題）', compress: '🗜️ 壓縮實驗室：顏色、尺寸與格式（3 題）'
+    wave: '🎚️ 聲音三要素：響度、音調、音色（4 題）', digit: '📉 取樣與量化（3 題）', format: '💾 格式與容量：WAV、MP3、MIDI＋公式積木（3 題）',
+    explorer: '🔍 像素探險家：點陣圖 vs 向量圖、像素與色彩位元（3 題）', decode: '🎨 色彩解碼：RGB 的 0 和 1（3 題）', compress: '🗜️ 壓縮實驗室：壓縮觀察＋BMP／JPEG／GIF／PNG 格式選角（3 題）'
   };
   var LAB = {
     '1': [
@@ -118,18 +118,20 @@
         input: { 'sound-loudness': function (m) { m.l = 1; return done3(m); }, 'sound-pitch': function (m) { m.p = 1; return done3(m); } } },
       { k: 'digit', t: '📉 取樣與量化：取樣點、量化位元都拉到最少，再拉到最多，比較波形', mem: {},
         input: { 'range-sampling': edge, 'range-quantize': edge } },
-      { k: 'format', t: '💾 格式與容量：WAV、MP3、MIDI 三種都比較過，並試算錄音容量', mem: { f: {} },
-        fn: { setCompareFormat: function (m, a) { m.f[a[0]] = 1; return Object.keys(m.f).length >= 3 && m.c; } },
-        input: { 'audio-calc-slider': function (m) { m.c = 1; return Object.keys(m.f).length >= 3; } } }
+      { k: 'format', t: '💾 格式與容量：WAV、MP3、MIDI 三種都比較過，並用公式積木算出 2 題錄音容量', mem: { f: {} },
+        fn: { setCompareFormat: function (m, a) { m.f[a[0]] = 1; return fxOk(m); }, fxDone: function (m) { return fxOk(m); } } }
     ],
     '4': [
-      { k: 'explorer', t: '🔍 像素探險家：自己取樣、量化一張圖，和電腦的結果比對', fn: { peCompleteExplorer: function () { return true; } } },
+      { k: 'explorer', t: '🔍 像素探險家：放大比較點陣圖和向量圖、分對說法卡，再自己取樣、量化一張圖和電腦比對', mem: {},
+        fn: { peCompleteExplorer: function (m) { m.p = 1; return vecOk(m); }, vecSortDone: function (m) { return vecOk(m); }, vzZoomed: function (m) { return vecOk(m); } } },
       { k: 'decode', t: '🎨 色彩解碼：把二進位換成 RGB，解開 3 種顏色', mem: { n: 0 },
         fn: { submitImageDecode: function (m) { var u = V('unlockedColors'); m.n = Math.max(m.n, u ? u.size : 0); return m.n >= 3; } } },
       { k: 'compress', t: '🗜️ 壓縮實驗室：原圖、減少顏色、縮小尺寸三種都試過，比較檔案重量', mem: { c: {} },
         fn: { renderCompressDemo: function (m, a) { m.c[a[0]] = 1; return Object.keys(m.c).length >= 3; } } }
     ]
   };
+  function fxOk(m) { var s = V('fxSolved'); return Object.keys(m.f).length >= 3 && !!(s && s.size >= 2); }
+  function vecOk(m) { return !!(m.p && V('vecSorted') && V('vecZoomSeen')); }
   function quizLadder() { var s = V('ladderDone'); return !!(V('isD2BCompleted') && V('isB2DCompleted') && s && s.size >= 2); }
   function done3(m) { return !!(m.l && m.p && Object.keys(m.t).length >= 3); }
   function edge(m, a, el) {   // 同一個滑桿碰過最小值和最大值
@@ -191,7 +193,12 @@
     /* 🖱️ 滑鼠教具（xt-widgets.js）：做出來的結果同步到輸入框；送出、判斷都照舊走伺服器 */
     function mountUI(q, inp) {
       var host = $('xt-ui'); if (!host || !window.XW) return;
-      if (q.ui === 'ascii') {
+      if (q.ui === 'sort') {   // 只能用滑鼠分類：輸入框藏起來，分好會自動填
+        inp.style.display = 'none'; var tipEl = host.nextElementSibling; if (tipEl) tipEl.textContent = '👆 分好之後按「送出」。';
+        XW.sort(host, { items: q.items, bins: q.bins, practice: false, onChange: function (v) { inp.value = v; } });
+      } else if (q.ui === 'formula') {
+        XW.formula(host, { chips: q.chips, practice: false, onChange: function (v) { if (v) inp.value = v; } });
+      } else if (q.ui === 'ascii') {
         XW.ascii(host, { bytes: q.bytes, practice: false, onChange: function (w) { if (w) inp.value = w; } });
       } else if (q.ui === 'cards') {
         var c = XW.cards(host, { n: q.n || 8, onChange: function (b) { inp.value = b; } });

@@ -19,14 +19,75 @@
 <script src="../shared/refpanel.js"></script>
 <script src="../shared/varhelper.js"></script>
 <script src="../shared/pyapp.js"></script>
+<style>
+.supp{display:inline-flex;align-items:center;font-size:.72rem;font-weight:800;padding:.12rem .5rem;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;vertical-align:middle;white-space:nowrap}
+.bk-intro summary{cursor:pointer;font-weight:800}
+.bk-tbl{width:100%;border-collapse:collapse;font-size:.92rem}.bk-tbl th,.bk-tbl td{border:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top}.bk-tbl th{background:var(--soft)}
+.bk-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.6rem}.bk-flow div{border:1px solid var(--line);border-radius:.8rem;padding:.6rem .8rem;background:#fff}
+.bk-steps{margin:.4rem 0 0;padding-left:1.2rem;line-height:1.8}
+</style>
 </head>
 <body>
 <main class="wrap-wide">
   <header id="topbar"></header>
+  <details class="card bk-intro mt1" id="bk-intro">
+    <summary>📖 課本導讀：程式與生活、Python 是什麼、這一章要學什麼（課本 p.54～56、p.70）</summary>
+    <div class="mt1">
+      <p><b>💡 程式與生活</b>：超商掃條碼查價格、兩件飲料自動打折、手機 App 顯示即期品，背後都是程式在判斷和計算。學程式不是要每個人都當工程師，而是學會用邏輯分析問題、把想法說清楚。</p>
+      <p class="mt1"><b>🐍 Python 是什麼</b>：一種語法簡潔、適合初學者的<b>文字式</b>程式語言，數據分析、網站、人工智慧、機器人都用得到。名字取自創造者吉多．范羅蘇姆喜歡的喜劇「蒙提．派森的飛行馬戲團」，和蟒蛇其實沒關係。</p>
+      <p class="mt1"><b>🧭 三大流程結構</b>（七年級學過）：</p>
+      <div class="bk-flow mt1"><div><b>➡️ 循序結構</b><br><span class="small soft">指令由上而下，一個一個執行（P1～P4）。</span></div><div><b>🔀 選擇結構</b><br><span class="small soft">依條件判斷的結果，決定執行哪些指令：單向、雙向、多向（P5～P7）。</span></div><div><b>🔁 重複結構</b><br><span class="small soft">依需求重複執行：計次迴圈 for、條件迴圈 while（P8～P10）。</span></div></div>
+      <p class="mt2"><b>🗺️ 課本的 4 個任務、8 個概念 ↔ 這裡的關卡</b></p>
+      <div style="overflow-x:auto"><table class="bk-tbl mt1">
+        <tr><th>課本任務</th><th>課本概念</th><th>這裡的關卡</th></tr>
+        <tr><td>任務 1 自我介紹</td><td>① 文字輸出　② 文字輸入、建立變數</td><td>P1 哈囉，旅伴！、P2 畢旅報名表</td></tr>
+        <tr><td>任務 2 計算 BMI</td><td>③ 資料型態轉換　④ 算術運算子</td><td>P3 旅費分攤、P4 健康檢查 BMI</td></tr>
+        <tr><td>任務 3 自動購票機</td><td>⑤ 關係運算子、邏輯運算子　⑥ 選擇結構（單向、雙向、多向）</td><td>P5 雲霄飛車、P6 自動購票機、P7 極速飛車</td></tr>
+        <tr><td>任務 4 猜數字</td><td>⑦ 計次迴圈　⑧ 條件迴圈</td><td>P8 發車倒數、P9 置物櫃密碼鎖、P10 猜數字</td></tr>
+      </table></div>
+      <p class="small soft mt1">想在家用自己的電腦寫 Python？看語法速查最後的「🛠️ 在自己的電腦寫 Python」。</p>
+    </div>
+  </details>
   <div id="pyapp"></div>
+  <!-- 🤖 科技廣角：人工智慧（課本 p.94～99，📎 課本延伸）：2026-12-08 新增 -->
+  <section class="card mt2" id="ai-card">
+    <p class="kicker">科技廣角 · 課本 p.94～99 <span class="supp">📎 課本延伸</span></p>
+    <h2 class="bold" style="font-size:1.15rem">🤖 人工智慧：會「學習」的程式</h2>
+    <p class="mt1">我們寫的程式是<b>傳統程式</b>：把每一步都寫好，電腦照著做，遇到沒寫到的狀況就沒辦法處理 —— 像「照著食譜一步一步做菜」。<b>人工智慧（AI）</b>則是從大量資料中找出規律，再拿來分類、預測或產生新內容 —— 像「嚐過無數菜餚的大廚，自己決定怎麼煮」。</p>
+    <p class="mt1 bold">🗂️ 分分看：這句話在說傳統程式，還是 AI？</p>
+    <div id="ai-sort" class="mt1"></div>
+    <p id="ai-fb" class="small bold mt1" aria-live="polite"></p>
+    <details class="mt2"><summary class="bold" style="cursor:pointer">🧠 機器學習：監督式與非監督式</summary>
+      <ul class="bk-steps"><li><b>監督式學習</b>：給 AI 很多「有標準答案」的範例（這張是貓、那張是狗），讓它學會分辨。例如 Gmail 從大家標記的垃圾信學會過濾。</li><li><b>非監督式學習</b>：不給答案，讓 AI 自己找特徵、把相似的分成一類。例如 YouTube 依觀看習慣把使用者分群，再推薦影片。</li><li>AI 有多聰明，取決於餵給它的資料：標籤貼錯，學出來就會錯（垃圾進，垃圾出）。</li></ul>
+    </details>
+    <details class="mt1"><summary class="bold" style="cursor:pointer">✂️ 動手做：用 Teachable Machine 教 AI 認剪刀、石頭、布</summary>
+      <ol class="bk-steps"><li>打開 <a href="https://teachablemachine.withgoogle.com" target="_blank" rel="noopener">Teachable Machine</a>，語言選「中文（台灣）」，按「開始使用」→「圖片專案」。</li><li>建立 3 個類別：石頭、剪刀、布；每一類上傳（或用鏡頭拍）<b>至少 20 張</b>不同角度的照片。</li><li>按「訓練模型」—— 訓練時不要切換到其他分頁，不然會暫停。</li><li>上傳新照片或用鏡頭測試，結果會用<b>機率</b>表示。</li><li>想更準：主角要占畫面 80% 以上、背景越單純越好。</li></ol>
+      <p class="small soft mt1">還可以試「音訊專案」（用聲音頻率訓練）和「姿勢專案」（用身體關節位置訓練）。想一想：你想用 AI 解決生活中的什麼問題？</p>
+    </details>
+  </section>
   <p class="tiny soft center mt2">📌 三段式挑戰（看懂再改 → 引導 → 自己完成）、情境內容檢查與🌐 變數英文小幫手的課程設計，參考
     <a href="https://github.com/teacheryimei/course115-1" target="_blank" rel="noopener">teacheryimei/course115-1「Python 畢旅冒險」</a>（經原作者同意）。</p>
 </main>
+<script src="digital/xt-widgets.js"></script>
+<script>
+/* 🤖 科技廣角：傳統程式 vs AI 分類（只是練習，不計星） */
+(function () {
+  var items = [
+    { t: '把每一步都寫好，電腦照著做', k: 'P', why: '一步一步照寫好的指令做，是傳統程式。' },
+    { t: '遇到沒寫到的狀況就沒辦法處理', k: 'P', why: '傳統程式只會做寫好的事。' },
+    { t: '像照著食譜做菜', k: 'P', why: '照食譜＝照寫好的步驟。' },
+    { t: '從大量資料中找出規律', k: 'A', why: '從資料學習是 AI 的特色。' },
+    { t: '可以分類、預測、產生新內容', k: 'A', why: '這些是 AI 學會規律之後能做的事。' },
+    { t: '像嚐過無數菜餚的大廚', k: 'A', why: '大廚靠經驗（資料）判斷＝AI。' }
+  ].sort(function () { return Math.random() - 0.5; });
+  window.addEventListener('load', function () {
+    if (!window.XW) return;
+    XW.sort(document.getElementById('ai-sort'), { items: items, need: items.map(function (x) { return x.k; }), practice: true,
+      bins: [{ k: 'P', t: '📜 傳統程式' }, { k: 'A', t: '🤖 人工智慧' }],
+      onDone: function () { document.getElementById('ai-fb').textContent = '✅ 全部分對了！我們在這一章寫的都是傳統程式；AI 則是讓電腦從資料中學習。'; } });
+  });
+})();
+</script>
 <script>
 PYAPP.mount({
   root: '#pyapp', levels: PY_LEVELS, mod: 'python',

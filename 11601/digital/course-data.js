@@ -50,7 +50,7 @@ window.CourseData = {
     },
     '3': {
       theme: 'teal',
-      card: { code: 'AUDIO', title: '音訊數位化', description: '看見聲波、取樣與格式如何保存一段聲音。' },
+      card: { code: 'AUDIO', title: '聲音數位化', description: '看見聲波、取樣與格式如何保存一段聲音。' },
       goals: {
         heading: '完成這一單元，你可以……',
         sequence: '建議順序：波形 → 取樣 → 格式',
@@ -58,7 +58,7 @@ window.CourseData = {
       },
       review: {
         title: '課後回顧：把連續聲音變成數位資料。',
-        reflections: ['我能區分：響度、音高與音色分別對應什麼特徵。', '我能說明：取樣率與位元深度各影響什麼。', '我能選擇：依情境挑選合適的聲音格式。'],
+        reflections: ['我能區分：響度、音調與音色分別對應什麼特徵。', '我能說明：取樣頻率與量化的位元數各影響什麼。', '我能選擇：依情境挑選合適的聲音格式。'],
         badge: '🏅 數位聲音觀察員徽章已解鎖！',
         questions: [
           { question: '聲音的響度主要對應？', choices: [{ label: '振幅大小' }, { label: '波形密度' }] },
@@ -74,16 +74,16 @@ window.CourseData = {
       goals: {
         heading: '完成這一單元，你可以……',
         sequence: '建議順序：像素 → 色彩 → 壓縮',
-        items: ['用像素與解析度說明影像的細緻程度。', '理解取樣、量化與色彩深度的關係。', '比較圖片格式與壓縮方式的取捨。']
+        items: ['用像素和取樣（寬 × 高）說明影像的細緻程度。', '理解取樣、量化與量化位元數的關係。', '比較圖片格式與壓縮方式的取捨。']
       },
       review: {
         title: '課後回顧：一張圖片如何變成資料？',
-        reflections: ['我能區分：解析度、色彩深度與檔案大小並不相同。', '我能說明：降低色彩或尺寸為何能減少檔案容量。', '我能選擇：依透明背景、照片或動畫挑選圖片格式。'],
+        reflections: ['我能區分：取樣（像素多少）、量化的位元數與檔案大小並不相同。', '我能說明：降低色彩或尺寸為何能減少檔案容量。', '我能選擇：依透明背景、照片或動畫挑選圖片格式。'],
         badge: '🏅 圖像資料判讀員徽章已解鎖！',
         questions: [
           { question: '透明背景的圖示優先選？', choices: [{ label: 'JPG' }, { label: 'PNG' }] },
           { question: '想讓照片檔案較小可優先選？', choices: [{ label: 'JPG' }, { label: 'PNG' }] },
-          { question: '降低解析度通常會？', choices: [{ label: '檔案更大' }, { label: '像素與容量變少' }] }
+          { question: '取樣的格子（像素）變少，通常會？', choices: [{ label: '檔案更大' }, { label: '像素與容量變少' }] }
         ]
       },
       discussion: { scenario: '要製作透明背景的社團 Logo 並放上網站，你會怎麼選？', choices: ['PNG：保留透明背景與清楚邊緣', 'JPG：把照片壓縮得更小'] }

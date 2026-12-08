@@ -119,28 +119,69 @@
       })();
       return out;
     },
-    /* 量化位元 ↔ 刻度（階）數 */
+    /* 量化的位元數 ↔ 間距數（課本 p.20） */
     xQuant: function (rd) {
       var out = [];
       for (var i = 0; i < (rd.n || 1); i++) (function () {   // 每一題自己的變數（check 才不會拿到最後一題的答案）
         if (rnd(2) === 0) { var b = pick([1, 2, 3, 4, 5, 6, 8]), lv = Math.pow(2, b);
-          out.push({ kind: 'input', icon: '📏', t: '量化用 ' + b + ' 個位元', sub: '最多可以分成幾個刻度（階）？', ph: '輸入數字', ans: String(lv),
-            check: function (v) { return numOf(v) === lv; }, why: b + ' 個位元有 2 的 ' + b + ' 次方 ＝ ' + lv + ' 種組合，所以分成 ' + lv + ' 階。', hint: '1 個位元 2 階、2 個位元 4 階、3 個位元 8 階……' });
+          out.push({ kind: 'input', icon: '📏', t: '聲音量化用 ' + b + ' 個位元', sub: '振幅最多可以分成幾個間距？', ph: '輸入數字', ans: String(lv),
+            check: function (v) { return numOf(v) === lv; }, why: b + ' 個位元有 2 的 ' + b + ' 次方 ＝ ' + lv + ' 種組合，所以振幅可以分成 ' + lv + ' 個間距。', hint: '課本 p.20：1 個位元 2 個間距、8 個位元 256 個、16 個位元 65536 個……' });
         } else { var b2 = pick([2, 3, 4, 5, 6]), n2 = Math.pow(2, b2);
-          out.push({ kind: 'input', icon: '📏', t: '要分成 ' + n2 + ' 個刻度（階）', sub: '量化至少要用幾個位元？', ph: '輸入數字', ans: String(b2),
+          out.push({ kind: 'input', icon: '📏', t: '要把振幅分成 ' + n2 + ' 個間距', sub: '量化至少要用幾個位元？', ph: '輸入數字', ans: String(b2),
             check: function (v) { return numOf(v) === b2; }, why: '2 的 ' + b2 + ' 次方 ＝ ' + n2 + '，所以要 ' + b2 + ' 個位元。', hint: '2 自乘幾次會等於 ' + n2 + '？' });
         }
       })();
       return out;
     },
-    /* 未壓縮的聲音檔案大小 */
+    /* 未壓縮的聲音檔案大小（課本 p.21：取樣頻率 × 量化的位元組 × 通道數 × 秒數）；ui：formula（公式積木：先組公式、再放數字） */
     xAudio: function (rd) {
       var out = [];
       for (var i = 0; i < (rd.n || 1); i++) (function () {   // 每一題自己的變數（check 才不會拿到最後一題的答案）
-        var hz = pick([8000, 11025, 22050, 44100]), b = pick([8, 16]), ch = pick([1, 2]), sec = between(1, 5), bytes = hz * b * ch * sec / 8;
-        out.push({ kind: 'input', icon: '💾', t: '取樣頻率 ' + fmt(hz) + ' Hz、' + b + ' 位元、' + (ch === 2 ? '雙聲道' : '單聲道') + '、錄 ' + sec + ' 秒', sub: '沒有壓縮的 WAV 檔，大約是多少 Byte？',
+        var hz = pick([8000, 11025, 22050, 44100]), b = pick([8, 16, 24]), ch = pick([1, 2]), useMin = rnd(3) === 0, mins = between(1, 2),
+          sec = useMin ? mins * 60 : between(2, 9), bytes = hz * (b / 8) * ch * sec, khz = hz / 1000;
+        var t = '取樣頻率 ' + (hz % 1000 ? khz + ' kHz' : fmt(hz) + ' Hz') + '、以 ' + b + ' 位元量化、' + (ch === 2 ? '雙聲道' : '單聲道') + '、錄 ' + (useMin ? mins + ' 分鐘' : sec + ' 秒');
+        /* 數字卡：題目裡出現的數字＋換過單位的數字＋干擾（都是題目本身，不洩漏哪幾張才對） */
+        var chips = [hz, khz, b, b / 8, ch, useMin ? mins : sec, useMin ? sec : 8, ch === 1 ? 2 : 1];
+        if (!useMin) chips.push(sec * 60);
+        out.push({ kind: 'input', icon: '🧩', ui: 'formula', chips: shuffle(chips), t: t, sub: '沒有壓縮的 WAV 檔是多少 Byte？用公式積木組公式、放數字，或直接輸入',
           ph: '輸入數字（可以有逗號）', ans: String(bytes), check: function (v) { return numOf(v) === bytes; },
-          why: fmt(hz) + ' × ' + b + ' × ' + ch + ' × ' + sec + ' ÷ 8 ＝ ' + fmt(bytes) + ' Byte。', hint: '取樣頻率 × 位元數 × 聲道數 × 秒數，算出幾個位元，再 ÷ 8 換成 Byte。' });
+          why: fmt(hz) + ' × ' + (b / 8) + ' × ' + ch + ' × ' + sec + ' ＝ ' + fmt(bytes) + ' Byte（' + b + ' 位元 ÷ 8 ＝ ' + (b / 8) + ' 個位元組）。',
+          hint: '取樣頻率（Hz）× 量化的位元組（位元數 ÷ 8）× 通道數 × 秒數。kHz 要換成 Hz、分鐘要換成秒。' });
+      })();
+      return out;
+    },
+    /* 點陣圖 vs 向量圖（課本 p.28～29）：5 張說法卡分到兩個箱子；ui：sort（只能用滑鼠分，答案是每張卡的箱子代號） */
+    xVec: function (rd) {
+      var R = ['由一格一格的像素組成', '放大後邊緣出現一格一格的鋸齒', '每一個像素都有單一的色彩和明確的位置', '記錄了影像的所有資料，檔案較大', '打開影像時顯示速度較快', '放大後會失真'],
+          V = ['用數學公式記錄影像（例如圓心坐標、半徑、顏色）', '放大後邊緣沒有鋸齒', '放大時重新計算公式再依比例畫出來', '檔案較小', '放大後較不失真'];
+      var out = [];
+      for (var q = 0; q < (rd.n || 1); q++) (function () {
+        var nr = between(2, 3), cards = shuffle(picks(R, nr).map(function (t) { return [t, 'R']; }).concat(picks(V, 5 - nr).map(function (t) { return [t, 'V']; })));
+        var ans = cards.map(function (c) { return c[1]; }).join('');
+        out.push({ kind: 'input', icon: '🔎', ui: 'sort', items: cards.map(function (c) { return { t: c[0] }; }), bins: [{ k: 'R', t: '🟦 點陣圖' }, { k: 'V', t: '📐 向量圖' }],
+          t: '把 5 張說法卡分到「點陣圖」或「向量圖」', sub: '點卡片、再點箱子；全部分好再送出', ph: '', ans: ans,
+          check: function (v) { return String(v).trim().toUpperCase() === ans; },
+          why: cards.map(function (c) { return c[0] + ' → ' + (c[1] === 'R' ? '點陣圖' : '向量圖'); }).join('；') + '。',
+          hint: '點陣圖＝一格一格的像素（放大會鋸齒）；向量圖＝數學公式（放大重新計算、不失真）。' });
+      })();
+      return out;
+    },
+    /* 影像格式選角（課本 p.31）：4 張說法卡分給 BMP、JPEG、GIF、PNG；ui：sort（只能用滑鼠分） */
+    xFmt: function (rd) {
+      var F = { B: ['不會經過壓縮，檔案較大', '名稱取自點陣圖的英文 bitmap', '支援 1 位元到 24 位元的色彩，而且不壓縮'],
+                J: ['會經過壓縮，壓縮程度越高、影像越失真', '支援 24 位元色彩，最常用來存照片', '不支援透明度，適合色彩豐富的照片'],
+                G: ['只支援 8 位元的色彩（256 色）', '可以儲存多重影像，做出動畫效果'],
+                P: ['支援 24 位元色彩及透明度', '使用非破壞性壓縮，檔案通常比 JPEG 大'] };
+      var out = [];
+      for (var q = 0; q < (rd.n || 1); q++) (function () {
+        var cards = shuffle(['B', 'J', 'G', 'P'].map(function (k) { return [pick(F[k]), k]; })), ans = cards.map(function (c) { return c[1]; }).join('');
+        var name = { B: 'BMP', J: 'JPEG', G: 'GIF', P: 'PNG' };
+        out.push({ kind: 'input', icon: '🗂️', ui: 'sort', items: cards.map(function (c) { return { t: c[0] }; }),
+          bins: [{ k: 'B', t: 'BMP（.bmp）' }, { k: 'J', t: 'JPEG（.jpg）' }, { k: 'G', t: 'GIF（.gif）' }, { k: 'P', t: 'PNG（.png）' }],
+          t: '把 4 張說法卡分給 BMP、JPEG、GIF、PNG（每種一張）', sub: '點卡片、再點格式；全部分好再送出', ph: '', ans: ans,
+          check: function (v) { return String(v).trim().toUpperCase() === ans; },
+          why: cards.map(function (c) { return name[c[1]] + '：' + c[0]; }).join('；') + '。',
+          hint: 'BMP 不壓縮；JPEG 壓縮越多越失真、適合照片；GIF 只有 256 色、可以做動畫；PNG 支援透明、非破壞性壓縮。' });
       })();
       return out;
     },
@@ -168,7 +209,7 @@
           check: function (v) { return v === c[0]; }, why: '換成十進位是 (' + c[1].join(', ') + ')，' + c[0] + '。', hint: '11111111＝255（最亮）、00000000＝0（沒有）；紅＋綠＝黃、紅＋藍＝洋紅、綠＋藍＝青。' };
       });
     },
-    /* 未壓縮的圖片檔案大小 */
+    /* 未壓縮的圖片檔案大小（課本沒有這條公式 → 2026-12-08 起不放進核心認證，留給 📎 補充／手機主線延伸用） */
     xImg: function (rd) {
       var out = [];
       for (var i = 0; i < (rd.n || 1); i++) (function () {   // 每一題自己的變數（check 才不會拿到最後一題的答案）
@@ -216,7 +257,7 @@ function xBuild(run) {
 function xItem(run, slot) { var s = run.slots[slot]; if (!s) svFail('bad-item'); return xBuild(run)[s[0]].items[s[1]]; }
 function xPub(it, i) {
   var o = { i: i, kind: it.kind, t: it.t, sub: it.sub, icon: it.icon, ph: it.ph, mono: !!it.mono, morse: !!it.morse };
-  if (it.ui) { o.ui = it.ui; if (it.num != null) o.num = it.num; if (it.bits) o.bits = it.bits; if (it.n) o.n = it.n; if (it.bytes) o.bytes = it.bytes; }   // 滑鼠教具用的資料（都是題目本身，不含答案）
+  if (it.ui) { o.ui = it.ui; if (it.num != null) o.num = it.num; if (it.bits) o.bits = it.bits; if (it.n) o.n = it.n; if (it.bytes) o.bytes = it.bytes; if (it.chips) o.chips = it.chips; if (it.items) { o.items = it.items; o.bins = it.bins; } }   // 滑鼠教具用的資料（都是題目本身，不含答案）
   if (it.options) o.options = it.options;
   return o;
 }

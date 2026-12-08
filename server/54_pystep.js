@@ -133,16 +133,15 @@ var PS_RULES = {
     if (psCount(c, /-/g) < 2) return '要從總預算扣掉兩筆費用，需要完成兩次減法。';
     if (psCount(c, /print\s*\(/g) < 1) return '最後要顯示剩餘預算。';
   },
+  /* P4：round() 課本沒教 → 📎 補充，不再強制（2026-12-08） */
   p4_square: function (c) {
     if (psCount(c, /float\s*\(\s*input\s*\(/g) < 1) return '邊長可能有小數，需要 float(input())。';
     if (!/\*\*\s*2/.test(c)) return '面積需要使用 ** 2 計算平方。';
-    if (!/round\s*\([^\n]+,\s*2\s*\)/.test(c)) return '結果需要用 round(..., 2) 整理到小數第 2 位。';
     if (psCount(c, /print\s*\(/g) < 1) return '最後要顯示面積。';
   },
   p4_speed: function (c) {
     if (psCount(c, /float\s*\(\s*input\s*\(/g) < 2) return '距離和時間兩次輸入都需要 float()。';
     if (!/[^/]\/[^/]/.test(c)) return '平均速度需要使用除法 /。';
-    if (!/round\s*\([^\n]+,\s*1\s*\)/.test(c)) return '結果需要用 round(..., 1) 整理到小數第 1 位。';
     if (psCount(c, /print\s*\(/g) < 1) return '最後要顯示平均速度。';
   },
   p5_pass: function (c) {

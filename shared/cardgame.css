@@ -4,6 +4,11 @@
   .lvcard{transition:transform .15s,box-shadow .15s}
   .learn ul{margin:.5rem 0 0;padding-left:1.2rem}
   .learn li{margin:.25rem 0}
+  .learn .lc-supp{margin-top:.6rem;border:1px dashed #94a3b8;border-radius:.6rem;padding:.4rem .7rem;font-size:.92em}
+  .learn .lc-supp summary{cursor:pointer;font-weight:700}
+  .learn .lc-do{margin-top:.6rem}
+  .learn .lc-do label{display:flex;gap:.5rem;align-items:flex-start;margin:.25rem 0;cursor:pointer}
+  .learn .lc-do input{width:1.1rem;height:1.1rem;margin-top:.15rem;flex:none}
   .hud{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
   .combo{font-weight:900;color:#ea580c;min-width:6rem}
   .qcard{text-align:center;padding:1.6rem 1rem;border:3px dashed var(--unit-line);border-radius:1.2rem;background:var(--unit-soft)}

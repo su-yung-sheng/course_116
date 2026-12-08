@@ -2,7 +2,7 @@
    🧪 系統平臺大冒險・視覺化實驗站（CARDGAME.labs）── 三星三階的「操作」「挑戰」用
    ---------------------------------------------------------------------
    八個實驗站：G1 平臺組合機、G2 五大單元傳令兵、G3 記憶體調度員、G4 電腦組裝師、
-   G5 作業系統總管、G6 電腦急診室、G7 雲端披薩店、G8 嵌入式工程師
+   G5 作業系統管家、G6 電腦急診室、G7 雲端披薩店、G8 嵌入式工程師
    ⭐ 情境由伺服器產生（server/41_labs_pf.js），也由伺服器判斷對錯；這裡只畫畫面、把學生的操作送上去（api.send）。
    畫面上的相容表、價目表、記憶體速度是「課本的規則」，本來就要給學生看；任務要的答案只在伺服器。
    ===================================================================== */
@@ -14,24 +14,26 @@
 
   /* 🧩 平臺組合機（G1）：系統平臺＝硬體＋作業系統＋應用軟體 */
   var HW = [{ id: 'desk', t: '🖥️ 桌上型電腦', os: ['win', 'mac', 'linux'] }, { id: 'nb', t: '💻 筆記型電腦', os: ['win', 'mac', 'linux'] },
-    { id: 'phone', t: '📱 手機', os: ['android', 'ios'] }, { id: 'watch', t: '⌚ 智慧手錶', os: ['wearos', 'watchos'] }];
-  var OS = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android', ios: 'iOS', wearos: 'Wear OS', watchos: 'watchOS' };
+    { id: 'phone', t: '📱 手機', os: ['android', 'ios'] }, { id: 'watch', t: '⌚ 智慧型手錶', os: ['wearos', 'watchos'] }, { id: 'ac', t: '❄️ 智慧冷氣的控制晶片', os: ['none'], hard: true }];
+  var OS = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android', ios: 'iOS', wearos: 'Wear OS', watchos: 'watchOS', none: '不用作業系統（只跑固定的程式）' };
   var APP = [{ id: 'nav', t: '🗺️ 地圖導航', os: ['android', 'ios', 'wearos', 'watchos'] }, { id: 'edit', t: '🎬 專業影片剪輯', os: ['win', 'mac'] }, { id: 'heart', t: '❤️ 心跳紀錄', os: ['wearos', 'watchos'] },
-    { id: 'office', t: '📝 文書處理', os: ['win', 'mac', 'linux', 'android', 'ios'] }, { id: 'code', t: '🐍 寫 Python 程式', os: ['win', 'mac', 'linux'] }, { id: 'chat', t: '💬 即時通訊', os: ['android', 'ios', 'win', 'mac'] }];
+    { id: 'office', t: '📝 文書處理', os: ['win', 'mac', 'linux', 'android', 'ios'] }, { id: 'code', t: '🐍 寫 Python 程式', os: ['win', 'mac', 'linux'] }, { id: 'chat', t: '💬 即時通訊', os: ['android', 'ios', 'win', 'mac'] },
+    { id: 'doc', t: '📄 Google 文件（用瀏覽器打開）', os: ['win', 'mac', 'linux', 'android', 'ios'], hard: true }, { id: 'acfan', t: '🌬️ 偵測人的位置、自動調風向', os: ['none'], hard: true }];
   var TYPE4 = { pc: '🖥️ 電腦系統平臺', mobile: '📱 可攜式系統平臺', cloud: '☁️ 雲端系統平臺', emb: '🔌 嵌入式系統平臺' };
   L.platformBuilder = function (el, api) {
     var P = api.pub, sel = { hw: null, os: null, app: null, type: null };
+    var mine = function (x) { return P.hard || !x.hard; }, hws = HW.filter(mine), apps = APP.filter(mine), oss = Object.keys(OS).filter(function (k) { return P.hard || k !== 'none'; });
     el.dataset.lab = 'platformBuilder'; el.dataset.task = JSON.stringify({ t: P.t });
     el.innerHTML = '<div class="pb"><p class="small">任務：<b>' + esc(P.t) + '</b>。挑一組能用的<b>硬體＋作業系統＋應用軟體</b>，再判斷它是哪一種系統平臺。</p>' +
       tip(api, '先看任務要不要隨身帶著；硬體決定能裝哪些作業系統，作業系統決定能裝哪些 App（看下面的相容表）。') +
-      '<details class="small mt1"><summary class="bold">📋 相容表（點開）</summary><table class="t tiny mt1"><tr><th>硬體</th><th>能裝的作業系統</th></tr>' + HW.map(function (h) { return '<tr><td>' + h.t + '</td><td>' + h.os.map(function (o) { return OS[o]; }).join('、') + '</td></tr>'; }).join('') +
-      '</table><table class="t tiny mt1"><tr><th>App</th><th>支援的作業系統</th></tr>' + APP.map(function (a) { return '<tr><td>' + a.t + '</td><td>' + a.os.map(function (o) { return OS[o]; }).join('、') + '</td></tr>'; }).join('') + '</table></details>' +
+      '<details class="small mt1"><summary class="bold">📋 相容表（點開）</summary><table class="t tiny mt1"><tr><th>硬體</th><th>能裝的作業系統</th></tr>' + hws.map(function (h) { return '<tr><td>' + h.t + '</td><td>' + h.os.map(function (o) { return OS[o]; }).join('、') + '</td></tr>'; }).join('') +
+      '</table><table class="t tiny mt1"><tr><th>App</th><th>支援的作業系統</th></tr>' + apps.map(function (a) { return '<tr><td>' + a.t + '</td><td>' + a.os.map(function (o) { return OS[o]; }).join('、') + '</td></tr>'; }).join('') + '</table><p class="tiny soft mt1">⌚ 課本 p.119 寫三星手錶用 Tizen；現在的新款改用 Wear OS。</p></details>' +
       '<div class="pb-stack mt1" id="pb"></div><div class="row mt2"><button type="button" class="btn go" id="pb-ok">✅ 組好了</button></div></div>';
     function row(key, title, opts) {
       return '<div class="pb-row"><b class="tiny">' + title + '</b><div class="pb-opts">' + opts.map(function (o) { return '<button type="button" class="btn sm pb-o' + (sel[key] === o.id ? ' on' : '') + '" data-k="' + key + '" data-v="' + o.id + '">' + esc(o.t) + '</button>'; }).join('') + '</div></div>';
     }
     function draw() {
-      el.querySelector('#pb').innerHTML = row('app', '📦 應用軟體', APP) + row('os', '⚙️ 作業系統', Object.keys(OS).map(function (k) { return { id: k, t: OS[k] }; })) + row('hw', '🔩 硬體', HW) +
+      el.querySelector('#pb').innerHTML = row('app', '📦 應用軟體', apps) + row('os', '⚙️ 作業系統', oss.map(function (k) { return { id: k, t: OS[k] }; })) + row('hw', '🔩 硬體', hws) +
         row('type', '🏷️ 這是哪一種系統平臺？', (P.hard ? ['pc', 'mobile', 'cloud', 'emb'] : ['pc', 'mobile']).map(function (k) { return { id: k, t: TYPE4[k] }; }));
       el.querySelectorAll('.pb-o').forEach(function (b) { b.onclick = function () { sel[b.dataset.k] = b.dataset.v; draw(); }; });
     }
@@ -134,7 +136,7 @@
     draw();
   };
 
-  /* 🧑‍💼 作業系統總管（G5）：記憶體管理 —— RAM 不夠開新程式時，關掉哪些？ */
+  /* 🧑‍💼 作業系統管家（G5）：分配 RAM —— RAM 不夠開新程式時，關掉哪些？ */
   L.osManager = function (el, api) {
     var P = api.pub, TOTAL = P.TOTAL, osG = P.osG, newP = P.newP, keepI = P.keepI, lostWork = false;
     var run = P.run.map(function (p) { return { t: p.t, g: p.g, saved: p.saved, open: true }; });
@@ -218,7 +220,7 @@
     var P = api.pub, sel = null, who = LAYERS.map(function () { return null; });
     el.dataset.lab = 'cloudPizza'; el.dataset.line = P.line;
     el.innerHTML = '<div class="cz"><p class="small">客人說：<b>「' + esc(P.line) + '」</b>。選一種雲端服務，再把每一層標成<b>雲端業者負責</b>或<b>客人自己來</b>。</p>' +
-      tip(api, 'IaaS 只租機房和伺服器；PaaS 連作業系統、開發平臺都準備好；SaaS 整個做好給你用。') +
+      tip(api, '先看客人是誰：企業租基礎設施（機房、伺服器、作業系統）＝IaaS；開發者再用現成的開發平臺（API、資料庫）＝PaaS；一般使用者打開就用＝SaaS。') +
       '<div class="pb-opts">' + Object.keys(SVC).map(function (k) { return '<button type="button" class="btn sm cz-s" data-s="' + k + '">' + SVC[k] + '</button>'; }).join('') + '</div>' +
       '<div class="cz-stack mt1" id="cz-stack"></div><div class="row mt2"><button type="button" class="btn go" id="cz-ok">🍕 開店</button></div></div>';
     function draw() {

@@ -33,6 +33,9 @@
         .quiz-toggle-box:active { transform: scale(0.9); }
         .quiz-toggle-box.bit-1 { background-color: #3b82f6; color: white; border-color: #2563eb; }
         .quiz-toggle-box.dec-box { background-color: #eff6ff; border-color: #bfdbfe; color: #2563eb; }
+        #dec-sort .xw-so-bins { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #dec-sort .xw-so-bin { min-height: 4.6rem; align-items: center; }
+        #dec-sort .xw-so-card { font-family: "JetBrains Mono", monospace; font-size: 1.4rem; min-width: 2.6rem; text-align: center; }
     </style>
     <!-- 116：Tailwind 改成固定的 CSS（tools/build-tailwind.sh 產生；不再連 cdn.tailwindcss.com） -->
     <link rel="stylesheet" href="tailwind.css">
@@ -54,7 +57,7 @@
                     </div>
                     <div>
                         <h2 class="text-2xl md:text-3xl font-bold text-slate-800">1-1 二進位原理</h2>
-                        <p class="text-slate-500 mt-1 text-sm">電腦是「思考機器」，所有的輸入、處理、儲存、輸出，都靠電線的 0 與 1！</p>
+                        <p class="text-slate-500 mt-1 text-sm">把資料變成 0 與 1：位元、權重，十進位和二進位怎麼互換。</p>
                     </div>
                 </div>
 
@@ -74,13 +77,22 @@
                 <div class="bg-white border border-slate-200 p-6 rounded-3xl mb-8 shadow-sm flex flex-col lg:flex-row gap-6">
                     <div class="w-full lg:w-3/5"><div class="relative w-full pb-[56.25%] rounded-2xl overflow-hidden shadow-inner border border-slate-100 bg-slate-50"><iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/USCBCmwMCDA?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></div>
                     <div class="w-full lg:w-2/5 flex flex-col justify-center space-y-4">
-                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2"><span class="text-blue-500"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span> 課前導讀：數據與二進制</h3>
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2"><span class="text-blue-500"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span> 課前導讀：資料與二進位</h3>
                         <p class="text-sm text-slate-500 mb-2">觀看左側影片，並思考以下問題：</p>
                         <div class="text-sm text-slate-600 space-y-3 leading-relaxed">
-                            <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100/50 hover:bg-blue-50 transition-colors"><p class="font-bold text-slate-700 mb-1">Q1：電腦發明是要幫我們做什麼？</p><p class="text-xs text-slate-500">傳統工具幫人類做「體力工作」，電腦則是幫助人類做<strong class="text-blue-600">「思考工作 (Thinking Work)」</strong>。</p></div>
+                            <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100/50 hover:bg-blue-50 transition-colors"><p class="font-bold text-slate-700 mb-1">Q1：電腦發明是要幫我們做什麼？ <span class="supp" title="課本沒有，不列入快速檢核與認證">📎 補充</span></p><p class="text-xs text-slate-500">傳統工具幫人類做「體力工作」，電腦則是幫助人類做<strong class="text-blue-600">「思考工作 (Thinking Work)」</strong>。</p></div>
                             <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100/50 hover:bg-blue-50 transition-colors"><p class="font-bold text-slate-700 mb-1">Q2：電腦裡能儲存的最小單位叫什麼？</p><p class="text-xs text-slate-500">代表一條電線「開或關」狀態的最小資訊單位：<strong class="text-blue-600">位元 (Bit)</strong>。</p></div>
                         </div>
                     </div>
+                </div>
+
+                <!-- 🔟 十進位權重拼盤（課本 p.10）：2026-12-08 新增 -->
+                <div class="bg-white border border-slate-200 p-6 md:p-8 rounded-3xl mb-8 shadow-sm" id="dec-card">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-2"><h3 class="text-xl font-bold text-slate-800">🔟 先看十進位：每一位的「權重」</h3><button type="button" onclick="decNew()" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold">🎲 換一個數字</button></div>
+                    <p class="text-sm text-slate-600 mb-3">課本 p.10：我們買東西算錢用的是<b>十進位</b>：由 0～9 組成、逢十進位，每一位的<b>權重</b>是 10 的次方。把 <b id="dec-num" class="text-2xl font-black text-blue-700">4736</b> 的每一個數字，放到它的權重下面。</p>
+                    <div id="dec-sort"></div>
+                    <p id="dec-fb" class="mt-2 text-sm font-bold text-emerald-700 min-h-5 font-mono-code" aria-live="polite"></p>
+                    <p class="text-sm text-slate-600 mt-2 bg-blue-50 border border-blue-100 rounded-2xl p-3">💡 二進位也一樣，只是基數換成 2：<span class="font-mono-code font-bold">(1101)₂ ＝ 1×2³ ＋ 1×2² ＋ 0×2¹ ＋ 1×2⁰ ＝ 8 ＋ 4 ＋ 0 ＋ 1 ＝ (13)₁₀</span>。數字右下角的小 2、小 10，就是它的<b>基數</b>。</p>
                 </div>
 
                 <!-- 遊戲區 -->
@@ -126,6 +138,7 @@
                                 <p class="text-xs text-slate-500 mb-3">課本 p.12：把數字一直 ÷ 2，直到商數是 0；再<b>由後往前</b>取每一步的餘數。</p>
                                 <div id="ladder-box"></div>
                                 <p id="ladder-result" class="mt-2 text-sm font-bold text-emerald-700 min-h-5" aria-live="polite"></p>
+                                <details class="supp-box mt-3"><summary>📎 課本補充：2048 遊戲</summary><p class="text-sm text-slate-600">2048 是一款以 2 為基底的遊戲：相同的數字合在一起會變成 2 倍，2、4、8、16…一直到 2048，也就是 2¹¹。網址：<a href="https://play2048.co/" target="_blank" rel="noopener" class="underline">play2048.co</a></p></details>
                             </div>
                             <div class="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm flex-grow relative overflow-hidden flex flex-col justify-between min-h-[300px]">
                                 <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3"><h4 class="text-sm font-bold text-slate-800 flex items-center gap-2"><span class="text-rose-500">🎯</span> 隨機換算測驗</h4><span class="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1 rounded-full shadow-sm border border-blue-100" id="quiz-progress">1 / 5</span></div>
@@ -134,6 +147,18 @@
                                 <div id="quiz-win-overlay" class="absolute inset-0 bg-white/95 backdrop-blur-sm hidden flex-col items-center justify-center z-10 rounded-3xl px-4 text-center"><div class="text-5xl mb-4">🎉</div><h3 id="quiz-win-title" class="text-2xl font-black text-blue-600 mb-2">恭喜通關！</h3><p id="quiz-win-desc" class="text-slate-500 text-sm mb-6">你已精通這個轉換方向。</p><div class="flex flex-wrap justify-center gap-3"><button onclick="initNewQuiz('d2b')" class="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-full shadow-md hover:bg-blue-500 text-xs">十轉二練習</button><button onclick="initNewQuiz('b2d')" class="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-full shadow-md hover:bg-indigo-500 text-xs">二轉十練習</button></div></div>
                             </div>
                         </div>
+                    </div>
+                </div>
+                <!-- 📦 儲存單位階梯（課本 p.13）：2026-12-08 新增 -->
+                <div class="bg-white border border-slate-200 p-6 md:p-8 rounded-3xl mt-8 shadow-sm" id="unit-card">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">📦 資料儲存單位：從小排到大</h3>
+                    <p class="text-sm text-slate-600 mb-3">課本 p.13：電腦中最小的儲存單位是<b>位元（bit）</b>；<b>8 個位元</b>是一個<b>位元組（Byte）</b>；再往上每一級都是 <b>1024 倍（2¹⁰）</b>。依序點下面的單位，從小排到大。</p>
+                    <div id="unit-tray" class="flex flex-wrap gap-2 mb-3"></div>
+                    <div id="unit-ladder" class="flex flex-wrap items-center gap-1"></div>
+                    <p id="unit-fb" class="mt-2 text-sm font-bold text-blue-700 min-h-5" aria-live="polite"></p>
+                    <div id="unit-sum" class="hidden mt-3 grid gap-3 md:grid-cols-2 text-sm">
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 font-mono-code leading-7">1 Byte ＝ 8 bits<br>1 KB ＝ 1024 Bytes ＝ 2¹⁰ Bytes<br>1 MB ＝ 1024 KB ＝ 2²⁰ Bytes<br>1 GB ＝ 1024 MB ＝ 2³⁰ Bytes<br>1 TB ＝ 1024 GB ＝ 2⁴⁰ Bytes</div>
+                        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 leading-6"><p>✍️ 寫法：位元（bit）常寫小寫 <b>b</b>，位元組（Byte）寫大寫 <b>B</b>。</p><p class="mt-2">📱 延伸：手機、記憶卡的容量也是二進位算出來的，例如 64 ＝ 2⁶、128 ＝ 2⁷。</p><p class="mt-2">那 256 GB 是 2 的幾次方？<span id="unit-q" class="inline-flex gap-1 ml-1"></span> <b id="unit-qfb" class="text-emerald-700"></b></p></div>
                     </div>
                 </div>
                 <section class="card wrapup" aria-labelledby="unit-one-review"><div class="row between"><div><p class="kicker">課後回顧 · 快速檢核</p><h3 id="unit-one-review" class="black" style="font-size:1.25rem">課後回顧：0 與 1 能做什麼？</h3></div><a class="btn sm" href="index.html">回到單元首頁</a></div><div class="grid g3 mt2"><p class="note small">✔️ 我能說明：一個位元為什麼只有兩種狀態。</p><p class="note small">✔️ 我能計算：二進位 <strong class="font-mono-code text-blue-700">10110</strong> 代表多少。</p><p class="note small">✔️ 我能連結：今天的練習如何對應電腦中的資料。</p></div><div class="quiz mt2"><div class="row between"><div><h4 class="bold">✅ 快速檢核</h4><p class="tiny soft">三題全對就過關：一次都沒錯 ⭐⭐⭐、錯 1 次 ⭐⭐、錯 2 次以上 ⭐</p></div><span id="review-score" class="chip">0 / 3</span></div><div class="grid g3 mt2"><div class="review-q"><p class="bold small">1. 一個位元可表示幾種狀態？</p><div class="review-opts mt1"><button onclick="answerReview(1, this)" class="pick review-btn">10 種</button><button onclick="answerReview(1, this)" class="pick review-btn">2 種</button></div></div><div class="review-q"><p class="bold small">2. 二進位 10110 是多少？</p><div class="review-opts mt1"><button onclick="answerReview(2, this)" class="pick review-btn">22</button><button onclick="answerReview(2, this)" class="pick review-btn">18</button></div></div><div class="review-q"><p class="bold small">3. 最右邊位元的權重是？</p><div class="review-opts mt1"><button onclick="answerReview(3, this)" class="pick review-btn">16</button><button onclick="answerReview(3, this)" class="pick review-btn">1</button></div></div></div><p id="review-feedback" class="small bold mt2" aria-live="polite">從三題中找出你最需要再練習的概念。</p><div id="review-badge" class="hidden note ok center bold mt1">🏅 位元觀察員徽章已解鎖！</div></div></section>
@@ -179,6 +204,43 @@
             return true;
         }
         function nextLevel() { currentLevel++; if (currentLevel >= gameLevels.length) currentLevel = 0; initBinaryGame(); }
+        /* 🔟 十進位權重拼盤（課本 p.10）：第一題用課本的 4736；數字不重複，才不會分不出哪個 4 */
+        let decDone = 0;
+        function decNew(n) {
+            if (!n) { const d = '0123456789'.split('').sort(() => Math.random() - 0.5); if (d[0] === '0') d.push(d.shift()); n = +d.slice(0, 4).join(''); }
+            const ds = String(n).split(''), pw = ['³', '²', '¹', '⁰'], nm = ['千位', '百位', '十位', '個位'];
+            document.getElementById('dec-num').innerText = n; document.getElementById('dec-fb').innerText = '';
+            const items = ds.map((c, i) => ({ t: c, k: String(i), why: c + ' 在從右邊數來第 ' + (4 - i) + ' 位喔。' })).sort(() => Math.random() - 0.5);
+            XW.sort(document.getElementById('dec-sort'), { items, need: items.map(x => x.k), practice: true, bins: pw.map((p, i) => ({ k: String(i), t: '10' + p + '（' + nm[i] + '）' })),
+                onDone: () => { decDone++; document.getElementById('dec-fb').innerText = '✅ (' + n + ')₁₀ ＝ ' + ds.map((c, i) => c + '×10' + pw[i]).join(' ＋ ') + ' ＝ ' + ds.map((c, i) => +c * Math.pow(10, 3 - i)).join(' ＋ ') + ' ＝ ' + n; } });
+        }
+        /* 📦 儲存單位階梯（課本 p.13） */
+        const UNITS = ['bit', 'Byte', 'KB', 'MB', 'GB', 'TB'];
+        let unitPos = 0, unitDone = false;
+        function unitInit() {
+            unitPos = 0; const tray = document.getElementById('unit-tray'), lad = document.getElementById('unit-ladder');
+            tray.innerHTML = ''; lad.innerHTML = '';
+            UNITS.forEach((u, i) => { if (i) lad.insertAdjacentHTML('beforeend', '<span class="text-xs font-black text-slate-400 px-1" data-x="' + i + '">→</span>'); lad.insertAdjacentHTML('beforeend', '<span class="unit-slot inline-flex items-center justify-center min-w-[3.6rem] h-11 rounded-xl border-2 border-dashed border-slate-300 font-black font-mono-code text-slate-400" data-i="' + i + '">?</span>'); });
+            UNITS.slice().sort(() => Math.random() - 0.5).forEach(u => {
+                const b = document.createElement('button'); b.type = 'button'; b.textContent = u; b.className = 'px-4 py-2 rounded-xl border-2 border-slate-300 bg-white font-black font-mono-code';
+                b.onclick = () => unitPick(u, b); tray.appendChild(b);
+            });
+        }
+        function unitPick(u, b) {
+            const fb = document.getElementById('unit-fb');
+            if (u !== UNITS[unitPos]) { fb.innerText = unitPos === 0 ? '還有更小的單位喔：最小的是哪一個？' : '再想想：比 ' + UNITS[unitPos - 1] + ' 大一級的是誰？'; b.classList.remove('xw-shake'); void b.offsetWidth; b.classList.add('xw-shake'); return; }
+            b.remove(); const slot = document.querySelector('#unit-ladder [data-i="' + unitPos + '"]'); slot.textContent = u; slot.className = slot.className.replace('border-dashed border-slate-300', 'border-blue-500 bg-blue-50').replace('text-slate-400', 'text-blue-700');
+            if (unitPos) { const x = document.querySelector('#unit-ladder [data-x="' + unitPos + '"]'); x.textContent = unitPos === 1 ? '×8 →' : '×1024 →'; x.className = 'text-xs font-black text-blue-600 px-1'; }
+            fb.innerText = ''; unitPos++;
+            if (unitPos === UNITS.length) unitFinish();
+        }
+        function unitFinish() {
+            unitDone = true; document.getElementById('unit-fb').innerText = '✅ 排好了！bit →（×8）→ Byte →（×1024）→ KB → MB → GB → TB';
+            document.getElementById('unit-sum').classList.remove('hidden');
+            const q = document.getElementById('unit-q'); q.innerHTML = '';
+            [6, 7, 8, 9].forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.className = 'px-2 rounded-lg border border-slate-300 bg-white font-bold'; b.textContent = v;
+                b.onclick = () => { document.getElementById('unit-qfb').innerText = v === 8 ? '✅ 256 ＝ 2⁸' : '❌ 2 的 ' + v + ' 次方是 ' + Math.pow(2, v) + '，再試試。'; }; q.appendChild(b); });
+        }
         /* 🪜 除法樓梯（課本 p.12）：第一題用課本的 13 */
         let ladderNum = 13, ladderDone = new Set();
         function ladderNew(n) {
@@ -218,7 +280,7 @@
         function answerReview(question, isCorrect, button, hint = '') { const feedback = document.getElementById('review-feedback'), score = document.getElementById('review-score'); if (!feedback || !score) return; if (isCorrect) { reviewPassed.add(question); button.className = 'bg-emerald-500 text-white border-emerald-600 rounded px-2 py-1'; feedback.innerText = `✅ 第 ${question} 題答對了！`; } else { feedback.innerText = `💡 ${hint}`; } score.innerText = `${reviewPassed.size} / 3`; if (reviewPassed.size === 3) document.getElementById('review-badge')?.classList.remove('hidden'); }
         function chooseDiscussion(choice, button) { document.querySelectorAll('.discussion-btn').forEach(item => item.classList.remove('on')); button.classList.add('on'); const feedback = document.getElementById('discussion-feedback'); if (feedback) feedback.innerText = `你選擇「${choice}」。接著和同伴輪流完成：「我選這個，因為……」與「我同意／我有不同想法，因為……」。`; }
         window.onload = function() {
-            initBinaryGame(); ladderNew(13);
+            initBinaryGame(); ladderNew(13); decNew(4736); unitInit();
             generateBonanzaGrid(); 
             initNewQuiz('d2b');
         };

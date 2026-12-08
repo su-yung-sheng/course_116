@@ -35,7 +35,7 @@ window.CONFIG = {
   WEEKS: [
     { w: 1, t: '系統說明、登入；單元一 1-1 二進位', levels: ['x1', 'u1'], href: 'digital/1.html' },
     { w: 2, t: '單元一 1-2 文字數位化', levels: ['x2', 'u2'], href: 'digital/2.html' },
-    { w: 3, t: '單元一 1-3 音訊數位化', levels: ['x3', 'u3'], href: 'digital/3.html' },
+    { w: 3, t: '單元一 1-3 聲音數位化', levels: ['x3', 'u3'], href: 'digital/3.html' },
     { w: 4, t: '單元一 1-4 影像數位化', levels: ['x4', 'u4'], href: 'digital/4.html' },
     { w: 5, t: '單元二 Python：print() 輸出、input() 與變數', levels: ['P1', 'P2'], href: 'python.html' },
     { w: 6, t: 'Python：型態轉換與算術運算', levels: ['P3'], href: 'python.html' },
@@ -72,7 +72,7 @@ window.CONFIG = {
       parts: [
         { id: 'd1', mod: 'digital', levels: ['x1', 'u1'], maxStars: 6, color: '#2563eb', bg: '#eff6ff', icon: '🔢', title: '1-1 二進位原理', ds: '位元、權重，十進位與二進位互換', href: '1.html' },
         { id: 'd2', mod: 'digital', levels: ['x2', 'u2'], maxStars: 6, color: '#4f46e5', bg: '#eef2ff', icon: '🔤', title: '1-2 文字數位化', ds: '摩斯電碼、ASCII、Big-5、Unicode', href: '2.html' },
-        { id: 'd3', mod: 'digital', levels: ['x3', 'u3'], maxStars: 6, color: '#0d9488', bg: '#f0fdfa', icon: '🎵', title: '1-3 音訊數位化', ds: '聲波、取樣頻率、量化位元', href: '3.html' },
+        { id: 'd3', mod: 'digital', levels: ['x3', 'u3'], maxStars: 6, color: '#0d9488', bg: '#f0fdfa', icon: '🎵', title: '1-3 聲音數位化', ds: '聲波、取樣頻率、量化位元', href: '3.html' },
         { id: 'd4', mod: 'digital', levels: ['x4', 'u4'], maxStars: 6, color: '#e11d48', bg: '#fff1f2', icon: '🖼️', title: '1-4 影像數位化', ds: '像素、解析度、色彩與壓縮', href: '4.html' }
       ] },
     { id: 'python', no: '二', title: '進入 Python 的世界', sub: '畢旅籌備處・10 關 × 3 題', icon: '🐍', color: 'u2',

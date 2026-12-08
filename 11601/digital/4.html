@@ -78,6 +78,10 @@
         .timer-urgent { color: #ef4444 !important; animation: pulse 1s infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
         #img-game-overlay { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        .vz-box { aspect-ratio: 1; overflow: hidden; border: 2px solid #e2e8f0; border-radius: 1rem; background: #fff; cursor: zoom-in; }
+        .vz-in { width: 100%; height: 100%; transition: transform .15s; transform-origin: 81% 81%; }   /* 預設對準笑臉右下的圓弧邊，放大就看得到鋸齒 */
+        .vz-in canvas, .vz-in svg { width: 100%; height: 100%; display: block; }
+        .vz-px { image-rendering: pixelated; image-rendering: crisp-edges; }
     </style>
     <!-- 116：Tailwind 改成固定的 CSS（tools/build-tailwind.sh 產生；不再連 cdn.tailwindcss.com） -->
     <link rel="stylesheet" href="tailwind.css">
@@ -100,38 +104,74 @@
                     <div><h2 class="text-2xl md:text-3xl font-bold text-slate-800">1-4 影像數位化</h2><p class="text-slate-500 mt-1 text-sm">從像素觀察到色彩編碼，探索螢幕裡的影像世界！</p></div>
                 </div>
 
-                <section class="mb-8 rounded-3xl border border-rose-100 bg-rose-50/70 p-5 md:p-6" aria-labelledby="unit-four-goals" data-course-goals><div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"><div><p class="text-xs font-black tracking-[0.18em] text-rose-600">LEARNING GOALS</p><h3 id="unit-four-goals" class="mt-1 text-xl font-black text-slate-800">完成這一單元，你可以……</h3></div><span class="w-fit rounded-full bg-white px-3 py-1 text-xs font-bold text-rose-600 shadow-sm">建議順序：像素 → 色彩 → 壓縮</span></div><ul class="mt-5 grid gap-3 md:grid-cols-3 text-sm text-slate-600"><li class="rounded-2xl bg-white/90 p-3"><span class="font-black text-rose-600">01</span> 用像素與解析度說明影像的細緻程度。</li><li class="rounded-2xl bg-white/90 p-3"><span class="font-black text-rose-600">02</span> 理解取樣、量化與色彩深度的關係。</li><li class="rounded-2xl bg-white/90 p-3"><span class="font-black text-rose-600">03</span> 比較圖片格式與壓縮方式的取捨。</li></ul></section>
+                <section class="mb-8 rounded-3xl border border-rose-100 bg-rose-50/70 p-5 md:p-6" aria-labelledby="unit-four-goals" data-course-goals><div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"><div><p class="text-xs font-black tracking-[0.18em] text-rose-600">LEARNING GOALS</p><h3 id="unit-four-goals" class="mt-1 text-xl font-black text-slate-800">完成這一單元，你可以……</h3></div><span class="w-fit rounded-full bg-white px-3 py-1 text-xs font-bold text-rose-600 shadow-sm">建議順序：像素 → 色彩 → 壓縮</span></div><ul class="mt-5 grid gap-3 md:grid-cols-3 text-sm text-slate-600"><li class="rounded-2xl bg-white/90 p-3"><span class="font-black text-rose-600">01</span> 用像素和取樣（寬 × 高）說明影像的細緻程度。</li><li class="rounded-2xl bg-white/90 p-3"><span class="font-black text-rose-600">02</span> 理解取樣、量化與量化位元數的關係。</li><li class="rounded-2xl bg-white/90 p-3"><span class="font-black text-rose-600">03</span> 比較圖片格式與壓縮方式的取捨。</li></ul></section>
 
                 <p class="text-xs font-black tracking-[0.18em] text-slate-500 mb-1">本課四個小步驟 · 點小卡切換</p>
                 <nav class="ucards" id="image-steps" style="--n:4" aria-label="1-4 的四個小步驟">
-                    <button type="button" onclick="switchImageSubTab('intro')" id="sub-image-intro" class="ucard uc-1 on"><span class="no">1</span><span class="here">目前在這裡 👇</span><span class="ic">🔍</span><span class="tt">認識解析度</span><span class="ds">像素越多，畫面越細緻</span></button>
+                    <button type="button" onclick="switchImageSubTab('intro')" id="sub-image-intro" class="ucard uc-1 on"><span class="no">1</span><span class="here">目前在這裡 👇</span><span class="ic">🔍</span><span class="tt">點陣圖與取樣</span><span class="ds">像素越多，畫面越細緻</span></button>
                     <button type="button" onclick="switchImageSubTab('explorer')" id="sub-image-explorer" class="ucard uc-2"><span class="no">2</span><span class="here">目前在這裡 👇</span><span class="ic">🧭</span><span class="tt">像素探險家</span><span class="ds">放大照片，找出一格一格的像素</span></button>
                     <button type="button" onclick="switchImageSubTab('pixel')" id="sub-image-pixel" class="ucard uc-3"><span class="no">3</span><span class="here">目前在這裡 👇</span><span class="ic">🎨</span><span class="tt">色彩量化與解碼</span><span class="ds">用 0 和 1 記下每一格的顏色</span></button>
-                    <button type="button" onclick="switchImageSubTab('compress')" id="sub-image-compress" class="ucard uc-4"><span class="no">4</span><span class="here">目前在這裡 👇</span><span class="ic">🗜️</span><span class="tt">壓縮與檔案格式</span><span class="ds">容量變小的祕密：JPG、PNG、GIF</span></button>
+                    <button type="button" onclick="switchImageSubTab('compress')" id="sub-image-compress" class="ucard uc-4"><span class="no">4</span><span class="here">目前在這裡 👇</span><span class="ic">🗜️</span><span class="tt">壓縮與檔案格式</span><span class="ds">容量變小的祕密：BMP、JPEG、GIF、PNG</span></button>
                 </nav>
 
                 <!-- ================= (1) 認識解析度 ================= -->
                 <div id="image-sub-intro" class="space-y-6">
+                    <!-- 🔎 放大鏡對決：點陣圖 vs 向量圖（課本 p.28～29）：2026-12-08 新增 -->
+                    <div class="bg-white border border-slate-200 shadow-sm p-6 md:p-8 rounded-3xl" id="vec-duel">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2"><span class="text-rose-500">🔎</span> 放大鏡對決：點陣圖 vs 向量圖</h3>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">課本 p.28～29：常見的數位影像分成<b>點陣圖</b>和<b>向量圖</b>兩種。下面是同一個笑臉，左邊用點陣圖、右邊用向量圖存。把滑鼠移到圖上<b>滾動滾輪</b>（或拉下面的放大拉桿）放大，看看誰會出現鋸齒。</p>
+                        <div class="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
+                            <figure class="m-0"><div class="vz-box" data-vz><div class="vz-in"><canvas id="vz-raster" width="32" height="32" class="vz-px" role="img" aria-label="點陣圖的笑臉（32×32 個像素）"></canvas></div></div><figcaption class="text-center text-sm font-bold mt-2">🟦 點陣圖<br><span class="text-xs text-slate-500 font-medium">32 × 32 個像素</span></figcaption></figure>
+                            <figure class="m-0"><div class="vz-box" data-vz><div class="vz-in"><svg id="vz-vector" viewBox="0 0 100 100" role="img" aria-label="向量圖的笑臉"><circle cx="50" cy="50" r="44" fill="#facc15" stroke="#a16207" stroke-width="3"/><circle cx="35" cy="40" r="6" fill="#1e293b"/><circle cx="65" cy="40" r="6" fill="#1e293b"/><path d="M30 60 Q50 80 70 60" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/></svg></div></div><figcaption class="text-center text-sm font-bold mt-2">📐 向量圖<br><span class="text-xs text-slate-500 font-medium">圓：圓心 (50, 50)、半徑 44、黃色…</span></figcaption></figure>
+                        </div>
+                        <div class="flex items-center gap-3 max-w-md mx-auto mt-4"><span class="text-sm font-bold text-slate-600 whitespace-nowrap">🔍 放大</span><input type="range" id="vz-zoom" min="1" max="10" step="0.5" value="1" class="w-full accent-rose-500" aria-label="放大倍率"><span class="font-mono-code font-black text-rose-600 w-12 text-right"><span id="vz-z">1</span>×</span></div>
+                        <p id="vz-tip" class="text-sm font-bold text-rose-700 text-center min-h-5 mt-2" aria-live="polite"></p>
+                        <div class="mt-6 border-t border-slate-100 pt-5">
+                            <h4 class="font-bold text-slate-800 mb-1">🗂️ 分分看：這句話在說哪一種？</h4>
+                            <div id="vec-sort"></div>
+                            <p id="vec-fb" class="text-sm font-bold text-emerald-700 min-h-5 mt-2" aria-live="polite"></p>
+                        </div>
+                    </div>
+                    <!-- 📏 解析度（DPI）（課本 p.28～29）：2026-12-08 新增 -->
+                    <div class="bg-white border border-slate-200 shadow-sm p-6 md:p-8 rounded-3xl" id="dpi-card">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2"><span class="text-rose-500">📏</span> 解析度（DPI）：每一英吋切成幾份？</h3>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">課本 p.28：<b>解析度（Dots Per Inch，DPI）</b>指的是把<b>每一英吋長度</b>內的畫面切割成幾份。例如 300 DPI，表示每一英吋切成 300 等份。同樣的畫面大小，解析度越高，影像就越清晰。拉拉看（300 份太細畫不出來，這裡用小數字示意）：</p>
+                        <div class="flex flex-col md:flex-row gap-6 items-center">
+                            <div class="w-full md:w-1/2">
+                                <div class="flex justify-between text-xs font-bold text-slate-500"><span>0</span><span>1 英吋</span></div>
+                                <div id="dpi-ruler" class="h-10 border-2 border-slate-700 rounded flex overflow-hidden"></div>
+                                <div class="flex items-center gap-3 mt-3"><span class="text-sm font-bold text-slate-600 whitespace-nowrap">DPI</span><input type="range" id="dpi-range" min="2" max="32" value="4" class="w-full" oninput="dpiShow()" aria-label="每英吋切幾份"><span class="font-mono-code font-black text-rose-600 w-10 text-right" id="dpi-v">4</span></div>
+                            </div>
+                            <div class="w-40 shrink-0 text-center"><canvas id="dpi-canvas" width="4" height="4" class="vz-px w-40 h-40 border-2 border-slate-200 rounded-xl bg-white" role="img" aria-label="1 平方英吋的畫面切成 DPI × DPI 格"></canvas><p class="text-xs text-slate-500 mt-1">1 × 1 英吋：<span id="dpi-px">4 × 4</span> 格</p></div>
+                        </div>
+                        <div class="mt-5 border-t border-slate-100 pt-4">
+                            <h4 class="font-bold text-slate-800 mb-1">🧠 動腦時間（課本 p.29）</h4>
+                            <p class="text-sm text-slate-600 mb-2">把 <b>4 × 6 英吋</b>的照片用掃描器以 <b>300 DPI</b> 數位化，影像的寬、高各被切成幾份？先點一個數字，再點「寬」或「高」。</p>
+                            <div id="dpi-chips" class="flex flex-wrap gap-2 mb-2"></div>
+                            <div class="flex flex-wrap gap-3"><button type="button" class="dpi-slot px-4 py-2 rounded-xl border-2 border-dashed border-slate-300 font-bold" data-k="w" onclick="dpiPut('w', this)">寬：？</button><button type="button" class="dpi-slot px-4 py-2 rounded-xl border-2 border-dashed border-slate-300 font-bold" data-k="h" onclick="dpiPut('h', this)">高：？</button></div>
+                            <p id="dpi-fb" class="text-sm font-bold text-emerald-700 min-h-5 mt-2" aria-live="polite"></p>
+                        </div>
+                    </div>
                     <div class="bg-white border border-slate-200 shadow-sm p-6 md:p-8 rounded-3xl">
-                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2"><span class="text-rose-500">🔍</span> 視覺解構：什麼是解析度？</h3>
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2"><span class="text-rose-500">🔍</span> 視覺解構：取樣的格子越多，畫面越細緻</h3>
                         <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                            <strong class="text-slate-800">視覺觀察：</strong>下面是同一張「小男孩跳躍圖」的三種解析度。先仔細看，完成下方的 <strong class="text-rose-600">🔍 觀察任務</strong>，再看解說。
+                            <strong class="text-slate-800">視覺觀察：</strong>下面是同一張「小男孩跳躍圖」用三種不同的取樣數量（切成幾格）做出來的樣子。先仔細看，完成下方的 <strong class="text-rose-600">🔍 觀察任務</strong>，再看解說。
                         </p>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center shadow-sm"><canvas id="res-canvas-low" role="img" aria-label="低解析度的小男孩跳躍圖" class="w-full h-auto bg-white rounded-xl shadow-inner border border-slate-200 pixelated-canvas"></canvas><div class="mt-4 text-center"><span class="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold uppercase tracking-widest">低解析度</span><p class="text-[11px] text-slate-500 mt-2 font-medium">明顯鋸齒，像素方塊極大</p><p class="text-[11px] text-slate-500 font-bold" id="res-size-low"></p></div></div>
-                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center shadow-sm"><canvas id="res-canvas-mid" role="img" aria-label="中解析度的小男孩跳躍圖" class="w-full h-auto bg-white rounded-xl shadow-inner border border-slate-200 pixelated-canvas"></canvas><div class="mt-4 text-center"><span class="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold uppercase tracking-widest">中解析度</span><p class="text-[11px] text-slate-500 mt-2 font-medium">輪廓漸清晰，邊緣仍可見方塊</p><p class="text-[11px] text-slate-500 font-bold" id="res-size-mid"></p></div></div>
-                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center shadow-sm"><img id="res-img-high" src="images/unit4-1.webp" alt="高解析度的小男孩跳躍圖（原圖）" class="w-full h-auto max-h-80 bg-white rounded-xl shadow-inner border border-slate-200 object-contain" crossorigin="anonymous"><div class="mt-4 text-center"><span class="px-3 py-1 bg-rose-500 text-white rounded-full text-xs font-bold uppercase tracking-widest">高解析度 (原圖)</span><p class="text-[11px] text-slate-500 mt-2 font-medium">細膩平滑，幾乎看不出像素點</p><p class="text-[11px] text-slate-500 font-bold" id="res-size-high"></p></div></div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center shadow-sm"><canvas id="res-canvas-low" role="img" aria-label="取樣格子少的小男孩跳躍圖" class="w-full h-auto bg-white rounded-xl shadow-inner border border-slate-200 pixelated-canvas"></canvas><div class="mt-4 text-center"><span class="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold uppercase tracking-widest">格子少</span><p class="text-[11px] text-slate-500 mt-2 font-medium">明顯鋸齒，像素方塊極大</p><p class="text-[11px] text-slate-500 font-bold" id="res-size-low"></p></div></div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center shadow-sm"><canvas id="res-canvas-mid" role="img" aria-label="取樣格子中等的小男孩跳躍圖" class="w-full h-auto bg-white rounded-xl shadow-inner border border-slate-200 pixelated-canvas"></canvas><div class="mt-4 text-center"><span class="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold uppercase tracking-widest">格子中等</span><p class="text-[11px] text-slate-500 mt-2 font-medium">輪廓漸清晰，邊緣仍可見方塊</p><p class="text-[11px] text-slate-500 font-bold" id="res-size-mid"></p></div></div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center shadow-sm"><img id="res-img-high" src="images/unit4-1.webp" alt="取樣格子多的小男孩跳躍圖（原圖）" class="w-full h-auto max-h-80 bg-white rounded-xl shadow-inner border border-slate-200 object-contain" crossorigin="anonymous"><div class="mt-4 text-center"><span class="px-3 py-1 bg-rose-500 text-white rounded-full text-xs font-bold uppercase tracking-widest">格子多 (原圖)</span><p class="text-[11px] text-slate-500 mt-2 font-medium">細膩平滑，幾乎看不出像素點</p><p class="text-[11px] text-slate-500 font-bold" id="res-size-high"></p></div></div>
                         </div>
                         <div class="obs" data-obs="res-explain" aria-labelledby="obs-res-title">
                             <div class="obs-head"><p class="obs-kicker" id="obs-res-title">🔍 觀察任務：先判斷，再看解說</p><span class="chip" data-obs-score aria-live="polite">0 / 3</span></div>
                             <div class="obs-list">
-                                <div class="obs-q" data-obs-q data-right="低解析度寬只有 32 格（32×14＝448 個像素），每一格很大，斜線和圓弧只能用方塊硬拼，所以鋸齒最明顯。" data-wrong="再看一次手臂、腳的邊緣：哪一張看得出一格一格的方塊？">
+                                <div class="obs-q" data-obs-q data-right="格子少的那張寬只有 32 格（32×14＝448 個像素），每一格很大，斜線和圓弧只能用方塊硬拼，所以鋸齒最明顯。" data-wrong="再看一次手臂、腳的邊緣：哪一張看得出一格一格的方塊？">
                                     <p class="obs-qt">1. 哪一張的邊緣「一格一格的鋸齒」最明顯？</p>
-                                    <div class="obs-opts"><button type="button" class="pick" data-ok>低解析度</button><button type="button" class="pick">中解析度</button><button type="button" class="pick">高解析度</button></div>
+                                    <div class="obs-opts"><button type="button" class="pick" data-ok>格子少</button><button type="button" class="pick">格子中等</button><button type="button" class="pick">格子多</button></div>
                                     <p class="note small mt1" data-obs-fb aria-live="polite"></p>
                                 </div>
                                 <div class="obs-q" data-obs-q data-right="放大只是把每一格畫得更大，格子數量沒有變。拍攝（取樣）時沒記錄到的細節，事後補不回來。" data-wrong="想一想：放大時，電腦知道原本格子「裡面」長什麼樣子嗎？">
-                                    <p class="obs-qt">2. 把低解析度那張放大到跟投影幕一樣大，能看清楚男孩的表情嗎？</p>
+                                    <p class="obs-qt">2. 把格子少的那張放大到跟投影幕一樣大，能看清楚男孩的表情嗎？</p>
                                     <div class="obs-opts"><button type="button" class="pick">能，放大就會變清楚</button><button type="button" class="pick" data-ok>不能，只會看到更大的方塊</button></div>
                                     <p class="note small mt1" data-obs-fb aria-live="polite"></p>
                                 </div>
@@ -155,7 +195,7 @@
                     <div class="bg-white border border-slate-200 shadow-sm p-6 md:p-8 rounded-3xl">
                         <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2"><span class="text-rose-500">⚙️</span> 數位化原理：取樣與量化</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div class="bg-rose-50 border border-rose-100 p-6 rounded-2xl shadow-sm"><h4 class="text-lg font-bold text-rose-800 mb-3 flex items-center gap-2"><span class="text-2xl">✂️</span> 理解取樣 (Sampling)</h4><p class="text-sm text-slate-700 leading-relaxed">現實世界中的畫面是連續的。要讓電腦理解，影像數位化的第一步，就是將連續的畫面<strong class="text-rose-600">切割成無數個小方塊</strong>（這就像在畫面上蓋上一張網格）。切得越密，代表取樣率越高，取得的樣本（像素）就越多。</p></div>
+                            <div class="bg-rose-50 border border-rose-100 p-6 rounded-2xl shadow-sm"><h4 class="text-lg font-bold text-rose-800 mb-3 flex items-center gap-2"><span class="text-2xl">✂️</span> 理解取樣 (Sampling)</h4><p class="text-sm text-slate-700 leading-relaxed">現實世界中的畫面是連續的。要讓電腦理解，影像數位化的第一步，就是將連續的畫面<strong class="text-rose-600">切割成無數個小方塊</strong>（這就像在畫面上蓋上一張網格）。切得越密，取樣的數量越多，取得的樣本（像素）就越多。</p></div>
                             <div class="bg-rose-50 border border-rose-100 p-6 rounded-2xl shadow-sm"><h4 class="text-lg font-bold text-rose-800 mb-3 flex items-center gap-2"><span class="text-2xl">🎨</span> 理解量化 (Quantization)</h4><p class="text-sm text-slate-700 leading-relaxed">切好網格後，每一格只能有一種顏色。我們評估該格最接近的色彩，並透過<strong class="text-rose-600">編碼（將顏色轉換成 0 與 1 的二進位數字）</strong>來記錄這格的色彩資訊，這個記錄的過程就稱為「量化」。</p></div>
                         </div>
                     </div>
@@ -224,7 +264,7 @@
                                                 <div class="col-start-2 col-span-7 row-start-7 row-span-2 bg-slate-800 text-white flex items-center justify-center w-full h-full border-b border-r border-slate-300">1</div>
                                             </div>
                                         </div>
-                                        <div class="mt-2 text-center text-[10px] text-rose-500 font-bold whitespace-nowrap scale-90">圖2-14 影像的量化</div>
+                                        <div class="mt-2 text-center text-[10px] text-rose-500 font-bold whitespace-nowrap scale-90">影像的量化</div>
                                     </div>
                                     <!-- 彩色量化 -->
                                     <div class="flex flex-col items-center w-24 relative">
@@ -238,7 +278,7 @@
                                                 <div class="col-start-4 col-span-2 row-start-4 row-span-2 bg-slate-800 border-b border-r border-slate-200"></div>
                                             </div>
                                         </div>
-                                        <div class="mt-2 text-center text-[10px] text-rose-500 font-bold whitespace-nowrap scale-90 leading-tight">圖2-15 使用2個位元<br>記錄像素點的色彩</div>
+                                        <div class="mt-2 text-center text-[10px] text-rose-500 font-bold whitespace-nowrap scale-90 leading-tight">使用 2 個位元<br>記錄像素點的色彩</div>
                                     </div>
                                 </div>
                                 <p class="text-[13px] text-slate-500 mb-6 h-10 text-center px-2 leading-snug font-medium"></p>
@@ -271,12 +311,12 @@
                             <div class="w-full md:w-1/2 space-y-6">
                                 <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100">
                                     <h4 class="font-bold text-blue-800 mb-2">挑戰任務</h4>
-                                    <p class="text-sm text-slate-600 leading-relaxed">滑動下方拉桿改變「解析度」，觀察畫面從「一格一格的馬賽克」變得清晰的過程。<br>你看出來圖片裡是什麼了嗎？</p>
+                                    <p class="text-sm text-slate-600 leading-relaxed">滑動下方拉桿改變「取樣的格子數」，觀察畫面從「一格一格的馬賽克」變得清晰的過程。<br>你看出來圖片裡是什麼了嗎？</p>
                                 </div>
                                 
                                 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                                     <label for="pe-resolution-slider" class="flex justify-between text-sm font-bold text-slate-700 mb-3">
-                                        <span>調整解析度 (像素數量)</span>
+                                        <span>調整取樣數量 (像素數量)</span>
                                         <span id="pe-resolution-value" class="text-blue-600">極低</span>
                                     </label>
                                     <input type="range" id="pe-resolution-slider" min="1" max="5" value="1" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
@@ -309,12 +349,12 @@
                             <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2"><span class="text-purple-500 text-2xl">🔎</span> 關卡二：細節放大鏡</h3>
                             <span id="pe-level2-progress" class="text-sm font-bold text-purple-500 bg-purple-50 px-3 py-1 rounded-lg">進度 1/3</span>
                         </div>
-                        <p class="text-sm text-slate-600 mb-6 bg-purple-50 p-4 rounded-xl border border-purple-100">將游標移到下方圖片上，觀察「高解析度」與「低解析度」在局部放大細節上的差異。</p>
+                        <p class="text-sm text-slate-600 mb-6 bg-purple-50 p-4 rounded-xl border border-purple-100">將游標移到下方圖片上，觀察「像素多」與「像素少」在局部放大細節上的差異。</p>
 
                         <div class="flex flex-col md:flex-row gap-6 items-stretch justify-center w-full">
-                            <!-- 低解析度 -->
+                            <!-- 像素少 -->
                             <div class="flex-1 flex flex-col items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                                <h4 class="font-bold text-sm mb-3 text-rose-500 bg-rose-50 px-3 py-1 rounded-full border border-rose-100">低解析度 (像素少)</h4>
+                                <h4 class="font-bold text-sm mb-3 text-rose-500 bg-rose-50 px-3 py-1 rounded-full border border-rose-100">像素少（格子大）</h4>
                                 <div class="w-full max-w-[280px] bg-white p-2 rounded-xl relative pe-magnifier-container shadow-sm border border-slate-200" id="pe-mag-container-low">
                                     <img id="pe-img-low-res" src="" alt="Low Res" class="w-full h-auto rounded-lg" style="image-rendering: pixelated;" crossorigin="anonymous">
                                     <div class="pe-magnifier-lens border-rose-400 shadow-[0_0_0_3px_#fb7185,0_8px_20px_rgba(0,0,0,0.4)]" id="pe-lens-low"></div>
@@ -322,9 +362,9 @@
                                 <p id="pe-l2-desc-low" class="mt-4 text-xs text-slate-500 leading-relaxed text-center px-4 h-10">載入中...</p>
                             </div>
 
-                            <!-- 高解析度 -->
+                            <!-- 像素多 -->
                             <div class="flex-1 flex flex-col items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                                <h4 class="font-bold text-sm mb-3 text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">高解析度 (像素多)</h4>
+                                <h4 class="font-bold text-sm mb-3 text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">像素多（格子小）</h4>
                                 <div class="w-full max-w-[280px] bg-white p-2 rounded-xl relative pe-magnifier-container shadow-sm border border-slate-200" id="pe-mag-container-high">
                                     <img id="pe-img-high-res" src="" alt="High Res" class="w-full h-auto rounded-lg" crossorigin="anonymous">
                                     <div class="pe-magnifier-lens border-emerald-400 shadow-[0_0_0_3px_#34d399,0_8px_20px_rgba(0,0,0,0.4)]" id="pe-lens-high"></div>
@@ -472,6 +512,19 @@
 
                 <!-- ================= (3) 色彩量化與解碼實作 ================= -->
                 <div id="image-sub-pixel" class="section-hidden space-y-8">
+                    <!-- 🌗 灰階影像的量化（課本 p.30）：2026-12-08 新增 -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8" id="gray-card">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">🌗 灰階影像的量化：用幾個位元記亮暗？</h3>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">課本 p.30：影像的量化是用數值表示像素的<b>亮暗程度</b>。灰階影像用 <b>1 個位元</b>只能表示 0（暗）和 1（亮）兩種；<b>3 個位元</b>有 2³＝8 種；<b>8 個位元</b>有 2⁸＝256 種亮暗。位元數越多，灰階變化越自然平順。點按鈕換位元數，再把滑鼠移到圖上看看每一格的數值。</p>
+                        <div class="flex flex-col md:flex-row gap-6 items-center">
+                            <canvas id="gray-canvas" width="32" height="32" class="vz-px w-56 h-56 border-2 border-slate-200 rounded-xl shrink-0" role="img" aria-label="灰階球的量化結果"></canvas>
+                            <div class="w-full">
+                                <div class="flex flex-wrap gap-2 mb-3" id="gray-btns"></div>
+                                <p class="text-lg font-bold text-slate-800" id="gray-n"></p>
+                                <p class="font-mono-code text-sm text-slate-600 mt-2 min-h-5" id="gray-pt">把滑鼠移到左邊的圖上</p>
+                            </div>
+                        </div>
+                    </div>
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8 w-full flex flex-col gap-6" id="quantization-section">
                         <h2 class="text-2xl font-extrabold text-slate-800 border-b pb-3 flex items-center gap-2"><span>📖</span> 影像數位化：色彩量化 (Quantization)</h2>
                         <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 shadow-sm">
@@ -482,7 +535,7 @@
                                 <div class="w-full lg:w-1/2 space-y-4">
                                     <div class="border-l-4 border-slate-400 pl-3"><h4 class="font-bold text-slate-800">【1-bit：非黑即白的世界】</h4><p class="text-sm text-slate-600 mt-1">「請看最左邊的小娃。這裡我們只給電腦 1 bit 的空間，也就是 2<sup>1</sup> = 2 種選擇。電腦只能在『黑』與『白』之間二選一。雖然你看得出這是一個小男孩，但所有的陰影、皮膚色、衣服顏色全部都消失了，只剩下輪廓。」</p></div>
                                     <div class="border-l-4 border-blue-400 pl-3"><h4 class="font-bold text-slate-800">【8-bits：復古的 256 色】</h4><p class="text-sm text-slate-600 mt-1">「中間的小娃進步了，我們給它 8 bits，2<sup>8</sup> = 256 種顏色。大家可以發現顏色變豐富了，有膚色、有藍色衣服。但仔細看（指向陰影處），顏色的過渡看起來一塊一塊的，不夠自然。這就像是只有 24 色的彩色筆，想畫出細膩的日落會有點困難。」</p></div>
-                                    <div class="border-l-4 border-pink-400 pl-3"><h4 class="font-bold text-slate-800">【24-bits：肉眼難辨的全彩】</h4><p class="text-sm text-slate-600 mt-1">「最後，最右邊是我們現在最常見的 24 bits 全彩（RGB 各 8 bits）。它能變出 1,600 萬種顏色！這時候小娃的頭髮光澤、皮膚的紅潤、衣服的摺痕都能平滑呈現。對人類的眼睛來說，這已經跟真實世界看到的顏色一模一樣了。」</p></div>
+                                    <div class="border-l-4 border-pink-400 pl-3"><h4 class="font-bold text-slate-800">【24-bits：肉眼難辨的全彩】</h4><p class="text-sm text-slate-600 mt-1">「最後，最右邊是我們現在最常見的 24 bits 全彩（RGB 各 8 bits）。它能變出 1,600 萬種顏色 <span class="supp" title="課本沒有，不列入快速檢核與認證">📎 補充</span>（2²⁴ ＝ 16,777,216）！這時候小娃的頭髮光澤、皮膚的紅潤、衣服的摺痕都能平滑呈現。對人類的眼睛來說，這已經跟真實世界看到的顏色一模一樣了。」</p></div>
                                 </div>
                             </div>
                             <div class="p-3 bg-indigo-100 rounded-lg border border-indigo-200 text-indigo-800 text-sm font-bold flex items-start gap-2"><span class="text-lg">💡</span><p>【核心總結】所以，量化的位元 (bits) 數越高，顏色就越豐富、越真實，但同樣地，每個像素佔用的記憶體空間也會隨之增加喔！</p></div>
@@ -568,11 +621,11 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-rose-200 hover:border-rose-400 transition-colors">
                                 <h4 class="font-black text-rose-600 mb-3 text-xl">💥 破壞性壓縮 (例如：JPG)</h4>
-                                <p class="text-base text-slate-600 leading-relaxed">就像打包時，偷偷<strong class="text-rose-500">把別人不會注意到的舊襪子直接丟掉</strong>。行李變得超級輕！<br><br>👉 電腦是<strong class="text-rose-500">刪除人眼看不見的細節</strong>（雖然失真，但檔案極小，肉眼幾乎看不出來差異）。</p>
+                                <p class="text-base text-slate-600 leading-relaxed">就像打包時，偷偷<strong class="text-rose-500">把別人不會注意到的舊襪子直接丟掉</strong>。行李變得超級輕！<br><br>👉 電腦是<strong class="text-rose-500">刪除人眼不容易察覺的細節</strong>（雖然失真，但檔案極小，肉眼幾乎看不出來差異）。</p>
                             </div>
                             <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-emerald-200 hover:border-emerald-400 transition-colors">
-                                <h4 class="font-black text-emerald-600 mb-3 text-xl">✨ 無損壓縮 (例如：PNG)</h4>
-                                <p class="text-base text-slate-600 leading-relaxed">就像把衣服<strong class="text-emerald-500">摺得非常整齊、重新排列組合</strong>再抽真空，什麼都沒丟掉。<br><br>👉 打開後衣服<strong class="text-emerald-500">完全不失真</strong>，完美保留所有細節，不過檔案會比破壞性壓縮大一些。</p>
+                                <h4 class="font-black text-emerald-600 mb-3 text-xl">✨ 非破壞性壓縮 (例如：PNG)</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">就像把衣服<strong class="text-emerald-500">摺得非常整齊、重新排列組合</strong>再抽真空，幾乎什麼都沒丟掉。<br><br>👉 打開後衣服<strong class="text-emerald-500">較不會失真</strong>，保留大部分細節，不過檔案會比破壞性壓縮大一些。</p>
                             </div>
                         </div>
                     </div>
@@ -615,7 +668,7 @@
                                 <h3 class="text-xl font-black text-orange-700 text-center tracking-wider">GIF</h3>
                                 <div class="text-xs text-center text-orange-600 font-bold mb-4 bg-orange-100 py-1 rounded-full mt-1">「會動的小精靈」</div>
                                 <ul class="text-sm text-slate-600 space-y-2 mt-4 border-t border-orange-200 pt-4">
-                                    <li class="flex gap-2"><span class="text-green-500">👍</span>可以做成動畫！支援透明</li>
+                                    <li class="flex gap-2"><span class="text-green-500">👍</span>可以做成動畫！（<span class="supp" title="課本沒有，不列入快速檢核與認證">📎 補充</span> 也能做透明背景）</li>
                                     <li class="flex gap-2"><span class="text-red-500">👎</span>最多只能用 256 種顏色</li>
                                     <li class="flex gap-2"><span class="text-blue-500">📌</span><strong class="text-orange-700">最適合迷因圖、單純小動畫</strong></li>
                                 </ul>
@@ -626,7 +679,7 @@
                                 <h3 class="text-xl font-black text-emerald-700 text-center tracking-wider">PNG</h3>
                                 <div class="text-xs text-center text-emerald-600 font-bold mb-4 bg-emerald-100 py-1 rounded-full mt-1">「完美的去背貼紙」</div>
                                 <ul class="text-sm text-slate-600 space-y-2 mt-4 border-t border-emerald-200 pt-4">
-                                    <li class="flex gap-2"><span class="text-green-500">👍</span>無損壓縮，支援完美透明背景</li>
+                                    <li class="flex gap-2"><span class="text-green-500">👍</span>非破壞性壓縮，支援透明度</li>
                                     <li class="flex gap-2"><span class="text-red-500">👎</span>檔案比 JPG 稍微大一點</li>
                                     <li class="flex gap-2"><span class="text-blue-500">📌</span><strong class="text-emerald-700">最適合做網頁Logo、去背圖</strong></li>
                                 </ul>
@@ -719,11 +772,45 @@
                             </div>
                         </div>
                     </div>
+                    <!-- 🛠️ 影像處理實作：做一張明信片（課本 p.32～48）：2026-12-08 新增 -->
+                    <div class="bg-white border border-slate-200 shadow-sm p-6 md:p-8 rounded-3xl" id="pc-card">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2"><h3 class="text-xl font-bold text-slate-800">🛠️ 影像處理實作：做一張明信片</h3><span class="chip" id="pc-count">0 / 16 步</span></div>
+                        <p class="text-sm text-slate-600 mb-3 leading-relaxed">課本 p.32～48 的任務：把畢業旅行拍的風景照修好，做成一張明信片寄給朋友。<b>圖樣面</b>用影像編輯軟體 <b>PhotoCap</b> 修照片（處理的是<b>點陣圖</b>）；<b>書寫面</b>用繪圖軟體 <b>Inkscape</b> 畫框線和文字（畫的是<b>向量圖</b>）。做完一步就打勾。軟體會改版，畫面可能和課本略有不同。</p>
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <details open class="bg-rose-50 border border-rose-100 rounded-2xl p-4"><summary class="font-bold text-rose-800 cursor-pointer">① 圖樣面：PhotoCap 修照片（點陣圖）</summary>
+                            <ul class="space-y-2 mt-3 text-sm text-slate-700">
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 1 認識介面</b>　上面是功能表和工具列，旁邊有物件工具列、工具組，右邊是圖層面板，中間是編輯區。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 2 匯入影像</b>　點「載入」，選好照片後按「OK」。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 3 旋轉與裁切</b>　照片歪了：「影像」→「旋轉版面」→「任意角度旋轉」，設定角度後按「OK」（可以開格線輔助）；再用「選取工具」框出要保留的範圍 →「影像」→「裁切」。旋轉、裁切會損失四周的畫面，拍照時就要注意水平。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 4 調整亮度／對比</b>　太暗就調高亮度；畫面灰濛濛就調高對比度，讓亮的更亮、暗的更暗（勾「自動預覽」可以邊調邊看）。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 5 調整顏色、飽和度</b>　顏色偏掉就直接調顏色；顏色太淡可以在「色相／飽和調整」把飽和度調高，畫面會更鮮豔。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 6 用仿製筆刷修掉雜物</b>　選筆刷旁的 ▼ 找到「仿製筆刷」，按住 Shift＋滑鼠左鍵設定要複製的來源，再到雜物上拖曳塗抹蓋掉它。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 7 套用濾鏡</b>　想要素描、油畫這類特殊效果，可以套用濾鏡（例如「藝術風」→「彩色描邊」），再微調參數。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 8 儲存成品</b>　點「儲存」，選好位置，設定格式、檔名、解析度和壓縮品質。</span></label></li>
+                            </ul>
+                            <details class="supp-box mt-3"><summary>📎 課本延伸：HSV 彩色模型</summary><p class="text-sm text-slate-600">用 RGB 三個數字形容顏色對人來說很難，修圖時常用比較接近人眼感覺的 HSV：<b>色相（H）</b>是看到的顏色（紅、綠、藍…）；<b>飽和度（S）</b>是顏色鮮豔的程度，越低越灰；<b>明度（V）</b>是明暗程度，越低越接近黑色。</p></details>
+                            </details>
+                            <details open class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4"><summary class="font-bold text-indigo-800 cursor-pointer">② 書寫面：Inkscape 畫圖形（向量圖）</summary>
+                            <ul class="space-y-2 mt-3 text-sm text-slate-700">
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 1 認識介面</b>　Inkscape 是跨平臺的免費向量繪圖軟體：有工具組、調色盤、物件屬性面板和畫布。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 2 調整畫布</b>　明信片有圖樣面、書寫面兩面 → 畫布要有兩頁，尺寸設成明信片的大小。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 3 匯入圖片</b>　把 PhotoCap 修好的照片匯入，放到圖樣面那一頁。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 4 繪製幾何圖形</b>　用矩形、圓角矩形、多邊形、星形等工具畫出框線；點畫面下方的調色盤改填色，按住 Shift 點顏色改邊框色。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 5 加上文字</b>　用文字工具寫上收件人、地址、郵遞區號等欄位。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 6 對齊與排版</b>　用「對齊與分配」把物件排整齊；Ctrl＋C／Ctrl＋V 複製貼上，Ctrl＋D 可以直接再製一份。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 7 修改物件路徑</b>　用節點工具拉動路徑上的節點，改變圖形的形狀（例如設計郵票黏貼處的造型）。</span></label></li>
+                                <li class="pc-step"><label class="flex gap-2 items-start cursor-pointer"><input type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-rose-500" onchange="pcTick()"><span><b>Step 8 匯出成品</b>　超商列印服務不支援 svg（向量圖）格式，要「匯出」成點陣圖（例如 PNG）；兩頁要各匯出一次。</span></label></li>
+                            </ul>
+                            <div class="bg-white border border-indigo-100 rounded-xl p-3 mt-3 text-xs text-slate-600 leading-relaxed">📮 明信片規範（課本 p.32）：長方形，尺寸在 14 × 9 公分到 14.8 × 10.5 公分之間；橫式書寫面的右半邊寫收件人姓名、地址和郵遞區號；要貼足額郵票。</div>
+                            </details>
+                        </div>
+                        <p id="pc-fb" class="text-sm font-bold text-emerald-700 mt-3 min-h-5" aria-live="polite"></p>
+                    </div>
                 </div>
 
                 <nav id="image-step-pager" aria-label="上一步／下一步"></nav>
 
-                <section class="card wrapup" aria-labelledby="unit-four-review"><div class="row between"><div><p class="kicker">課後回顧 · 快速檢核</p><h3 id="unit-four-review" class="black" style="font-size:1.25rem">課後回顧：一張圖片如何變成資料？</h3></div><a class="btn sm" href="index.html">回到單元首頁</a></div><div class="grid g3 mt2"><p class="note small">✔️ 我能區分：解析度、色彩深度與檔案大小並不相同。</p><p class="note small">✔️ 我能說明：降低色彩或尺寸為何能減少檔案容量。</p><p class="note small">✔️ 我能選擇：依透明背景、照片或動畫挑選圖片格式。</p></div><div class="quiz mt2"><div class="row between"><div><h4 class="bold">✅ 快速檢核</h4><p class="tiny soft">三題全對就過關：一次都沒錯 ⭐⭐⭐、錯 1 次 ⭐⭐、錯 2 次以上 ⭐</p></div><span id="review-score" class="chip">0 / 3</span></div><div class="grid g3 mt2"><div class="review-q"><p class="bold small">1. 透明背景的圖示優先選？</p><div class="review-opts mt1"><button onclick="answerReview(1, this)" class="pick review-btn">JPG</button><button onclick="answerReview(1, this)" class="pick review-btn">PNG</button></div></div><div class="review-q"><p class="bold small">2. 想讓照片檔案較小可優先選？</p><div class="review-opts mt1"><button onclick="answerReview(2, this)" class="pick review-btn">JPG</button><button onclick="answerReview(2, this)" class="pick review-btn">PNG</button></div></div><div class="review-q"><p class="bold small">3. 降低解析度通常會？</p><div class="review-opts mt1"><button onclick="answerReview(3, this)" class="pick review-btn">檔案更大</button><button onclick="answerReview(3, this)" class="pick review-btn">像素與容量變少</button></div></div></div><p id="review-feedback" class="small bold mt2" aria-live="polite">從三題中找出你最需要再練習的概念。</p><div id="review-badge" class="hidden note ok center bold mt1">🏅 圖像資料判讀員徽章已解鎖！</div></div></section>
+                <section class="card wrapup" aria-labelledby="unit-four-review"><div class="row between"><div><p class="kicker">課後回顧 · 快速檢核</p><h3 id="unit-four-review" class="black" style="font-size:1.25rem">課後回顧：一張圖片如何變成資料？</h3></div><a class="btn sm" href="index.html">回到單元首頁</a></div><div class="grid g3 mt2"><p class="note small">✔️ 我能區分：取樣（像素多少）、量化的位元數與檔案大小並不相同。</p><p class="note small">✔️ 我能說明：降低色彩或尺寸為何能減少檔案容量。</p><p class="note small">✔️ 我能選擇：依透明背景、照片或動畫挑選圖片格式。</p></div><div class="quiz mt2"><div class="row between"><div><h4 class="bold">✅ 快速檢核</h4><p class="tiny soft">三題全對就過關：一次都沒錯 ⭐⭐⭐、錯 1 次 ⭐⭐、錯 2 次以上 ⭐</p></div><span id="review-score" class="chip">0 / 3</span></div><div class="grid g3 mt2"><div class="review-q"><p class="bold small">1. 透明背景的圖示優先選？</p><div class="review-opts mt1"><button onclick="answerReview(1, this)" class="pick review-btn">JPG</button><button onclick="answerReview(1, this)" class="pick review-btn">PNG</button></div></div><div class="review-q"><p class="bold small">2. 想讓照片檔案較小可優先選？</p><div class="review-opts mt1"><button onclick="answerReview(2, this)" class="pick review-btn">JPG</button><button onclick="answerReview(2, this)" class="pick review-btn">PNG</button></div></div><div class="review-q"><p class="bold small">3. 取樣的格子（像素）變少，通常會？</p><div class="review-opts mt1"><button onclick="answerReview(3, this)" class="pick review-btn">檔案更大</button><button onclick="answerReview(3, this)" class="pick review-btn">像素與容量變少</button></div></div></div><p id="review-feedback" class="small bold mt2" aria-live="polite">從三題中找出你最需要再練習的概念。</p><div id="review-badge" class="hidden note ok center bold mt1">🏅 圖像資料判讀員徽章已解鎖！</div></div></section>
                 <section class="card mt2 discuss" aria-labelledby="unit-four-discussion"><div class="row between"><div><p class="kicker">同伴討論</p><h3 id="unit-four-discussion" class="black" style="font-size:1.15rem">🗣️ 同伴討論挑戰</h3></div><span class="tiny soft bold">先選擇，再說明理由</span></div><p class="small mt1">要製作透明背景的社團 Logo 並放上網站，你會怎麼選？</p><div class="grid g2 mt1"><button type="button" onclick="chooseDiscussion('PNG，保留透明背景與清楚邊緣', this)" class="pick discussion-btn">PNG：保留透明背景與清楚邊緣</button><button type="button" onclick="chooseDiscussion('JPG，把照片壓縮得更小', this)" class="pick discussion-btn">JPG：把照片壓縮得更小</button></div><p id="discussion-feedback" class="small bold mt1" aria-live="polite">選擇後，和同伴用「我選……因為……」說明你的理由。</p></section>
             </section>
             <nav id="pager" aria-label="上一課／下一課"></nav>
@@ -754,7 +841,7 @@
         }
 
         /* 116：四個小步驟的結尾「← 上一步／下一步 →」（全站共用 UI.pager 的樣式） */
-        const IMAGE_STEPS = [['intro', '🔍 認識解析度'], ['explorer', '🧭 像素探險家'], ['pixel', '🎨 色彩量化與解碼'], ['compress', '🗜️ 壓縮與檔案格式']];
+        const IMAGE_STEPS = [['intro', '🔍 點陣圖與取樣'], ['explorer', '🧭 像素探險家'], ['pixel', '🎨 色彩量化與解碼'], ['compress', '🗜️ 壓縮與檔案格式']];
         function drawImageStepPager(cur) {
             if (!window.UI || !UI.pager) return;
             const i = IMAGE_STEPS.findIndex(x => x[0] === cur), prev = IMAGE_STEPS[i - 1], next = IMAGE_STEPS[i + 1];
@@ -974,7 +1061,7 @@
         function peCheckAnswer1(selectedIdx) {
             const levelData = peSelectedLevels[peCurrentLevel1];
             if (selectedIdx === levelData.correct) {
-                showCustomModal("✅ 答對了！", "恭喜你答對了！你對解析度的觀察力太優秀了！", () => {
+                showCustomModal("✅ 答對了！", "恭喜你答對了！你對像素的觀察力太優秀了！", () => {
                     if (peCurrentLevel1 < peSelectedLevels.length - 1) {
                         peCurrentLevel1++;
                         peLoadLevel1();
@@ -983,7 +1070,7 @@
                     }
                 });
             } else {
-                showCustomModal("❌ 再看仔細一點", "這不是正確答案，試著把解析度調高一點再猜猜看！");
+                showCustomModal("❌ 再看仔細一點", "這不是正確答案，試著把取樣的格子調多一點再猜猜看！");
             }
         }
 
@@ -1791,7 +1878,7 @@
                 msg = isCorrect ? "✅ 答對了！JPG (破壞性壓縮) 是「風景魔術師」，能把相片檔案壓得很小又不影響觀看！" : "❌ 想想看，誰是「風景魔術師」能偷偷把多餘色調刪去並使檔案大幅瘦身呢？";
             } else if (scenario === 2) {
                 isCorrect = (answer === 'PNG');
-                msg = isCorrect ? "✅ 答對了！PNG (無損壓縮) 是「去背貼紙王」，支援完美透明背景，做網頁 Logo 最適合！" : "❌ 不太對喔，JPG 不支援透明，GIF 的顏色邊緣可能有粗糙雜點。找找「貼紙王」！";
+                msg = isCorrect ? "✅ 答對了！PNG (非破壞性壓縮) 是「去背貼紙王」，支援完美透明背景，做網頁 Logo 最適合！" : "❌ 不太對喔，JPG 不支援透明，GIF 的顏色邊緣可能有粗糙雜點。找找「貼紙王」！";
             } else if (scenario === 3) {
                 isCorrect = (answer === 'GIF');
                 msg = isCorrect ? "✅ 答對了！GIF 是「會動的小精靈」，最適合把少量的連續畫面打包變成輕量動圖！" : "❌ 不對喔，JPG 跟 PNG 通常是靜態圖檔，選一個可以動的小精靈吧！";
@@ -1857,7 +1944,7 @@
                 }
                 ctx.putImageData(imgData, 0, 0);
 
-                weightText.innerHTML = "輕了一半！🐕 (30%)";
+                weightText.innerHTML = "輕了很多！🐕 (30%)";
                 weightText.className = "text-yellow-600 font-black";
                 weightBar.style.width = "30%";
                 weightBar.className = "h-full bg-yellow-400 transition-all duration-500 rounded-full";
@@ -1890,8 +1977,87 @@
         const reviewPassed = new Set();
         function answerReview(question, isCorrect, button, hint = '') { const feedback = document.getElementById('review-feedback'), score = document.getElementById('review-score'); if (!feedback || !score) return; if (isCorrect) { reviewPassed.add(question); button.className = 'bg-emerald-500 text-white border-emerald-600 rounded px-2 py-1'; feedback.innerText = `✅ 第 ${question} 題答對了！`; } else { feedback.innerText = `💡 ${hint}`; } score.innerText = `${reviewPassed.size} / 3`; if (reviewPassed.size === 3) document.getElementById('review-badge')?.classList.remove('hidden'); }
         function chooseDiscussion(choice, button) { document.querySelectorAll('.discussion-btn').forEach(item => item.classList.remove('on')); button.classList.add('on'); const feedback = document.getElementById('discussion-feedback'); if (feedback) feedback.innerText = `你選擇「${choice}」。接著和同伴輪流完成：「我選這個，因為……」與「我同意／我有不同想法，因為……」。`; }
+        /* 🛠️ 影像處理實作（課本 p.32～48）：步驟打勾清單 */
+        let pcAllDone = false;
+        function pcTick() {
+            const all = document.querySelectorAll('#pc-card .pc-step input'), n = [...all].filter(x => x.checked).length;
+            document.getElementById('pc-count').innerText = n + ' / ' + all.length + ' 步';
+            document.getElementById('pc-fb').innerText = n === all.length ? '🎉 明信片完成！把匯出的兩張圖交給老師吧。' : '';
+            if (n === all.length) { pcAllDone = true; }
+        }
+        /* 🔎 放大鏡對決（課本 p.28～29）：點陣圖是 32×32 的像素，放大就看到格子；向量圖是公式，放大後重新畫，邊緣一樣平滑 */
+        let vecZoomSeen = false, vecSorted = false;
+        function vzDraw() {
+            const c = document.getElementById('vz-raster'); if (!c) return; const g = c.getContext('2d'), k = 32 / 100;
+            g.clearRect(0, 0, 32, 32); g.lineCap = 'round';
+            g.fillStyle = '#facc15'; g.strokeStyle = '#a16207'; g.lineWidth = 3 * k; g.beginPath(); g.arc(50 * k, 50 * k, 44 * k, 0, Math.PI * 2); g.fill(); g.stroke();
+            g.fillStyle = '#1e293b'; [35, 65].forEach(x => { g.beginPath(); g.arc(x * k, 40 * k, 6 * k, 0, Math.PI * 2); g.fill(); });
+            g.strokeStyle = '#1e293b'; g.lineWidth = 5 * k; g.beginPath(); g.moveTo(30 * k, 60 * k); g.quadraticCurveTo(50 * k, 80 * k, 70 * k, 60 * k); g.stroke();
+        }
+        function vzSet(z, ox, oy) {
+            z = Math.max(1, Math.min(10, z)); document.getElementById('vz-zoom').value = z; document.getElementById('vz-z').innerText = z;
+            document.querySelectorAll('#vec-duel .vz-in').forEach(el => { el.style.transform = 'scale(' + z + ')'; if (ox != null) el.style.transformOrigin = ox + '% ' + oy + '%'; });
+            if (z >= 5) { document.getElementById('vz-tip').innerText = '👀 左邊的點陣圖出現一格一格的鋸齒（每一格就是一個像素）；右邊的向量圖放大時重新計算公式再畫，邊緣還是平滑的。'; vzZoomed(); }
+        }
+        function vzZoomed() { vecZoomSeen = true; }
+        function vzInit() {
+            vzDraw();
+            document.getElementById('vz-zoom').addEventListener('input', e => vzSet(+e.target.value));
+            document.querySelectorAll('#vec-duel [data-vz]').forEach(box => {
+                box.addEventListener('mousemove', e => { const r = box.getBoundingClientRect(), ox = (e.clientX - r.left) / r.width * 100, oy = (e.clientY - r.top) / r.height * 100; document.querySelectorAll('#vec-duel .vz-in').forEach(el => { el.style.transformOrigin = ox + '% ' + oy + '%'; }); });
+                box.addEventListener('wheel', e => { e.preventDefault(); vzSet(+document.getElementById('vz-zoom').value + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+            });
+            const items = [
+                { t: '由一格一格的像素組成', k: 'R', why: '像素是點陣圖的小方塊。' }, { t: '用數學公式記錄（圓心、半徑、顏色）', k: 'V', why: '用公式記錄的是向量圖。' },
+                { t: '放大後邊緣出現鋸齒', k: 'R', why: '放大後看到格子＝點陣圖。' }, { t: '放大後邊緣沒有鋸齒', k: 'V', why: '向量圖放大時重新計算，邊緣不會有鋸齒。' },
+                { t: '記錄了影像的所有資料，檔案較大', k: 'R', why: '課本：點陣圖記錄所有資料，檔案較大。' }, { t: '檔案較小', k: 'V', why: '課本：向量圖只記公式，檔案較小。' }
+            ].sort(() => Math.random() - 0.5);
+            XW.sort(document.getElementById('vec-sort'), { items, need: items.map(x => x.k), practice: true, bins: [{ k: 'R', t: '🟦 點陣圖' }, { k: 'V', t: '📐 向量圖' }], onDone: () => vecSortDone() });
+        }
+        function vecSortDone() { vecSorted = true; document.getElementById('vec-fb').innerText = '✅ 全部分對了！點陣圖＝像素（放大會鋸齒、檔案較大）；向量圖＝數學公式（放大不失真、檔案較小）。'; }
+        /* 📏 解析度（DPI）（課本 p.28～29）：拉桿改每英吋份數；動腦題 4×6 英吋、300 DPI */
+        let dpiDone = false; const dpiAns = { w: 1200, h: 1800 }, dpiGot = {}; let dpiPick = null;
+        function dpiShow() {
+            const n = +document.getElementById('dpi-range').value; document.getElementById('dpi-v').innerText = n; document.getElementById('dpi-px').innerText = n + ' × ' + n;
+            const r = document.getElementById('dpi-ruler'); r.innerHTML = ''; for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.style.cssText = 'flex:1;border-right:' + (i < n - 1 ? '1px solid #334155' : '0') + ';background:' + (i % 2 ? '#fecdd3' : '#fff'); r.appendChild(d); }
+            const c = document.getElementById('dpi-canvas'); c.width = n; c.height = n; const g = c.getContext('2d');
+            g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.fillStyle = '#e11d48'; g.beginPath(); g.arc(n / 2, n / 2, n * 0.38, 0, Math.PI * 2); g.fill();
+        }
+        function dpiInit() {
+            dpiShow(); const box = document.getElementById('dpi-chips');
+            [1200, 300, 1800, 24, 7200, 600].forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.toLocaleString(); b.dataset.v = v;
+                b.className = 'dpi-chip px-3 py-1.5 rounded-xl border-2 border-slate-300 bg-white font-bold font-mono-code';
+                b.onclick = () => { dpiPick = v; document.querySelectorAll('.dpi-chip').forEach(x => x.style.borderColor = x === b ? '#f59e0b' : ''); }; box.appendChild(b); });
+        }
+        function dpiPut(k, el) {
+            const fb = document.getElementById('dpi-fb');
+            if (dpiPick == null) { fb.innerText = '先點一個數字。'; return; }
+            if (dpiPick !== dpiAns[k]) { fb.innerText = '❌ ' + (k === 'w' ? '寬' : '高') + ' 是 ' + (k === 'w' ? 4 : 6) + ' 英吋，每一英吋切成 300 份，一共是？'; el.classList.remove('xw-shake'); void el.offsetWidth; el.classList.add('xw-shake'); dpiPick = null; return; }
+            dpiGot[k] = 1; el.textContent = (k === 'w' ? '寬：' : '高：') + dpiPick.toLocaleString(); el.style.borderStyle = 'solid'; el.style.borderColor = '#e11d48'; dpiPick = null; fb.innerText = '';
+            document.querySelectorAll('.dpi-chip').forEach(x => x.style.borderColor = '');
+            if (dpiGot.w && dpiGot.h) dpiSolved();
+        }
+        function dpiSolved() { dpiDone = true; document.getElementById('dpi-fb').innerText = '✅ 寬 4 × 300 ＝ 1200 份、高 6 × 300 ＝ 1800 份；總共 1200 × 1800 ＝ 2,160,000（約兩百萬）個像素。'; }
+        /* 🌗 灰階量化（課本 p.30）：同一顆灰階球，用 1／2／3／8 位元量化 */
+        let grayBits = 1, grayTried = new Set();
+        function grayVal(x, y) { const dx = (x + 0.5) / 32 - 0.38, dy = (y + 0.5) / 32 - 0.35, r = Math.hypot((x + 0.5) / 32 - 0.5, (y + 0.5) / 32 - 0.5); return r > 0.46 ? 0.08 : Math.max(0, Math.min(1, 1 - Math.hypot(dx, dy) * 1.5)); }
+        function grayLevel(x, y) { const L = Math.pow(2, grayBits); return Math.min(L - 1, Math.floor(grayVal(x, y) * L)); }
+        function graySet(b) {
+            grayBits = b; grayTried.add(b); const c = document.getElementById('gray-canvas'), g = c.getContext('2d'), L = Math.pow(2, b);
+            for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const v = Math.round(grayLevel(x, y) / (L - 1) * 255); g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.fillRect(x, y, 1, 1); }
+            document.getElementById('gray-n').innerText = '以 ' + b + ' 個位元量化：2' + XW.sup(b) + ' ＝ ' + L + ' 種亮暗';
+            document.querySelectorAll('#gray-btns button').forEach(x => { const on = +x.dataset.b === b; x.classList.toggle('on', on); x.style.borderColor = on ? '#e11d48' : '#e2e8f0'; x.style.background = on ? '#fff1f2' : '#fff'; x.setAttribute('aria-pressed', on); });
+        }
+        function grayInit() {
+            const box = document.getElementById('gray-btns');
+            [1, 2, 3, 8].forEach(b => { const x = document.createElement('button'); x.type = 'button'; x.dataset.b = b; x.className = 'pick'; x.textContent = b + ' 位元'; x.onclick = () => graySet(b); box.appendChild(x); });
+            const c = document.getElementById('gray-canvas');
+            c.addEventListener('mousemove', e => { const r = c.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 32), y = Math.floor((e.clientY - r.top) / r.height * 32); if (x < 0 || y < 0 || x > 31 || y > 31) return;
+                const v = grayLevel(x, y); document.getElementById('gray-pt').innerText = '這一格：亮度 ' + v + '（0＝最暗、' + (Math.pow(2, grayBits) - 1) + '＝最亮）→ 存成 ' + v.toString(2).padStart(grayBits, '0'); });
+            graySet(1);
+        }
         window.onload = function() {
-            switchImageSubTab('intro'); 
+            switchImageSubTab('intro'); vzInit(); dpiInit(); grayInit();
             
             peInitAllLevels();
             initImageDecodingGame();

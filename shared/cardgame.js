@@ -296,7 +296,7 @@ CARDGAME.mount = function (opts) {
   function cooldown(reason) {
     if (document.getElementById('cool-box')) return;
     var o = document.createElement('div'); o.className = 'cg-over'; o.id = 'cool-box';
-    var tip = G.lv.learn.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    var tip = G.lv.learn.replace(/<details[\s\S]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     o.innerHTML = '<div class="card pop cg-box center" role="alertdialog" aria-label="冷靜一下"><p style="font-size:2.4rem">🧊</p><h2 class="black" style="font-size:1.25rem">冷靜一下</h2>' +
       '<p class="small mt1">' + (reason === 'fast' ? '答得太快又答錯了 —— 先看清楚題目再作答。' : '連續答錯了 —— 用猜的過不了關，先看一下重點。') + '</p>' +
       '<div class="note small mt2" style="text-align:left">📖 ' + esc(tip.length > 220 ? tip.slice(0, 220) + '…' : tip) + '</div>' +

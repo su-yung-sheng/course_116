@@ -7,6 +7,8 @@
    XW.cards(host, { n, value, lock, onChange })     權重紙牌（課本 p.10～11）：翻面＝1、背面＝0
    XW.ladder(host, { num, practice, onChange, onDone })  除法樓梯（課本 p.12）：÷2 取餘數、由後往前
    XW.ascii(host, { bytes, practice, onChange, onDone }) ASCII 查表偵探（課本 p.15～16）：點位元組、再點表格
+   XW.formula(host, { chips, need, practice, onChange, onDone }) 公式積木（課本 p.21）：先組公式、再放數字
+   XW.sort(host, { items, bins, need, practice, onChange, onDone }) 分類箱：點卡片、再點箱子（例如點陣圖／向量圖，課本 p.28～29）
    ===================================================================== */
 (function () {
   var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -186,5 +188,170 @@
     '@media (max-width:640px){.xw-asc{grid-template-columns:1fr}.xw-asc-t{max-height:16rem}}';
   if (!document.getElementById('xw-css2')) { var st2 = el('style'); st2.id = 'xw-css2'; st2.textContent = css2; document.head.appendChild(st2); }
 
-  window.XW = { cards: cards, ladder: ladder, ascii: ascii, sup: sup };
+  /* ---------- 公式積木（課本 p.21）----------
+     第 1 步：從因子卡裡挑 4 張放進「檔案大小 ＝ □ × □ × □ × □」（有干擾卡：解析度、像素數…）
+     第 2 步：從題目給的數字卡裡挑數字放進每一格（要自己換單位：kHz→Hz、位元→位元組、分鐘→秒）
+     practice：本地判斷，放錯會提示；認證：不判斷，只把 4 個數字乘起來交給 onChange（對錯由伺服器判斷）
+     need（只有練習用）：{ hz, B, ch, sec }＝每一格正確的數字 */
+  var FCARDS = [
+    { k: 'hz', t: '取樣頻率', u: 'Hz' }, { k: 'B', t: '量化的位元組', u: 'Byte' }, { k: 'ch', t: '通道數', u: '' }, { k: 'sec', t: '秒數', u: '秒' },
+    { k: 'x1', t: '解析度', u: 'DPI', why: '解析度（DPI）是影像用的，聲音用不到。' },
+    { k: 'x2', t: '像素數', u: '寬×高', why: '像素是影像的格子，聲音用不到。' },
+    { k: 'x3', t: '量化的位元數', u: 'bit', why: '課本的公式用「位元組」：電腦的容量以位元組計算，位元數要 ÷ 8。' }
+  ];
+  function fmtN(n) { var s = String(n), p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); }
+  function formula(host, o) {
+    o = o || {}; var slots = [null, null, null, null], vals = [null, null, null, null], pick = null, stage = 1;
+    host.innerHTML = '';
+    var box = el('div', 'xw-fx'), eq = el('div', 'xw-fx-eq'), tray = el('div', 'xw-fx-tray'), tip = el('p', 'xw-tip'), out = el('div', 'xw-fx-out');
+    var head = el('p', 'tiny bold soft', '① 挑 4 張因子卡放進公式（先點卡片、再點空格；點已放好的格子可以拿回來）');
+    box.appendChild(head); box.appendChild(eq); box.appendChild(tray); box.appendChild(tip); box.appendChild(out); host.appendChild(box);
+    var cards = shuffleL(FCARDS.slice()), chips = (o.chips || []).map(function (v, i) { return { i: i, v: v }; });
+    function shuffleL(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function say(t) { tip.textContent = t || ''; }
+    function used(k) { return stage === 1 ? slots.some(function (c) { return c && c.k === k; }) : vals.some(function (c) { return c && c.i === k; }); }
+    function draw() {
+      eq.innerHTML = '<span class="xw-fx-lhs">檔案大小 ＝</span>';
+      slots.forEach(function (c, i) {
+        if (i) eq.appendChild(el('span', 'xw-fx-x', '×'));
+        var s = el('button', 'xw-fx-slot' + (c ? ' f' : '') + (stage === 2 && vals[i] ? ' v' : ''));
+        s.type = 'button';
+        s.innerHTML = c ? '<span class="n">' + c.t + '</span><span class="val">' + (stage === 2 ? (vals[i] ? fmtN(vals[i].v) : '?') : '') + '</span>' : '<span class="n soft">空格</span>';
+        s.onclick = function () { slotClick(i, s); };
+        eq.appendChild(s);
+      });
+      tray.innerHTML = '';
+      if (stage === 1) cards.forEach(function (c) {
+        if (used(c.k)) return;
+        var b = el('button', 'xw-fx-card' + (pick === c ? ' on' : ''), c.t + (c.u ? '<span class="u">（' + c.u + '）</span>' : ''));
+        b.type = 'button'; b.draggable = true;
+        b.onclick = function () { pick = pick === c ? null : c; draw(); };
+        b.ondragstart = function (e) { pick = c; try { e.dataTransfer.setData('text/plain', c.k); } catch (x) {} };
+        tray.appendChild(b);
+      });
+      else chips.forEach(function (c) {
+        if (used(c.i)) return;
+        var b = el('button', 'xw-fx-chip' + (pick === c ? ' on' : ''), fmtN(c.v));
+        b.type = 'button'; b.draggable = true;
+        b.onclick = function () { pick = pick === c ? null : c; draw(); };
+        b.ondragstart = function (e) { pick = c; try { e.dataTransfer.setData('text/plain', String(c.i)); } catch (x) {} };
+        tray.appendChild(b);
+      });
+      eq.querySelectorAll('.xw-fx-slot').forEach(function (s, i) {
+        s.ondragover = function (e) { e.preventDefault(); }; s.ondrop = function (e) { e.preventDefault(); if (pick) slotClick(i, s); };
+      });
+    }
+    function slotClick(i, s) {
+      if (stage === 1) {
+        if (!pick) { if (slots[i]) { slots[i] = null; draw(); } else say('先點一張因子卡。'); return; }
+        if (o.practice && pick.why) { say('❌ ' + pick.why); shake(s); pick = null; draw(); return; }
+        slots[i] = pick; pick = null; say(''); draw();
+        if (slots.every(Boolean)) {
+          if (o.practice && !['hz', 'B', 'ch', 'sec'].every(function (k) { return slots.some(function (c) { return c.k === k; }); })) { say('有一張卡不對，再檢查看看。'); return; }
+          toStage2();
+        }
+        return;
+      }
+      if (!pick) { if (vals[i]) { vals[i] = null; out.innerHTML = ''; emit(); draw(); } else say('先點一個數字。'); return; }
+      if (o.practice && o.need) {
+        var want = o.need[slots[i].k], v = pick.v;
+        if (v !== want) { say('❌ ' + hintFor(slots[i].k, v, want)); shake(s); pick = null; draw(); return; }
+      }
+      vals[i] = pick; pick = null; say(''); draw(); emit();
+    }
+    function hintFor(k, v, want) {
+      if (k === 'hz') return v * 1000 === want ? '1 kHz ＝ 1000 Hz：取樣頻率要換成 Hz（每秒幾次）。' : '取樣頻率是「每秒取樣幾次」，看題目的 Hz 或 kHz。';
+      if (k === 'B') return v === want * 8 ? '公式要「位元組」：量化的位元數 ÷ 8。' : '量化的位元組 ＝ 量化的位元數 ÷ 8。';
+      if (k === 'ch') return '單聲道是 1 個通道，雙聲道是 2 個通道。';
+      return v * 60 === want ? '1 分鐘 ＝ 60 秒：要換成秒數。' : '看題目錄了多久，換成秒數。';
+    }
+    function toStage2() {
+      stage = 2; pick = null;
+      head.textContent = '② 把題目的數字放進每一格（要換單位的先自己換好；點已放好的數字可以拿回來）';
+      say(o.practice ? '公式組好了！和課本 p.21 一樣。接下來放數字。' : '公式組好了，接下來放數字。');
+      draw();
+    }
+    function product() { return vals.reduce(function (a, c) { return a * c.v; }, 1); }
+    function emit() {
+      var full = stage === 2 && vals.every(Boolean);
+      if (!full) { if (o.onChange) o.onChange(''); return; }
+      var p = Math.round(product() * 1000) / 1000;
+      out.innerHTML = '<p class="xw-fx-res">' + vals.map(function (c) { return fmtN(c.v); }).join(' × ') + ' ＝ <b>' + fmtN(p) + '</b> Byte</p>' +
+        (o.practice ? '<p class="tiny soft">≒ ' + fmtN((p / 1024).toFixed(2)) + ' KB ≒ ' + fmtN((p / 1048576).toFixed(2)) + ' MB（1 KB ＝ 1024 Byte）。這是沒壓縮的 WAV；存成 MP3 會經過壓縮，檔案小很多。</p>' : '<p class="tiny soft">算出來的數字會自動填進答案，檢查沒問題再送出。</p>');
+      if (o.onChange) o.onChange(String(p));
+      if (o.onDone) o.onDone(p);
+    }
+    draw();
+    return { product: product, stage: function () { return stage; } };
+  }
+  var css3 = '.xw-fx-eq{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.4rem 0 .8rem}.xw-fx-lhs{font-weight:900;font-size:1.05rem}.xw-fx-x{font-weight:900;color:#64748b}' +
+    '.xw-fx-slot{min-width:6.4rem;min-height:3.4rem;border:2px dashed #94a3b8;border-radius:.7rem;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.2rem .4rem;cursor:pointer;font-family:inherit}' +
+    '.xw-fx-slot .n{font-size:.8rem;font-weight:800}.xw-fx-slot .soft{color:#94a3b8}.xw-fx-slot .val{font-family:"JetBrains Mono",monospace;font-weight:900;font-size:1.05rem;color:#0f766e}' +
+    '.xw-fx-slot.f{border-style:solid;border-color:#0d9488;background:#f0fdfa}.xw-fx-slot.v{background:#ccfbf1}' +
+    '.xw-fx-tray{display:flex;flex-wrap:wrap;gap:.45rem;padding:.6rem;border:1px solid #e2e8f0;border-radius:.8rem;background:#f8fafc;min-height:3rem}' +
+    '.xw-fx-card,.xw-fx-chip{border:2px solid #cbd5e1;background:#fff;border-radius:.6rem;padding:.4rem .7rem;font-weight:800;cursor:grab;font-family:inherit}' +
+    '.xw-fx-card .u{font-weight:600;color:#64748b;font-size:.8rem}.xw-fx-chip{font-family:"JetBrains Mono",monospace;font-size:1.05rem}' +
+    '.xw-fx-card.on,.xw-fx-chip.on{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}' +
+    '.xw-fx-res{font-family:"JetBrains Mono",monospace;font-weight:800;margin-top:.5rem;overflow-wrap:break-word}.xw-fx-res b{color:#0f766e;font-size:1.15rem;white-space:nowrap}' +
+    '@media (max-width:520px){.xw-fx-slot{min-width:4.6rem}.xw-fx-slot .n{font-size:.7rem}}';
+  if (!document.getElementById('xw-css3')) { var st3 = el('style'); st3.id = 'xw-css3'; st3.textContent = css3; document.head.appendChild(st3); }
+
+  /* ---------- 分類箱 ----------
+     items：[{ t, why? }]；bins：[{ k, t }]；結果＝每張卡片放進的箱子 k，照卡片順序接成字串（全部放好才送出）
+     practice＋need（每張卡片正確的 k）：放錯會晃、顯示 why */
+  function sort(host, o) {
+    o = o || {}; var items = o.items || [], bins = o.bins || [], at = items.map(function () { return null; }), pick = null;
+    host.innerHTML = '';
+    var tray = el('div', 'xw-so-tray'), row = el('div', 'xw-so-bins'), tip = el('p', 'xw-tip');
+    host.appendChild(el('p', 'tiny bold soft', '先點一張卡片，再點它該去的箱子（點箱子裡的卡片可以拿回來）'));
+    host.appendChild(tray); host.appendChild(row); host.appendChild(tip);
+    function say(t) { tip.textContent = t || ''; }
+    function card(i, inBin, binEl) {
+      var b = el('button', 'xw-so-card' + (pick === i ? ' on' : ''), items[i].t); b.type = 'button'; b.draggable = !inBin;
+      b.onclick = function (e) {
+        e.stopPropagation();
+        if (inBin) { if (pick != null) { drop(at[i], binEl); return; } at[i] = null; emit(); draw(); return; }   // 手上有卡片時點箱子裡的卡＝放進這個箱子
+        pick = pick === i ? null : i; draw();
+      };
+      b.ondragstart = function (e) { pick = i; try { e.dataTransfer.setData('text/plain', String(i)); } catch (x) {} };
+      return b;
+    }
+    function draw() {
+      tray.innerHTML = '';
+      items.forEach(function (_, i) { if (at[i] == null) tray.appendChild(card(i, false)); });
+      if (!tray.children.length) tray.appendChild(el('span', 'tiny soft', '卡片都分好了！'));
+      row.innerHTML = '';
+      bins.forEach(function (bn) {
+        var b = el('div', 'xw-so-bin'); b.setAttribute('role', 'button'); b.tabIndex = 0;
+        b.appendChild(el('p', 'xw-so-bt', bn.t));
+        items.forEach(function (_, i) { if (at[i] === bn.k) b.appendChild(card(i, true, b)); });
+        b.onclick = function () { drop(bn.k, b); };
+        b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop(bn.k, b); } };
+        b.ondragover = function (e) { e.preventDefault(); }; b.ondrop = function (e) { e.preventDefault(); drop(bn.k, b); };
+        row.appendChild(b);
+      });
+    }
+    function drop(k, b) {
+      if (pick == null) { say('先點一張卡片。'); return; }
+      if (o.practice && o.need && o.need[pick] !== k) { say('❌ ' + (items[pick].why || '再想想看。')); shake(b); pick = null; draw(); return; }
+      at[pick] = k; pick = null; say(''); draw(); emit();
+    }
+    function emit() {
+      var full = at.every(function (x) { return x != null; });
+      if (o.onChange) o.onChange(full ? at.join('') : '');
+      if (full && o.onDone) o.onDone(at.join(''));
+    }
+    draw();
+    return { get: function () { return at.slice(); } };
+  }
+  var css4 = '.xw-so-tray{display:flex;flex-wrap:wrap;gap:.45rem;padding:.6rem;border:1px solid #e2e8f0;border-radius:.8rem;background:#f8fafc;min-height:3rem;margin:.3rem 0 .7rem}' +
+    '.xw-so-card{border:2px solid #cbd5e1;background:#fff;border-radius:.6rem;padding:.45rem .7rem;font-weight:700;cursor:pointer;font-family:inherit;text-align:left;font-size:.9rem}' +
+    '.xw-so-card.on{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}' +
+    '.xw-so-bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem}' +
+    '.xw-so-bin{border:2px dashed #94a3b8;border-radius:.9rem;padding:.6rem;min-height:7rem;display:flex;flex-direction:column;gap:.35rem;cursor:pointer;background:#fff}' +
+    '.xw-so-bin:hover{border-color:#e11d48;background:#fff1f2}.xw-so-bin .xw-so-card{background:#fff1f2;border-color:#fda4af}' +
+    '.xw-so-bt{font-weight:900;text-align:center}';
+  if (!document.getElementById('xw-css4')) { var st4 = el('style'); st4.id = 'xw-css4'; st4.textContent = css4; document.head.appendChild(st4); }
+
+  window.XW = { cards: cards, ladder: ladder, ascii: ascii, formula: formula, sort: sort, sup: sup };
 })();

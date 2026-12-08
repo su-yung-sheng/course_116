@@ -4,26 +4,34 @@
 
   /* 🧩 平臺組合機（G1）：任務要用哪個 App、要不要隨身，只有伺服器知道 */
   var HW = [{ id: 'desk', t: '🖥️ 桌上型電腦', os: ['win', 'mac', 'linux'], type: 'pc', carry: false }, { id: 'nb', t: '💻 筆記型電腦', os: ['win', 'mac', 'linux'], type: 'pc', carry: false },
-    { id: 'phone', t: '📱 手機', os: ['android', 'ios'], type: 'mobile', carry: true }, { id: 'watch', t: '⌚ 智慧手錶', os: ['wearos', 'watchos'], type: 'mobile', carry: true }];
-  var OS = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android', ios: 'iOS', wearos: 'Wear OS', watchos: 'watchOS' };
+    { id: 'phone', t: '📱 手機', os: ['android', 'ios'], type: 'mobile', carry: true }, { id: 'watch', t: '⌚ 智慧型手錶', os: ['wearos', 'watchos'], type: 'mobile', carry: true },
+    /* 挑戰才出現（課本 p.103 的例子）：雲端＝Google 文件線上共同編輯；嵌入式＝智慧冷氣偵測人的位置自動調風向 */
+    { id: 'ac', t: '❄️ 智慧冷氣的控制晶片', os: ['none'], type: 'emb', carry: false, hard: true }];
+  var OS = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android', ios: 'iOS', wearos: 'Wear OS', watchos: 'watchOS', none: '不用作業系統（只跑固定的程式）' };
   var APP = [{ id: 'nav', t: '🗺️ 地圖導航', os: ['android', 'ios', 'wearos', 'watchos'] }, { id: 'edit', t: '🎬 專業影片剪輯', os: ['win', 'mac'] }, { id: 'heart', t: '❤️ 心跳紀錄', os: ['wearos', 'watchos'] },
-    { id: 'office', t: '📝 文書處理', os: ['win', 'mac', 'linux', 'android', 'ios'] }, { id: 'code', t: '🐍 寫 Python 程式', os: ['win', 'mac', 'linux'] }, { id: 'chat', t: '💬 即時通訊', os: ['android', 'ios', 'win', 'mac'] }];
+    { id: 'office', t: '📝 文書處理', os: ['win', 'mac', 'linux', 'android', 'ios'] }, { id: 'code', t: '🐍 寫 Python 程式', os: ['win', 'mac', 'linux'] }, { id: 'chat', t: '💬 即時通訊', os: ['android', 'ios', 'win', 'mac'] },
+    { id: 'doc', t: '📄 Google 文件（用瀏覽器打開）', os: ['win', 'mac', 'linux', 'android', 'ios'], hard: true }, { id: 'acfan', t: '🌬️ 偵測人的位置、自動調風向', os: ['none'], hard: true }];
   var TASKS = [{ t: '騎腳踏車時手腕一抬就看路線', app: 'nav', carry: true, small: true }, { t: '在電腦教室剪輯畢業影片', app: 'edit', carry: false },
     { t: '跑步時隨時記錄心跳', app: 'heart', carry: true, small: true }, { t: '在家用大螢幕寫 Python 作業', app: 'code', carry: false },
     { t: '搭公車時打報告（要能放進口袋）', app: 'office', carry: true }, { t: '走在路上用地圖找餐廳', app: 'nav', carry: true, small: false }];
-  var TYPE = { pc: '🖥️ 電腦系統平臺', mobile: '📱 可攜式系統平臺' };
+  var TASKS_H = [{ t: '和組員同時線上編輯同一份讀書報告', app: 'doc', carry: false, type: 'cloud' }, { t: '搭捷運時用手機和組員一起改同一份線上報告', app: 'doc', carry: true, type: 'cloud' },
+    { t: '冷氣自己偵測人在哪裡，自動調整風向', app: 'acfan', carry: false, type: 'emb' }];
+  var TYPE = { pc: '🖥️ 電腦系統平臺', mobile: '📱 可攜式系統平臺', cloud: '☁️ 雲端系統平臺', emb: '🔌 嵌入式系統平臺' };
+  var WHY_T = { cloud: '文件和運算都在遠端的雲端伺服器，大家打開的是同一份 —— 不管用電腦還是手機打開，都是雲端系統平臺。', emb: '控制晶片藏在冷氣裡、只做預先設定的工作，外表看不出是電腦 —— 嵌入式系統平臺。' };
   SV.labs.platformBuilder = {
-    make: function (hard) { var task = pick(TASKS); return { pub: { t: task.t, hard: hard }, sec: { task: task, hard: hard } }; },
+    make: function (hard) { var task = hard && rnd(5) < 3 ? pick(TASKS_H) : pick(TASKS); return { pub: { t: task.t, hard: hard }, sec: { task: task, hard: hard } }; },
     check: function (s, v) {
       var task = s.task, h = HW.filter(function (x) { return x.id === v.hw; })[0], a = APP.filter(function (x) { return x.id === v.app; })[0];
-      if (!h || !a || !OS[v.os] || !v.type) svFail('bad-answer');
+      if (!h || !a || !OS[v.os] || !v.type || (!s.hard && (h.hard || a.hard))) svFail('bad-answer');
       if (v.app !== task.app) return svNo('這個任務要用的是「' + APP.filter(function (x) { return x.id === task.app; })[0].t + '」。', '先看任務要做什麼，挑對應的應用軟體。');
       if (h.os.indexOf(v.os) < 0) return svNo(h.t + ' 不能裝 ' + OS[v.os] + '。', '看相容表：硬體決定能裝哪些作業系統。');
       if (a.os.indexOf(v.os) < 0) return svNo(a.t + ' 不支援 ' + OS[v.os] + '。', '看相容表：作業系統決定能裝哪些 App。');
       if (task.carry && !h.carry) return svNo('任務要隨身帶著，' + h.t + ' 不適合。', '要能帶著走（放口袋、戴手上）的是可攜式裝置。');
       if (task.small && h.id !== 'watch') return svNo('任務要在手腕上直接看，選手錶比較適合。', '「手腕一抬」「跑步時」—— 戴在身上的裝置。');
-      if (v.type !== h.type) return svNo(h.t + ' 屬於「' + TYPE[h.type] + '」。', '桌電、筆電 → 電腦系統平臺；手機、手錶等隨身帶著、穿戴的 → 可攜式系統平臺。' + (s.hard ? '雲端是運算在遠方機房；嵌入式是藏在裝置裡、外表看不出是電腦。' : ''));
-      return svYes(h.t + ' ＋ ' + OS[v.os] + ' ＋ ' + a.t + ' ＝ 一個' + TYPE[h.type] + '。系統平臺就是硬體、作業系統、應用軟體組在一起。');
+      var type = task.type || h.type;
+      if (task.type && v.type !== type) return svNo('這是「' + TYPE[type] + '」。', WHY_T[type]);
+      if (v.type !== type) return svNo(h.t + ' 屬於「' + TYPE[h.type] + '」。', '桌電、筆電 → 電腦系統平臺；手機、手錶等隨身帶著、穿戴的 → 可攜式系統平臺。' + (s.hard ? '雲端是運算在遠方機房；嵌入式是藏在裝置裡、外表看不出是電腦。' : ''));
+      return svYes(h.t + ' ＋ ' + OS[v.os] + ' ＋ ' + a.t + ' ＝ 一個' + TYPE[type] + '。' + (task.type ? WHY_T[type] : '系統平臺就是硬體、作業系統、應用軟體組在一起。'));
     }
   };
 
@@ -93,7 +101,7 @@
       if (lost.length) return svNo('「' + lost[0].t + '」放在 ' + LV.filter(function (l) { return l.id === place[items.indexOf(lost[0])]; })[0].t + '，關機就消失了！', '只有輔助記憶體（硬碟、隨身碟）關機後資料還在。');
       var c = memCost(items, place), best = memBest(items);
       if (c > best) return svNo('總時間 ' + c.toLocaleString() + ' 單位，還可以更快（最快 ' + best.toLocaleString() + '）。', '讀越多次的，越要放在快的地方。', '把「要讀的次數」由多到少排：前 2 名放快取、接下來 3 名放 RAM。');
-      return svYes('總時間 ' + c.toLocaleString() + ' 單位，最快了！CPU 找資料由近而遠：快取 → RAM → 輔助記憶體；常用的放快的地方。');
+      return svYes('總時間 ' + c.toLocaleString() + ' 單位，最快了！常用的放快的地方 —— 找資料的順序是由近而遠（暫存器在 CPU 裡，接著是快取、RAM、輔助記憶體）。');
     }
   };
 
@@ -125,7 +133,7 @@
     }
   };
 
-  /* 🧑‍💼 作業系統總管（G5） */
+  /* 🧑‍💼 作業系統管家（G5） */
   var PROGS = [{ t: '🌐 瀏覽器（20 個分頁）', g: 3 }, { t: '🎮 遊戲', g: 4 }, { t: '💬 聊天軟體', g: 1 }, { t: '🎵 音樂播放器', g: 1 }, { t: '📊 試算表', g: 2 }, { t: '🖼️ 修圖軟體', g: 3 }, { t: '📹 視訊會議', g: 2 }];
   SV.labs.osManager = {
     make: function (hard) {
@@ -142,7 +150,7 @@
       return { pub: p, sec: p };
     },
     check: function (s, v) {
-      if (v.op === 'os') return svNo('作業系統不能關！關掉整台電腦就停了。', '作業系統是總管，其他程式都靠它才能用硬體。');
+      if (v.op === 'os') return svNo('作業系統不能關！關掉整台電腦就停了。', '作業系統是管家，其他程式都靠它才能用硬體。');
       if (v.lost) return svNo('文書還沒存檔就被關掉，作業不見了！（這次先幫你救回來）', '沒存檔的程式要先按「💾 存檔」再關。', null, { restore: true });
       var open = (v.open || []).slice(0, s.run.length), run = s.run;
       while (open.length < run.length) open.push(true);
@@ -157,7 +165,7 @@
         while (got < lack) { got += run[c[k]].g; k++; }
         if (closed > k) return svNo('開得起來，但關了 ' + closed + ' 個程式，其實 ' + k + ' 個就夠了。', '優先關佔用記憶體大的程式。');
       }
-      return svYes(s.newP.t + ' 開起來了！作業系統的「記憶體管理」：分配 RAM 給程式、用完收回來；沒存檔的先存到輔助記憶體再關。');
+      return svYes(s.newP.t + ' 開起來了！作業系統協調資源分配：把 RAM 分給程式、用完收回來；沒存檔的先存到輔助記憶體再關。');
     }
   };
 
@@ -199,21 +207,26 @@
 
   /* 🍕 雲端披薩店（G7） */
   var LAYERS = ['🏢 機房、網路', '🖥️ 伺服器、儲存', '💿 作業系統', '🧰 開發平臺（資料庫、API）', '📱 應用程式'];
-  var SVC = { iaas: { t: '🏗️ IaaS 租設備', n: 2 }, paas: { t: '🧰 PaaS 給平臺', n: 4 }, saas: { t: '🍕 SaaS 直接用', n: 5 } };
+  /* 照課本 p.120：IaaS 提供伺服器、作業系統、雲端儲存空間、網路管理（2026-12-08 改，原本把作業系統算成客人自己管）
+     分法看「服務對象」（p.121）：企業租基礎設施 → IaaS；開發者用 API、資料庫 → PaaS；一般使用者打開就用 → SaaS */
+  var SVC = { iaas: { t: '🏗️ IaaS 租設備', n: 3 }, paas: { t: '🧰 PaaS 給平臺', n: 4 }, saas: { t: '🍕 SaaS 直接用', n: 5 } };
   var WANT = [
-    { os: true, t: ['想自己挑作業系統、自己架設班級遊戲伺服器', '要自己安裝作業系統和所有軟體，只想租一台雲端主機'] },
-    { os: false, code: true, t: ['寫好了一個網站程式，只想上傳就能跑，不想管作業系統', '要用雲端資料庫幫自己寫的 App 存資料'] },
-    { os: false, code: false, t: ['打開瀏覽器就能寫報告、和同學一起編輯', '用網頁版信箱收發 email'] }];
+    { svc: 'iaas', t: ['學校不想自己買機器，租一台雲端虛擬主機來架設學校的管理系統', '公司要架設內部系統，想省下自己買主機、網路設備和蓋機房的錢'] },
+    { svc: 'paas', t: ['寫好了一個網站程式，只想上傳就能跑，不想管伺服器和作業系統', '要用雲端資料庫幫自己寫的 App 存資料'] },
+    { svc: 'saas', t: ['打開瀏覽器就能寫報告、和同學一起編輯', '用網頁版信箱收發 email'] }];
   var WANT2 = [
-    { os: true, t: ['公司不想買機器，但要在雲端主機上裝自己熟悉的 Linux 版本架網站', '研究團隊租雲端的運算主機，自己安裝作業系統和模擬程式'] },
-    { os: false, code: true, t: ['資訊社用雲端的 App 開發平臺做校園 App，不想管伺服器和作業系統', '工程師在自己的網站裡套用雲端的翻譯 API'] },
-    { os: false, code: false, t: ['老師用線上表單收作業、自動統計', '全班用雲端簡報軟體一起做期末報告'] }];
+    { svc: 'iaas', t: ['連鎖飲料店租用雲端機房的主機和網路環境，架設全國分店自己的點單系統', '研究團隊租雲端的運算主機跑自己的模擬程式，省下自己蓋機房的費用'] },
+    { svc: 'paas', t: ['資訊社用雲端的 App 開發平臺做校園 App，不想管伺服器和作業系統', '工程師在自己的網站裡套用雲端的翻譯 API'] },
+    { svc: 'saas', t: ['老師用線上表單收作業、自動統計', '全班用雲端簡報軟體一起做期末報告'] }];
+  var CZ_WHO = { iaas: '客人是企業、公司，要租整套基礎設施（主機、作業系統、網路、機房）來架自己的系統 → 只租設備。',
+    paas: '客人是開發者，要用雲端現成的 API、資料庫來做自己的程式 → 給平臺。',
+    saas: '客人是一般使用者，打開瀏覽器就能用，不用安裝 → 直接用做好的。' };
   SV.labs.cloudPizza = {
-    make: function (hard) { var w = pick(hard ? WANT2 : WANT), line = pick(w.t); return { pub: { line: line }, sec: { line: line, svc: w.os ? 'iaas' : w.code ? 'paas' : 'saas', os: w.os, code: w.code } }; },
+    make: function (hard) { var w = pick(hard ? WANT2 : WANT), line = pick(w.t); return { pub: { line: line }, sec: { line: line, svc: w.svc } }; },
     check: function (s, v) {
       var sel = String(v.svc || ''), who = v.who || [];
       if (!SVC[sel]) svFail('bad-answer');
-      if (sel !== s.svc) return svNo('客人的需求不適合「' + SVC[sel].t + '」。', s.os ? '客人要自己管作業系統 → 只租設備。' : s.code ? '客人自己寫程式，但不想管作業系統 → 給平臺。' : '客人只想打開就用 → 直接用做好的。');
+      if (sel !== s.svc) return svNo('客人的需求不適合「' + SVC[sel].t + '」。', CZ_WHO[s.svc]);
       var n = SVC[s.svc].n, wrong = LAYERS.map(function (t, i) { return who[i] === (i < n ? 'cloud' : 'me') ? 0 : t; }).filter(Boolean);
       if (wrong.length) return svNo(wrong.length + ' 層標錯了：' + wrong.join('、') + '。', SVC[s.svc].t + '：雲端業者負責到「' + LAYERS[n - 1] + '」，上面的客人自己來。');
       return svYes(SVC[s.svc].t + '：雲端業者負責 ' + LAYERS.slice(0, n).map(function (l) { return l.slice(2); }).join('、') + (n < 5 ? '；客人自己負責 ' + LAYERS.slice(n).map(function (l) { return l.slice(2); }).join('、') : '；客人打開就能用') + '。');
@@ -255,5 +268,5 @@
       return svYes('全部測試通過！感測器（輸入）→ 微控制器判斷 → 致動器（輸出），這就是嵌入式系統的主迴圈。', { data: data });
     }
   };
-  SV._pf = { HW: HW, APP: APP, OS: OS, TASKS: TASKS, PARTS: PARTS, pcCheapest: pcCheapest, memBest: memBest, LV: LV, DEVS: DEVS, emWant: emWant, WANT: WANT, WANT2: WANT2, ISSUES: ISSUES };
+  SV._pf = { HW: HW, APP: APP, OS: OS, TASKS: TASKS, TASKS_H: TASKS_H, PARTS: PARTS, pcCheapest: pcCheapest, memBest: memBest, LV: LV, DEVS: DEVS, emWant: emWant, WANT: WANT, WANT2: WANT2, ISSUES: ISSUES };
 })();

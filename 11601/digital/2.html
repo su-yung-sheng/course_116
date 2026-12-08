@@ -81,8 +81,40 @@
                     <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><span class="text-xl">📚</span> 電腦世界的密碼本演進</h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-sm hover:shadow-md transition-shadow"><h4 class="text-indigo-700 font-bold mb-2 flex items-center gap-2"><span class="text-lg">🇺🇸</span> ASCII</h4><p class="text-sm text-slate-600 leading-relaxed">電腦界的祖師爺！最初用 <strong class="text-slate-800">7 個位元</strong>（128 個字元），後來擴充成 <strong class="text-slate-800">8 個位元＝1 個 Byte</strong>（256 個），收錄英文字母、數字、標點符號。對英文很夠用，但裝不下中文字。</p></div>
-                        <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-sm hover:shadow-md transition-shadow"><h4 class="text-indigo-700 font-bold mb-2 flex items-center gap-2"><span class="text-lg">🇹🇼</span> Big-5 (大五碼)</h4><p class="text-sm text-slate-600 leading-relaxed">由臺灣的資策會制定，用 <strong class="text-slate-800">16 位元＝2 個 Bytes</strong> 表示 1 個中文字，收錄 13060 個繁體字。但把文件傳到日本或韓國，就會變成看不懂的亂碼。</p></div>
-                        <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-sm hover:shadow-md transition-shadow"><h4 class="text-indigo-700 font-bold mb-2 flex items-center gap-2"><span class="text-lg">🌍</span> Unicode (萬國碼)</h4><p class="text-sm text-slate-600 leading-relaxed">把世界上<strong class="text-slate-800">大部分</strong>的語言和符號整理成同一套編碼，常以 <strong class="text-slate-800">16 位元</strong>表示 1 個字元；現在的作業系統都採用它（延伸：Emoji 表情符號 🍔 也在裡面）。</p></div>
+                        <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-sm hover:shadow-md transition-shadow"><h4 class="text-indigo-700 font-bold mb-2 flex items-center gap-2"><span class="text-lg">🇹🇼</span> Big-5 (大五碼)</h4><p class="text-sm text-slate-600 leading-relaxed">由臺灣的資策會制定，用 <strong class="text-slate-800">16 位元＝2 個 Bytes</strong> 表示 1 個中文字，收錄 13060 個繁體字。<span class="block mt-1"><span class="supp" title="課本沒有，不列入快速檢核與認證">📎 補充</span> 文件傳到使用其他編碼的電腦（例如日本），可能變成看不懂的亂碼。</span></p></div>
+                        <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-sm hover:shadow-md transition-shadow"><h4 class="text-indigo-700 font-bold mb-2 flex items-center gap-2"><span class="text-lg">🌍</span> Unicode (萬國碼)</h4><p class="text-sm text-slate-600 leading-relaxed">把世界上<strong class="text-slate-800">大部分</strong>的語言和符號整理成同一套編碼，常以 <strong class="text-slate-800">16 位元</strong>表示 1 個字元；現在的作業系統都採用它。<span class="block mt-1"><span class="supp" title="課本 p.50 科技廣角">📎 課本延伸</span> 特殊符號（①▲♥）和 Emoji 表情符號 🍔 也收在 Unicode 裡，下面的「科技廣角」可以動手打打看。</span></p></div>
+                    </div>
+                </div>
+
+                <!-- ⌨️ 科技廣角：用 Unicode 打出特殊符號（課本 p.50）：2026-12-08 新增 -->
+                <div class="bg-white border border-slate-200 p-6 md:p-8 rounded-3xl shadow-sm mb-8" id="uni-card">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">⌨️ 科技廣角：用 Unicode 打出特殊符號 <span class="supp" title="課本 p.50 科技廣角">📎 課本延伸</span></h3>
+                    <p class="text-sm text-slate-600 mb-3">課本 p.50：想打 ①、▲、♥ 這類特殊符號，可以用中文輸入法直接輸入它的 Unicode 編碼（以 Windows 新注音為例）：切到<b>新注音（中文、半形）</b>→ 按 <b class="font-mono-code">`</b>（鍵盤左上角）→ 按 <b class="font-mono-code">U</b> → 輸入編碼（要用注音符號上方那排數字，不能用右邊的數字鍵）→ 按 <b>Enter</b>。例如 <span class="font-mono-code">`U2665</span> → ♥。</p>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div>
+                            <p class="text-sm font-bold text-slate-700 mb-1">🎯 任務：用下面的鍵盤打出這 3 個符號（先查右邊的編碼表）</p>
+                            <div id="uni-goal" class="flex gap-2 mb-2"></div>
+                            <div class="font-mono-code text-xl bg-slate-900 text-emerald-300 rounded-xl px-4 py-2 min-h-[2.8rem]" aria-live="polite"><span id="uni-comp"></span><span class="animate-pulse">▏</span></div>
+                            <div id="uni-keys" class="grid grid-cols-6 gap-1 mt-2"></div>
+                            <p id="uni-fb" class="text-sm font-bold text-indigo-700 mt-2 min-h-5" aria-live="polite"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-700 mb-1">📋 Unicode 編碼表（部分）</p>
+                            <div id="uni-table" class="grid grid-cols-4 gap-1 text-sm"></div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3">學會之後，到電腦上真的用新注音試試看！不同作業系統的操作方式不一樣。</p>
+                </div>
+                <!-- 🔎 動腦時間：查查你名字的編碼（課本 p.17）：2026-12-08 新增 -->
+                <div class="bg-white border border-slate-200 p-6 md:p-8 rounded-3xl shadow-sm mb-8" id="name-card">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">🔎 動腦時間：查查你名字的 Big-5 和 Unicode</h3>
+                    <p class="text-sm text-slate-600 mb-3">課本 p.17：到「<a href="https://www.cns11643.gov.tw/" target="_blank" rel="noopener" class="underline font-bold text-indigo-700">全字庫中文標準交換碼</a>」網站，查自己姓名的 Big-5 code 和 Unicode，記在學習單上。課本的例子：</p>
+                    <div class="overflow-x-auto"><table class="text-sm font-mono-code border-collapse"><thead><tr class="text-slate-500"><th class="px-3 py-1 text-left">字</th><th class="px-3 py-1">王</th><th class="px-3 py-1">大</th><th class="px-3 py-1">明</th></tr></thead><tbody><tr><td class="px-3 py-1 font-bold text-left">Big-5</td><td class="px-3 py-1">A4FD</td><td class="px-3 py-1">A46A</td><td class="px-3 py-1">A9FA</td></tr><tr><td class="px-3 py-1 font-bold text-left">Unicode</td><td class="px-3 py-1">738B</td><td class="px-3 py-1">5927</td><td class="px-3 py-1">660E</td></tr></tbody></table></div>
+                    <div class="mt-4 bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+                        <label for="name-in" class="text-sm font-bold text-indigo-800">✅ 查完 Unicode 之後，在這裡打你的名字對答案（名字只在你的電腦上顯示，不會傳出去，也不會存下來）：</label>
+                        <input id="name-in" type="text" maxlength="6" autocomplete="off" placeholder="例如：王大明" class="mt-2 w-full max-w-xs px-3 py-2 rounded-xl border-2 border-indigo-200 text-lg" oninput="nameShow()">
+                        <div id="name-out" class="mt-3 flex flex-wrap gap-2"></div>
+                        <p class="text-xs text-slate-500 mt-2">Big-5 沒辦法在這裡算，請以全字庫查到的為準。Unicode 每個字都是 16 位元（4 個 16 進位數字）。</p>
                     </div>
                 </div>
 
@@ -101,7 +133,7 @@
                     </div>
                 </div>
                 <!-- 🎖️ 加分挑戰：摩斯密碼（課本沒有；2026-12-08 老師決定保留成加分題，不算進本課 3⭐） -->
-                <div class="flex items-center gap-3 mt-10 mb-4"><span class="text-2xl">🎖️</span><div><h3 class="text-xl font-bold text-slate-800">加分挑戰：摩斯密碼</h3><p class="text-sm text-slate-500">課本沒有教，但很好玩：只用「短、長」兩種訊號也能傳文字。這裡的認證是<b>加分</b>，不算進本課 3⭐。</p></div></div>
+                <div class="flex items-center gap-3 mt-10 mb-4"><span class="text-2xl">🎖️</span><div><h3 class="text-xl font-bold text-slate-800">加分挑戰：摩斯密碼 <span class="supp" title="課本沒有，不列入快速檢核與認證">📎 補充</span></h3><p class="text-sm text-slate-500">課本沒有教，但很好玩：只用「短、長」兩種訊號也能傳文字。這裡的認證是<b>加分</b>，不算進本課 3⭐。</p></div></div>
                 <div class="bg-indigo-50 border border-indigo-100 p-6 rounded-3xl shadow-sm mb-8 flex flex-col md:flex-row items-stretch gap-6">
                     <div class="w-full md:w-1/2 flex flex-col justify-between space-y-3 relative">
                         <div class="flex justify-between items-center mb-1 border-b border-indigo-200 pb-2"><h3 class="text-lg font-bold text-indigo-800 flex items-center gap-2"><span class="text-xl">🎧</span> 摩斯密碼雙向挑戰 (自訂題庫)</h3></div>
@@ -284,11 +316,57 @@
         }
         function asciiSolved(s) { asciiDone.add(s); document.getElementById('ascii-fb').innerText = '✅ 解開了：「' + s + '」—— 大寫和小寫的編碼不一樣喔！再按「🎲 換一個單字」挑戰下一個。'; }
 
+        /* ⌨️ 科技廣角（課本 p.50）：模擬新注音的 `U＋編碼，用滑鼠按鍵打出特殊符號 */
+        const UNI_TABLE = [['←','2190'],['↑','2191'],['→','2192'],['↓','2193'],['①','2460'],['②','2461'],['③','2462'],['▲','25B2'],['○','25CB'],['●','25CF'],['★','2605'],['☆','2606'],['☀','2600'],['☁','2601'],['☂','2602'],['♥','2665'],['♠','2660'],['♪','266A'],['♫','266B'],['◎','25CE']];
+        let uniComp = '', uniGoal = [], uniDone = new Set();
+        function uniInit() {
+            document.getElementById('uni-table').innerHTML = UNI_TABLE.map(([c, h]) => '<div class="bg-slate-50 border border-slate-100 rounded-lg px-2 py-1 flex justify-between"><span class="text-lg">' + c + '</span><span class="font-mono-code text-slate-500">' + h + '</span></div>').join('');
+            uniGoal = UNI_TABLE.slice().sort(() => Math.random() - 0.5).slice(0, 3).map(x => x[0]);
+            if (!uniGoal.includes('♥')) uniGoal[0] = '♥';   // 第一個一定有課本的例子
+            uniDrawGoal();
+            const keys = ['`', 'U', 'A', 'B', 'C', 'D', 'E', 'F', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', 'Enter'];
+            const box = document.getElementById('uni-keys'); box.innerHTML = '';
+            keys.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.className = 'font-mono-code font-bold border-2 border-slate-300 bg-white rounded-lg py-2' + (k === 'Enter' ? ' col-span-2 bg-indigo-50 border-indigo-300' : ''); b.onclick = () => uniKey(k); box.appendChild(b); });
+        }
+        function uniDrawGoal() { document.getElementById('uni-goal').innerHTML = uniGoal.map(c => '<span class="text-2xl w-12 h-12 flex items-center justify-center rounded-xl border-2 ' + (uniDone.has(c) ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200') + '">' + c + '</span>').join(''); }
+        function uniKey(k) {
+            const fb = document.getElementById('uni-fb');
+            if (k === '⌫') uniComp = uniComp.slice(0, -1);
+            else if (k === 'Enter') { uniEnter(); return; }
+            else if (uniComp.length < 6) uniComp += k;
+            document.getElementById('uni-comp').textContent = uniComp; fb.innerText = '';
+        }
+        function uniEnter() {
+            const fb = document.getElementById('uni-fb'), m = uniComp.match(/^`U([0-9A-F]{4})$/);
+            if (!uniComp.startsWith('`')) fb.innerText = '先按 ` 鍵（鍵盤左上角）。';
+            else if (uniComp[1] !== 'U') fb.innerText = '按完 ` 之後，要再按 U。';
+            else if (!m) fb.innerText = '編碼要剛好 4 個字（0～9、A～F），例如 2665。';
+            else {
+                const ch = String.fromCharCode(parseInt(m[1], 16));
+                if (uniGoal.includes(ch)) { uniDone.add(ch); fb.innerText = '✅ 打出了 ' + ch + '（Unicode ' + m[1] + '）' + (uniGoal.every(c => uniDone.has(c)) ? '　🎉 三個都完成了！' : ''); if (uniGoal.every(c => uniDone.has(c))) uniAllDone(); }
+                else fb.innerText = '打出來的是「' + ch + '」，不是任務裡的符號，再查一次編碼表。';
+                uniDrawGoal();
+            }
+            uniComp = ''; document.getElementById('uni-comp').textContent = '';
+        }
+        function uniAllDone() {}
+
+        /* 🔎 動腦時間：名字的 Unicode（課本 p.17）—— 只在本機顯示，不存、不送出 */
+        function nameShow() {
+            const v = (document.getElementById('name-in').value || '').trim(), out = document.getElementById('name-out'); out.innerHTML = '';
+            Array.from(v).slice(0, 6).forEach(ch => {
+                const cp = ch.codePointAt(0), hex = cp.toString(16).toUpperCase().padStart(4, '0'), d = document.createElement('div');
+                d.className = 'bg-white border border-indigo-200 rounded-xl px-3 py-2 text-center';
+                d.innerHTML = '<div class="text-2xl font-bold"></div><div class="font-mono-code text-sm text-indigo-700">Unicode ' + hex + '</div>';
+                d.firstChild.textContent = ch; out.appendChild(d);
+            });
+        }
+
         const reviewPassed = new Set();
         function answerReview(question, isCorrect, button, hint = '') { const feedback = document.getElementById('review-feedback'), score = document.getElementById('review-score'); if (!feedback || !score) return; if (isCorrect) { reviewPassed.add(question); button.className = 'bg-emerald-500 text-white border-emerald-600 rounded px-2 py-1'; feedback.innerText = `✅ 第 ${question} 題答對了！`; } else { feedback.innerText = `💡 ${hint}`; } score.innerText = `${reviewPassed.size} / 3`; if (reviewPassed.size === 3) document.getElementById('review-badge')?.classList.remove('hidden'); }
         function chooseDiscussion(choice, button) { document.querySelectorAll('.discussion-btn').forEach(item => item.classList.remove('on')); button.classList.add('on'); const feedback = document.getElementById('discussion-feedback'); if (feedback) feedback.innerText = `你選擇「${choice}」。接著和同伴輪流完成：「我選這個，因為……」與「我同意／我有不同想法，因為……」。`; }
         window.onload = function() {
-            lockerShow(); asciiNew('Hello');
+            lockerShow(); asciiNew('Hello'); uniInit();
             initMorseTable();
             setupMorseTelegraph(); 
             setMorseMode('timed'); 

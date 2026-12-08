@@ -186,7 +186,7 @@ window.PYREF = [
     warn: ['註解裡可以用中文和全形符號，不會出錯。'] },
 
   { id: 'var', cat: 'io', lv: ['P2', 'P3', 'P4', 'P9', 'P10'], t: '📦 變數與 =', syn: "變數名稱 = 值",
-    d: '變數就像<b>貼了名字的收納盒</b>，用來存放資料，之後用名字就能拿出來用。<ul><li><code>=</code> 的意思是「<b>把右邊的值放進左邊的盒子</b>」，不是數學的「相等」。</li><li>同一個名字再存一次，舊的值就被換掉。</li><li><code>score = score + 5</code>：先算右邊（舊的 score 加 5），再放回 score。</li></ul>',
+    d: '變數就像<b>貼了名字的收納盒</b>，用來存放資料，之後用名字就能拿出來用。<ul><li><code>=</code> 的意思是「<b>把右邊的值放進左邊的盒子</b>」，課本把這個動作叫做<b>指派</b>，不是數學的「相等」。</li><li>同一個名字再存一次，舊的值就被換掉。</li><li><code>score = score + 5</code>：先算右邊（舊的 score 加 5），再放回 score。</li></ul>',
     tbl: { h: ['變數名稱', '可以嗎？', '原因'], r: [['<code>name</code>、<code>age2</code>、<code>total_money</code>', '✅', '英文字母、數字、底線 _ 組成'], ['<code>2age</code>', '❌', '不能用數字開頭'], ['<code>my name</code>', '❌', '中間不能有空白（可以改成 my_name）'], ['<code>if</code>、<code>print</code>', '❌', 'Python 自己要用的字，不要拿來當名字'], ['<code>Score</code> 和 <code>score</code>', '⚠️', '大小寫不同，是兩個不一樣的變數']] },
     ex: [{ t: '存進去、拿出來、更新', code: "score = 80           # 把 80 放進 score\nprint(score)\nscore = score + 5    # 先算 80 + 5，再放回 score\nprint(score)", out: ["80\n85"] }],
     sc: [['變數 score 設為 (80)', 'score = 80', 'vr'], ['變數 score 改變 (5)', 'score = score + 5', 'vr']],
@@ -200,11 +200,12 @@ window.PYREF = [
 
   { id: 'str', cat: 'io', lv: ['P2'], t: '🧵 把文字和變數組成一句話', syn: "'文字' + 變數 + '文字'\nprint('文字', 變數, '文字')\nstr(數字)",
     d: '有兩種組句子的方法：<ul><li><b>用 + 接起來</b>：每一段都要是文字，接的地方<b>不會自動加空格</b>。數字要用 <code>str( )</code> 先變成文字才能接。</li><li><b>用逗號分開</b>：print 會在中間自動空一格，數字也可以直接放，最不容易出錯。</li></ul>',
-    ex: [{ t: '兩種寫法比一比', code: "city = '台南'\ndays = 3\nprint('我們要去' + city + '玩')     # + 接起來，沒有空格\nprint('一共', days, '天')           # 逗號：自動空一格\nprint('一共' + str(days) + '天')    # 數字先用 str() 變成文字", out: ["我們要去台南玩\n一共 3 天\n一共3天"] }],
+    ex: [{ t: '兩種寫法比一比', code: "city = '台南'\ndays = 3\nprint('我們要去' + city + '玩')     # + 接起來，沒有空格\nprint('一共', days, '天')           # 逗號：自動空一格\nprint('一共' + str(days) + '天')    # 數字先用 str() 變成文字", out: ["我們要去台南玩\n一共 3 天\n一共3天"] },
+         { t: '字串重複：文字 * 數字（課本 p.85 疊疊樂）', code: "print('■' * 3)\nfor i in range(1, 5):\n    print('■' * i)", out: ["■■■\n■\n■■\n■■■\n■■■■"] }],
     sc: [['字串組合 (我們要去) (city)', "'我們要去' + city", 'op']],
     warn: ["<code>'一共' + days + '天'</code> 會出現 TypeError：文字和數字不能直接用 + 接。", '每一段文字都要有自己的一對引號，數一數引號有沒有成對。'] },
 
-  { id: 'type', cat: 'num', lv: ['P3', 'P4'], t: '🏷️ 資料型態：整數、浮點數、字串', syn: "type(資料)   ← 查查看是哪一種",
+  { id: 'type', cat: 'num', lv: ['P3', 'P4'], t: '🏷️ 資料型態：整數、浮點數、字串', syn: "type(資料)   ← 📎 補充：查查看是哪一種（課本沒教 type）",
     d: 'Python 的每一個資料都有「型態」，型態決定它能做什麼事。',
     tbl: { h: ['型態', '名稱', '例子', '可以做什麼'], r: [['<code>int</code>', '整數', '<code>15</code>、<code>-3</code>、<code>0</code>', '計算、比大小'], ['<code>float</code>', '浮點數（有小數點）', '<code>48.5</code>、<code>3.0</code>', '計算、比大小'], ['<code>str</code>', '字串（文字）', "<code>'15'</code>、<code>'哈囉'</code>", '顯示、用 + 接起來'], ['<code>bool</code>', '布林值（對或錯）', '<code>True</code>、<code>False</code>', '比較的結果，給 if、while 判斷']] },
     ex: [{ t: '看起來一樣，型態不一樣', code: "print(type(15))\nprint(type(48.5))\nprint(type('15'))     # 有引號就是字串\nprint(type(3 > 2))", out: ["<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>"] }],
@@ -212,13 +213,13 @@ window.PYREF = [
 
   { id: 'convert', cat: 'num', lv: ['P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P10'], t: '🔄 型態轉換 int( )、float( )、str( )', syn: "int(資料)    float(資料)    str(資料)\n數字變數 = int(input('提示文字'))",
     d: 'input( ) 拿到的是文字，要計算前先轉成數字。<ul><li><code>int( )</code>：轉成<b>整數</b>，例如人數、年齡。</li><li><code>float( )</code>：轉成<b>浮點數</b>，可能有小數的都用它，例如身高、體重、溫度。</li><li><code>str( )</code>：把數字轉成<b>文字</b>，才能用 + 和其他文字接在一起。</li></ul><code>int(input(…))</code> 是<b>由內往外</b>做：先 input 拿到文字，再用 int 轉成整數。',
-    tbl: { h: ['寫法', '結果', '說明'], r: [["<code>int('15')</code>", '<code>15</code>', '文字 → 整數'], ["<code>float('48.5')</code>", '<code>48.5</code>', '文字 → 浮點數'], ['<code>int(48.9)</code>', '<code>48</code>', '直接去掉小數（不是四捨五入）'], ['<code>str(15)</code>', "<code>'15'</code>", '數字 → 文字'], ["<code>int('48.5')</code>", '❌ ValueError', '有小數點的文字不能直接轉整數，改用 float( )']] },
+    tbl: { h: ['寫法', '結果', '說明'], r: [["<code>int('15')</code>", '<code>15</code>', '文字 → 整數'], ["<code>float('48.5')</code>", '<code>48.5</code>', '文字 → 浮點數'], ['<code>int(48.9)</code>', '<code>48</code>', '直接去掉小數（不是四捨五入）'], ["<code>bool('')</code>、<code>bool(0)</code>", '<code>False</code>', '空字串、0 是 False，其他都是 True（課本 p.65）'], ['<code>str(15)</code>', "<code>'15'</code>", '數字 → 文字'], ["<code>int('48.5')</code>", '❌ ValueError', '有小數點的文字不能直接轉整數，改用 float( )']] },
     ex: [{ t: '沒轉換 vs 有轉換', code: "a = input('第一個數：')\nb = input('第二個數：')\nprint(a + b)              # 文字 + 文字：接在一起\nprint(int(a) + int(b))    # 轉成整數再相加", out: ["第一個數：⟦12⟧\n第二個數：⟦30⟧\n1230\n42"], runs: [['12', '30']] }],
     sc: [['（Scratch 的答案可以直接拿來算）', "int(input('…'))  ← Python 要先轉換", 'se']],
     warn: ['括號要成對：<code>int(input(\'人數：\'))</code> 最後有<b>兩個</b>右括號。', '輸入「十五」或「15歲」這種不是純數字的內容，int( ) 會出錯。'] },
 
   { id: 'math', cat: 'num', lv: ['P3', 'P4'], t: '➗ 算術運算子', syn: "+  -  *  /  //  %  **",
-    d: '電腦的加減乘除和數學課有一點不一樣：乘號是 <code>*</code>，而且除法有三種。',
+    d: '電腦的加減乘除和數學課有一點不一樣：乘號是 <code>*</code>，而且除法有三種。在 <code>1 + 2</code> 裡，<code>+</code> 叫做<b>運算子</b>，1 和 2 叫做<b>運算元</b>。',
     tbl: { h: ['運算子', '意思', '例子', '結果'], r: [['<code>+</code>', '加', '<code>7 + 2</code>', '<code>9</code>'], ['<code>-</code>', '減', '<code>7 - 2</code>', '<code>5</code>'], ['<code>*</code>', '乘', '<code>7 * 2</code>', '<code>14</code>'], ['<code>/</code>', '除（結果一定是浮點數）', '<code>7 / 2</code>', '<code>3.5</code>'], ['<code>//</code>', '整數除法：只留「商」', '<code>7 // 2</code>', '<code>3</code>'], ['<code>%</code>', '取餘數', '<code>7 % 2</code>', '<code>1</code>'], ['<code>**</code>', '次方', '<code>7 ** 2</code>', '<code>49</code>']] },
     ex: [
       { t: '17 片餅乾分給 5 個人', code: "cookies = 17\nkids = 5\nprint(cookies // kids)    # 每人分到幾片\nprint(cookies % kids)     # 還剩幾片", out: ["3\n2"] },
@@ -228,11 +229,11 @@ window.PYREF = [
     warn: ['<code>//</code> 和 <code>%</code> 是好朋友：125 秒 → <code>125 // 60</code> 是 2 分、<code>125 % 60</code> 是 5 秒。', '判斷奇偶數：<code>n % 2</code> 是 0 就是偶數。'] },
 
   { id: 'order', cat: 'num', lv: ['P4'], t: '🧮 運算順序與括號', syn: "( )  →  **  →  *  /  //  %  →  +  -",
-    d: '和數學一樣「先乘除、後加減」，而且：<ul><li><b>括號最優先</b>，想先算的就包起來。</li><li><b>次方 ** 比乘除還優先</b>。</li><li>同一級的由左往右算。</li></ul>不確定的時候，多加括號最保險。',
+    d: '和數學一樣「先乘除、後加減」，而且：<ul><li><b>括號最優先</b>，想先算的就包起來。</li><li><b>次方 ** 比乘除還優先</b>。</li><li>同一級的由左往右算。</li></ul>課本 p.67 把 <code>%</code>、<code>//</code> 排在乘除後面；在 Python 裡它們和 <code>*</code>、<code>/</code> 其實是同一級，由左往右算。不確定的時候，多加括號最保險。',
     ex: [{ t: '有沒有括號差很多', code: "print(2 + 3 * 4)          # 先乘\nprint((2 + 3) * 4)        # 先算括號\nprint(2 * 3 ** 2)         # 先算次方\nprint((80 + 90 + 70) / 3) # 三科平均\nprint(80 + 90 + 70 / 3)   # 少了括號：只有 70 被除", out: ["14\n20\n18\n80.0\n193.33333333333334"] }],
     warn: ['算式裡的括號只能用小括號 ( )，不能用 [ ] 或 { }。'] },
 
-  { id: 'round', cat: 'num', lv: ['P4'], t: '🎯 round( ) 四捨五入', syn: "round(數字, 小數位數)",
+  { id: 'round', cat: 'num', lv: ['P4'], t: '🎯 round( ) 四捨五入　📎 補充（課本沒教）', syn: "round(數字, 小數位數)",
     d: '把數字四捨五入到指定的小數位數。<ul><li>第二個數字是「留幾位小數」。</li><li>不寫第二個數字，就四捨五入到<b>整數</b>。</li></ul>',
     ex: [{ t: '留 2 位、1 位、整數', code: "avg = 245 / 3\nprint(avg)\nprint(round(avg, 2))\nprint(round(avg, 1))\nprint(round(avg))", out: ["81.66666666666667\n81.67\n81.7\n82"] }],
     warn: ['小知識：剛好是 .5 的時候，Python 會取到<b>偶數</b>，所以 <code>round(2.5)</code> 是 2、<code>round(3.5)</code> 是 4，和課本的四捨五入不太一樣。'] },
@@ -328,7 +329,12 @@ window.PYREF = [
     d: 'random 工具箱可以產生<b>隨機</b>的數字。<code>random.randint(1, 6)</code> 會從 1～6 裡隨便挑一個整數，<b>1 和 6 都有可能</b>（和 range 不一樣，這裡包含最大值）。',
     ex: [{ t: '擲骰子（每次結果不一樣）', code: "import random\ndice = random.randint(1, 6)\nprint('擲出', dice, '點')", out: ["擲出 6 點"], rand: true }],
     sc: [['在 (1) 到 (6) 間隨機選一個數', 'random.randint(1, 6)', 'op']],
-    warn: ['寫程式、測試的時候，可以先把隨機的數字暫時換成固定的數字，比較容易檢查對不對。'] }
+    warn: ['寫程式、測試的時候，可以先把隨機的數字暫時換成固定的數字，比較容易檢查對不對。'] },
+
+  { id: 'tools', cat: 'ext', lv: [], t: '🛠️ 在自己的電腦寫 Python　📎 課本補充說明', syn: "Python IDLE（安裝在電腦，不用網路）\nGoogle Colab（網頁，要 Google 帳號）\nOnlineGDB（網頁，免登入）",
+    d: '這個網站的編輯器只在上課用；在家或其他電腦也可以寫 Python（課本 p.56、p.88～93）：<ul><li><b>Python IDLE</b>：到 python.org 下載安裝，安裝時記得勾選 <b>Add python.exe to PATH</b>。IDLE 有兩個視窗：<b>Shell</b>（看到 <code>&gt;&gt;&gt;</code>，一次打一行、馬上看結果）和<b>編輯器 Editor</b>（File → New File 寫完整程式）；按 <b>F5</b>（Run Module）執行，執行前要先存檔，副檔名是 <code>.py</code>。</li><li><b>Google Colab</b>：用 Google 帳號登入，一個頁面可以有好幾個「儲存格」，每格各自執行；學校帳號不能用時請找資訊組長開通。</li><li><b>OnlineGDB</b>：語言選 Python 3，在 main.py 寫程式、按 Run 執行；沒登入不能存在雲端，寫完記得下載。</li></ul>',
+    ex: [{ t: '在 Shell 打 1 + 2 會直接看到 3；寫在程式檔裡要用 print', code: "print(1 + 2)", out: ["3"] }],
+    warn: ['不能在 Shell 的 >>> 後面直接寫好幾行的程式，完整程式要開編輯器寫。', '換到別的工具時，程式碼一樣要用半形符號、一樣要注意縮排。'] }
 ];
 window.PYREF_QUICK = [
   ['顯示文字或數字', 'print( )', "print('哈囉')", 'print'],

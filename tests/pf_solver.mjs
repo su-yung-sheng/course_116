@@ -6,9 +6,9 @@ export async function solvePfLab(page) {
   const ds = await page.$eval('#lab', e => ({ ...e.dataset }));
   const S = lastLab().sec, PF = gas.ctx.SV._pf;
   if (lab === 'platformBuilder') {
-    const t = S.task, app = PF.APP.find(a => a.id === t.app), hw = PF.HW.find(h => h.id === (t.small ? 'watch' : t.carry ? 'phone' : 'desk'));
+    const t = S.task, app = PF.APP.find(a => a.id === t.app), hw = PF.HW.find(h => h.id === (t.type === 'emb' ? 'ac' : t.small ? 'watch' : t.carry ? 'phone' : 'desk'));
     const os = hw.os.find(o => app.os.includes(o));
-    for (const [k, v] of [['app', t.app], ['os', os], ['hw', hw.id], ['type', hw.type]]) await page.click(`.pb-o[data-k="${k}"][data-v="${v}"]`);
+    for (const [k, v] of [['app', t.app], ['os', os], ['hw', hw.id], ['type', t.type || hw.type]]) await page.click(`.pb-o[data-k="${k}"][data-v="${v}"]`);
     await page.click('#pb-ok');
   } else if (lab === 'fiveUnits') {   // 每一步都等伺服器確認
     let c = 0;
@@ -55,7 +55,7 @@ export async function solvePfLab(page) {
     }
     await page.click('#dr-ok');
   } else if (lab === 'cloudPizza') {
-    const svc = S.svc, n = { iaas: 2, paas: 4, saas: 5 }[svc];
+    const svc = S.svc, n = { iaas: 3, paas: 4, saas: 5 }[svc];
     await page.click(`.cz-s[data-s="${svc}"]`);
     for (let i = 0; i < 5; i++) await page.click(`.cz-w[data-i="${i}"][data-w="${i < n ? 'cloud' : 'me'}"]`);
     await page.click('#cz-ok');

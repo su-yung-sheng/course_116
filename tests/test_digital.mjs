@@ -35,7 +35,21 @@ const labRec = u => page.evaluate(k => STORE.level('digital', 'x' + k) || {}, u)
 const labStars = async u => (await labRec(u)).stars || 0;
 let lfail = 0; const lok = (c, m) => { console.log((c ? '  ✔ ' : '  ✘ ') + m); if (!c) lfail++; };
 const cur = () => { const r = lastRun(); return { r, i: r.slots.findIndex((_, k) => !r.got[k]) }; };
-const mouse = { cards: 0, ladder: 0, show: 0, ascii: 0 };
+const mouse = { cards: 0, ladder: 0, show: 0, ascii: 0, fx: 0, sort: 0 };
+const fmtN = n => { const p = String(n).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); };
+async function fxSolve(host, need) {   // 🧩 公式積木：先放 4 張因子卡，再放數字
+  const names = ['取樣頻率', '量化的位元組', '通道數', '秒數'], keys = ['hz', 'B', 'ch', 'sec'];
+  for (let i = 0; i < 4; i++) { await page.locator(`${host} .xw-fx-card`, { hasText: names[i] }).click(); await page.click(`${host} .xw-fx-slot >> nth=${i}`); }
+  for (let i = 0; i < 4; i++) { await page.locator(`${host} .xw-fx-chip`).filter({ hasText: new RegExp('^' + fmtN(need[keys[i]]).replace('.', '\\.') + '$') }).first().click(); await page.click(`${host} .xw-fx-slot >> nth=${i}`); }
+}
+async function fxSolveVals(host, need) {
+  const keys = ['hz', 'B', 'ch', 'sec'];
+  for (let i = 0; i < 4; i++) { await page.locator(`${host} .xw-fx-chip`).filter({ hasText: new RegExp('^' + fmtN(need[keys[i]]).replace('.', '\\.') + '$') }).first().click(); await page.click(`${host} .xw-fx-slot >> nth=${i}`); }
+}
+function fxNeed(t) {
+  const m = t.match(/取樣頻率 ([\d.,]+) (k?Hz)、以 (\d+) 位元量化、(雙|單)聲道、錄 (\d+) (秒|分鐘)/);
+  return { hz: Math.round(parseFloat(m[1].replace(/,/g, '')) * (m[2] === 'kHz' ? 1000 : 1)), B: +m[3] / 8, ch: m[4] === '雙' ? 2 : 1, sec: +m[5] * (m[6] === '分鐘' ? 60 : 1) };
+}
 async function asciiSolve(host, bytes) {
   for (let i = 0; i < bytes.length; i++) {
     await page.click(`${host} .xw-asc-row >> nth=${i}`);
@@ -65,6 +79,13 @@ async function certify(k, wrongFirst) {
     else if (it.ui === 'cards') {   // 🖱️ 翻權重紙牌（不打字），輸入框要自動填好
       const cs = await page.$$('#xt-ui .xw-card'); for (let b = 0; b < it.ans.length; b++) if (it.ans[b] === '1') await cs[b].click();
       mouse.cards += (await page.inputValue('#xt-in')) === it.ans ? 1 : 0; await page.click('.xt-form button[type=submit]');
+    } else if (it.ui === 'sort') {   // 🖱️ 分類箱：點卡片、再點箱子（輸入框藏起來）
+      lok(!(await page.isVisible('#xt-in')), '分類題沒有輸入框（只能用滑鼠分）');
+      for (let c = 0; c < it.items.length; c++) { await page.locator('#xt-ui .xw-so-tray .xw-so-card', { hasText: it.items[c].t }).click(); await page.click(`#xt-ui .xw-so-bin >> nth=${it.bins.findIndex(b => b.k === it.ans[c])}`); }
+      mouse.sort += (await page.inputValue('#xt-in')) === it.ans ? 1 : 0; await page.click('.xt-form button[type=submit]');
+    } else if (it.ui === 'formula') {
+      await fxSolve('#xt-ui', fxNeed(it.t));
+      mouse.fx += (await page.inputValue('#xt-in')) === it.ans ? 1 : 0; await page.click('.xt-form button[type=submit]');
     } else if (it.ui === 'ascii') {   // 🖱️ 點一排位元組、再點 ASCII 表的那一格
       await asciiSolve('#xt-ui', it.bytes);
       mouse.ascii += (await page.inputValue('#xt-in')) === it.ans ? 1 : 0; await page.click('.xt-form button[type=submit]');
@@ -105,6 +126,14 @@ lok(await labStars(1) === 0 && !!(await page.$('.labtask[data-k="bits"] .lt-seen
   await page.click('#ladder-box .xw-btn.ghost'); await ladderSolve('#ladder-box', 13);
   lok((await page.textContent('#ladder-result')).includes('(1101)₂'), '樓梯 13 → (1101)₂');
 }
+/* 🔟 十進位權重（課本 p.10）、📦 儲存單位（課本 p.13） */
+{
+  for (const [d, i] of [['4', 0], ['7', 1], ['3', 2], ['6', 3]]) { await page.locator('#dec-sort .xw-so-tray .xw-so-card', { hasText: d }).click(); await page.click(`#dec-sort .xw-so-bin >> nth=${i}`); }
+  lok((await page.textContent('#dec-fb')).includes('4×10³ ＋ 7×10² ＋ 3×10¹ ＋ 6×10⁰ ＝ 4000 ＋ 700 ＋ 30 ＋ 6 ＝ 4736'), '十進位權重：4736 展開（課本 p.10）');
+  await page.click('#unit-tray >> text=KB'); lok(/更小/.test(await page.textContent('#unit-fb')), '儲存單位：先點 KB → 提示還有更小的');
+  for (const u of ['bit', 'Byte', 'KB', 'MB', 'GB', 'TB']) await page.click(`#unit-tray button:text-is("${u}")`);
+  lok(await page.isVisible('#unit-sum') && (await page.textContent('#unit-ladder')).includes('×1024'), '儲存單位：排好 bit→TB，顯示 ×8、×1024 和換算表（課本 p.13）');
+}
 await certify('bits');
 lok(await labStars(1) === 1 && mouse.cards === 3, '1-1 權重紙牌認證：只用滑鼠翻牌、輸入框自動填好 → 1⭐', JSON.stringify(mouse));
 await certify('quiz');
@@ -130,6 +159,16 @@ lok((await page.$$('#lab-tasks .labtask:not(.bonus)')).length === 3 && (await pa
   await asciiSolve('#ascii-box', 'Hello'.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')));
   lok((await page.textContent('#ascii-fb')).includes('Hello'), 'ASCII：查表解開 Hello（課本 p.15）');
 }
+/* 🔎 動腦時間：名字的 Unicode（課本 p.17） */
+await page.fill('#name-in', '王大明'); await page.dispatchEvent('#name-in', 'input');
+lok((await page.textContent('#name-out')).replace(/\s+/g, '').includes('Unicode738B') && (await page.textContent('#name-out')).includes('660E'), '名字工具：王大明 → 738B 5927 660E（和課本一樣）');
+/* ⌨️ 科技廣角（課本 p.50）：用滑鼠按 ` U 2 6 6 5 Enter → ♥ */
+{
+  const key = k => page.click(`#uni-keys button:text-is("${k}")`);
+  await key('2'); await key('Enter'); lok(/先按 `/.test(await page.textContent('#uni-fb')), '科技廣角：沒先按 ` → 提示');
+  for (const k of ['`', 'U', '2', '6', '6', '5', 'Enter']) await key(k);
+  lok((await page.textContent('#uni-fb')).includes('打出了 ♥'), '科技廣角：`U2665 → ♥（課本例子）');
+}
 await certify('ascii');
 lok(await labStars(2) === 1 && mouse.ascii === 2, '1-2 ASCII 查表偵探認證：只用滑鼠查表 → 1⭐', JSON.stringify(mouse));
 await certify('int');
@@ -142,6 +181,27 @@ await page.evaluate(() => { for (const id of ['range-sampling', 'range-quantize'
 lok(!!(await page.$('.labtask[data-k="digit"] .lt-seen')) && await labStars(3) === 0, '1-3 取樣、量化都拉到最少和最多 → 🧭，還沒有星');
 await certify('digit');
 lok(await labStars(3) === 1, '1-3 取樣與量化認證 → 1⭐');
+lok(!(await page.$('#audio-calc-slider')), '1-3 拿掉會直接算答案的容量計算機');
+/* 🧩 公式積木（練習）：課本動腦時間 1 分鐘、單聲道、44.1kHz、24 位元 */
+{
+  await page.evaluate(() => switchAudioSubTab('history'));
+  await page.locator('#fx-box .xw-fx-card', { hasText: '解析度' }).click(); await page.click('#fx-box .xw-fx-slot >> nth=0');
+  lok(/影像/.test(await page.textContent('#fx-box .xw-tip')), '公式積木：放干擾卡（解析度）→ 提示是影像用的');
+  const names = ['取樣頻率', '量化的位元組', '通道數', '秒數'];
+  for (let i = 0; i < 4; i++) { await page.locator('#fx-box .xw-fx-card', { hasText: names[i] }).click(); await page.click(`#fx-box .xw-fx-slot >> nth=${i}`); }
+  await page.locator('#fx-box .xw-fx-chip').filter({ hasText: /^24$/ }).click(); await page.click('#fx-box .xw-fx-slot >> nth=1');
+  lok(/÷ 8/.test(await page.textContent('#fx-box .xw-tip')), '公式積木：位元組格放 24 → 提示位元數要 ÷ 8');
+  await fxSolveVals('#fx-box', { hz: 44100, B: 3, ch: 1, sec: 60 });
+  lok((await page.textContent('#fx-box .xw-fx-out')).includes('7,938,000'), '公式積木：課本例題 → 7,938,000 Byte（課本 p.21）');
+}
+/* 🧠 動腦時間（課本 p.27）：WAV 和 MP3 哪個比較小 */
+await page.evaluate(() => switchAudioSubTab('audacity'));
+lok((await page.$$('#audio-sub-audacity .bg-teal-100')).length >= 8, 'Audacity 實作：課本 Step 0～7');
+await page.click('#aud-think >> text=WAV 比較小'); lok(/🤔/.test(await page.textContent('#aud-think-fb')), '動腦：選 WAV → 提示');
+await page.click('#aud-think >> text=MP3 比較小'); lok(/✅/.test(await page.textContent('#aud-think-fb')), '動腦：選 MP3 → 答對');
+await page.evaluate(() => switchAudioSubTab('history'));
+await certify('format');
+lok(await labStars(3) === 2 && mouse.fx === 1, '1-3 格式與容量認證：容量題用公式積木 → 2⭐', JSON.stringify(mouse));
 await page.goto(BASE + '/11601/digital/4.html'); await page.waitForSelector('#lab-tasks .labtask');
 /* 🔍 1-4 認識解析度：觀察任務先判斷、再展開解說 */
 {
@@ -152,13 +212,48 @@ await page.goto(BASE + '/11601/digital/4.html'); await page.waitForSelector('#la
   for (const q of qs) await (await q.$('.pick[data-ok]')).click();
   lok(!(await hid()) && (await page.textContent('[data-obs-score]')).trim() === '3 / 3', '1-4 觀察任務：3 題都答對 → 展開解說');
 }
+/* 🔎 放大鏡對決：點陣圖 vs 向量圖（課本 p.28～29） */
+{
+  await page.fill('#vz-zoom', '6'); await page.dispatchEvent('#vz-zoom', 'input');
+  lok(/鋸齒/.test(await page.textContent('#vz-tip')), '放大到 6 倍 → 提示點陣圖出現鋸齒、向量圖平滑');
+  const items = await page.$$eval('#vec-sort .xw-so-tray .xw-so-card', bs => bs.map(b => b.textContent));
+  const isR = t => /像素|鋸齒/.test(t) && !/沒有/.test(t) || /檔案較大/.test(t);
+  const wrong = items.find(isR);
+  await page.locator('#vec-sort .xw-so-card', { hasText: wrong }).first().click(); await page.click('#vec-sort .xw-so-bin >> nth=1');
+  lok((await page.textContent('#vec-sort .xw-tip')).startsWith('❌'), '分類：放錯箱子 → 提示、不放進去');
+  for (const t of items) { await page.locator('#vec-sort .xw-so-tray .xw-so-card', { hasText: t }).first().click(); await page.click(`#vec-sort .xw-so-bin >> nth=${isR(t) ? 0 : 1}`); }
+  lok((await page.textContent('#vec-fb')).includes('全部分對'), '分類：6 張說法卡都分對');
+}
+/* 📏 DPI（課本 p.28～29）、🌗 灰階（課本 p.30） */
+{
+  await page.click('.dpi-chip >> text=300'); await page.click('.dpi-slot[data-k="w"]');
+  lok(/每一英吋切成 300 份/.test(await page.textContent('#dpi-fb')), 'DPI 動腦題：放錯 → 提示每英吋 300 份');
+  await page.click('.dpi-chip >> text=1,200'); await page.click('.dpi-slot[data-k="w"]');
+  await page.click('.dpi-chip >> text=1,800'); await page.click('.dpi-slot[data-k="h"]');
+  lok((await page.textContent('#dpi-fb')).includes('2,160,000'), 'DPI 動腦題：寬 1200、高 1800 → 約兩百萬像素');
+  await page.evaluate(() => switchImageSubTab('pixel'));
+  await page.click('#gray-btns >> text=3 位元'); lok((await page.textContent('#gray-n')).includes('8 種亮暗'), '灰階：3 位元 → 8 種亮暗');
+  const c = await page.$('#gray-canvas'), bb = await c.boundingBox(); await page.mouse.move(bb.x + bb.width * 0.4, bb.y + bb.height * 0.38);
+  lok(/存成 [01]{3}$/.test(await page.textContent('#gray-pt')), '灰階：滑鼠指的那一格顯示 3 位元的二進位');
+  await page.evaluate(() => switchImageSubTab('intro'));
+}
+/* 🛠️ 影像處理實作（課本 p.32～48）：16 步打勾 */
+{
+  await page.evaluate(() => switchImageSubTab('compress'));
+  const boxes = await page.$$('#pc-card .pc-step input'); for (const b of boxes) await b.check();
+  lok(boxes.length === 16 && (await page.textContent('#pc-count')).includes('16 / 16') && /明信片完成/.test(await page.textContent('#pc-fb')), '影像處理實作：PhotoCap 8 步＋Inkscape 8 步都打勾 → 完成');
+  await page.evaluate(() => switchImageSubTab('intro'));
+}
 await page.evaluate(() => scrollTo(0, 0));
+await certify('explorer');
+lok(await labStars(4) === 1 && mouse.sort === 1, '1-4 像素探險家認證：點陣圖／向量圖分類（只能用滑鼠）→ 1⭐', JSON.stringify(mouse));
 await certify('decode');
-lok(await labStars(4) === 1, '1-4 色彩解碼認證 → 1⭐');
+lok(await labStars(4) === 2, '1-4 色彩解碼認證 → 2⭐');
 /* 第二項認證：伺服器驗過第一項的收據，這一課變 2⭐ */
 await certify('compress');
 const r4 = await labRec(4);
-lok(r4.stars === 2 && !!r4.rc && Object.keys(r4.extra.xr || {}).length === 2, '1-4 第二項認證 → 這一課 2⭐（伺服器驗過前一項的收據）');
+lok(r4.stars === 3 && !!r4.rc && Object.keys(r4.extra.xr || {}).length === 3, '1-4 第三項認證 → 這一課 3⭐（伺服器驗過前兩項的收據）');
+lok(mouse.sort === 2, '1-4 壓縮認證：BMP／JPEG／GIF／PNG 格式選角（只能用滑鼠分）', JSON.stringify(mouse));
 /* 舊的「網頁自己發的星星」沒有收據 → 被有收據的成績取代；沒收據的新高分不能沿用舊收據 */
 {
   const t = await page.evaluate(() => { STORE.saveLevel('zztest', 't', { stars: 3 }); const a = STORE.saveLevel('zztest', 't', { stars: 1, rc: 'r1', ts: 1 }).record;
@@ -172,7 +267,7 @@ await page.goto(BASE + '/11601/digital/index.html');
 await page.waitForSelector('#ucards .ucard');
 const prog = await page.$$eval('#ucards .ucard .pg', e => e.map(x => x.textContent.replace(/\s+/g, '')));
 console.log('unit cards:', prog);
-if (!(prog[0].includes('5/6') && prog[1].includes('5/6') && prog[2].includes('1/6') && prog[3].includes('2/6'))) { console.log('✘ 課程小卡進度不對'); process.exitCode = 1; }
+if (!(prog[0].includes('5/6') && prog[1].includes('5/6') && prog[2].includes('2/6') && prog[3].includes('3/6'))) { console.log('✘ 課程小卡進度不對'); process.exitCode = 1; }
 console.log('topbar back:', await page.getAttribute('#topbar .back', 'href'), 'unit color:', await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--unit').trim()));
 await page.screenshot({ path: SHOTS + 'digital-index.png' });
 await page.goto(BASE + '/11601/hub.html');
