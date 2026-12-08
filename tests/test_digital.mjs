@@ -35,6 +35,21 @@ const labRec = u => page.evaluate(k => STORE.level('digital', 'x' + k) || {}, u)
 const labStars = async u => (await labRec(u)).stars || 0;
 let lfail = 0; const lok = (c, m) => { console.log((c ? '  ✔ ' : '  ✘ ') + m); if (!c) lfail++; };
 const cur = () => { const r = lastRun(); return { r, i: r.slots.findIndex((_, k) => !r.got[k]) }; };
+const mouse = { cards: 0, ladder: 0, show: 0, ascii: 0 };
+async function asciiSolve(host, bytes) {
+  for (let i = 0; i < bytes.length; i++) {
+    await page.click(`${host} .xw-asc-row >> nth=${i}`);
+    await page.locator(`${host} .xw-asc-cell`, { has: page.locator('.b', { hasText: bytes[i] }) }).click();
+  }
+}
+async function ladderSolve(host, num) {
+  const rows = []; for (let a = num; a > 0; a = Math.floor(a / 2)) rows.push(a % 2);
+  for (let i = 0; i < rows.length; i++) {
+    await page.click(`${host} .xw-btn:not(.ghost)`);
+    await page.click(`${host} .xw-lad > div:nth-child(2) > .xw-row:nth-child(${i + 1}) .xw-chip:nth-of-type(${rows[i] + 1})`);
+  }
+  for (let i = rows.length - 1; i >= 0; i--) await page.click(`${host} .xw-lad > div:nth-child(2) > .xw-row:nth-child(${i + 1}) .xw-chip.pick`);
+}
 async function certify(k, wrongFirst) {
   await page.click(`.lt-go[data-k="${k}"]`); await page.waitForSelector('.xt-box');
   for (let guard = 0; guard < 12; guard++) {
@@ -47,7 +62,17 @@ async function certify(k, wrongFirst) {
       continue;
     }
     if (it.kind === 'choice') await page.click(`.xt-opt[data-v="${it.ans}"]`);
-    else { await page.fill('#xt-in', it.ans); await page.press('#xt-in', 'Enter'); }
+    else if (it.ui === 'cards') {   // 🖱️ 翻權重紙牌（不打字），輸入框要自動填好
+      const cs = await page.$$('#xt-ui .xw-card'); for (let b = 0; b < it.ans.length; b++) if (it.ans[b] === '1') await cs[b].click();
+      mouse.cards += (await page.inputValue('#xt-in')) === it.ans ? 1 : 0; await page.click('.xt-form button[type=submit]');
+    } else if (it.ui === 'ascii') {   // 🖱️ 點一排位元組、再點 ASCII 表的那一格
+      await asciiSolve('#xt-ui', it.bytes);
+      mouse.ascii += (await page.inputValue('#xt-in')) === it.ans ? 1 : 0; await page.click('.xt-form button[type=submit]');
+    } else if (it.ui === 'ladder') {   // 🖱️ 除法樓梯：÷2 往下走、點餘數，再由下往上點
+      await ladderSolve('#xt-ui', it.num);
+      mouse.ladder += (await page.inputValue('#xt-in')) === it.num.toString(2) ? 1 : 0; await page.click('.xt-form button[type=submit]');
+    } else { if (it.ui === 'show') mouse.show += (await page.$$('#xt-ui .xw-card.up')).length === it.bits.split('').filter(c => c === '1').length ? 1 : 0;
+      await page.fill('#xt-in', it.ans); await page.press('#xt-in', 'Enter'); }
     await page.waitForSelector('#xt-next'); await page.click('#xt-next');
     await page.waitForTimeout(150);
   }
@@ -55,15 +80,63 @@ async function certify(k, wrongFirst) {
 }
 await page.goto(BASE + '/11601/digital/1.html'); await page.waitForSelector('#lab-tasks .labtask');
 lok((await page.$$('#lab-tasks .labtask')).length === 3 && (await page.$$('#lab-tasks .lt-go')).length === 3, '1-1 顯示三項實驗任務，各有「🔐 認證」');
-await page.evaluate(() => { for (let k = 0; k < 3; k++) { resetBits(); const t = gameLevels[currentLevel]; [16, 8, 4, 2, 1].forEach(v => { const i = bitValues.indexOf(v); if ((t & v) && bitStates[i] === 0) toggleBit(i, v); }); nextLevel(); } });
+lok(!(await page.textContent('main')).includes('四大任務') && (await page.textContent('main')).includes('五大單元'), '1-1 沒有「四大任務」，改成指向單元三的五大單元');
+lok(!(await page.$('#calc-dec')) && !(await page.$('#decimal-result')), '1-1 拿掉雙向換算計算機、紙牌不顯示總和');
+/* 🃏 權重紙牌：用滑鼠翻牌；先故意翻太多 → 只說「太大」不給答案 */
+{
+  for (const c of await page.$$('#wc-cards .xw-card')) await c.click(); await page.click('text=✔ 檢查');   // 4 張全翻＝15，比 13 大
+  const g = await page.textContent('#binary-guidance'); lok(/太大/.test(g) && !/13/.test(g), '紙牌太大 → 只提示「太大了」', g);
+  await page.click('text=↺ 全部蓋回去');
+  for (let k = 0; k < 3; k++) {
+    const t = +(await page.textContent('#target-decimal')), cs = await page.$$('#wc-cards .xw-card'), n = cs.length;
+    for (let b = 0; b < n; b++) if (t & (1 << (n - 1 - b))) await cs[b].click();
+    await page.click('text=✔ 檢查'); await page.waitForSelector('#level-up-overlay.flex');
+    if (k === 0) lok((await page.textContent('#level-up-desc')).includes('8 ＋ 4 ＋ 1 ＝ 13'), '答對 13 → 展開 8＋4＋1＝13（課本 p.10）');
+    await page.click('#level-up-btn');
+  }
+}
 await page.waitForTimeout(200);
-lok(await labStars(1) === 0 && !!(await page.$('.labtask[data-k="bits"] .lt-seen')), '1-1 玩位元燈泡只標 🧭 玩過了，不給星');
+lok(await labStars(1) === 0 && !!(await page.$('.labtask[data-k="bits"] .lt-seen')), '1-1 翻權重紙牌只標 🧭 玩過了，不給星');
+/* 🪜 除法樓梯（練習）：第一題 13；點錯餘數會晃、不能往下；由下往上取 → 1101 */
+{
+  await page.click('#ladder-box .xw-btn:not(.ghost)');
+  await page.click('#ladder-box .xw-lad > div:nth-child(2) > .xw-row:nth-child(1) .xw-chip:nth-of-type(1)');   // 13 餘 0（錯）
+  lok(/單數/.test(await page.textContent('#ladder-box .xw-tip')), '樓梯點錯餘數 → 提示單數雙數');
+  await page.click('#ladder-box .xw-btn.ghost'); await ladderSolve('#ladder-box', 13);
+  lok((await page.textContent('#ladder-result')).includes('(1101)₂'), '樓梯 13 → (1101)₂');
+}
+await certify('bits');
+lok(await labStars(1) === 1 && mouse.cards === 3, '1-1 權重紙牌認證：只用滑鼠翻牌、輸入框自動填好 → 1⭐', JSON.stringify(mouse));
+await certify('quiz');
+lok(await labStars(1) === 2 && mouse.ladder === 2 && mouse.show === 2, '1-1 雙向換算認證：紙牌讀數字 2 題＋除法樓梯 2 題 → 2⭐', JSON.stringify(mouse));
 await certify('bonanza', true);
 const b1 = await labRec(1);
-lok(b1.stars === 1 && !!b1.rc && !!(b1.extra.xr || {}).bonanza, '1-1 BONANZA 認證（答錯一次換題）→ 1⭐、附收據', JSON.stringify({ stars: b1.stars }));
+lok(b1.stars === 3 && !!b1.rc && !!(b1.extra.xr || {}).bonanza, '1-1 BONANZA 認證（答錯一次換題）→ 三項全過 3⭐、附收據', JSON.stringify({ stars: b1.stars }));
 await page.goto(BASE + '/11601/digital/2.html'); await page.waitForSelector('#lab-tasks .labtask');
+lok((await page.$$('#lab-tasks .labtask:not(.bonus)')).length === 3 && (await page.$$('#lab-tasks .labtask.bonus')).length === 2, '1-2 核心三項（置物櫃、ASCII、編碼實驗室）＋摩斯兩項加分');
+/* 🧱 置物櫃練習：23 用 8 位元 → 00010111 */
+{
+  const cs = await page.$$('#locker-cards .xw-card'); for (const b of [3, 5, 6, 7]) await cs[b].click();
+  await page.click('text=✔ 檢查'); lok((await page.textContent('#locker-fb')).includes('00010111'), '置物櫃：23 → 00010111（補 0）');
+  await page.click('text=下一題 ➔'); lok((await page.$$('#locker-cards .xw-card')).length === 16 && (await page.textContent('#locker-num')).trim() === '147', '置物櫃第 2 題：147 用 16 張紙牌（2 個位元組）');
+  const c2 = await page.$$('#locker-cards .xw-card'); for (let b = 0; b < 16; b++) if (147 & (1 << (15 - b))) await c2[b].click();
+  await page.click('text=✔ 檢查'); lok((await page.textContent('#locker-fb')).includes('0000000010010011'), '置物櫃：147 → 0000000010010011');
+}
+/* 🔍 ASCII 練習：Hello；點錯格子會提示、不填進去 */
+{
+  await page.click('#ascii-box .xw-asc-row >> nth=0');
+  await page.locator('#ascii-box .xw-asc-cell', { has: page.locator('.b', { hasText: '01000001' }) }).click();
+  lok(/不一樣/.test(await page.textContent('#ascii-box .xw-tip')), 'ASCII：點錯格子 → 提示不一樣');
+  await asciiSolve('#ascii-box', 'Hello'.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')));
+  lok((await page.textContent('#ascii-fb')).includes('Hello'), 'ASCII：查表解開 Hello（課本 p.15）');
+}
+await certify('ascii');
+lok(await labStars(2) === 1 && mouse.ascii === 2, '1-2 ASCII 查表偵探認證：只用滑鼠查表 → 1⭐', JSON.stringify(mouse));
+await certify('int');
+lok(await labStars(2) === 2, '1-2 正整數置物櫃認證（8／16 位元紙牌）→ 2⭐');
 await certify('send', true);
-lok(await labStars(2) === 1, '1-2 發報員認證（摩斯電碼；輸入錯一次扣 ❤️ 可以再答）→ 1⭐');
+const r2 = await labRec(2);
+lok(r2.stars === 2 && !!((r2.extra || {}).xb || {}).send && !!(await page.$('.labtask.bonus.done[data-k="send"]')), '1-2 發報員（加分）→ 拿到 🎖️，本課星數不變');
 await page.goto(BASE + '/11601/digital/3.html'); await page.waitForSelector('#lab-tasks .labtask');
 await page.evaluate(() => { for (const id of ['range-sampling', 'range-quantize']) for (const v of ['min', 'max']) { const el = document.getElementById(id); el.value = el[v]; el.dispatchEvent(new Event('input')); } });
 lok(!!(await page.$('.labtask[data-k="digit"] .lt-seen')) && await labStars(3) === 0, '1-3 取樣、量化都拉到最少和最多 → 🧭，還沒有星');
@@ -99,7 +172,7 @@ await page.goto(BASE + '/11601/digital/index.html');
 await page.waitForSelector('#ucards .ucard');
 const prog = await page.$$eval('#ucards .ucard .pg', e => e.map(x => x.textContent.replace(/\s+/g, '')));
 console.log('unit cards:', prog);
-if (!(prog[0].includes('3/6') && prog[1].includes('4/6') && prog[2].includes('1/6') && prog[3].includes('2/6'))) { console.log('✘ 課程小卡進度不對'); process.exitCode = 1; }
+if (!(prog[0].includes('5/6') && prog[1].includes('5/6') && prog[2].includes('1/6') && prog[3].includes('2/6'))) { console.log('✘ 課程小卡進度不對'); process.exitCode = 1; }
 console.log('topbar back:', await page.getAttribute('#topbar .back', 'href'), 'unit color:', await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--unit').trim()));
 await page.screenshot({ path: SHOTS + 'digital-index.png' });
 await page.goto(BASE + '/11601/hub.html');

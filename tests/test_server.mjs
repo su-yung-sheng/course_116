@@ -224,7 +224,8 @@ ok(gas.call('pyg', { run: py.run, outs: [] }).err === 'bad-answer', '🐍 少送
   const XT = JSON.parse(fs.readFileSync(new URL('../private/11601/digital/xtask.json', import.meta.url))), xc = (a, d) => gas.call(a, { t: '11601', ...d });
   const who = { cls: '901', seat: '02', name: '認證' }, runOf = id => gas.runs().find(r => r.id === id);
   let allOk = true, leak = false, worst = 0, worstK = '';
-  for (const [u, ts] of Object.entries(XT.tasks)) for (const k of Object.keys(ts)) {
+  const nTask = [XT.tasks, XT.bonus || {}].reduce((a, T) => a + Object.values(T).reduce((b, t) => b + Object.keys(t).length, 0), 0);
+  for (const [u, ts] of [...Object.entries(XT.tasks), ...Object.entries(XT.bonus || {})]) for (const k of Object.keys(ts)) {
     for (let rep = 0; rep < 25; rep++) {
       const s = xc('xs', { u, k, who }); if (!s.run) { allOk = false; break; }
       if (JSON.stringify(s.qs).includes('"ans"') || JSON.stringify(s.qs).includes('check')) leak = true;
@@ -246,7 +247,7 @@ ok(gas.call('pyg', { run: py.run, outs: [] }).err === 'bad-answer', '🐍 少送
     }
     if (pass / N > worst) { worst = pass / N; worstK = u + '.' + k; }
   }
-  ok(allOk, '認證挑戰：12 項 × 25 次，正解都判對、都能結算');
+  ok(allOk, '認證挑戰：' + nTask + ' 項（含加分）× 25 次，正解都判對、都能結算');
   ok(!leak, '認證題目送到網頁時沒有答案、沒有檢查規則');
   ok(worst <= 0.05, '亂猜最容易過的一項 ≤ 5%', worstK, (worst * 100).toFixed(1) + '%');
   /* 收據：第二項認證時送上第一項的收據 → 2⭐；假收據、別人的收據不算 */
@@ -256,6 +257,17 @@ ok(gas.call('pyg', { run: py.run, outs: [] }).err === 'bad-answer', '🐍 少送
   ok(fin2([{ ...done1.task, rc: 'fake' }]).stars === 1, '假收據 → 不算，只有 1⭐');
   const other = (() => { const s = xc('xs', { u: '4', k: 'explorer', who: { cls: '901', seat: '03', name: '別人' } }); s.qs.forEach(q => xc('xq', { run: s.run, i: q.i, v: gas.ctx.xItem(runOf(s.run), q.i).ans })); return xc('xf', { run: s.run }); })();
   ok(fin2([other.task]).stars === 1, '別人的收據 → 不算');
+  /* 🎖️ 加分（摩斯）：通過只發這一項的收據，不給這一課的星數 */
+  const bz = (() => { const s = xc('xs', { u: '2', k: 'send', who }); s.qs.forEach(q => xc('xq', { run: s.run, i: q.i, v: gas.ctx.xItem(runOf(s.run), q.i).ans })); return xc('xf', { run: s.run }); })();
+  ok(bz.bonus === true && !!bz.task.rc && bz.stars === undefined && !bz.rc, '加分任務（發報員）→ 只有這一項的收據、不動這一課的星數');
+  const pre = (() => { const s = xc('xs', { u: '2', k: 'ascii', who }); s.qs.forEach(q => xc('xq', { run: s.run, i: q.i, v: gas.ctx.xItem(runOf(s.run), q.i).ans })); return xc('xf', { run: s.run, prev: [bz.task] }); })();
+  ok(pre.stars === 1, '加分任務的收據不能拿來湊這一課的星數', pre.stars);
+  const sq = xc('xs', { u: '2', k: 'ascii', who }); const q0 = sq.qs[0];
+  ok(q0.ui === 'ascii' && q0.bytes.length >= 3 && q0.bytes.every(b => /^[01]{8}$/.test(b)), 'ASCII 查表題：送出位元組（教具用），沒有答案');
+  const si = xc('xs', { u: '2', k: 'int', who }), c16 = si.qs.find(q => q.n === 16);
+  ok(!c16 || (c16.ui === 'cards' && c16.num >= 256), '正整數置物櫃：16 位元題用 16 張紙牌');
+  const itc = c16 && gas.ctx.xItem(runOf(si.run), si.qs.indexOf(c16));
+  ok(!c16 || !xc('xq', { run: si.run, i: c16.i, v: itc.num.toString(2) }).ok, '沒補 0（位數不夠）→ 判錯');
   const sd = xc('xs', { u: '1', k: 'bits', who });
   ok(xc('xf', { run: sd.run }).err === 'incomplete', '沒答完就結算 → incomplete');
 }

@@ -180,12 +180,12 @@ if (fs.existsSync(REV)) {
 const XT = P('private', '11601', 'digital', 'xtask.json');
 if (fs.existsSync(XT)) {
   const X = JSON.parse(fs.readFileSync(XT, 'utf8')); delete X._說明;
-  for (const [u, ts] of Object.entries(X.tasks)) for (const [k, parts] of Object.entries(ts)) for (const [kind, name, n] of parts) {
+  for (const [u, ts] of [...Object.entries(X.tasks), ...Object.entries(X.bonus || {})]) for (const [k, parts] of Object.entries(ts)) for (const [kind, name, n] of parts) {
     if (kind === 'obs' && !(X.obs[name] && X.obs[name].length >= n + 2)) throw new Error('單元一認證 ' + u + '.' + k + '：觀察題庫 ' + name + ' 至少要 ' + (n + 2) + ' 題（含備用）');
     if (kind === 'obs') X.obs[name].forEach(q => { if (!q.o || q.o.length < 3 || new Set(q.o).size !== q.o.length) throw new Error('觀察題 ' + name + '：選項要 ≥ 3 個且不重複：' + q.t); });
   }
   ANS.xtask = X;
-  console.log('✔ 單元一認證挑戰：' + Object.values(X.tasks).reduce((a, t) => a + Object.keys(t).length, 0) + ' 項、觀察題 ' + Object.values(X.obs).reduce((a, l) => a + l.length, 0) + ' 題');
+  console.log('✔ 單元一認證挑戰：' + Object.values(X.tasks).reduce((a, t) => a + Object.keys(t).length, 0) + ' 項＋加分 ' + Object.values(X.bonus || {}).reduce((a, t) => a + Object.keys(t).length, 0) + ' 項、觀察題 ' + Object.values(X.obs).reduce((a, l) => a + l.length, 0) + ' 題');
 }
 
 /* ── 驗證伺服器整包：private/server/（貼到 Google Apps Script，或用 clasp push） ── */

@@ -14,7 +14,7 @@
 <!-- =====================================================================
    方案 B「我的手機」試玩原型 —— Q1 📷 班遊照片存不下（相簿 App）
    ---------------------------------------------------------------------
-   ★ 規格：docs/07（整合設計）、docs/08（Q1）、docs/13（劇本與數值）
+   ★ 規格：docs/07（整合設計）、docs/08（Q1）、docs/13（劇本與數值）、docs/14（課本對照，2026-12-08 照課本修正用詞）
    ⚠️ 原型：不計星、不連伺服器。判斷寫在網頁裡（照片數值隨機產生、照課本公式算，沒有答案清單）。
       正式版的判斷一律搬到 server/56_quest.js，這支檔案裡的判斷程式到時候刪掉。
    🔒 手機是模擬的：不讀取、不要求輸入學生真實手機裡的任何東西。
@@ -181,8 +181,8 @@
   var POOL = [[4032,3024,24],[4000,3000,24],[3024,3024,24],[2048,1536,24],[1920,1080,24],[1280,960,24],[640,480,24],[4032,3024,8],[1920,1080,8]];
   var HIDDEN = [[8064,6048,24],[1,1,24]];
   var BATCH = []; for (var b = 0; b < 300; b++) BATCH.push(b < 200 ? [4032,3024,24] : [3024,3024,24]);
-  var PLAN = [{ t: '原始檔 4032 × 3024（不壓縮）', p: [4032,3024,24], z: 1 }, { t: '4032 × 3024 壓縮', p: [4032,3024,24], z: 10 },
-              { t: '1920 × 1080 壓縮', p: [1920,1080,24], z: 10 }, { t: '1280 × 720 壓縮', p: [1280,720,24], z: 10 }];
+  var PLAN = [{ t: '原始檔（像 BMP，不壓縮）4032 × 3024', p: [4032,3024,24], z: 1 }, { t: '4032 × 3024 JPEG 壓縮', p: [4032,3024,24], z: 10 },
+              { t: '1920 × 1080 JPEG 壓縮', p: [1920,1080,24], z: 10 }, { t: '1280 × 720 JPEG 壓縮', p: [1280,720,24], z: 10 }];
   var RESERVED = ['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield','print','input','int','float','str'];
 
   function mbOf(p) { return p[0] * p[1] * p[2] / 8 / MB; }
@@ -333,7 +333,7 @@
       var ph = S.photos[i], p = ph.p;
       $('#body').innerHTML = '<p class="bold">✍️ <b>手動做</b>：第 ' + (i + 1) + ' ／ 3 張 <span class="clock" id="clk"></span></p>' +
         '<div class="photo"><div class="thumb' + thumbCls(p) + '" aria-hidden="true"></div>' +
-        '<dl class="kv"><dt>寬</dt><dd>' + p[0] + ' 像素</dd><dt>高</dt><dd>' + p[1] + ' 像素</dd><dt>色彩</dt><dd>' + (p[2] === 8 ? '黑白 8 位元' : '全彩 24 位元') + '</dd></dl></div>' +
+        '<dl class="kv"><dt>寬</dt><dd>' + p[0] + ' 像素</dd><dt>高</dt><dd>' + p[1] + ' 像素</dd><dt>量化</dt><dd>' + (p[2] === 8 ? '灰階 8 位元' : '全彩 24 位元（RGB 各 8）') + '</dd></dl></div>' +
         '<div class="ansrow"><label for="ans" class="bold">沒有壓縮時多大？</label><input class="input" id="ans" inputmode="decimal" autocomplete="off"> <b>MB</b>' +
         '<button class="btn go" type="button" id="ok">確認</button></div><p class="small soft">四捨五入到小數第一位。</p>' +
         '<div class="calc"><label for="calc">🧮 計算機</label><input class="input" id="calc" placeholder="例如 4032*3024" autocomplete="off"><span id="calcOut" class="bold"></span></div>' +
@@ -367,7 +367,7 @@
       $('#body').innerHTML = '<p class="bold">🖼️ 相簿 App 裡的「檔案大小」</p><table class="cmp"><thead><tr><th>照片</th><th>✍️ 公式算的（沒壓縮）</th><th>🖼️ 相簿實際存的</th></tr></thead><tbody>' +
         S.photos.map(function (x) { var p = x.p; return '<tr><td>' + p[0] + ' × ' + p[1] + '</td><td>' + fmt(mbOf(p)) + ' MB</td><td>' + (p === big ? '❓' : fmt(mbOf(p) / 10, 2) + ' MB') + '</td></tr>'; }).join('') +
         '</tbody></table>' +
-        '<div class="note mt2">相簿 App 存照片時用 <b>JPEG 壓縮</b>：丟掉一些眼睛不容易發現的細節，大約變成原本的 <b>1/10</b> —— 這就是 1-4 的「失真壓縮」。</div>' +
+        '<div class="note mt2">相簿 App 存照片時用 <b>JPEG 壓縮</b>：丟掉一些眼睛不容易發現的細節，大約變成原本的 <b>1/10</b>（任務設定的比例）。課本 1-4：BMP 不壓縮、檔案大；JPEG 會壓縮，壓得越多越失真；PNG 是非破壞性壓縮。</div>' +
         '<div class="ansrow"><label for="cz" class="bold">' + big[0] + ' × ' + big[1] + ' 這張，壓縮後大約幾 MB？</label><input class="input" id="cz" inputmode="decimal" autocomplete="off"> <b>MB</b><button class="btn go" type="button" id="ok">確認</button></div>';
       $('#cz').onkeydown = function (e) { if (e.key === 'Enter') $('#ok').click(); };
       $('#ok').onclick = function () {
@@ -394,11 +394,12 @@
     say('你剛剛算了 3 次。仔細想想：<b>哪些步驟每次都一樣？哪些東西每次都不同？</b>');
     var Q = [
       { q: '算這 3 張照片時，<b>每一次都一樣</b>的步驟是？（可以複選）', o: [['寬 × 高', 1], ['再乘色彩位元數', 1], ['÷ 8 換成 Byte', 1], ['÷ 1024 兩次換成 MB', 1], ['看照片裡有誰', 0], ['看是誰傳的', 0]] },
-      { q: '那<b>每一次都不一樣</b>的是？（可以複選）', o: [['寬', 1], ['高', 1], ['色彩位元數', 1], ['8', 0], ['1024', 0], ['拍攝日期', 0]] }];
+      { q: '那<b>每一次都不一樣</b>的是？（可以複選）', o: [['寬', 1], ['高', 1], ['色彩位元數', 1], ['8', 0], ['1024', 0], ['拍攝日期', 0]] },
+      { q: '和 1-3 的<b>聲音公式</b>比一比：<br>聲音 ＝ 取樣頻率 × 秒數（取樣的數量）× 量化的位元組 × 通道數<br>照片公式裡的「<b>寬 × 高</b>」，對到聲音公式的哪一部分？', o: [['取樣的數量（取樣頻率 × 秒數）', 1], ['量化的位元組', 0], ['通道數', 0]] }];
     var k = 0;
     function draw() {
       var q = Q[k], opts = shuffle(q.o), sel = {};
-      $('#body').innerHTML = '<p>🔍 <b>找規律</b>（' + (k + 1) + '／2）：' + q.q + '</p><div class="opts">' +
+      $('#body').innerHTML = '<p>🔍 <b>找規律</b>（' + (k + 1) + '／' + Q.length + '）：' + q.q + '</p><div class="opts">' +
         opts.map(function (o, i) { return '<button type="button" class="pick" data-i="' + i + '" aria-pressed="false">' + esc(o[0]) + '</button>'; }).join('') +
         '</div><div class="row mt2"><button class="btn go" type="button" id="chk">✅ 確認</button></div>';
       $('#body').querySelectorAll('.pick').forEach(function (b) {
@@ -407,8 +408,8 @@
       $('#chk').onclick = function () {
         if (opts.every(function (o, i) { return !!sel[i] === !!o[1]; })) {
           k++;
-          if (k < 2) { fb('對！', 'ok'); setTimeout(function () { fb(''); draw(); }, 700); return; }
-          S.skill.pat++; save(); fb('<b>步驟都一樣、只有數字不同</b> —— 這種工作最適合交給手機。', 'ok'); setTimeout(next, 1300); return;
+          if (k < Q.length) { fb(k === 2 ? '對！<b>步驟都一樣、只有數字不同</b> —— 這種工作最適合交給手機。' : '對！', 'ok'); setTimeout(function () { fb(''); draw(); }, k === 2 ? 1300 : 700); return; }
+          S.skill.pat++; save(); fb('聲音和照片用的是<b>同一個樣式</b>：取樣的數量 × 每個樣本幾個位元組。課本沒寫照片的公式，你自己推出來了！', 'ok'); setTimeout(next, 1800); return;
         }
         var left = loseHeart(); fb('還有選錯或漏選的，選項順序換過了，再想一次。' + heartNote(left), 'bad'); draw();
       };
@@ -420,7 +421,7 @@
     say('程式只需要「每次不一樣」的數字；有些是<b>固定的規則</b>，有些根本<b>用不到</b>。<br>把它們分成三類 —— 這就叫<b>抽象化</b>。');
     var B = [['var', '🔄 會變的'], ['rule', '📏 固定的規則'], ['none', '🗑️ 用不到']];
     var ITEMS = [['寬 4032 像素', 'var'], ['高 3024 像素', 'var'], ['每個像素 24 位元', 'var'], ['÷ 8 換成 Byte', 'rule'], ['÷ 1024 換單位', 'rule'], ['壓縮後約 1/10', 'rule'],
-                 ['11 月 20 日', 'none'], ['在墾丁拍的', 'none'], ['小安用 iPhone 拍的', 'none'], ['檔名 IMG_2048.HEIC', 'none'], ['傳到「九三班遊」群組', 'none']];
+                 ['11 月 20 日', 'none'], ['在墾丁拍的', 'none'], ['小安用 iPhone 拍的', 'none'], ['檔名 IMG_2048.jpg', 'none'], ['傳到「九三班遊」群組', 'none']];
     var order = shuffle(ITEMS), pick = {};
     function drawSort(bad) {
       $('#body').innerHTML = '<p>🎯 <b>抽象化</b>：這張班遊照片的資訊，各屬於哪一類？</p><div class="bk">' +
@@ -636,7 +637,7 @@
     function draw() {
       $('#body').innerHTML =
         '<div class="note"><b>📋 班導的要求</b><ul class="req"><li>300 張全部存進「' + esc(S.name) + '」（現在剩 <b>' + size(freeNow()) + '</b>）</li>' +
-        '<li>禮堂大螢幕播放要清楚：<b>至少 1920 × 1080</b>、<b>全彩</b></li></ul></div>' +
+        '<li>禮堂大螢幕播放要清楚：像素<b>至少 1920 × 1080</b>、<b>全彩</b></li></ul></div>' +
         '<p class="bold mt2">1. 300 張要存成哪一種？</p><div class="opts" id="optP">' +
         PLAN.map(function (x, i) { return '<button type="button" class="pick' + (c.k === i ? ' on' : '') + '" data-k="' + i + '" aria-pressed="' + (c.k === i) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>' +
         '<p class="bold mt2">2. 🪙 要不要換一支 256 GB 的手機？</p>' +
@@ -668,7 +669,7 @@
         if (Math.abs(a - need) > 1) why.push('MB 算得不對：一張的 MB' + (x.z > 1 ? ' ÷ 10（壓縮）' : '') + ' × 300 張');
         else {
           if (need > freeNow()) why.push('<b>存不下</b>：要 ' + size(need) + '，只剩 ' + size(freeNow()));
-          if (x.p[0] < 1920 || x.p[1] < 1080) why.push('<b>不夠清楚</b>：班導要至少 1920 × 1080');
+          if (x.p[0] < 1920 || x.p[1] < 1080) why.push('<b>不夠清楚</b>：班導要像素至少 1920 × 1080');
         }
         if (why.length) { var left = loseHeart(); fb('這個方案還不行：<ul class="req">' + why.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul>' + heartNote(left), 'bad'); return; }
         S.choice.mb = need; S.storedMB = need; save();

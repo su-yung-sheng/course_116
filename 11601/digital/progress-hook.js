@@ -92,22 +92,25 @@
   function $(id) { return document.getElementById(id); }
   /* 認證挑戰的名稱（題數要和 private/11601/digital/xtask.json 一致） */
   var CERT = {
-    bits: '💡 位元燈泡：十進位換成二進位（3 題）', bonanza: '💎 BINARY BONANZA：從 4 個二進位挑出正確的（4 題）', quiz: '🔁 雙向換算：二進位 ↔ 十進位（4 題）',
-    listen: '📻 收報員：把摩斯電碼解成單字（2 題）', send: '📡 發報員：把單字發報成摩斯電碼（2 題）', codec: '🔤 編碼實驗室：ASCII、Big-5、Unicode（3 題）',
+    bits: '🃏 權重紙牌：十進位換成二進位（3 題）', bonanza: '💎 BINARY BONANZA：從 4 個二進位挑出正確的（4 題）', quiz: '🔁 雙向換算：紙牌讀數字＋除法樓梯（4 題）',
+    int: '🧱 正整數置物櫃：8／16 位元儲存要補 0（3 題）', ascii: '🔍 ASCII 查表偵探：把位元組查成英文字（2 題）', codec: '🔤 編碼實驗室：ASCII、Big-5、Unicode（3 題）',
+    listen: '📻 收報員：把摩斯電碼解成單字（2 題）', send: '📡 發報員：把單字發報成摩斯電碼（2 題）',
     wave: '🎚️ 聲音三要素：響度、音調、音色（4 題）', digit: '📉 取樣與量化（3 題）', format: '💾 格式與容量：WAV、MP3、MIDI（3 題）',
     explorer: '🔍 像素探險家：像素與色彩位元（3 題）', decode: '🎨 色彩解碼：RGB 的 0 和 1（3 題）', compress: '🗜️ 壓縮實驗室：顏色、尺寸與格式（3 題）'
   };
   var LAB = {
     '1': [
-      { k: 'bits', t: '🔦 位元燈泡：拼出 3 個不同的目標數字', mem: {},
-        fn: { calculateDecimal: function (m) { var lv = V('currentLevel'), g = V('gameLevels'); if (g && $('decimal-result') && +$('decimal-result').innerText === g[lv]) m[lv] = 1; return Object.keys(m).length >= 3; } } },
+      { k: 'bits', t: '🃏 權重紙牌：翻紙牌拼出 3 個不同的目標數字', fn: { wcCheck: function () { var s = V('wcSolved'); return !!(s && s.size >= 3); } } },
       { k: 'bonanza', t: '💎 BINARY BONANZA：一局裡拿到 100 分', fn: { evaluateSelection: function () { return (V('bonanzaScore') || 0) >= 100; }, endBonanzaGame: function () { return (V('bonanzaScore') || 0) >= 100; } } },
-      { k: 'quiz', t: '🔁 雙向換算：十進位 → 二進位、二進位 → 十進位各答對 5 題', fn: { nextQuizQuestion: function () { return !!(V('isD2BCompleted') && V('isB2DCompleted')); } } }
+      { k: 'quiz', t: '🔁 雙向換算：除法樓梯走完 2 個數字，隨機換算兩個方向各答對 5 題', mem: {},
+        fn: { nextQuizQuestion: quizLadder, ladderSolved: quizLadder } }
     ],
     '2': [
-      { k: 'listen', t: '📻 收報員：聽神祕訊號，成功解碼一個單字', fn: { checkDecryption: function () { return /^✅/.test(($('decrypt-feedback') || {}).innerText || ''); } } },
-      { k: 'send', t: '📡 發報員：把單字正確發報成摩斯電碼', fn: { checkSendChallenge: function () { return /^✅/.test(($('send-feedback') || {}).innerText || ''); } } },
-      { k: 'codec', t: '🔤 編碼實驗室：自己輸入一段「中英混合」的文字，比較 ASCII、Big-5、UTF-8', fn: { runMultiCodec: function () { var el = $('cipher-input-text') || {}, v = el.value || ''; return v !== el.defaultValue && /[A-Za-z0-9]/.test(v) && /[^\x00-\x7f]/.test(v); } } }
+      { k: 'int', t: '🧱 正整數置物櫃：翻紙牌存好 2 個數字（8 位元、16 位元各一）', fn: { lockerCheck: function () { var s = V('lockerSolved'); return !!(s && s.has(8) && s.has(16)); } } },
+      { k: 'ascii', t: '🔍 ASCII 查表偵探：查表解開 2 個單字', fn: { asciiSolved: function () { var s = V('asciiDone'); return !!(s && s.size >= 2); } } },
+      { k: 'listen', bonus: true, t: '📻 收報員：聽神祕訊號，成功解碼一個單字', fn: { checkDecryption: function () { return /^✅/.test(($('decrypt-feedback') || {}).innerText || ''); } } },
+      { k: 'send', bonus: true, t: '📡 發報員：把單字正確發報成摩斯電碼', fn: { checkSendChallenge: function () { return /^✅/.test(($('send-feedback') || {}).innerText || ''); } } },
+      { k: 'codec', t: '🔤 編碼實驗室：自己輸入一段「中英混合」的文字，比較 ASCII、Big-5、Unicode', fn: { runMultiCodec: function () { var el = $('cipher-input-text') || {}, v = el.value || ''; return v !== el.defaultValue && /[A-Za-z0-9]/.test(v) && /[^\x00-\x7f]/.test(v); } } }
     ],
     '3': [
       { k: 'wave', t: '🎚️ 聲音三要素：調過響度和音調，並試過 3 種音色', mem: { t: {} },
@@ -127,6 +130,7 @@
         fn: { renderCompressDemo: function (m, a) { m.c[a[0]] = 1; return Object.keys(m.c).length >= 3; } } }
     ]
   };
+  function quizLadder() { var s = V('ladderDone'); return !!(V('isD2BCompleted') && V('isB2DCompleted') && s && s.size >= 2); }
   function done3(m) { return !!(m.l && m.p && Object.keys(m.t).length >= 3); }
   function edge(m, a, el) {   // 同一個滑桿碰過最小值和最大值
     var id = el.id; m[id] = m[id] || {};
@@ -137,21 +141,25 @@
   function hookLab() {
     var tasks = LAB[unit]; if (!tasks) return;
     var ID = 'x' + unit, rec = STORE.level('digital', ID) || {}, ex = rec.extra || {};
-    var xr = Object.assign({}, ex.xr || {}), seen = Object.assign({}, ex.explored || {});
+    var xr = Object.assign({}, ex.xr || {}), xb = Object.assign({}, ex.xb || {}), seen = Object.assign({}, ex.explored || {});   // xb：🎖️ 加分任務的收據（不算進這一課的星數）
+    var core = tasks.filter(function (t) { return !t.bonus; }), extra = tasks.filter(function (t) { return t.bonus; });
     var nav = $('ucards'), anchor = nav && (nav.closest('.ucards-ph') || nav);
     var box = document.createElement('section'); box.className = 'card labtasks'; box.id = 'lab-tasks'; box.setAttribute('aria-label', '本課實驗任務');
     if (anchor) anchor.insertAdjacentElement('afterend', box);
     var G = null;   // 進行中的認證：{ t, run, qs, i, hearts }
-    function n() { return tasks.filter(function (t) { return xr[t.k]; }).length; }
+    function n() { return core.filter(function (t) { return xr[t.k]; }).length; }
+    function card(t) {
+      var ok = !!(t.bonus ? xb : xr)[t.k];
+      return '<div class="labtask' + (ok ? ' done' : '') + (t.bonus ? ' bonus' : '') + '" data-k="' + t.k + '"><span class="ck">' + (ok ? (t.bonus ? '🎖️' : '✅') : '⬜') + '</span><div class="lt-bd"><p class="bold">' + UI.esc(CERT[t.k] || t.t) + '</p>' +
+        '<p class="tiny soft mt1">怎麼玩：' + UI.esc(t.t.replace(/^\S+\s*[^：]*：/, '')) + (seen[t.k] ? ' <span class="lt-seen">🧭 玩過了</span>' : '') + '</p>' +
+        (ok ? '<p class="tiny bold mt1 lt-ok">' + (t.bonus ? '已拿到加分 🎖️' : '已認證 ⭐') + '</p>' : '<button type="button" class="btn sm mt1 lt-go" data-k="' + t.k + '">' + (t.bonus ? '🎖️ 加分挑戰' : '🔐 認證') + '</button>') + '</div></div>';
+    }
     function draw() {
       box.innerHTML = '<div class="row between"><div><p class="kicker">🧪 本課實驗任務 · 每通過一項認證 1⭐</p><h2 class="bold" style="font-size:1.05rem">先玩下面的實驗，再按「🔐 認證」證明你懂了</h2></div>' +
         '<span class="chip" id="lab-stars">' + n() + ' / 3 ⭐</span></div><div class="grid g3 mt1">' +
-        tasks.map(function (t) {
-          var ok = !!xr[t.k];
-          return '<div class="labtask' + (ok ? ' done' : '') + '" data-k="' + t.k + '"><span class="ck">' + (ok ? '✅' : '⬜') + '</span><div class="lt-bd"><p class="bold">' + UI.esc(CERT[t.k] || t.t) + '</p>' +
-            '<p class="tiny soft mt1">怎麼玩：' + UI.esc(t.t.replace(/^\S+\s*[^：]*：/, '')) + (seen[t.k] ? ' <span class="lt-seen">🧭 玩過了</span>' : '') + '</p>' +
-            (ok ? '<p class="tiny bold mt1 lt-ok">已認證 ⭐</p>' : '<button type="button" class="btn sm mt1 lt-go" data-k="' + t.k + '">🔐 認證</button>') + '</div></div>';
-        }).join('') + '</div><div id="xt-panel" class="xt-panel" aria-live="polite"></div>' +
+        core.map(card).join('') + '</div>' +
+        (extra.length ? '<p class="kicker mt2">🎖️ 加分挑戰 · 不算進本課 3⭐（拿到的加分 ' + extra.filter(function (t) { return xb[t.k]; }).length + ' / ' + extra.length + '）</p><div class="grid g3 mt1">' + extra.map(card).join('') + '</div>' : '') +
+        '<div id="xt-panel" class="xt-panel" aria-live="polite"></div>' +
         '<p class="tiny soft mt1">認證題目由伺服器當場出（每次都不一樣），每局 3 顆 ❤️。再加上最後的「快速檢核」（最多 3⭐），這一課最多 6⭐。</p>';
       box.querySelectorAll('.lt-go').forEach(function (b) { b.onclick = function () { start(tasks.filter(function (t) { return t.k === b.dataset.k; })[0]); }; });
     }
@@ -170,14 +178,29 @@
       var q = G.qs[G.i];
       var body = q.kind === 'choice'
         ? '<div class="xt-opts mt1">' + q.options.map(function (o) { return '<button type="button" class="pick xt-opt' + (q.mono ? ' mono' : '') + '" data-v="' + UI.esc(o.id) + '">' + UI.esc(o.label) + '</button>'; }).join('') + '</div>'
-        : '<form class="row mt1 xt-form" style="gap:.5rem;flex-wrap:wrap"><label class="sr-only" for="xt-in">你的答案</label><input id="xt-in" class="xt-in' + (q.mono ? ' mono' : '') + '" autocomplete="off" placeholder="' + UI.esc(q.ph || '') + '"><button class="btn primary" type="submit">送出</button></form>';
+        : (q.ui && window.XW ? '<div id="xt-ui" class="xt-ui mt1"></div><p class="tiny soft mt1">' + (q.ui === 'show' ? '👆 看翻開的紙牌，把答案打在下面：' : '👆 用上面的教具做，答案會自動填進下面；也可以直接輸入：') + '</p>' : '') +
+          '<form class="row mt1 xt-form" style="gap:.5rem;flex-wrap:wrap"><label class="sr-only" for="xt-in">你的答案</label><input id="xt-in" class="xt-in' + (q.mono ? ' mono' : '') + '" autocomplete="off" placeholder="' + UI.esc(q.ph || '') + '"><button class="btn primary" type="submit">送出</button></form>';
       panel('<div class="xt-box mt2">' + head() + '<div class="xt-q mt1"><span class="xt-ic" aria-hidden="true">' + (q.icon || '❓') + '</span><div><p class="xt-t' + (q.mono ? ' mono' : '') + '">' + UI.esc(q.t) + '</p><p class="small soft">' + UI.esc(q.sub || '') + '</p>' +
         (q.morse ? '<button type="button" class="btn sm mt1" id="xt-play">▶ 播放這段電碼</button>' : '') + '</div></div>' + body + '<div id="xt-fb" class="mt1"></div>' +
         '<div class="row mt1"><button type="button" class="btn sm" id="xt-quit">✕ 先不認證</button></div></div>');
       $('xt-quit').onclick = function () { G = null; panel(''); };
       if ($('xt-play')) $('xt-play').onclick = function () { playMorse(q.t); };
       if (q.kind === 'choice') box.querySelectorAll('.xt-opt').forEach(function (b) { b.onclick = function () { send(b.dataset.v, b); }; });
-      else { var f = box.querySelector('.xt-form'), inp = $('xt-in'); inp.focus(); f.onsubmit = function (e) { e.preventDefault(); if (inp.value.trim()) send(inp.value, null); }; }
+      else { var f = box.querySelector('.xt-form'), inp = $('xt-in'); inp.focus(); f.onsubmit = function (e) { e.preventDefault(); if (inp.value.trim()) send(inp.value, null); }; mountUI(q, inp); }
+    }
+    /* 🖱️ 滑鼠教具（xt-widgets.js）：做出來的結果同步到輸入框；送出、判斷都照舊走伺服器 */
+    function mountUI(q, inp) {
+      var host = $('xt-ui'); if (!host || !window.XW) return;
+      if (q.ui === 'ascii') {
+        XW.ascii(host, { bytes: q.bytes, practice: false, onChange: function (w) { if (w) inp.value = w; } });
+      } else if (q.ui === 'cards') {
+        var c = XW.cards(host, { n: q.n || 8, onChange: function (b) { inp.value = b; } });
+        inp.addEventListener('input', function () { c.set(inp.value); });
+      } else if (q.ui === 'show') {
+        XW.cards(host, { n: 8, value: q.bits, lock: true });
+      } else if (q.ui === 'ladder') {
+        XW.ladder(host, { num: q.num, practice: false, onChange: function (b) { if (b) inp.value = b; } });
+      }
     }
     var busy = false;
     function send(v, btn) {
@@ -216,6 +239,10 @@
     function finish() {
       var prev = Object.keys(xr).map(function (k) { return { k: k, rc: xr[k].rc, ts: xr[k].ts }; });
       API.call('xf', { run: G.run, prev: prev }).then(function (r) {
+        if (r.bonus) {   // 🎖️ 加分：只存這一項的收據
+          xb[r.task.k] = { rc: r.task.rc, ts: r.task.ts }; STORE.saveLevel('digital', ID, { extra: { xb: xb } });
+          var tb = G.t; G = null; draw(); UI.toast('🎖️ 加分挑戰通過：' + (CERT[tb.k] || '').split('（')[0], 3000); return;
+        }
         xr[r.task.k] = { rc: r.task.rc, ts: r.task.ts };
         var saved = STORE.saveLevel('digital', ID, { stars: r.stars, rc: r.rc, ts: r.ts, extra: { xr: xr } });
         var t = G.t; G = null; draw();

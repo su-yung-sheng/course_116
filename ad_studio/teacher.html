@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教師使用說明 · 30 秒廣告工作站</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<style>
+  .doc h2{font-size:1.25rem;font-weight:900;margin-bottom:.6rem}
+  .doc h3{font-size:1.02rem;font-weight:900;margin:1rem 0 .3rem}
+  .doc ol,.doc ul{margin:.4rem 0 0;padding-left:1.4rem}
+  .doc li+li{margin-top:.3rem}
+  .doc .card{margin-top:1.25rem}
+  .toc{display:flex;flex-wrap:wrap;gap:.4rem}
+  .toc a{text-decoration:none}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:.7rem;padding:.8rem 1rem;font-size:.85rem;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main class="wrap doc">
+  <header class="topbar">
+    <a class="back" href="index.html">← 回到工作站</a>
+    <div class="tb-title"><p class="kicker">給帶課的老師</p><h1 class="title">📘 教師使用說明</h1></div>
+  </header>
+
+  <nav class="toc" aria-label="目錄">
+    <a class="chip" href="#what">這是什麼</a><a class="chip" href="#before">上課前 3 件事</a><a class="chip" href="#plan">課程安排</a>
+    <a class="chip" href="#steps">每一步做什麼</a><a class="chip" href="#rubric">評分規準</a><a class="chip" href="#data">進度與隱私</a>
+    <a class="chip" href="#edit">修改內容</a><a class="chip" href="#license">授權</a>
+  </nav>
+
+  <section class="card" id="what">
+    <h2>🎬 這是什麼</h2>
+    <p>學生用手機實拍、在電腦上剪一支 <b>30 秒（或 15 秒）廣告</b>，主角是一樣平凡的物品。整個過程都可以請 AI 幫忙發想、檢查、評審，重點是<b>「好好用 AI」</b>：AI 給草稿，學生做決定，並留下修改紀錄與 AI 使用聲明。</p>
+    <ul>
+      <li><b>W0 我的廣告助教</b>：學生寫 3 條自己的 AI 使用規則，網站組好助教指令；學生出 2 題陷阱題（代寫、個資）考它，不合格就改版。</li>
+      <li><b>W1～W5</b>：決定主題 → 三句文案 → 拍攝重點 → 配樂 → 剪輯與評審（含 <b>AI 評審助教</b>與自評、同儕、AI 三方比對）。</li>
+      <li>每一步都有「🤖 AI 可以幫忙／🙋 要自己決定」，以及一鍵複製的提示詞（自動帶入前面填的內容）。</li>
+      <li>沒想法的學生有網站自己的鷹架（不用 AI）：W1 引導問題與反差句型、W2 句型填空、W3 鏡頭食譜。</li>
+    </ul>
+    <div class="note mt2 small">📘 這一頁是精簡版。完整說明（每一步的完成條件、評分建議、常見問題）：<a href="https://github.com/su-yung-sheng/course_116/blob/main/ad_studio/docs/完整版_使用說明.md" target="_blank" rel="noopener">完整版使用說明 ↗</a>（資料夾裡的 <code>docs/完整版_使用說明.md</code>）</div>
+    <div class="note ok mt2 small">📝 只想讓學生交劇本／腳本，由 AI 依你訂的規定判斷通過與否？用同一個資料夾裡的 <a href="script_gate/teacher.html"><b>腳本過關站</b></a>（需要部署 Apps Script 後端與 Claude 金鑰）。</div>
+    <div class="note mt2 small">🤖 <b>網站本身不是 AI，也不連任何 AI 服務。</b>沒有 API 金鑰、學生資料不經過網站。學生按「📋 複製」→「↗ 開啟 AI 工具」→ 貼上 → 把回答貼回網站。也不需要伺服器：打開 <code>index.html</code> 就能用。</div>
+  </section>
+
+  <section class="card" id="before">
+    <h2>✅ 上課前 3 件事</h2>
+    <h3>1. 決定學生用哪個 AI 工具（預設 Gemini 教育版）</h3>
+    <p>三種改法，擇一：</p>
+    <ol>
+      <li><b>改 <code>config.js</code></b> 的 <code>AI_TOOL</code>（名稱、網址、登入方式），再把網站發給學生。適合放上網或複製到每台電腦。</li>
+      <li><b>分享網址</b>：網站放上網之後，在工作站右上按「⚙️」→ 設定好 → 展開「老師：讓全班用同一個設定」→「🔗 複製分享網址」，發給學生。網址長這樣：
+        <pre>https://你的網址/index.html?ai=Gemini%20教育版&amp;ai_url=https%3A%2F%2Fgemini.google.com%2Fapp</pre></li>
+      <li><b>每台電腦自己設</b>：按「⚙️」改，只存在那台電腦的瀏覽器。</li>
+    </ol>
+    <h3>2. 先用學生帳號試一次（很重要）</h3>
+    <ul>
+      <li>學生帳號能不能登入該 AI 工具？（教育版常要學校帳號，且可能有年齡或管理員設定）</li>
+      <li>能不能建立自訂助教（例如 Gemini 的 Gem）？不行的話，W0 請學生選「固定用同一個對話」。</li>
+      <li>能不能上傳照片（W1）、影片（W5）？不行就只貼文字；W5 助教看不出來的項目會回「？」，由學生自己確認。</li>
+    </ul>
+    <h3>3. 決定網站放哪裡</h3>
+    <ul>
+      <li><b>直接打開</b>：整個資料夾複製到電腦（或雲端硬碟下載解壓），雙擊 <code>index.html</code>。</li>
+      <li><b>放上網</b>：GitHub Pages、學校網頁空間等任何能放靜態網頁的地方都可以（整個資料夾一起上傳）。放上網才有「分享網址」。</li>
+      <li>⚠️ 電腦教室有還原卡：關機進度就會清掉，請學生<b>每節下課前按「💾 下載進度」</b>，下次「📂 匯入進度」。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="plan">
+    <h2>🗓️ 課程安排建議（W0 ＋ 4 節）</h2>
+    <div class="scroll-x"><table class="t mt1">
+      <tr><th>節次</th><th>步驟</th><th>重點</th></tr>
+      <tr><td>開工前</td><td>W0 我的廣告助教</td><td>先討論「好好用 AI」五守則，學生寫自己的 3 條規則、建好助教、考 2 題</td></tr>
+      <tr><td>第 1 節</td><td>W1 決定主題、W2 三句文案</td><td>主角＋3 個特色（圈 1 個核心特色）；開場句、特色句、收尾標語</td></tr>
+      <tr><td>第 2 節</td><td>W3 拍攝重點</td><td>寫鏡頭清單（可列印）→ 實拍，勾實拍檢核</td></tr>
+      <tr><td>第 3 節</td><td>W4 配樂</td><td>依感受選音樂、確認授權、對拍；15 秒版可以接著開始剪</td></tr>
+      <tr><td>第 4 節</td><td>W5 剪輯與評審</td><td>剪輯、自評、同儕試看；AI 評審、修正、說明卡沒做完可以帶回家</td></tr>
+    </table></div>
+    <h3>⏱️ 30 秒／15 秒兩種版本（工作站上方學生自己切換）</h3>
+    <div class="scroll-x"><table class="t mt1">
+      <tr><th></th><th>30 秒（標準版，預設）</th><th>15 秒（精簡版）</th></tr>
+      <tr><td>三句文案時段</td><td>開場 0–3 秒、特色 8–18 秒、收尾 25–30 秒</td><td>開場 0–3 秒、特色 4–11 秒、收尾 12–15 秒</td></tr>
+      <tr><td>拍攝時段</td><td>五段：抓注意、認識主角、呈現特色、加深印象、留下記憶</td><td>三段：抓注意、呈現特色、留下記憶</td></tr>
+      <tr><td>鏡頭</td><td>8～12 鏡、每鏡 2～4 秒、總長 26～34 秒</td><td>5～7 鏡、每鏡 2～3 秒、總長 13～17 秒</td></tr>
+      <tr><td>特色</td><td>核心特色 ≥ 2 鏡，三個特色都要拍到</td><td>核心特色 ≥ 2 鏡，另外兩個拍到其中一個</td></tr>
+      <tr><td>影片長度（W5）</td><td>25～35 秒</td><td>13～17 秒</td></tr>
+    </table></div>
+    <p class="small soft mt1">建議用法：進度慢的學生先交 15 秒版，完成後再挑戰 30 秒（差異化）。換版本時，鏡頭清單的時段會自動對應過去。</p>
+  </section>
+
+  <section class="card" id="steps">
+    <h2>🧭 每一步做什麼、怎樣算完成</h2>
+    <div class="scroll-x"><table class="t mt1">
+      <tr><th>步驟</th><th>網站做什麼</th><th>完成條件</th></tr>
+      <tr><td>W0 🤖 我的廣告助教</td><td>3 條自己的規則＋名字、語氣、放哪裡 → 網站組好指令 → 貼給 AI、貼回自我介紹 → 代寫題、個資題，學生判斷合不合格；不合格寫補充規則「🔧 改版」</td><td>3 條規則、名字、自我介紹、兩題都貼回答並判斷且都合格</td></tr>
+      <tr><td>W1 🎯 決定主題</td><td>主角照片（選填，縮小只存在瀏覽器）→ 請 AI 找「拍得出來」的特色 → 自己決定 3 個特色、圈 1 個核心特色；觀眾、感受</td><td>主角、3 個特色、核心特色、大家通常覺得它、觀眾</td></tr>
+      <tr><td>W2 ✍️ 三句文案</td><td>自己先想一句 → 提示詞 A 發想 → 選三句（字數計算、誇大用詞提醒）→ 提示詞 B 請 AI 檢查 → 自己修改</td><td>自己想的一句、AI 工具、三句字數、我改了什麼</td></tr>
+      <tr><td>W3 🎞️ 拍攝重點</td><td>時段色帶＋每段出現哪一句；逐鏡填時段、內容、特色、角度、秒數；鏡頭食譜草稿（要改成自己的）；可列印 → 實拍檢核</td><td>鏡頭數、每時段 ≥ 1、核心特色 ≥ 2 鏡、有遠景和特寫、秒數與總長；實拍檢核全勾（挑戰除外）</td></tr>
+      <tr><td>W4 🎵 配樂</td><td>依感受推薦風格；曲名、來源、作者、授權（「不確定」會擋）；對拍秒數；配樂檢核</td><td>曲名、出處、授權確定、對拍秒數、檢核全勾</td></tr>
+      <tr><td>W5 ✂️ 剪輯與評審</td><td>剪輯檢核 → 自評 6 項 → 同儕試看 3 題 → AI 評審助教（網站寫好指令＋評審卡，回覆貼回自動帶入）→ 三方比對，不一致的由學生判斷並寫理由 → 修正 → AI 使用聲明 → 作品說明卡 PNG</td><td>長度、檢核、自評、試看、評審回覆與 6 項、結論、不一致項目的理由、修正說明、AI 聲明</td></tr>
+    </table></div>
+    <p class="small soft mt1">沒辦法用 AI 的時候（網路、帳號），W5 可以改由老師或同學照同一份規準代評。網址後面加 <code>#W3</code> 可以直接打開某一步（投影講解時好用）。</p>
+  </section>
+
+  <section class="card" id="rubric">
+    <h2>🧑‍⚖️ W5 評分規準（自評、AI 評審助教、老師共用同一份）</h2>
+    <ol>
+      <li>開場（0–3 秒）：畫面或開場句抓得住注意</li>
+      <li>核心特色看得出來，至少拍了 2 個鏡頭</li>
+      <li>三句話放在對的時段，字幕清楚、沒有錯字</li>
+      <li>畫面穩定、光線清楚，主角看得清楚</li>
+      <li>配樂和畫面對拍，結尾淡出，音量不蓋過字幕或旁白</li>
+      <li>收尾標語停留至少 2 秒，影片長度符合版本</li>
+    </ol>
+    <p class="small soft mt1">每項 ✓ 做到了／△ 部分做到／✗ 還沒做到。同儕三題對應第 1、2、6 項。AI 助教的判定只是參考，建議成績看老師評分與學生寫的判斷理由。</p>
+  </section>
+
+  <section class="card" id="data">
+    <h2>🔒 進度與隱私</h2>
+    <ul>
+      <li>學生只填<b>暱稱</b>（請提醒不要用真實姓名），沒有帳號密碼。</li>
+      <li>所有內容（含照片縮圖）只存在<b>那台電腦的瀏覽器</b>（localStorage），網站不會傳到任何地方。</li>
+      <li>換電腦：「💾 下載進度」存成 <code>.json</code>，到另一台「📂 匯入進度」。共用電腦用完，可以在「👤 暱稱」裡清除自己的進度。</li>
+      <li>清除瀏覽器資料、無痕模式、還原卡都會讓進度不見；學生也能用開發者工具改紀錄 —— 這是<b>學習紀錄，不是成績系統</b>。</li>
+      <li>網站會提醒學生：照片、影片不要有人臉、名牌、學校名稱；不要把個資給 AI。</li>
+      <li>網站只從 Google Fonts 載入字型；連不上時會改用電腦內建字型，功能不受影響。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="edit">
+    <h2>🛠️ 想改內容</h2>
+    <pre>ad_studio/
+├─ index.html        工作站頁面
+├─ teacher.html      這一頁
+├─ config.js         ★ AI 工具預設值、⚙️ 的快速選項
+├─ css/theme.css     全站樣式（配色、卡片、按鈕）
+├─ css/studio.css    工作站樣式
+├─ js/content.js     ★ 五守則、每一步的說明、建議時間、檢核清單
+├─ js/studio.js      工作站本體（W0～W5）
+├─ js/store.js       進度（瀏覽器 localStorage）、下載／匯入、AI 工具設定
+├─ js/ui.js          對話框、工具列、複製、暱稱
+├─ docs/             📘 完整版使用說明（詳細）
+├─ script_gate/      📝 腳本過關站（另一個作品，見裡面的 README.md）
+├─ AGENTS.md         給 AI 助手看的修改說明
+└─ LICENSE           授權條款</pre>
+    <ul class="small">
+      <li>改說明文字、檢核項目：改 <code>js/content.js</code>。「30 秒」「2～4 秒」「8～12 個」「五個時段」這幾個字請保留原寫法，15 秒版會自動換掉；以「（挑戰）」開頭的檢核項目學生可以不勾。</li>
+      <li>用記事本或 VS Code 編輯，存檔編碼用 UTF-8。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="license">
+    <h2>📜 授權與出處</h2>
+    <p>本作品改編自 SuYungSheng《course_116 資訊科技課程系統》單元四「多媒體專題：30 秒廣告」，以
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh_TW" target="_blank" rel="license noopener">創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際（CC BY-NC-SA 4.0）</a> 授權。</p>
+    <ul>
+      <li>✅ 可以自由使用、分享、改編成適合自己班級的版本；學校正課、教師研習、非營利分享都歡迎。</li>
+      <li>📛 <b>姓名標示</b>：請註明原作者與來源，並說明你改了什麼。例如：
+        <pre>改編自 SuYungSheng《30 秒廣告工作站》（CC BY-NC-SA 4.0）；本版本把 AI 工具改成 Copilot、調整了檢核清單。</pre></li>
+      <li>🚫 <b>非商業性</b>：不得販售或用於收費課程、營利產品。</li>
+      <li>🔁 <b>相同方式分享</b>：改編後再分享，也要用 CC BY-NC-SA 4.0。</li>
+      <li>學生的作品與個人資料不屬於本作品。Gemini、Copilot、ChatGPT 等名稱屬於各自的權利人；本作品與這些服務沒有合作關係。</li>
+    </ul>
+    <p class="small soft mt1">完整條款見資料夾裡的 <code>LICENSE</code>。</p>
+  </section>
+
+  <p class="center mt3"><a class="btn primary" href="index.html">🎬 回到工作站</a></p>
+</main>
+</body>
+</html>

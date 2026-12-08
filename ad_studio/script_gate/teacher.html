@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教師端 · 腳本過關站</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/gate.css">
+<script src="config.js"></script>
+<script src="js/gate.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="topbar">
+    <div class="tb-title"><p class="kicker">老師訂規定 · AI 後端判斷通過 · 老師看結果</p><h1 class="title">🧑‍🏫 腳本過關站・教師端</h1></div>
+    <div class="tb-tools"><a class="btn sm" href="index.html">📝 學生頁</a><a class="btn sm" href="../index.html">🎬 完整版廣告工作站</a></div>
+  </header>
+  <noscript><div class="card">這個網站需要開啟 JavaScript 才能使用。</div></noscript>
+  <div id="conn"></div>
+  <div id="tasks" class="mt2"></div>
+  <section class="card mt2"><details><summary class="small bold">📘 怎麼用</summary>
+    <p class="small mt1">完整說明（寫規定的技巧、試評校正、錯誤訊息對照、維護）：<a href="https://github.com/su-yung-sheng/course_116/blob/main/ad_studio/script_gate/docs/腳本過關站_使用說明.md" target="_blank" rel="noopener">腳本過關站使用說明 ↗</a>（資料夾裡的 <code>docs/腳本過關站_使用說明.md</code>）</p>
+    <ol class="small mt1 rlist">
+      <li><b>部署後端</b>（第一次，約 10 分鐘）：照 <code>backend/部署說明.md</code>，把 <code>腳本過關站.gs</code> 貼到 Apps Script，設好 Claude 金鑰，部署成網頁應用程式。</li>
+      <li><b>連線</b>：貼上後端網址和老師密碼。</li>
+      <li><b>建作業</b>：選範本，或上傳一份好的範本請 AI 產生規定草稿 → 逐條修改，勾「必要」→ 用 4 份樣本「🧪 試評」→ 儲存，拿到 6 碼作業代碼。</li>
+      <li><b>發給學生</b>：按「🔗 學生連結」。學生填班級座號、貼腳本送出，AI 判斷「必要」規定是否全部做到。</li>
+      <li><b>看結果</b>：「📊 結果」看每位學生的次數、通過與否、沒過哪幾條；AI 認為有安全疑慮的會標「⚠️ 需要老師看」，學生那邊只會看到「老師會親自看」。</li>
+    </ol>
+    <ul class="small mt1">
+      <li>同一份腳本重送不會重新判斷、也不扣次數（不能靠重送碰運氣）；改了規定就是新版本，會重新判斷。</li>
+      <li>AI 的判定只是參考，成績請以老師判斷為準。學生身分只靠班級座號，沒有驗證；發現冒名可以在結果裡把次數歸零。</li>
+    </ul></details></section>
+  <footer class="foot">
+    📝 腳本過關站 · 前端不放金鑰；判斷在你的 Apps Script 後端呼叫 Claude API，資料存在你的 Google 試算表。<br>
+    改編自 SuYungSheng《course_115／course_116 資訊科技課程系統》 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh_TW" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a> · Claude 為 Anthropic 的商標，本網站與 Anthropic 無合作關係
+  </footer>
+</main>
+<script src="js/teacher.js"></script>
+</body>
+</html>

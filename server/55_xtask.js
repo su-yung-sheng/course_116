@@ -31,21 +31,50 @@
   var COLORS = [['紅色', [255, 0, 0]], ['綠色', [0, 255, 0]], ['藍色', [0, 0, 255]], ['黃色', [255, 255, 0]], ['洋紅色（紫紅）', [255, 0, 255]],
     ['青色（水藍）', [0, 255, 255]], ['白色', [255, 255, 255]], ['黑色', [0, 0, 0]]];
   var ZH = '學校電腦資訊台灣你好星空網路'.split(''), EN = 'ABCDEFGHKMNPRSTXYZ'.split('');
+  var AWORDS = 'Hello Code Data Byte Moon Star Cat Dog Sun Book Pen Map Tea Rain Bit Key Box Fish Bird Tree'.split(' ');   // 大小寫混合（ASCII 的大寫、小寫編碼不同）
+  function pad(s, n) { while (s.length < n) s = '0' + s; return s; }
 
   var G = {
     /* 十進位 → 8 位元二進位 */
     xD2B: function (rd) {
       return distinctInts(rd.min || 3, rd.max || 255, rd.n || 3).map(function (n) {
-        return { kind: 'input', icon: '💡', mono: true, t: '十進位 ' + n, sub: '換成 8 個位元的二進位（例如 00010110）', ph: '8 個 0 或 1', ans: bin8(n),
+        // ui：cards＝翻權重紙牌（課本 p.11），ladder＝除法樓梯（課本 p.12）；輸入框同時保留，兩種方式擇一
+        var ui = rd.ui || 'cards';
+        return { kind: 'input', icon: ui === 'ladder' ? '🪜' : '🃏', mono: true, ui: ui, num: n, t: '十進位 ' + n,
+          sub: ui === 'ladder' ? '用除法樓梯（÷2 取餘數、由後往前）換成二進位，或直接輸入' : '翻紙牌拼出它的二進位（8 個位元），或直接輸入', ph: '8 個 0 或 1', ans: bin8(n),
           check: function (v) { v = String(v).replace(/\s+/g, ''); return /^[01]{1,8}$/.test(v) && parseInt(v, 2) === n; },
-          why: n + ' ＝ ' + weights(n) + ' → ' + bin8(n) + '。', hint: '權值由大到小是 128、64、32、16、8、4、2、1：放得下就點亮（1），放不下就是 0。' };
+          why: n + ' ＝ ' + weights(n) + ' → ' + bin8(n) + '。',
+          hint: ui === 'ladder' ? '一直 ÷ 2 到商數是 0；餘數要從最下面那一階往上讀。' : '權重由大到小是 128、64、32、16、8、4、2、1：放得下就翻開（1），放不下就蓋著（0）。' };
       });
     },
     /* 8 位元二進位 → 十進位 */
     xB2D: function (rd) {
       return distinctInts(rd.min || 3, rd.max || 255, rd.n || 2).map(function (n) {
-        return { kind: 'input', icon: '🔢', mono: true, t: bin8(n), sub: rd.rgb ? '這個顏色值（8 個位元）換成十進位是多少？' : '換成十進位是多少？', ph: '輸入數字', ans: String(n),
-          check: function (v) { return numOf(v) === n; }, why: '是 1 的位置加起來：' + weights(n) + ' ＝ ' + n + '。', hint: '由右往左的權值是 1、2、4、8、16、32、64、128，把是 1 的權值加起來。' };
+        // ui：show＝把題目的 8 個位元排成紙牌（翻開＝1），學生看紙牌上的權重自己加
+        return { kind: 'input', icon: '🃏', mono: true, ui: 'show', bits: bin8(n), t: bin8(n), sub: rd.rgb ? '這個顏色值（8 個位元）換成十進位是多少？' : '換成十進位是多少？', ph: '輸入數字', ans: String(n),
+          check: function (v) { return numOf(v) === n; }, why: '是 1 的位置加起來：' + weights(n) + ' ＝ ' + n + '。', hint: '看翻開的紙牌：把它們的權重加起來。' };
+      });
+    },
+    /* 正整數置物櫃（課本 p.14）：8／16 位元儲存要補 0；ui：cards（n＝8 或 16 張紙牌） */
+    xInt: function (rd) {
+      var kinds = shuffle(['b8', 'b16', 'range']).slice(0, rd.n || 3);
+      return kinds.map(function (k) {
+        if (k === 'range') { var b = pick([8, 16]), mx = Math.pow(2, b) - 1;
+          return { kind: 'input', icon: '🧱', t: '用 ' + b + ' 個位元（' + (b / 8) + ' 個位元組）儲存正整數', sub: '可以表示 0 ～ 多少？', ph: '輸入數字', ans: String(mx),
+            check: function (v) { return numOf(v) === mx; }, why: b + ' 個位元有 2 的 ' + b + ' 次方 ＝ ' + fmt(mx + 1) + ' 種組合，所以是 0 ～ ' + fmt(mx) + '。', hint: '從 0 開始數，所以最大是「組合數 − 1」。' }; }
+        var bits = k === 'b8' ? 8 : 16, n = k === 'b8' ? between(3, 127) : between(256, 4095), ans = pad(n.toString(2), bits);
+        return { kind: 'input', icon: '🧱', mono: true, ui: 'cards', n: bits, num: n, t: '十進位 ' + n, sub: '用 ' + bits + ' 個位元儲存，記錄的結果是？（沒用到的位元要補 0）', ph: bits + ' 個 0 或 1', ans: ans,
+          check: function (v) { v = String(v).replace(/\s+/g, ''); return v === ans; },
+          why: n + ' 的二進位是 ' + n.toString(2) + '，前面補 0 湊滿 ' + bits + ' 個位元：' + ans + '。', hint: '先換成二進位，再在前面補 0，湊滿 ' + bits + ' 個位元。' };
+      });
+    },
+    /* ASCII 查表偵探（課本 p.15～16）：一串位元組 → 英文單字；ui：ascii（點位元組、再點表格） */
+    xAscii: function (rd) {
+      return picks(AWORDS, rd.n || 2).map(function (w) {
+        var bytes = w.split('').map(function (c) { return pad(c.charCodeAt(0).toString(2), 8); });
+        return { kind: 'input', icon: '🔍', mono: true, ui: 'ascii', bytes: bytes, t: bytes.join(' '), sub: '查 ASCII 表：這 ' + bytes.length + ' 個位元組是哪一個英文單字？（大小寫要對）', ph: '輸入英文單字', ans: w,
+          check: function (v) { return String(v).replace(/\s+/g, '') === w; },
+          why: w.split('').map(function (c, i) { return c + ' ' + bytes[i]; }).join('、') + '。', hint: '1 個位元組（8 個位元）對 1 個字元；大寫和小寫的編碼不一樣，一位一位對。' };
       });
     },
     /* 四個二進位挑一個（BINARY BONANZA） */
@@ -58,7 +87,7 @@
         }
         return { kind: 'choice', icon: '💎', mono: true, t: '十進位 ' + n, sub: '哪一個二進位等於它？', ans: bin8(n),
           options: shuffle(opts).map(function (x) { return { id: bin8(x), label: bin8(x) }; }),
-          check: function (v) { return v === bin8(n); }, why: n + ' ＝ ' + weights(n) + ' → ' + bin8(n) + '。', hint: '先看最大的權值 128、64 要不要點亮，再一位一位往右對。' };
+          check: function (v) { return v === bin8(n); }, why: n + ' ＝ ' + weights(n) + ' → ' + bin8(n) + '。', hint: '先看最大的權重 128、64 要不要點亮，再一位一位往右對。' };
       });
     },
     /* 摩斯電碼 → 單字（收報員） */
@@ -79,11 +108,14 @@
     xCodec: function (rd) {
       var out = [];
       for (var i = 0; i < (rd.n || 1); i++) (function () {   // 每一題自己的變數（check 才不會拿到最後一題的答案）
-        var e = between(1, 3), z = between(1, 3), s = shuffle(picks(EN, e).concat(picks(ZH, z))).join(''), u8 = rnd(2) === 0;
-        var total = e + z * (u8 ? 3 : 2), name = u8 ? 'Unicode（UTF-8）' : 'Big-5';
+        // 照課本 1-2：Big-5 中文 2 個位元組、英文 1 個；Unicode 常以 16 位元（2 個位元組）表示 1 個字元，中英文都是 2（2026-12-08 起，不用 UTF-8）
+        var e = between(1, 3), z = between(1, 3), s = shuffle(picks(EN, e).concat(picks(ZH, z))).join(''), uni = rnd(2) === 0;
+        var total = uni ? (e + z) * 2 : e + z * 2, name = uni ? 'Unicode' : 'Big-5';
         out.push({ kind: 'input', icon: '🔤', t: '「' + s + '」', sub: '用 ' + name + ' 存，總共要幾個 Byte？', ph: '輸入數字', ans: String(total),
-          check: function (v) { return numOf(v) === total; }, why: '英文 ' + e + ' 個 × 1 ＋ 中文 ' + z + ' 個 × ' + (u8 ? 3 : 2) + ' ＝ ' + total + ' 個 Byte。',
-          hint: name + '：英文字母 1 個 Byte，中文字 ' + (u8 ? 3 : 2) + ' 個 Byte。' });
+          check: function (v) { return numOf(v) === total; },
+          why: uni ? '英文 ' + e + ' 個＋中文 ' + z + ' 個，每個字都用 16 位元（2 個 Byte）：' + (e + z) + ' × 2 ＝ ' + total + ' 個 Byte。'
+                   : '英文 ' + e + ' 個 × 1 ＋ 中文 ' + z + ' 個 × 2 ＝ ' + total + ' 個 Byte。',
+          hint: uni ? 'Unicode：不管中文、英文，每個字都用 16 位元（2 個 Byte）。' : 'Big-5：英文字母 1 個 Byte，中文字 2 個 Byte。' });
       })();
       return out;
     },
@@ -167,8 +199,9 @@ function xObs(name, n) {
 }
 var XQ_SPARE = 2;   // 每一部分多出幾題備用：選擇題答錯就換一題
 /* 照種子產生這一局的所有題目（題目 ＋ 備用題），每一部分一組 */
+function xSpec(u, k, bonus) { var t = ((SV_ANS.xtask || {})[bonus ? 'bonus' : 'tasks'] || {})[u]; return t && t[k]; }   // bonus：🎖️ 加分任務（不算進每課 3⭐）
 function xBuild(run) {
-  var spec = ((SV_ANS.xtask || {}).tasks || {})[run.u]; spec = spec && spec[run.k];
+  var spec = xSpec(run.u, run.k, run.bonus);
   if (!spec) svFail('bad-item');
   CARDGAME.rand = svSeeded(run.seed);
   try {
@@ -176,13 +209,14 @@ function xBuild(run) {
       var n = p[2] + XQ_SPARE;
       if (p[0] === 'obs') return { n: p[2], items: xObs(p[1], n) };
       var g = CARDGAME.gens[p[1]]; if (!g) svFail('no-gen');
-      return { n: p[2], items: g({ n: n, rgb: run.u === '4' }) };
+      return { n: p[2], items: g(Object.assign({ n: n, rgb: run.u === '4' }, p[3] || {})) };   // p[3]：額外設定（例如 { ui: 'ladder' }）
     });
   } finally { CARDGAME.rand = null; }
 }
 function xItem(run, slot) { var s = run.slots[slot]; if (!s) svFail('bad-item'); return xBuild(run)[s[0]].items[s[1]]; }
 function xPub(it, i) {
   var o = { i: i, kind: it.kind, t: it.t, sub: it.sub, icon: it.icon, ph: it.ph, mono: !!it.mono, morse: !!it.morse };
+  if (it.ui) { o.ui = it.ui; if (it.num != null) o.num = it.num; if (it.bits) o.bits = it.bits; if (it.n) o.n = it.n; if (it.bytes) o.bytes = it.bytes; }   // 滑鼠教具用的資料（都是題目本身，不含答案）
   if (it.options) o.options = it.options;
   return o;
 }
@@ -190,9 +224,9 @@ function xPub(it, i) {
 function xSignFor(run, lv, stars, ts) { var w = run.who || {}; return svSign([run.term, w.cls || '', w.seat || '', w.name || '', 'digital', lv, stars, ts].join('|')); }
 
 SV_ACTIONS.xs = function (req) {
-  var u = String(req.u), k = String(req.k), tasks = ((SV_ANS.xtask || {}).tasks || {})[u];
-  if (!tasks || !tasks[k]) svFail('bad-item');
-  var run = { id: svId(16), kind: 'x', term: String(req.t), mod: 'digital', lv: 'x' + u + '.' + k, u: u, k: k, st: null, hearts: SV_HEARTS,
+  var u = String(req.u), k = String(req.k), bonus = !xSpec(u, k) && !!xSpec(u, k, true);
+  if (!xSpec(u, k, bonus)) svFail('bad-item');
+  var run = { id: svId(16), kind: 'x', term: String(req.t), mod: 'digital', lv: 'x' + u + '.' + k, u: u, k: k, bonus: bonus, st: null, hearts: SV_HEARTS,
     seed: (Math.random() * 4294967296) >>> 0, slots: [], next: {}, got: {}, t0: Date.now(), who: req.who || null };
   var parts = xBuild(run);
   parts.forEach(function (p, pi) { for (var j = 0; j < p.n; j++) run.slots.push([pi, j]); run.next[pi] = p.n; });
@@ -225,7 +259,8 @@ SV_ACTIONS.xf = function (req) {
     if (Object.keys(run.got).length < run.slots.length) svFail('incomplete');
     run.done = true; svSave(run);
     var task = svReceipt(run, 1);
-    svLog(run, 1, '認證挑戰 ' + run.k + '，剩 ' + run.hearts + ' 顆❤️');
+    svLog(run, 1, (run.bonus ? '加分挑戰 ' : '認證挑戰 ') + run.k + '，剩 ' + run.hearts + ' 顆❤️');
+    if (run.bonus) return { ok: true, bonus: true, task: { k: run.k, rc: task.rc, ts: task.ts } };   // 🎖️ 加分：只發這一項的收據，不動這一課的星數
     /* 這一課的總星數：網頁送來其他任務的收據，逐一驗章（只算這一課、這個學生的） */
     var keys = Object.keys(SV_ANS.xtask.tasks[run.u]), ok = {}; ok[run.k] = 1;
     (Array.isArray(req.prev) ? req.prev : []).slice(0, 6).forEach(function (p) {

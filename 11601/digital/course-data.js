@@ -14,7 +14,7 @@ window.CourseData = {
       goals: {
         heading: '完成這一單元，你可以……',
         sequence: '建議順序：概念 → 練習 → 挑戰',
-        items: ['用位元的權值讀出二進位數字。', '在十進位與二進位之間轉換。', '用 0 與 1 解釋電腦如何表示資料。']
+        items: ['用位元的權重讀出二進位數字。', '在十進位與二進位之間轉換。', '用 0 與 1 解釋電腦如何表示資料。']
       },
       review: {
         title: '課後回顧：0 與 1 能做什麼？',
@@ -23,27 +23,27 @@ window.CourseData = {
         questions: [
           { question: '一個位元可表示幾種狀態？', choices: [{ label: '10 種' }, { label: '2 種' }] },
           { question: '二進位 10110 是多少？', choices: [{ label: '22' }, { label: '18' }] },
-          { question: '最右邊位元的權值是？', choices: [{ label: '16' }, { label: '1' }] }
+          { question: '最右邊位元的權重是？', choices: [{ label: '16' }, { label: '1' }] }
         ]
       },
       discussion: { scenario: '要用 5 個位元表示「一個月有幾天」，你會怎麼做？', choices: ['用 0 與 1 組合出 28～31', '直接記錄十進位數字'] }
     },
     '2': {
       theme: 'indigo',
-      card: { code: 'TEXT', title: '文字數位化', description: '解讀文字編碼，親手傳送與破解摩斯電碼。' },
+      card: { code: 'TEXT', title: '文字數位化', description: '正整數補 0、查 ASCII 表，比較 Big-5 與 Unicode。' },
       goals: {
         heading: '完成這一單元，你可以……',
-        sequence: '建議順序：訊號 → 編碼 → 轉換',
-        items: ['用摩斯電碼理解共同規則的重要。', '說明文字如何對應成數字與位元。', '分辨 ASCII、Big-5 與 Unicode 的用途。']
+        sequence: '建議順序：正整數 → ASCII → 編碼比較 → 加分摩斯',
+        items: ['用 8／16 位元儲存正整數，沒用到的位元補 0。', '查 ASCII 表，把位元組換回文字。', '分辨 ASCII、Big-5 與 Unicode 的用途。']
       },
       review: {
         title: '課後回顧：文字需要一份共同的暗號本。',
         reflections: ['我能解釋：沒有共同編碼時，訊息為何可能被誤解。', '我能舉例：一個字元如何被轉成位元組合。', '我能比較：不同編碼為何需要共存與演進。'],
         badge: '🏅 編碼解讀員徽章已解鎖！',
         questions: [
-          { question: '解碼摩斯密碼時，字母間要靠什麼區分？', choices: [{ label: '停頓／空白' }, { label: '點的數量' }] },
+          { question: 'ASCII 最初用幾個位元表示 1 個字元？', choices: [{ label: '7 個位元' }, { label: '16 個位元' }] },
           { question: '為什麼雙方需要共同編碼？', choices: [{ label: '讓檔案變大' }, { label: '正確解讀訊息' }] },
-          { question: '摩斯密碼的基本符號是？', choices: [{ label: '點與劃' }, { label: '0 與 1' }] }
+          { question: 'Big-5 用幾個位元組表示 1 個中文字？', choices: [{ label: '2 個位元組' }, { label: '1 個位元組' }] }
         ]
       },
       discussion: { scenario: '班上要傳送含有表情符號的新訊息，你會優先選擇哪種做法？', choices: ['採用支援更多字元的共同編碼', '每個人自行約定符號'] }
