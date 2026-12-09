@@ -70,7 +70,13 @@
       var clips = [CLIPS[0]].concat(hard ? shuffle(CLIPS.slice(1, 4)).slice(0, 2) : [pick(CLIPS.slice(1, 4))]).concat(hard ? [CLIPS[4], CLIPS[5]] : [pick(CLIPS.slice(4))]), want = {};
       if (hard) { var ov = clips.filter(function (c) { return c.kind === 'over'; }), s1 = rnd(2), s2 = s1 + ov[0].len + 1 + rnd(2); want[ov[0].id] = s1; want[ov[1].id] = s2; want.bg = 0; want.music = 0; want.voice = 2 + rnd(4); }
       clips = shuffle(clips);
-      return { pub: { hard: hard, clips: clips.map(function (c) { return { id: c.id, t: c.t, len: c.len, at: want[c.id] }; }) }, sec: { hard: hard, clips: clips, want: want } };
+      var pub = { hard: hard, clips: clips.map(function (c) { return { id: c.id, t: c.t, len: c.len, at: want[c.id] }; }) }, sec = { hard: hard, clips: clips, want: want };
+      if (hard) {   // 挑戰：子母畫面的位置坐標（課本 1-2：左上角是原點 (0, 0)，1920×1080 的中心點是 (960, 540)）
+        var sz = pick([[960, 540, '1/2'], [640, 360, '1/3'], [480, 270, '1/4']]), wh = pick(['右下角', '右上角', '左下角', '正中央']),
+          px = wh === '正中央' ? (1920 - sz[0]) / 2 : wh === '左下角' ? 0 : 1920 - sz[0], py = wh === '正中央' ? (1080 - sz[1]) / 2 : wh === '右上角' ? 0 : 1080 - sz[1];
+        pub.pip = { w: sz[0], h: sz[1], scale: sz[2], where: wh }; sec.pip = { w: sz[0], h: sz[1], where: wh, x: px, y: py };
+      }
+      return { pub: pub, sec: sec };
     },
     check: function (s, v) {
       var place = v.place || {}, start = v.start || {}, clips = s.clips, i;
@@ -92,7 +98,11 @@
             return svNo(a.t + ' 和 ' + b.t + ' 在同一條軌道上時間重疊了。', '同一條軌道同一時間只能有一段；時間重疊的聲音分到兩條音軌。');
         }
       }
-      return svYes('拖動預覽看看：上層的文字、小畫面疊在全景影片上面，聲音一起播放 —— 這就是多重軌道。');
+      if (s.pip) {
+        var pv = v.pip || {}, P = s.pip;
+        if (+pv.x !== P.x || +pv.y !== P.y) return svNo('子畫面沒有剛好放在' + P.where + '。', '位置填的是子畫面「左上角」的坐標：畫面寬 1920、高 1080，子畫面寬 ' + P.w + '、高 ' + P.h + '。' + (P.where === '正中央' ? '放正中央：左右、上下剩下的空間各平分。' : '靠右邊：X ＝ 1920 − 子畫面的寬；靠下面：Y ＝ 1080 − 子畫面的高。'), '例：寬 800 的子畫面靠右 → X ＝ 1920 − 800 ＝ 1120。');
+      }
+      return svYes('拖動預覽看看：上層的文字、小畫面疊在全景影片上面，聲音一起播放 —— 這就是多重軌道。' + (s.pip ? '子畫面也剛好放在' + s.pip.where + '（' + s.pip.x + ', ' + s.pip.y + '）。' : ''));
     }
   };
 

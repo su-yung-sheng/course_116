@@ -118,3 +118,8 @@ button.px{cursor:pointer}
   .cl-t td{border:0;padding:.1rem .15rem}
   .cl-t td:nth-child(n+4){grid-column:1/-1}
 }
+/* M3 挑戰：子母畫面坐標（16:9 小螢幕，只畫學生填的位置） */
+.tl-pip{border:1px dashed var(--line);border-radius:.8rem;padding:.6rem .8rem;background:var(--soft)}
+.tl-mini{position:relative;width:min(18rem,100%);aspect-ratio:16/9;background:#1e293b;border-radius:.4rem;overflow:hidden}
+.tl-mini-o{position:absolute;left:.2rem;top:.1rem;font-size:.65rem;color:#e2e8f0;z-index:1;text-shadow:0 0 3px #000}
+.tl-mini-r{position:absolute;display:none;background:rgba(250,204,21,.85);outline:2px solid #fff}

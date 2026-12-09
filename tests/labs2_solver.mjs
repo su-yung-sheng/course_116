@@ -71,6 +71,7 @@ export async function solveLab2(page) {
       await page.click(`.tl-clip[data-c="${c.id}"]`); await page.click(`.tl-lab[data-t="${tr}"]`);
     }
     if (S.hard) for (const c of S.clips) await change(page, `.tl-st[data-c="${c.id}"]`, String(S.want[c.id]));
+    if (S.pip) { await page.fill('#tl-px', String(S.pip.x)); await page.fill('#tl-py', String(S.pip.y)); }   // 挑戰：子母畫面坐標
     return page.click('#tl-ok');
   }
   if (d.lab === 'licenseCheck') {   // 📜

@@ -85,6 +85,9 @@
     el.innerHTML = '<div class="tl2"><p class="small">把素材放到軌道上（先點素材，再點軌道）。' + (hard ? '<b>還要照「出現時間」填開始秒數</b>；同一條軌道上，時間不能重疊。' : '畫面上要看得到每一個影像素材，聲音都要聽得到。') + '</p>' +
       tip(api, '上層影像會蓋住下層：文字、小畫面、貼圖放上層，全景影片放下層；聲音放音訊軌，兩段聲音同時播就要分開兩條音軌。') +
       '<div class="tl-clips" id="tl-c"></div><div class="tl-tracks mt1" id="tl-t"></div>' +
+      (P.pip ? '<div class="tl-pip mt2"><p class="small bold">🖼️ 子母畫面放在哪裡？</p><p class="small">畫面是 1920 × 1080。子畫面縮成 ' + P.pip.scale + '（' + P.pip.w + ' × ' + P.pip.h + '），要剛好放在<b>' + esc(P.pip.where) + '</b>（貼齊邊緣）。在 Shotcut「位置、尺寸與旋轉」濾鏡裡，位置的 X、Y 要填多少？<br><span class="tiny soft">左上角是原點 (0, 0)，往右 X 變大、往下 Y 變大；填的是子畫面<b>左上角</b>的坐標。</span></p>' +
+        '<div class="row" style="gap:.6rem;align-items:center"><label class="small bold">X <input class="input tl-pn" id="tl-px" inputmode="numeric" style="width:6rem;display:inline-block;margin:0" aria-label="子畫面位置 X"></label><label class="small bold">Y <input class="input tl-pn" id="tl-py" inputmode="numeric" style="width:6rem;display:inline-block;margin:0" aria-label="子畫面位置 Y"></label></div>' +
+        '<div class="tl-mini mt1" id="tl-mini" role="img" aria-label="16:9 的畫面，顯示你填的子畫面位置"><span class="tl-mini-o">(0, 0)</span><span class="tl-mini-r" id="tl-mr"></span></div></div>' : '') +
       '<div class="row mt1"><label class="small bold">預覽第 <input type="range" id="tl-s" min="0" max="9" value="1" style="vertical-align:middle" aria-label="預覽第幾秒"> <span id="tl-sv">1</span> 秒</label></div><div class="tl-view" id="tl-v"></div>' +
       '<div class="row mt2"><button type="button" class="btn go" id="tl-ok">✅ 確認</button></div></div>';
     function draw() {
@@ -114,11 +117,20 @@
         '<div class="tiny soft mt1">🔊 ' + (aud.map(function (c) { return esc(c.t); }).join('＋') || '沒有聲音') + '</div>';
     }
     el.querySelector('#tl-s').oninput = view;
+    function pipView() {   // 只畫「你填的位置」落在哪裡，不畫正確答案
+      var r = el.querySelector('#tl-mr'); if (!r) return;
+      var x = parseFloat(el.querySelector('#tl-px').value), y = parseFloat(el.querySelector('#tl-py').value);
+      if (isNaN(x) || isNaN(y)) { r.style.display = 'none'; return; }
+      r.style.display = 'block'; r.style.left = (x / 1920 * 100) + '%'; r.style.top = (y / 1080 * 100) + '%';
+      r.style.width = (P.pip.w / 1920 * 100) + '%'; r.style.height = (P.pip.h / 1080 * 100) + '%';
+    }
+    if (P.pip) { el.querySelectorAll('.tl-pn').forEach(function (i) { i.oninput = pipView; }); pipView(); }
     el.querySelector('#tl-ok').onclick = function () {
       var miss = clips.filter(function (c) { return !place[c.id]; });
       if (miss.length) return warn(api, '還有素材沒放：' + miss.map(function (c) { return c.t; }).join('、'));
       if (hard && clips.some(function (c) { return start[c.id] == null; })) return warn(api, '每一段都要填開始秒數');
-      api.send({ place: place, start: start });
+      if (P.pip && (el.querySelector('#tl-px').value.trim() === '' || el.querySelector('#tl-py').value.trim() === '')) return warn(api, '子母畫面的 X、Y 都要填');
+      api.send(P.pip ? { place: place, start: start, pip: { x: el.querySelector('#tl-px').value.trim(), y: el.querySelector('#tl-py').value.trim() } } : { place: place, start: start });
     };
     draw();
   };
