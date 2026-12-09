@@ -1,14 +1,16 @@
 /* =====================================================================
-   身分與進度（單一來源）── 目前是「本機版」
+   身分與進度（單一來源）── 本機版＋☁️ 雲端版（Firebase，2026-12-09）
    ---------------------------------------------------------------------
-   ★ 所有頁面只透過 window.STORE 讀寫進度，不直接碰 localStorage。
-     日後換成 course_115 的 Firebase（學校 Google 帳號＋Firestore），
-     只要重寫這一支、API 名稱不變，各單元頁面一行都不用改。
+   ★ 所有頁面只透過 window.STORE 讀寫進度，不直接碰 localStorage。API 兩種版本一樣，各單元頁面一行都不用改。
 
-   ⚠️ 本機版的限制（寫在這裡，免得以為它是防線）：
-      · 進度存在「這台電腦的這個瀏覽器」，換電腦就看不到
-      · 電腦教室有還原卡的話，關機就清掉 → 正式上課前要接 Firestore
-      · 學生按 F12 可以改自己的星星 —— 本機版只是學習回饋，不是成績
+   ☁️ 雲端版（下面 FIREBASE 填好、而且不是在 localhost 預覽時自動啟用；docs/02「Google 登入＋Firestore」）：
+      · 學校 Google 帳號登入（qfm學號@mail.qfm.kh.edu.tw），班級座號姓名從名冊 /roster/{學號} 帶出
+      · 進度照樣先寫進這台電腦（畫面立刻更新），再由 shared/cloud.js 上傳到 Firestore {學期}-progress/{學號}；
+        換電腦、還原卡清掉之後，一登入就從雲端拿回來（星星取最佳、草稿取最新）
+      · 星星附伺服器收據（rc），老師可以驗證；真正把關的是 shared/firestore.rules（只能寫自己的、要在名冊上、學期鎖）
+      · localhost 預覽、測試一律本機版；?cloud=fake 用假的 Firebase 測雲端流程（tests/test_cloud.mjs）
+
+   ⚠️ 本機版的限制：進度只在「這台電腦的這個瀏覽器」；還原卡關機就清掉；按 F12 可以改自己的星星（沒有收據，老師驗得出來）
 
    資料形狀（和日後 Firestore 文件 {學期}-progress/{學號} 同一個樣子）：
      {
@@ -29,16 +31,79 @@
   function term() { return (window.CONFIG && window.CONFIG.TERM) || '11601'; }
   function profileKey() { return PREFIX + '-profile'; }            // 名冊跨學期共用（同一批學生）
   function progressKey(p) { return PREFIX + '-' + term() + '-progress-' + p.cls + '-' + p.seat; }
+  function draftKey(p, key) { return PREFIX + '-' + term() + '-draft-' + p.cls + '-' + p.seat + '-' + key; }
+  function metaKey(p, k) { return PREFIX + '-' + term() + '-' + k + '-' + p.cls + '-' + p.seat; }   // 雲端用：待上傳清單、草稿時間
+
+  /* ── ☁️ 雲端設定：兩學期同一個 Firebase 專案（老師建好專案後把「網頁應用程式」的設定貼在這裡；docs/02）──
+     這些值本來就是公開的（瀏覽器一定拿得到），安全靠的是 shared/firestore.rules，不是藏設定。 */
+  var FIREBASE = (window.CONFIG && window.CONFIG.FIREBASE) || {   // 2026-12-09 老師建的專案 suyungsheng-116（Analytics 沒用到，measurementId 不放）
+    apiKey: 'AIzaSyBhk09EHlqIf8CPr5w5gpWSacftPXGAQrI',
+    authDomain: 'suyungsheng-116.firebaseapp.com',
+    projectId: 'suyungsheng-116',
+    storageBucket: 'suyungsheng-116.firebasestorage.app',
+    messagingSenderId: '855476740207',
+    appId: '1:855476740207:web:6c71d990bbeee60c242d9a'
+  };
+  function isLocal() { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:'; }
+  var CLOUD_MODE = (function () {
+    try {
+      var q = location.search, k = PREFIX + '-cloud-mode';
+      if (isLocal()) {
+        if (/[?&]cloud=fake\b/.test(q)) sessionStorage.setItem(k, 'fake');
+        if (/[?&]cloud=off\b/.test(q)) sessionStorage.removeItem(k);
+        if (sessionStorage.getItem(k) === 'fake') return 'fake';
+        return /[?&]cloud=1\b/.test(q) && FIREBASE.apiKey ? 'real' : '';   // localhost 預設本機版；?cloud=1 才連真的專案
+      }
+      return FIREBASE.apiKey ? 'real' : '';
+    } catch (e) { return ''; }
+  })();
+  var CLOUD = null;   // shared/cloud.js 載入後掛上來：{ state, signIn, signOut, schedule, flush }
+  if (CLOUD_MODE && !window.C116_NO_AUTOCLOUD) {   // 名冊管理頁自己連 Firebase，會先設 C116_NO_AUTOCLOUD
+    try {   // 和這支 store.js 同一個資料夾的 cloud.js（ES 模組）
+      var me = document.currentScript && document.currentScript.src;
+      var sc = document.createElement('script'); sc.type = 'module'; sc.src = (me ? me.replace(/store\.js(\?.*)?$/, '') : '../shared/') + 'cloud.js';
+      document.head.appendChild(sc);
+    } catch (e) {}
+  }
+  /** 雲端：記下「這一筆要上傳」（存在這台電腦，斷線或還沒載入完也不會掉），再請 cloud.js 排程 */
+  function queue(p, item) {
+    if (!CLOUD_MODE || !p || !p.sid) return;
+    var k = metaKey(p, 'pending'), L = parse(safeGet(k), []);
+    if (L.indexOf(item) < 0) { L.push(item); safeSet(k, JSON.stringify(L)); }
+    if (CLOUD) CLOUD.schedule(item);
+  }
+  /* 兩筆同一關的紀錄合併成一筆（換電腦、還原卡清掉後，雲端和這台電腦各有一份時用）：
+     有收據的優先（和 saveLevel 一樣：伺服器確認過的成績取代網頁自己算的）→ 星多的 → 比較新的；
+     完成、次數、分數、extra 兩邊都留 */
+  function mergeRec(a, b) {
+    if (!a) return b; if (!b) return a;
+    var w, o;
+    if (!!a.rc !== !!b.rc) { w = a.rc ? a : b; o = w === a ? b : a; }
+    else if ((a.stars || 0) !== (b.stars || 0)) { w = (a.stars || 0) > (b.stars || 0) ? a : b; o = w === a ? b : a; }
+    else { w = (a.at || 0) >= (b.at || 0) ? a : b; o = w === a ? b : a; }
+    var r = Object.assign({}, o, w);
+    r.tries = Math.max(a.tries || 0, b.tries || 0);
+    r.lastAt = Math.max(a.lastAt || 0, b.lastAt || 0) || undefined; if (!r.lastAt) delete r.lastAt;
+    if (a.score != null || b.score != null) r.score = Math.max(a.score == null ? -1 : a.score, b.score == null ? -1 : b.score);
+    if (a.done || b.done) r.done = true;
+    if (a.extra || b.extra) r.extra = Object.assign({}, o.extra || {}, w.extra || {});
+    var c = (a.lastAt || 0) >= (b.lastAt || 0) ? a : b; if (c.code != null) r.code = c.code; else if (r.code == null) delete r.code;
+    if (!w.rc) { delete r.rc; delete r.ts; }
+    return r;
+  }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
   var STORE = {
     /** 目前登入的學生，沒有就回 null */
     me: function () {
       var p = parse(safeGet(profileKey()), null);
+      if (CLOUD_MODE && p && !p.sid) return null;   // 雲端版只認從 Google 登入、名冊帶出來的身分
       return p && p.cls && p.seat ? p : null;
     },
 
     /** 登入（本機版：班級＋座號＋姓名）。回傳錯誤訊息或 '' */
     login: function (cls, seat, name) {
+      if (CLOUD_MODE) return '請用學校的 Google 帳號登入';
       cls = String(cls || '').trim(); seat = String(seat || '').trim(); name = String(name || '').trim();
       if (!/^9\d{2}$/.test(cls)) return '班級請填三位數，例如 901';
       if (!/^\d{1,2}$/.test(seat) || +seat < 1 || +seat > 40) return '座號請填 1～40';
@@ -49,7 +114,11 @@
       return '';
     },
 
-    logout: function () { safeDel(profileKey()); fire(); },
+    logout: function () {
+      if (CLOUD) CLOUD.flush();
+      safeDel(profileKey()); fire();
+      if (CLOUD) CLOUD.signOut();
+    },
 
     /** 讀整份進度 */
     load: function () {
@@ -95,6 +164,7 @@
       if (rec.code != null) next.code = String(rec.code).slice(0, 8000);   // Python：保留最後一次送出的程式
       d.modules[mod].levels[id] = next;
       safeSet(progressKey(p), JSON.stringify(d));
+      queue(p, 'lv|' + mod + '|' + id);
       fire();
       return { record: next, improved: improved };
     },
@@ -126,9 +196,13 @@
     /** 暫存草稿（Python 編輯器用；不算進度） */
     draft: function (key, value) {
       var p = this.me(); if (!p) return null;
-      var k = PREFIX + '-' + term() + '-draft-' + p.cls + '-' + p.seat + '-' + key;
+      var k = draftKey(p, key);
       if (value === undefined) return safeGet(k);
-      safeSet(k, value); return value;
+      value = String(value);
+      if (safeGet(k) === value) return value;
+      safeSet(k, value);
+      if (CLOUD_MODE && p.sid) { var tk = metaKey(p, 'draftAt'), T = parse(safeGet(tk), {}); T[key] = Date.now(); safeSet(tk, JSON.stringify(T)); queue(p, 'dr|' + key); }
+      return value;
     },
 
     /** 匯出／匯入（換電腦時用；日後接 Firestore 就不需要了） */
@@ -136,6 +210,7 @@
       return JSON.stringify({ v: 1, term: term(), me: this.me(), data: this.load(), at: new Date().toISOString() }, null, 2);
     },
     importJSON: function (text) {
+      if (CLOUD_MODE) return '雲端版的進度會自動存在雲端，不用匯入';
       var o = parse(text, null);
       if (!o || !o.data || !o.me) return '檔案格式不對';
       if (o.term !== term()) return '這是 ' + o.term + ' 的進度檔，現在是 ' + term();
@@ -143,6 +218,58 @@
       if (!p || p.cls !== o.me.cls || p.seat !== o.me.seat) return '這份進度是 ' + o.me.cls + ' 班 ' + o.me.seat + ' 號的，和目前登入的人不同';
       safeSet(progressKey(p), JSON.stringify(o.data)); fire();
       return '';
+    },
+
+    /* ── ☁️ 雲端版（shared/cloud.js 用；頁面不要直接呼叫）──────────── */
+    /** '' 本機版／'real' 真的 Firebase／'fake' 測試用 */
+    cloudMode: function () { return CLOUD_MODE; },
+    /** 雲端狀態：'off' 本機版／'loading'／'out' 還沒登入／'in' 登入且同步好／'error' */
+    cloudState: function () { return !CLOUD_MODE ? 'off' : CLOUD ? CLOUD.state : 'loading'; },
+    cloudError: function () { return CLOUD ? CLOUD.error || '' : ''; },
+    cloudSignIn: function () { return CLOUD ? CLOUD.signIn() : Promise.reject(new Error('系統還在載入，請稍等一下再按')); },
+    _cloud: {
+      firebase: FIREBASE,
+      attach: function (api) { CLOUD = api; },
+      setMe: function (p) { if (p) safeSet(profileKey(), JSON.stringify(p)); else safeDel(profileKey()); },
+      pending: function (p) { return parse(safeGet(metaKey(p, 'pending')), []); },
+      done: function (p, items) { var L = parse(safeGet(metaKey(p, 'pending')), []).filter(function (x) { return items.indexOf(x) < 0; }); safeSet(metaKey(p, 'pending'), JSON.stringify(L)); },
+      /** 一筆待上傳的東西現在的值：lv → 關卡紀錄；dr → { v, t } */
+      value: function (p, item) {
+        var a = item.split('|');
+        if (a[0] === 'lv') { var d = parse(safeGet(progressKey(p)), null), m = d && d.modules && d.modules[a[1]]; return (m && m.levels && m.levels[a[2]]) || null; }
+        var v = safeGet(draftKey(p, a[1])); if (v == null) return null;
+        return { v: v, t: parse(safeGet(metaKey(p, 'draftAt')), {})[a[1]] || 0 };
+      },
+      /**
+       * 把雲端那一份（{ modules, drafts }）合併進這台電腦；回傳「這台電腦比較新、要傳上去」的項目。
+       * 有變動就 fire()，畫面會重畫。
+       */
+      merge: function (p, remote) {
+        remote = remote || {};
+        var d = parse(safeGet(progressKey(p)), null); if (!d || !d.modules) d = { modules: {} };
+        var up = [], changed = false, RM = remote.modules || {};
+        Object.keys(RM).concat(Object.keys(d.modules)).forEach(function (mod) {
+          var rl = (RM[mod] && RM[mod].levels) || {}, ll = (d.modules[mod] && d.modules[mod].levels) || {};
+          Object.keys(rl).concat(Object.keys(ll)).forEach(function (id) {
+            var m = mergeRec(ll[id] || null, rl[id] || null);
+            if (!same(m, ll[id] || null)) { d.modules[mod] = d.modules[mod] || { levels: {} }; d.modules[mod].levels = d.modules[mod].levels || {}; d.modules[mod].levels[id] = m; changed = true; }
+            if (!same(m, rl[id] || null)) { var it = 'lv|' + mod + '|' + id; if (up.indexOf(it) < 0) up.push(it); }
+          });
+        });
+        if (changed) safeSet(progressKey(p), JSON.stringify(d));
+        var RD = remote.drafts || {}, tk = metaKey(p, 'draftAt'), T = parse(safeGet(tk), {}), tChanged = false;
+        Object.keys(RD).forEach(function (key) {
+          var r = RD[key] || {}, lv = safeGet(draftKey(p, key)), lt = T[key] || 0;
+          if (lv == null || (r.t || 0) > lt) { if (r.v != null && lv !== r.v) { safeSet(draftKey(p, key), String(r.v)); changed = true; } T[key] = r.t || 0; tChanged = true; }
+          else if (lv !== r.v) up.push('dr|' + key);
+        });
+        Object.keys(T).forEach(function (key) { if (!(key in RD) && safeGet(draftKey(p, key)) != null) up.push('dr|' + key); });
+        if (tChanged) safeSet(tk, JSON.stringify(T));
+        if (up.length) { var L = parse(safeGet(metaKey(p, 'pending')), []); up.forEach(function (x) { if (L.indexOf(x) < 0) L.push(x); }); safeSet(metaKey(p, 'pending'), JSON.stringify(L)); }
+        if (changed) fire();
+        return up;
+      },
+      fire: function () { fire(); }
     }
   };
 

@@ -162,14 +162,16 @@
         '</' + tag + '>';
     }).join('');
 
+    var cloud = STORE.cloudMode && STORE.cloudMode();   // ☁️ 雲端版：進度自動存雲端，不用下載／匯入
     var foot =
       '<section class="mt3 row small soft" style="justify-content:center">' +
-      '<button class="btn sm" id="btn-export">⬇ 下載我的進度</button>' +
-      '<label class="btn sm" style="cursor:pointer">⬆ 匯入進度<input type="file" id="file-import" accept=".json" hidden></label>' +
-      '<button class="btn sm" id="btn-logout">換人登入</button>' +
+      (cloud ? '' : '<button class="btn sm" id="btn-export">⬇ 下載我的進度</button>' +
+      '<label class="btn sm" style="cursor:pointer">⬆ 匯入進度<input type="file" id="file-import" accept=".json" hidden></label>') +
+      '<button class="btn sm" id="btn-logout">' + (cloud ? '登出' : '換人登入') + '</button>' +
       (C.REVIEW_PAGE ? '<a class="btn sm" href="' + esc(C.REVIEW_PAGE) + '">🎓 會考前總複習</a>' : '') +
       (C.CHALLENGE_PAGE ? '<a class="btn sm" href="' + esc(C.CHALLENGE_PAGE) + '">🏁 課堂挑戰（老師投影）</a>' : '') + '</section>' +
-      '<p class="tiny faint center mt2">目前為本機版：進度只存在這台電腦的瀏覽器。換電腦前請先「下載我的進度」。</p>';
+      (cloud ? '<p class="tiny faint center mt2" id="cloud-note">☁️ 進度存在雲端（學校 Google 帳號）；換電腦登入一樣找得到。離開前記得按「登出」。</p>'
+        : '<p class="tiny faint center mt2">目前為本機版：進度只存在這台電腦的瀏覽器。換電腦前請先「下載我的進度」。</p>');
 
     var B = badges();
     root.innerHTML = head + (window.CAPSULE ? CAPSULE.hubCard() : '') + weekCard() + (window.CAPSULE && CAPSULE.lateCard ? CAPSULE.lateCard() : '') + '<section class="grid g2 mt3">' + cards + '</section>' + badgeCard(B) + '<div id="learncard"></div>' + foot;
@@ -180,6 +182,7 @@
     root.querySelector('#btn-logout').onclick = function () {
       if (confirm('確定要登出嗎？（進度不會被刪除）')) { STORE.logout(); UI.requireLogin(render); }
     };
+    if (cloud) return;
     root.querySelector('#btn-export').onclick = exportNow;
     var e2 = root.querySelector('#btn-export2'); if (e2) e2.onclick = exportNow;
     root.querySelector('#file-import').onchange = function (e) {
@@ -193,6 +196,7 @@
 
   /* 💾 進度下載提醒：本機版的進度只在這台電腦，有進度卻超過 7 天沒下載就提醒 */
   function backupNote(total) {
+    if (STORE.cloudMode && STORE.cloudMode()) return '';
     var anyDone = total > 0 || C.MODULES.some(function (m) { return modDone(m) > 0; });
     if (!anyDone) return '';
     var last = +(STORE.draft('lastExport') || 0), days = last ? Math.floor((Date.now() - last) / 864e5) : null;

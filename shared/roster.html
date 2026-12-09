@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👥 名冊管理（老師）· 116 資訊科技</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<script>window.C116_NO_AUTOCLOUD = true;</script>
+<script src="store.js"></script>
+<script src="ui.js"></script>
+<!-- =====================================================================
+   👥 名冊管理（老師用；兩學期共用一份 /roster/{學號}）
+   ---------------------------------------------------------------------
+   · 學生用學校 Google 帳號登入時，班級、座號、姓名從這裡帶出來；不在名冊的帳號寫不進進度（firestore.rules 的 inRoster）
+   · ⚠️ 開學前一定要先建好名冊，再讓學生登入（否則全班 permission-denied）
+   · 只有老師帳號（suyungsheng@mail.qfm.kh.edu.tw）讀得到、改得動；網址公開也沒關係，別人登入只會看到「沒有權限」
+   · 貼上格式：一行一位「學號,班級,座號,姓名」（逗號或 Tab 都可以，可以直接從 Excel 複製四欄）
+   ===================================================================== -->
+<style>
+  .rs-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  textarea.input{font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+  .rs-cls{display:flex;gap:.4rem;flex-wrap:wrap}
+  .rs-cls .btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  td .btn{padding:.2rem .6rem;font-size:.8rem}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="rs-top">
+    <div><p class="kicker">老師用</p><h1 class="title">👥 名冊管理</h1></div>
+    <div class="row small"><span id="who" class="soft">尚未登入</span><button class="btn sm" id="btn-in" disabled>載入中…</button><button class="btn sm" id="btn-out" hidden>登出</button></div>
+  </header>
+  <p class="small soft mt1">學生用學校 Google 帳號（qfm學號@mail.qfm.kh.edu.tw）登入時，班級、座號、姓名從這份名冊帶出來；<b>不在名冊上的帳號存不了進度</b>。上下學期共用同一份。</p>
+  <div id="msg" class="mt2" aria-live="polite"></div>
+
+  <section class="card mt3" id="sec-import" hidden>
+    <h2 class="black" style="font-size:1.1rem">⬆ 匯入／更新</h2>
+    <p class="small soft">一行一位：<code>學號,班級,座號,姓名</code>（逗號或 Tab；可以直接從 Excel 複製四欄貼上）。學號一樣的會更新成新的資料。</p>
+    <label class="sr-only" for="bulk">名冊資料</label>
+    <textarea class="input mt1" id="bulk" rows="6" placeholder="1410112,901,1,王小明&#10;1410204,901,2,李小華"></textarea>
+    <div class="row mt1"><button class="btn primary" id="btn-check">檢查</button><button class="btn go" id="btn-save" disabled>寫入名冊</button><span id="check" class="small"></span></div>
+  </section>
+
+  <section class="card mt3" id="sec-list" hidden>
+    <div class="rs-top"><h2 class="black" style="font-size:1.1rem">📋 目前名冊 <span id="count" class="chip"></span></h2><button class="btn sm" id="btn-csv">⬇ 下載 CSV</button></div>
+    <div class="rs-cls mt1" id="cls"></div>
+    <table class="t mt2"><thead><tr><th>學號</th><th>班級</th><th>座號</th><th>姓名</th><th><span class="sr-only">動作</span></th></tr></thead><tbody id="list"></tbody></table>
+  </section>
+</main>
+<script type="module">
+const S = window.STORE, esc = UI.esc, $ = s => document.querySelector(s);
+const TEACHER = 'suyungsheng@mail.qfm.kh.edu.tw', CDN = 'https://www.gstatic.com/firebasejs/11.6.1/';
+const MODE = S.cloudMode();
+let sdk, auth, db, rows = [], pick = '', parsed = [];
+function msg(html, kind) { $('#msg').innerHTML = html ? '<div class="note ' + (kind || '') + ' small">' + html + '</div>' : ''; }
+
+async function load() {
+  if (!MODE) {
+    msg(location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+      ? '本機預覽沒有連 Firebase。網址加 <code>?cloud=1</code> 連真的專案（要先在 store.js 填好設定）。'
+      : '還沒設定 Firebase：老師建好專案後，把設定貼進 <code>shared/store.js</code> 的 FIREBASE（docs/02）。', 'warn');
+    $('#btn-in').textContent = '無法登入'; return;
+  }
+  try {
+    if (MODE === 'fake') { for (let i = 0; i < 100 && !window.__C116_FAKE_FB; i++) await new Promise(r => setTimeout(r, 20)); sdk = window.__C116_FAKE_FB; }
+    else { const [a, b, c] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]); sdk = Object.assign({}, a, b, c); }
+    const app = sdk.initializeApp(S._cloud.firebase); auth = sdk.getAuth(app); db = sdk.getFirestore(app);
+  } catch (e) { msg('連不上 Firebase：' + esc(e.message), 'bad'); return; }
+  $('#btn-in').disabled = false; $('#btn-in').textContent = '🔑 老師登入';
+  sdk.onAuthStateChanged(auth, u => { if (u) enter(u); else show(null); });
+}
+function show(u) {
+  $('#who').textContent = u ? u.email : '尚未登入';
+  $('#btn-in').hidden = !!u; $('#btn-out').hidden = !u;
+  $('#sec-import').hidden = $('#sec-list').hidden = !(u && u.email === TEACHER);
+}
+async function enter(u) {
+  show(u);
+  if (String(u.email).toLowerCase() !== TEACHER) { msg('這一頁只有老師帳號能用（你登入的是 ' + esc(u.email) + '）。', 'bad'); return; }
+  msg('');
+  await refresh();
+}
+async function refresh() {
+  try {
+    const snap = await sdk.getDocs(sdk.collection(db, 'roster'));
+    rows = []; snap.forEach(d => rows.push(Object.assign({ sid: d.id }, d.data())));
+    rows.sort((a, b) => (a.cls + a.seat).localeCompare(b.cls + b.seat));
+    draw();
+  } catch (e) { msg('讀不到名冊（' + esc(e.code || e.message) + '）：安全規則發布了嗎？', 'bad'); }
+}
+function draw() {
+  const C = [...new Set(rows.map(r => r.cls))].sort();
+  if (pick && !C.includes(pick)) pick = '';
+  $('#count').textContent = rows.length + ' 人';
+  $('#cls').innerHTML = ['', ...C].map(c => '<button class="btn sm" data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '">' + (c ? esc(c) + ' 班（' + rows.filter(r => r.cls === c).length + '）' : '全部') + '</button>').join('');
+  const L = rows.filter(r => !pick || r.cls === pick);
+  $('#list').innerHTML = L.map(r => '<tr><td>' + esc(r.sid) + '</td><td>' + esc(r.cls) + '</td><td>' + esc(r.seat) + '</td><td>' + esc(r.name) + '</td><td><button class="btn" data-del="' + esc(r.sid) + '" aria-label="刪除 ' + esc(r.sid) + '">刪除</button></td></tr>').join('') ||
+    '<tr><td colspan="5" class="soft">名冊是空的，先從上面貼上全班資料。</td></tr>';
+}
+function parse(text) {
+  const out = [], bad = [], seen = {};
+  String(text).split(/\r?\n/).forEach((line, i) => {
+    const t = line.trim(); if (!t) return;
+    const c = t.split(/[,\t，]/).map(x => x.trim());
+    if (c.length < 4) { bad.push('第 ' + (i + 1) + ' 行要有四欄'); return; }
+    const [sid, cls, seat, name] = c;
+    if (!/^\d{7}$/.test(sid)) { bad.push('第 ' + (i + 1) + ' 行：學號要 7 位數字（' + sid + '）'); return; }
+    if (!/^9\d{2}$/.test(cls)) { bad.push('第 ' + (i + 1) + ' 行：班級要三位數、9 開頭（' + cls + '）'); return; }
+    if (!/^\d{1,2}$/.test(seat) || +seat < 1 || +seat > 40) { bad.push('第 ' + (i + 1) + ' 行：座號要 1～40（' + seat + '）'); return; }
+    if (!name) { bad.push('第 ' + (i + 1) + ' 行：沒有姓名'); return; }
+    if (seen[sid]) { bad.push('第 ' + (i + 1) + ' 行：學號 ' + sid + ' 重複'); return; }
+    seen[sid] = 1; out.push({ sid, cls, seat: String(+seat).padStart(2, '0'), name: name.slice(0, 12) });
+  });
+  return { out, bad };
+}
+$('#btn-in').onclick = async () => {
+  const p = new sdk.GoogleAuthProvider(); if (p.setCustomParameters) p.setCustomParameters({ hd: 'mail.qfm.kh.edu.tw', prompt: 'select_account' });
+  try { await sdk.signInWithPopup(auth, p); } catch (e) { msg('登入失敗（' + esc(e.code || e.message) + '）', 'bad'); }
+};
+$('#btn-out').onclick = () => sdk.signOut(auth);
+$('#btn-check').onclick = () => {
+  const r = parse($('#bulk').value); parsed = r.out;
+  const upd = r.out.filter(x => rows.some(y => y.sid === x.sid)).length;
+  $('#check').innerHTML = (r.bad.length ? '<span style="color:var(--bad)">' + r.bad.map(esc).join('；') + '</span><br>' : '') + '可以寫入 ' + r.out.length + ' 位（新增 ' + (r.out.length - upd) + '、更新 ' + upd + '）';
+  $('#btn-save').disabled = !r.out.length || r.bad.length > 0;
+};
+$('#bulk').oninput = () => { $('#btn-save').disabled = true; $('#check').textContent = ''; };
+$('#btn-save').onclick = async () => {
+  $('#btn-save').disabled = true;
+  try {
+    for (let i = 0; i < parsed.length; i += 400) {
+      const b = sdk.writeBatch(db);
+      parsed.slice(i, i + 400).forEach(x => b.set(sdk.doc(db, 'roster', x.sid), { cls: x.cls, seat: x.seat, name: x.name, at: sdk.serverTimestamp() }));
+      await b.commit();
+    }
+    msg('✅ 已寫入 ' + parsed.length + ' 位。', 'ok'); $('#bulk').value = ''; $('#check').textContent = ''; parsed = [];
+    await refresh();
+  } catch (e) { msg('寫入失敗（' + esc(e.code || e.message) + '）', 'bad'); }
+};
+$('#cls').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { pick = b.dataset.c; draw(); } };
+$('#list').onclick = async e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const r = rows.find(x => x.sid === b.dataset.del);
+  if (!confirm('確定從名冊刪除 ' + r.cls + ' 班 ' + r.seat + ' 號 ' + r.name + '（' + r.sid + '）？\n刪掉之後這位學生就存不了進度（已經存的進度不會被刪）。')) return;
+  try { await sdk.deleteDoc(sdk.doc(db, 'roster', r.sid)); await refresh(); } catch (e2) { msg('刪除失敗（' + esc(e2.code || e2.message) + '）', 'bad'); }
+};
+$('#btn-csv').onclick = () => {
+  const csv = '﻿學號,班級,座號,姓名\n' + rows.map(r => [r.sid, r.cls, r.seat, r.name].join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = '名冊.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+load();
+</script>
+</body>
+</html>

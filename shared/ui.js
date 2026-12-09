@@ -46,6 +46,9 @@
     m.className = 'modal';
     m.innerHTML = '<div class="card pop" role="dialog" aria-modal="true">' + html + '</div>';
     document.body.appendChild(m);
+    var h = m.querySelector('h1,h2,h3'), dl = m.querySelector('[role="dialog"]');   // ♿ 對話框要有名字：用裡面的標題
+    if (h) { h.id = h.id || 'dlg-' + Date.now().toString(36) + Math.floor(Math.random() * 1e4); dl.setAttribute('aria-labelledby', h.id); }
+    else if (opts.label) dl.setAttribute('aria-label', opts.label);
     function close() { if (m.parentNode) m.parentNode.removeChild(m); }
     m.addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) close();
@@ -61,6 +64,7 @@
    */
   UI.requireLogin = function (ready) {
     if (STORE.me()) { ready && ready(STORE.me()); return; }
+    if (STORE.cloudMode && STORE.cloudMode()) return cloudLogin(ready);
     var dlg = UI.modal(
       '<p class="kicker">登入</p><h2 class="title" style="font-size:1.4rem">先告訴我你是誰</h2>' +
       '<p class="small soft mt1">進度會記在這台電腦的瀏覽器裡。</p>' +
@@ -80,6 +84,33 @@
       dlg.close(); ready && ready(STORE.me());
     });
   };
+
+  /* ☁️ 雲端版的登入（shared/cloud.js）：學校 Google 帳號，班級座號姓名從名冊帶出來，學生不用自己填 */
+  function cloudLogin(ready) {
+    var done = false, busy = false;
+    var dlg = UI.modal(
+      '<p class="kicker">登入</p><h2 class="title" style="font-size:1.4rem">用學校的 Google 帳號登入</h2>' +
+      '<p class="small soft mt1">帳號是 <b>qfm＋學號</b>@mail.qfm.kh.edu.tw。進度會存在雲端，換電腦登入一樣找得到。</p>' +
+      '<button type="button" class="btn primary big mt2" id="g-login" style="width:100%" disabled>載入中…</button>' +
+      '<p id="login-err" class="small bold mt1" style="color:var(--bad);min-height:1.2em;white-space:pre-line" aria-live="polite"></p>',
+      { sticky: true });
+    var btn = dlg.el.querySelector('#g-login'), err = dlg.el.querySelector('#login-err');
+    function upd() {
+      if (done) return;
+      if (STORE.me() && STORE.cloudState() === 'in') { done = true; off(); dlg.close(); ready && ready(STORE.me()); return; }
+      var st = STORE.cloudState();
+      btn.disabled = busy || st === 'loading';
+      btn.textContent = busy ? '登入中…' : st === 'loading' ? '載入中…' : '🔑 用學校 Google 帳號登入';
+      var e = STORE.cloudError && STORE.cloudError(); if (e && !busy) err.textContent = e;
+    }
+    function off() { window.removeEventListener('store:change', upd); window.removeEventListener('cloud:state', upd); }
+    window.addEventListener('store:change', upd); window.addEventListener('cloud:state', upd);
+    btn.addEventListener('click', function () {
+      busy = true; err.textContent = ''; upd();
+      STORE.cloudSignIn().then(function () { busy = false; upd(); }, function (e) { busy = false; err.textContent = (e && (e.friendly || e.message)) || '登入失敗，請再試一次'; upd(); });
+    });
+    upd();
+  }
 
   /** 頁首：返回基地＋學生名牌。放在 <header id="topbar"> 裡 */
   /** 這一頁屬於哪個單元？依 config.js 的 MODULES 比對網址（單元的 href、parts 的 href、或所在資料夾） */

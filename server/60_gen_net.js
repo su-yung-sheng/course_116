@@ -224,13 +224,13 @@
           hint: '由左到右是：主機 → 機構 → 類別 → 地區；最右邊的兩個字母是國家。' };
       });
     },
-    urlRead: function (rd) {
-      var CAT = { edu: '學校', gov: '政府機關', com: '公司', org: '非營利組織' }, REG = { tw: '臺灣', jp: '日本', kr: '韓國', uk: '英國' }, ORG = ['abc', 'star', 'moon', 'sunny', 'blue'];
+    urlRead: function (rd) {   // 類別名稱照課本 2-1（教育／政府／商業／法人機構）
+      var CAT = { edu: '教育機構', gov: '政府機構', com: '商業機構', org: '法人機構' }, REG = { tw: '臺灣', jp: '日本', kr: '韓國', uk: '英國' }, ORG = ['abc', 'star', 'moon', 'sunny', 'blue'];
       return times(rd.n || 3, function () {
         var c = pick(Object.keys(CAT)), r = pick(Object.keys(REG)), code = ({ tw: { edu: 'edu', gov: 'gov', com: 'com', org: 'org' }, jp: { edu: 'ac', gov: 'go', com: 'co', org: 'or' }, kr: { edu: 'ac', gov: 'go', com: 'co', org: 'or' }, uk: { edu: 'ac', gov: 'gov', com: 'co', org: 'org' } })[r][c], dom = pick(['www', 'mail']) + '.' + pick(ORG) + '.' + code + '.' + r;
         var right = REG[r] + '的' + CAT[c], opts = shuffle([right].concat(picks(Object.keys(REG).filter(function (x) { return x !== r; }), 2).map(function (x) { return REG[x] + '的' + CAT[c]; })
           .concat([REG[r] + '的' + CAT[pick(Object.keys(CAT).filter(function (x) { return x !== c; }))]])));
-        return { kind: 'choice', icon: '🔍', t: dom, sub: '這個網站最可能是？' + (code !== c ? '（有些國家的類別寫法不同：ac＝學校、go／gov＝政府、co＝公司、or＝組織）' : ''),
+        return { kind: 'choice', icon: '🔍', t: dom, sub: '這個網站最可能是？' + (code !== c ? '（有些國家的類別寫法不同：ac＝教育機構、go／gov＝政府機構、co＝商業機構、or＝法人機構）' : ''),
           options: opts.map(function (o) { return { id: o, label: o }; }), check: function (v) { return v === right; },
           why: '最右邊「' + r + '」＝' + REG[r] + '；類別「' + code + '」＝' + CAT[c] + '。', hint: '先看最右邊的地區，再看倒數第二段的類別。' };
       });
