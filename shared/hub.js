@@ -5,7 +5,7 @@
    稱號看「平均完成度」：每個計星單元各自的完成 %，再取平均（單元星數不同也一樣公平）。
    📅 本週任務：config.js 的 TERM_START（第 1 週星期一）＋ WEEKS（每週要完成的關卡）算出現在第幾週
    🏅 成就徽章：從學習紀錄算出來；拿到過就一直保留（存在這位學生的暫存區）
-   💊 學期主線：有載入 capsule.js（＋劇本）就在最上面多一張主線卡片（目前只有 116-2）
+   💊 學期主線：有載入 capsule.js（＋劇本）就在最上面多一張主線卡片（116-1 手機、116-2 膠囊）；116-1 另在本週任務下面加「⏪ 還沒完成」（CAPSULE.lateCard，116-2 沒有）
    需要：config.js、store.js、ui.js
    ===================================================================== */
 (function () {
@@ -171,7 +171,7 @@
       '<p class="tiny faint center mt2">目前為本機版：進度只存在這台電腦的瀏覽器。換電腦前請先「下載我的進度」。</p>';
 
     var B = badges();
-    root.innerHTML = head + (window.CAPSULE ? CAPSULE.hubCard() : '') + weekCard() + '<section class="grid g2 mt3">' + cards + '</section>' + badgeCard(B) + '<div id="learncard"></div>' + foot;
+    root.innerHTML = head + (window.CAPSULE ? CAPSULE.hubCard() : '') + weekCard() + (window.CAPSULE && CAPSULE.lateCard ? CAPSULE.lateCard() : '') + '<section class="grid g2 mt3">' + cards + '</section>' + badgeCard(B) + '<div id="learncard"></div>' + foot;
     if (window.LEARNCARD) LEARNCARD.mount('#learncard');
     if (window.CAPSULE) CAPSULE.bindHub(root);   // 💊 學期主線（只有載入 capsule.js 的學期才有）
     B.fresh.forEach(function (b, k) { setTimeout(function () { UI.toast('🏅 獲得徽章：' + b.ic + ' ' + b.t + '！'); }, 400 + k * 1800); });

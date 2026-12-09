@@ -27,6 +27,7 @@
     '.xw-byte{font-size:.75rem;font-weight:800;color:#64748b;text-align:center;margin:.3rem 0 .1rem}' +
     '.xw-card:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}' +
     '.xw-card[disabled]{cursor:default}' +
+    '.xw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
     '.xw-bit{font-family:"JetBrains Mono",monospace;font-weight:900;font-size:1.3rem;color:#94a3b8}.xw-bit.on{color:#2563eb}' +
     '.xw-lad{font-size:1.05rem}.xw-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.35rem .5rem;border-bottom:1px dashed #e2e8f0}' +
     '.xw-num{font-family:"JetBrains Mono",monospace;font-weight:900;min-width:2.6rem;text-align:right}' +
@@ -53,8 +54,8 @@
     }
     for (var i = 0; i < n; i++) (function (i) {
       var p = n - 1 - i, w = Math.pow(2, p), col = el('div', 'xw-col'), row = rowsEl[Math.floor(i / 8)];
-      var b = el('button', 'xw-card down', '<span class="w">2' + sup(p) + '</span><span class="v' + (String(w).length >= 4 ? ' l' + String(w).length : '') + '">' + w + '</span>');
-      b.type = 'button'; b.setAttribute('aria-label', '權重 2 的 ' + p + ' 次方，' + w);
+      var b = el('button', 'xw-card down', '<span class="xw-sr">權重 </span><span class="w">2' + sup(p) + '</span><span class="v' + (String(w).length >= 4 ? ' l' + String(w).length : '') + '">' + w + '</span>');
+      b.type = 'button';   // 名稱＝看得到的字（2⁷ 128）前面加「權重」：不用 aria-label，避免念的和看的不一樣
       var m = el('span', 'xw-bit', '0');
       b.onclick = function () { if (o.lock) return; bits[i] = bits[i] ? 0 : 1; paint(); if (o.onChange) o.onChange(get()); };
       col.appendChild(b); col.appendChild(m); row.appendChild(col); btns.push(b); marks.push(m); bits.push(0);
@@ -184,7 +185,7 @@
     '.xw-asc-c{font-family:"JetBrains Mono",monospace;font-weight:900;font-size:1.3rem;color:#4338ca;min-width:1.4rem;text-align:center}' +
     '.xw-asc-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.6rem,1fr));gap:.25rem;max-height:20rem;overflow:auto;padding:.25rem;border:1px solid #e2e8f0;border-radius:.7rem;background:#f8fafc}' +
     '.xw-asc-cell{display:flex;gap:.35rem;align-items:center;justify-content:space-between;padding:.25rem .4rem;border:1px solid #e2e8f0;border-radius:.45rem;background:#fff;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:.78rem}' +
-    '.xw-asc-cell .ch{white-space:nowrap}.xw-asc-cell:hover{border-color:#6366f1;background:#eef2ff}.xw-asc-cell .d{color:#94a3b8}.xw-asc-cell .ch{font-weight:900;color:#1e293b;font-size:.95rem}' +
+    '.xw-asc-cell .ch{white-space:nowrap}.xw-asc-cell:hover{border-color:#6366f1;background:#eef2ff}.xw-asc-cell .d{color:#64748b}.xw-asc-cell .ch{font-weight:900;color:#1e293b;font-size:.95rem}' +
     '@media (max-width:640px){.xw-asc{grid-template-columns:1fr}.xw-asc-t{max-height:16rem}}';
   if (!document.getElementById('xw-css2')) { var st2 = el('style'); st2.id = 'xw-css2'; st2.textContent = css2; document.head.appendChild(st2); }
 

@@ -53,4 +53,16 @@ for (const lv of L) {
   console.log((ps.every(p => p < 0.01) ? '✔' : '✘'), lv.id, ps.map(p => (p * 100).toFixed(2) + '%').join(' | '));
 }
 console.log('亂猜過關的最高機率：' + (worst * 100).toFixed(2) + '%（目標 < 1%）');
+/* 🧩 跨單元任務：❤️ 3 顆、整局最多錯 2 次（第 3 次進修復站，修完這一局就結束），所以只要有一步「猜不到」，整次來回就猜不過。
+   猜不到的步驟：手動做（photos／bin／msg／wav：要算出數字）、算一算 num、寫程式 code、選方案 decide／fmt（要算 MB）。
+   其他步驟（order、multi、sort3）單獨猜中的機率也印出來，給出題參考。 */
+const QS = priv('11601/quest.js').QUESTS, HARD = /^(photos|bin|msg|wav|num|code|decide|fmt)$/;
+const pOrder = st => { const n = st.cards.filter(c => c.a).length, cnt = {}; st.cards.forEach(c => c.a && (cnt[c.a] = (cnt[c.a] || 0) + 1)); let ways = 1; for (const k in cnt) ways *= fact(cnt[k]); let all = 1; for (let i = 0; i < n; i++) all *= st.cards.length - i; return ways / all; };
+const pMulti = st => st.qs.reduce((a, x) => { const opt = x.o.filter(o => o[1] === 2).length; return a * (st.one ? 1 / x.o.length : Math.pow(2, opt) / (Math.pow(2, x.o.length) - 1)); }, 1);
+const pSort = st => Math.pow(1 / st.buckets.length, st.items.length);
+for (const [q, Q] of Object.entries(QS)) for (const V of Q.visits) {
+  const hard = V.steps.filter(st => HARD.test(st.type)).map(st => st.id), easy = V.steps.filter(st => /^(order|multi|sort3)$/.test(st.type)).map(st => st.id + ' ' + ((st.type === 'order' ? pOrder(st) : st.type === 'multi' ? pMulti(st) : pSort(st)) * 100).toPrecision(2) + '%');
+  if (!hard.length) fail++;
+  console.log(hard.length ? '✔' : '✘', q + '-' + V.n, '猜不到的步驟：' + (hard.join('、') || '（沒有！）'), '｜其他單獨猜中：' + easy.join('、'));
+}
 process.exit(fail ? 1 : 0);

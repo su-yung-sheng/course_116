@@ -21,6 +21,7 @@
      三階全過 →「🔙 回到現實」＋技能卡，集滿全部技能卡 → 稱號；終章三階全過 → 尾聲
      RPG 操作（只有故事模式）：每一階＝和這一章的對手（chapters[id].foe）戰鬥，對手 HP＝題數，答對＝命中、答錯＝受傷；
      對話一句一句「▶ 繼續」；方向鍵移動選項、Enter 決定；地圖上標出「📍 你在這裡」
+     story.rpg:false → 只留外框（對話、收集品、對回課本），不要上面這些 RPG 操作（單元三「🔧 手機怎麼了？」）
    關卡有 custom:true（例如總複習）→ 用回合上的 src／gen／lab 組一局（伺服器會檢查每一項都是真的）
 
    兩種計星方式：
@@ -44,6 +45,7 @@ CARDGAME.mount = function (opts) {
   function open(i) { return !opts.sequential || i === 0 || best(L[i - 1].id) >= 2 || !!(window.HUB && HUB.openAll && HUB.openAll()); }
   /* ── 📖 故事外框（opts.story） ── */
   var SY = opts.story || null;
+  var RPG = !!SY && SY.rpg !== false;   // story.rpg:false（例如單元三「手機怎麼了？」）→ 不要 RPG 操作：對話一次顯示、不攔方向鍵；不寫 foe 就沒有戰鬥
   function chap(lv) { return SY && SY.chapters[lv.id] || null; }
   /* 故事用語：每個故事可以在 story.terms 換掉（例如修仙篇：撤退 → 遁走、技能卡 → 功法）；沒寫的用預設（異世界轉生篇） */
   var TERMS = { series: '🌀 異世界轉生篇', cards: '🎴 技能卡', card: '張技能卡', cardsHow: '每章三階全過就拿到一張', got: '🎴 獲得技能卡', titleWord: '稱號',
@@ -66,8 +68,8 @@ CARDGAME.mount = function (opts) {
   function talk(lines, open, key) {   // 嚮導的對話框（<details>：可以收起來，記住這位使用者的選擇）
     var g = SY.guide;
     return '<details class="story-talk mt2"' + (open ? ' open' : '') + (key ? ' data-k="' + key + '"' : '') + '><summary><span class="story-ava" aria-hidden="true">' + g.icon + '</span><b>' + esc(g.name) + '說</b><span class="tiny soft">（點一下收起／展開）</span></summary>' +
-      '<div class="story-lines">' + lines.map(function (t, n) { return '<p' + (n ? ' class="rpg-wait"' : '') + '>' + t + '</p>'; }).join('') + '</div>' +
-      (lines.length > 1 ? '<div class="row mt1 rpg-next-row"><button type="button" class="btn sm rpg-next">▶ 繼續（Enter）</button><button type="button" class="btn sm rpg-all">⏩ 全部顯示</button></div>' : '') + '</details>';
+      '<div class="story-lines">' + lines.map(function (t, n) { return '<p' + (n && RPG ? ' class="rpg-wait"' : '') + '>' + t + '</p>'; }).join('') + '</div>' +
+      (lines.length > 1 && RPG ? '<div class="row mt1 rpg-next-row"><button type="button" class="btn sm rpg-next">▶ 繼續（Enter）</button><button type="button" class="btn sm rpg-all">⏩ 全部顯示</button></div>' : '') + '</details>';
   }
   function bindTalk() {
     // 只記「使用者自己按的」：瀏覽器在插入 <details open> 時也會觸發 toggle，所以聽 summary 的 click
@@ -101,7 +103,7 @@ CARDGAME.mount = function (opts) {
     document.body.appendChild(o); setTimeout(function () { o.remove(); }, 1700);
   }
   /* ⌨️ 方向鍵在選項之間移動（Enter／空白鍵決定）；在輸入框、實驗站裡不攔截 */
-  if (SY) document.addEventListener('keydown', function (e) {
+  if (RPG) document.addEventListener('keydown', function (e) {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) < 0) return;
     var a = document.activeElement;
     if (a && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.closest('#lab, .cg-over'))) return;

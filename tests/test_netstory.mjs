@@ -72,9 +72,9 @@ await page.screenshot({ path: SHOTS + 'net-xx-all.png', fullPage: true });
   await page.screenshot({ path: SHOTS + 'net-xx-rest.png' });
   gas.ctx.svPut(key, { n: 0 });
 }
-/* 系統平臺的異世界篇用語不受影響 */
+/* 系統平臺（2026-12-09 起是「手機怎麼了？」）用自己的用語，不受修仙篇影響 */
 await page.goto(BASE + '/11601/platform.html'); await page.waitForSelector('.story-head');
-ok((await page.textContent('.story-head')).includes('異世界轉生篇') && (await page.textContent('.story-head')).includes('🎴 技能卡') && !(await page.$('.story-realms')), '系統平臺仍是異世界轉生篇（技能卡、沒有境界條）');
+ok((await page.textContent('.story-head')).includes('手機怎麼了') && (await page.textContent('.story-head')).includes('📱 手機殼貼紙') && !(await page.$('.story-realms')), '系統平臺用自己的用語（手機殼貼紙、沒有境界條）');
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(BASE + '/11602/network.html#N4'); await page.reload(); await page.waitForSelector('.stage');
 ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '📱 手機：概念小卡沒有橫向捲動');

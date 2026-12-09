@@ -15,6 +15,10 @@ for (const t of ['11601', '11602']) {   // 5016B 的節次寫在 5016b.html；�
   for (const m of h.matchAll(/id: '(S\d)'[^\n]*?title: '([^']+)'/g)) TITLE[t + m[1]] = m[2];
   const w = {}; vm.runInNewContext(fs.readFileSync(root + t + '/config.js', 'utf8'), { window: w });
   w.CONFIG.MODULES.forEach(m => (m.parts || []).forEach(p => (p.levels || []).forEach(id => { if (!TITLE[t + id]) TITLE[t + id] = p.title; })));
+  if (t === '11601' && fs.existsSync(root + '11601/mypc-story.js')) {   // 🧩 跨單元任務：任務名稱＋這一次的主題
+    const ms = {}; vm.runInNewContext(fs.readFileSync(root + '11601/mypc-story.js', 'utf8'), { window: ms });
+    for (const [q, Q] of Object.entries(ms.CAPSULE_STORY.quests || {})) Q.visits.forEach((v, i) => { TITLE[t + q + '-' + (i + 1)] = Q.icon + ' ' + Q.name + '：' + v; });
+  }
 }
 let md = '# 108 課綱對照（資訊科技・國中第四學習階段）\n\n' +
   '> 由 `tools/k12-doc.mjs` 自動產生：對照表寫在各學期 `config.js` 的 `CURRICULUM`，代碼條文在 `shared/k12.js`。改對照請改 config，再重新產生這份文件。\n' +
@@ -24,7 +28,7 @@ for (const t of ['11601', '11602']) {
   const C = w.CONFIG;
   md += '## ' + (t === '11601' ? '上學期 116-1' : '下學期 116-2') + '\n\n';
   for (const m of C.MODULES) {
-    md += '### ' + (m.no === '＋' ? '延伸' : '單元' + m.no) + '　' + m.title + '\n\n| 關卡 | 名稱 | 學習內容 | 學習表現 |\n|---|---|---|---|\n';
+    md += '### ' + (m.no === '＋' ? '延伸' : m.no === '🧩' ? '跨章' : '單元' + m.no) + '　' + m.title + '\n\n| 關卡 | 名稱 | 學習內容 | 學習表現 |\n|---|---|---|---|\n';
     for (const id of m.levels) {
       const c = C.CURRICULUM[id] || [], name = TITLE[t + id] || '';
       md += '| ' + id + ' | ' + name + ' | ' + c.filter(x => x[0] === '資').map(x => x + ' ' + K[x]).join('<br>') + ' | ' + c.filter(x => x[0] === '運').map(x => x + ' ' + K[x]).join('<br>') + ' |\n';

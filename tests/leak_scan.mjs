@@ -24,6 +24,16 @@ for (const [t, f] of [['11601', 'platform'], ['11602', 'media'], ['11602', 'netw
     if (rd.type === 'type') rd.items.forEach(it => it.a.forEach(a => a.length >= 8 && add(a, 'type answer ' + lv.id)));   // 短的英文單字（SCHOOL…）到處都有，不算
   }));
 }
+// 🧩 跨單元任務（docs/20）：用不到的卡片、不該選的選項、提示、過關說明只在伺服器（公開文件也不能把正解寫出來）
+if (fs.existsSync('private/11601/quest.js')) for (const Q of Object.values(load('private/11601/quest.js').QUESTS)) for (const V of Q.visits) for (const st of V.steps) {
+  (st.cards || []).forEach(c => !c.a && add(c.t, 'quest distractor ' + st.id));
+  (st.qs || []).forEach(x => {
+    (x.o || []).forEach(o => { if (!o[1] && o[0].length >= 8) add(o[0], 'quest distractor ' + st.id); if (o[2] && o[2].length >= 8) add(o[2].replace(/<[^>]+>/g, '').slice(0, 14), 'quest option fb ' + st.id); });
+    if (x.bits) add(String(x.a), 'quest num ' + st.id);
+    x.ok && add(x.ok.replace(/<[^>]+>/g, '').slice(0, 14), 'quest ok ' + st.id);
+  });
+  for (const k of ['hint', 'hintX', 'hintO', 'ok']) if (st[k]) add(String(st[k]).replace(/<[^>]+>/g, '').slice(0, 14), 'quest ' + k + ' ' + st.id);
+}
 const A = await import(new URL('../private/tests/answers.mjs', import.meta.url));
 // 參考程式裡 input( ) 那一行本來就在範本（starter）裡，不算
 for (const k of ['SOL_11601']) Object.entries(A[k]).forEach(([id, code]) => code.split('\n').map(s => s.trim()).filter(s => s.length > 22 && !/input\(/.test(s)).forEach(s => add(s, 'solution ' + id)));

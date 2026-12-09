@@ -74,9 +74,9 @@ const png = await page.$eval('#lc-canvas', c => c.toDataURL('image/png'));
 fs.writeFileSync(SHOTS + 'capsule_learncard.png', Buffer.from(png.split(',')[1], 'base64'));
 ok(png.length > 20000, '學習卡畫得出來（含膠囊零件）');
 
-// 上學期不受影響
+// 上學期用自己的主線（2026-12-09 起是「📱 我的手機」，tests/test_mypc.mjs 負責），不會出現膠囊
 await page.goto(BASE + '/11601/hub.html'); await page.waitForSelector('#hub .card');
-ok(!(await page.$('#cap-hub')), '上學期闖關地圖沒有主線卡');
+ok(await page.$('#cap-hub.ph-card') && !(await page.textContent('#cap-hub')).includes('時光膠囊'), '上學期闖關地圖是「我的手機」，不是膠囊');
 
 // 手機寬度：主線卡不橫向捲動
 const m = await context.newPage(); await m.setViewportSize({ width: 375, height: 800 });

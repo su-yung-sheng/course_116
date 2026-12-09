@@ -267,3 +267,34 @@ table.t th{background:var(--soft);font-weight:800}
 .cap-sum{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem}
 .cap-chip.on{background:var(--cap-bg);border-color:var(--cap-line);color:var(--cap)}
 .modal .cap-story{--cap:#0e7490;--cap-bg:#ecfeff}
+
+/* ── 📱 上學期主線「我的手機」（shared/capsule.js 手機模式；我的手機頁 11601/mypc.html 也用這些） ── */
+.ph-card{--cap:#4338ca;--cap-bg:#eef2ff;--cap-line:#c7d2fe}
+.ph-wrap{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1.1rem;align-items:start}
+@media (max-width:640px){.ph-wrap{grid-template-columns:minmax(0,1fr)}.ph-mini{max-width:15rem;margin:0 auto}}
+.ph-mini,.phone{display:block;background:#0f172a;color:#e2e8f0;border-radius:1.6rem;border:7px solid #1e293b;box-shadow:0 0 0 2px #475569;padding:.9rem .8rem .8rem;text-decoration:none}
+.ph-mini:hover{box-shadow:0 0 0 2px #818cf8,0 10px 24px rgba(15,23,42,.25)}
+.ph-mini:focus-visible{outline:3px solid #818cf8;outline-offset:3px}
+.ph-notch{display:block;width:4.2rem;height:.75rem;background:#1e293b;border-radius:0 0 .6rem .6rem;margin:-.9rem auto .45rem}
+.ph-top{display:flex;justify-content:space-between;gap:.4rem;font-size:.8rem;margin-bottom:.35rem}
+.ph-top b{color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-m{display:flex;justify-content:space-between;gap:.4rem;font-size:.74rem;font-weight:700;margin-top:.45rem;color:#cbd5e1}
+.ph-mini .bar,.phone .bar{background:#334155;height:.55rem;margin-top:.2rem;display:block}
+.ph-mini .bar>i,.phone .bar>i{background:#38bdf8}
+.ph-mini .bar.warn>i,.phone .bar.warn>i{background:#f59e0b}
+.ph-mini .bar.over>i,.phone .bar.over>i{background:#ef4444}
+.ph-alert{display:block;margin-top:.45rem;font-size:.72rem;font-weight:800;background:#7f1d1d;color:#fecaca;border-radius:.45rem;padding:.25rem .45rem}
+.ph-dock{display:block;margin-top:.55rem;min-height:1.6rem;font-size:1.05rem;letter-spacing:.15rem;text-align:center;background:#1e293b;border-radius:.7rem;padding:.2rem}
+.ph-count{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6rem,1fr));gap:.4rem}
+.ph-count li{border:1px solid var(--cap-line);background:var(--cap-bg);border-radius:.7rem;padding:.35rem .5rem}
+.ph-count b{display:block;font-size:1rem}
+.ph-count small{font-size:.72rem;color:var(--ink-soft);font-weight:700}
+.ph-name{align-items:center;gap:.4rem;flex-wrap:wrap}
+.ph-name .input{width:auto;flex:1 1 9rem;margin-top:0}
+.ph-warn{color:#991b1b;font-weight:700}
+/* 📱 116-1 手機版：⏪ 還沒完成（闖關地圖）、單元頁橫幅的任務清單；手機名字、Byte 這類英文不要被 .kicker 轉成大寫 */
+.ph-banner .kicker,.ph-card .kicker{text-transform:none;letter-spacing:.08em}
+.cap-late{border-left:6px solid #f59e0b}
+.cap-late-list{list-style:none;padding:0;margin:.35rem 0;display:grid;gap:.4rem}
+.cap-late-list li{border:1px solid var(--line);border-radius:.6rem;padding:.45rem .7rem;background:#fff;font-size:.9rem}
+.ph-story,.modal .ph-story{--cap:#a78bfa;--cap-bg:#f5f3ff}

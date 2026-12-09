@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>系統平臺大冒險 · 116-1</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/theme.css">
 <script src="config.js"></script>
 <script src="../shared/k12.js"></script>
@@ -13,23 +13,27 @@
 <script src="../shared/api.js"></script>
 <script src="../shared/cardgame.js"></script>
 <script src="content/platform.js"></script>
-<script src="platform-story.js"></script>
+<!-- 🔧 手機怎麼了？（方案 B，2026-12-09）；異世界轉生篇 platform-story.js／platform-isekai.css 先保留、不載入 -->
+<script src="platform-phone.js"></script>
 <script src="../shared/pf-labs.js"></script>
 <link rel="stylesheet" href="../shared/cardgame.css">
 <link rel="stylesheet" href="../shared/pf-labs.css">
-<link rel="stylesheet" href="platform-isekai.css">
 </head>
-<body class="isekai">
+<body>
 <main class="wrap">
   <header id="topbar"></header>
+  <div id="capsule"></div>
   <div id="app"></div>
 </main>
 <script>
-UI.topbar('#topbar', { title: '🖥️ 系統平臺大冒險', kicker: '單元三 · 3上 第 3 章 · 🌀 異世界轉生篇' });
-CARDGAME.mount({ app: '#app', levels: PF_LEVELS, mod: 'platform', story: window.PF_STORY, headline: '轉生到矽之大陸：先讀概念小卡，再用委託證明你懂了' });
+UI.topbar('#topbar', { title: '🖥️ 系統平臺大冒險', kicker: '單元三 · 3上 第 3 章 · 🔧 手機怎麼了？' });
+CARDGAME.mount({ app: '#app', levels: PF_LEVELS, mod: 'platform', story: window.PF_STORY, headline: '手機出了八件事：先讀概念小卡，再動手把它們解決' });
 </script>
 <!-- 📖 課本導讀＋🌏 科技廣角（課本有、關卡沒教到的部分，練習不計星）：2026-12-08 新增 -->
 <script src="digital/xt-widgets.js"></script>
 <script src="platform-book.js"></script>
+<script src="mypc-story.js"></script>
+<script src="../shared/capsule.js"></script>
+<script>CAPSULE.banner('#capsule', 'platform', { base: '', lines: false });</script>
 </body>
 </html>

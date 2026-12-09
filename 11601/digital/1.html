@@ -46,6 +46,7 @@
         <!-- 標題與選單 -->
         <!-- 116 全站頁首與課程小卡（progress-hook.js 產生） -->
         <header id="topbar"></header>
+<div id="capsule" role="region" aria-label="主線：我的手機"></div>
         <nav id="ucards"></nav>
 
         <!-- 單元一內容 -->
@@ -70,7 +71,7 @@
                 <div class="bg-blue-50 border border-blue-100 p-6 md:p-8 rounded-3xl mb-8 shadow-sm">
                     <h3 class="text-xl font-bold text-slate-800 mb-3">💾 什麼是「數位化」？</h3>
                     <p class="text-slate-700 font-medium leading-relaxed">把文字、影像、聲音等資料，轉換成電腦看得懂的<b class="text-blue-700">數字格式（0 與 1）</b>，這個過程就叫做<b class="text-blue-700">數位化</b>。數位化之後，不同類型的資料都能用相同的格式儲存、處理和傳送。</p>
-                    <p class="text-sm text-slate-500 mt-3">🖥️ 電腦裡面由哪些單元一起合作？到<b>單元三「系統平臺」</b>會學到課本的「五大單元」。</p>
+                    <p class="text-sm text-slate-600 mt-3">🖥️ 電腦裡面由哪些單元一起合作？到<b>單元三「系統平臺」</b>會學到課本的「五大單元」。</p>
                 </div>
 
                 <!-- 課前引導影片 -->
@@ -295,5 +296,8 @@
     <script src="../../shared/unit.js"></script>
     <script src="../../shared/api.js"></script>
     <script src="progress-hook.js"></script>
+<script src="../mypc-story.js"></script>
+<script src="../../shared/capsule.js"></script>
+<script>CAPSULE.banner('#capsule', 'digital', { base: '../' });</script>
 </body>
 </html>

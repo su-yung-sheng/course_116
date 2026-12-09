@@ -16,6 +16,7 @@
 <body>
 <main class="wrap">
   <header id="topbar"></header>
+  <div id="capsule"></div>
   <section class="card pop"><div class="tape"></div>
     <p class="kicker">跨章專題 · 每節 3⭐（預測錯越少星越多）· 算進平均完成度</p>
     <h2 class="black" style="font-size:1.35rem">💡 AIoT 智慧教室守護站</h2>
@@ -304,5 +305,8 @@
   LABKIT.mount({ sections: SECTIONS, mod: MOD });
 })();
 </script>
+<script src="mypc-story.js"></script>
+<script src="../shared/capsule.js"></script>
+<script>CAPSULE.banner('#capsule', 'arduino', { base: '' });</script>
 </body>
 </html>

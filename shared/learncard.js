@@ -29,7 +29,7 @@
     ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, 190);
     ctx.fillStyle = '#fbbf24'; ctx.font = '900 34px ' + F; ctx.fillText('🧾 單元學習卡 · ' + (C.TERM || ''), 60, 70);
-    ctx.fillStyle = '#fff'; ctx.font = '900 56px ' + F; ctx.fillText(m.icon + ' ' + (m.no === '＋' ? '' : '單元' + m.no + '　') + m.title, 60, 150);
+    ctx.fillStyle = '#fff'; ctx.font = '900 56px ' + F; ctx.fillText(m.icon + ' ' + (m.no === '＋' || m.no === '🧩' ? '' : '單元' + m.no + '　') + m.title, 60, 150);
     ctx.fillStyle = '#1e293b'; ctx.font = '800 34px ' + F; ctx.fillText(me.cls + ' 班　' + me.seat + ' 號　' + me.name, 60, 250);
     ctx.fillStyle = '#64748b'; ctx.font = '700 26px ' + F; ctx.fillText(new Date().toLocaleDateString('zh-TW'), W - 260, 250);
     // 每一關的成績
@@ -49,11 +49,18 @@
       ctx.fillStyle = '#475569'; ctx.font = '700 24px ' + F;
       y = wrap(ctx, '📚 108 課綱：' + codes.map(function (c) { return c + ' ' + K12.CODES[c]; }).join('、'), 60, y + 10, W - 120, 36, 4) + 10;
     }
-    // 💊 學期主線的膠囊零件（有載入 capsule.js 才有）
-    var cp = window.CAPSULE ? CAPSULE.forModule(m.id) : [];
+    // 💊📱 學期主線（有載入 capsule.js 才有）：116-2 膠囊零件、116-1 手機收集品
+    var phone = !!(window.CAPSULE && CAPSULE.story && CAPSULE.story.mode === 'phone'), cp = window.CAPSULE ? CAPSULE.forModule(m.id).filter(function (p) { return p.kind !== 'quest'; }) : [];   // 任務本身已經在上面的成績格子裡
     if (cp.length) {
       ctx.fillStyle = '#0e7490'; ctx.font = '800 26px ' + F;
-      y = wrap(ctx, '💊 時光膠囊零件：' + cp.map(function (p) { return p.icon + ' ' + p.name + (p.ok ? ' ✅ 已裝上' : ' 🔒 還沒裝上'); }).join('　'), 60, y + 14, W - 120, 38, 3) + 10;
+      y = wrap(ctx, (phone ? '📱 我的手機：' : '💊 時光膠囊零件：') + cp.map(function (p) { return p.icon + ' ' + p.name + (p.ok ? (phone ? ' ✅' : ' ✅ 已裝上') : (phone ? ' 🔒' : ' 🔒 還沒裝上')); }).join('　'), 60, y + 14, W - 120, 38, 4) + 10;
+    }
+    // 🧩 跨單元任務：每次來回寫的理由（docs/08～11「進 🧾 學習卡」）
+    var why = R.filter(function (x) { return x.r.extra && x.r.extra.reason; });
+    if (why.length) {
+      ctx.fillStyle = '#4338ca'; ctx.font = '800 26px ' + F;
+      why.forEach(function (x) { y = wrap(ctx, '📝 ' + x.id + '：' + x.r.extra.reason, 60, y + 14, W - 120, 38, 3) + 4; });
+      y += 6;
     }
     function box(title, text, color) {
       ctx.fillStyle = color; ctx.font = '900 34px ' + F; ctx.fillText(title, 60, y + 40);

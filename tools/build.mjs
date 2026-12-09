@@ -40,7 +40,7 @@ function seededShuffle(arr, seed) {        // 依序點的題目：公開版打�
   return a;
 }
 
-const ANS = { built: new Date().toISOString().slice(0, 16).replace('T', ' '), cards: {}, py: {}, sheet: {}, labkit: {}, digital: {}, xtask: {} };
+const ANS = { built: new Date().toISOString().slice(0, 16).replace('T', ' '), cards: {}, py: {}, sheet: {}, labkit: {}, digital: {}, xtask: {}, quest: {} };
 let stat = { levels: 0, rounds: 0 };
 
 /* ── 互動遊戲（sort／order／build／type／gen／lab） ── */
@@ -186,6 +186,29 @@ if (fs.existsSync(XT)) {
   }
   ANS.xtask = X;
   console.log('✔ 單元一認證挑戰：' + Object.values(X.tasks).reduce((a, t) => a + Object.keys(t).length, 0) + ' 項＋加分 ' + Object.values(X.bonus || {}).reduce((a, t) => a + Object.keys(t).length, 0) + ' 項、觀察題 ' + Object.values(X.obs).reduce((a, l) => a + l.length, 0) + ' 題');
+}
+
+/* 🧩 跨單元任務（方案 B，docs/20）：步驟文字和正解只進伺服器；備課全開的到期日從 11601/config.js 帶過去 */
+const QF = P('private', '11601', 'quest.js');
+if (fs.existsSync(QF)) {
+  const QS = clone(load([QF]).QUESTS), C1 = load([P('11601', 'config.js')]).CONFIG || {};
+  for (const [q, Q] of Object.entries(QS)) for (const V of Q.visits) for (const st of V.steps) {
+    const at = q + '-' + V.n + ' ' + st.id;
+    if (st.type === 'order') { const a = st.cards.map(c => c.a).filter(Boolean).sort(); if (!a.length || a.some((x, i) => i && x < a[i - 1])) throw new Error('任務 ' + at + '：order 要有正解'); }
+    if (st.type === 'multi') st.qs.forEach(x => { if (!x.o.some(o => o[1]) || x.o.length < 3) throw new Error('任務 ' + at + '：複選題要有正解、至少 3 個選項'); });
+    if (st.type === 'sort3') st.items.forEach(it => { if (!st.buckets.some(b => b[0] === it[1])) throw new Error('任務 ' + at + '：' + it[0] + ' 的籃子不存在'); });
+    if (st.type === 'multi' && st.one) st.qs.forEach(x => { if (x.o.filter(o => o[1] === 1).length !== 1) throw new Error('任務 ' + at + '：單選題要剛好一個正解'); });
+    if (st.type === 'num') st.qs.forEach(x => { if (x.a == null) throw new Error('任務 ' + at + '：算一算要有答案'); });
+    if (st.type === 'code' && !(st.req || []).length) throw new Error('任務 ' + at + '：程式要有結構要求');
+  }
+  /* 開放條件要和「我的手機」（11601/mypc-story.js）一致 */
+  const MS = load([P('11601', 'mypc-story.js')]).CAPSULE_STORY;
+  for (const [q, Q] of Object.entries(QS)) for (const V of Q.visits) {
+    const part = MS.parts.find(p => p.id === q + '-' + V.n);
+    if (!part || JSON.stringify(part.gate) !== JSON.stringify(V.gate) || part.w !== V.w) throw new Error('任務 ' + q + '-' + V.n + '：開放條件或週次和 mypc-story.js 不一致');
+  }
+  ANS.quest = { '11601': QS, openUntil: C1.OPEN_ALL_UNITS && C1.OPEN_ALL_UNTIL ? C1.OPEN_ALL_UNTIL : null, termStart: C1.TERM_START || null };   // termStart：補做模式（落後兩週以上，docs/18）用
+  console.log('✔ 跨單元任務：' + Object.keys(QS).join('、') + '（' + Object.values(QS).reduce((a, Q) => a + Q.visits.length, 0) + ' 次來回）');
 }
 
 /* ── 驗證伺服器整包：private/server/（貼到 Google Apps Script，或用 clasp push） ── */

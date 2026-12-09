@@ -3,702 +3,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>我的手機 · Q1 班遊照片存不下（試玩原型）</title>
+<title>📱 我的手機 · 116-1 資訊科技</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/theme.css">
 <script src="config.js"></script>
 <script src="../shared/semester.js"></script>
 <script src="../shared/store.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../shared/pyrunner.js"></script>
+<script src="mypc-story.js"></script>
+<script src="../shared/capsule.js"></script>
 <!-- =====================================================================
-   方案 B「我的手機」試玩原型 —— Q1 📷 班遊照片存不下（相簿 App）
+   📱 我的手機（方案 B 上學期主線的獨立頁，2026-12-09）
    ---------------------------------------------------------------------
-   ★ 規格：docs/07（整合設計）、docs/08（Q1）、docs/13（劇本與數值）、docs/14（課本對照，2026-12-08 照課本修正用詞）
-   ⚠️ 原型：不計星、不連伺服器。判斷寫在網頁裡（照片數值隨機產生、照課本公式算，沒有答案清單）。
-      正式版的判斷一律搬到 server/56_quest.js，這支檔案裡的判斷程式到時候刪掉。
-   🔒 手機是模擬的：不讀取、不要求輸入學生真實手機裡的任何東西。
+   規格：docs/19（畫面）、docs/13（收集品與數值）、docs/18（任務開放規則）。
+   · 左邊是一支模擬手機（主畫面、App、狀態列），右邊是點開的 App／設定
+   · 數字全部由 CAPSULE.phone() 從學習紀錄算出來；這頁不存任何東西，只有手機名字（存在這位學生的暫存區）
+   · 🔒 手機是模擬的：不讀取、也不要求輸入真實手機裡的任何東西
+   · 跨單元任務在 quest.html（docs/20）
    ===================================================================== -->
 <style>
-  .pc-layout{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:1.25rem;align-items:start}
-  @media (max-width:900px){.pc-layout{grid-template-columns:minmax(0,1fr)}}
-  .pc-side{position:sticky;top:.75rem}
-  /* 小螢幕：任務在上、手機狀態在下（不然要先滑過一整支手機才看得到題目） */
-  @media (max-width:900px){.pc-side{position:static;order:2}}
-  .phone{background:#0f172a;color:#e2e8f0;border-radius:2rem;padding:1.1rem .9rem 1rem;border:8px solid #1e293b;box-shadow:0 0 0 2px #475569;max-width:18rem;margin:0 auto}
-  .phone .notch{width:5rem;height:.9rem;background:#1e293b;border-radius:0 0 .7rem .7rem;margin:-1.1rem auto .5rem}
-  .ph-status{display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;color:#94a3b8;margin-bottom:.4rem}
-  .pc-name{display:flex;align-items:center;gap:.4rem;font-weight:900;font-size:.85rem}
-  .pc-name input{flex:1;min-width:0;background:transparent;border:1px dashed #475569;color:#fff;border-radius:.4rem;padding:.2rem .4rem;font-weight:900;font-size:.95rem}
-  .pc-meter{margin-top:.65rem;font-size:.8rem}
-  .pc-meter .lbl{display:flex;justify-content:space-between;gap:.5rem;font-weight:700}
-  .pc-meter .bar{background:#334155;height:.65rem;margin-top:.25rem}
-  .pc-meter .bar>i{background:#38bdf8}
-  .pc-meter .bar.over>i{background:#ef4444}
-  .pc-meter .bar.warn>i{background:#f59e0b}
-  .alert{margin-top:.5rem;font-size:.72rem;font-weight:800;background:#7f1d1d;color:#fecaca;border-radius:.5rem;padding:.3rem .5rem}
-  .pc-desk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin-top:.8rem}
-  .pc-ic{text-align:center;font-size:.64rem;line-height:1.25;padding:.15rem 0}
-  .pc-ic b{display:grid;place-items:center;font-size:1.35rem;width:2.6rem;height:2.6rem;margin:0 auto .15rem;border-radius:.75rem;background:#1e293b}
-  .pc-ic.ghost{opacity:.3}
-  .pc-ic small{display:block;color:#94a3b8;font-size:.6rem}
-  .tree{margin-top:.8rem;font-size:.78rem;border-top:1px solid #334155;padding-top:.5rem}
-  .tree .tr{display:flex;justify-content:space-between;align-items:center;gap:.4rem;padding:.1rem 0}
-  .tree .dots{letter-spacing:.1rem;color:#4ade80;font-weight:900}
-  .tree .dots i{color:#475569;font-style:normal}
-
-  .visits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
-  .visit{appearance:none;text-align:left;border:2px solid var(--line);border-top:6px solid var(--vc);background:#fff;border-radius:.8rem;padding:.55rem .7rem;cursor:pointer;color:var(--ink)}
-  .visit.on{border-color:var(--vc);background:var(--vb)}
-  .visit .w{font-size:.75rem;font-weight:800;color:var(--ink-soft)}
-  .visit .t{font-weight:900}
-  .visit:focus-visible{outline:3px solid var(--unit-line);outline-offset:2px}
-  @media (max-width:560px){.visit .w{display:none}.visit .t{font-size:.85rem}}
-
-  .steps{display:flex;flex-wrap:wrap;gap:.4rem;margin:.9rem 0 .2rem}
-  .stp{font-size:.8rem;font-weight:800;padding:.25rem .65rem;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink-soft)}
-  .stp.on{border-color:var(--ink);background:var(--ink);color:#fff}
-  .stp.on::before{content:'▶ '}
-  .stp.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
-
-  .cursor{display:flex;gap:.7rem;align-items:flex-start;margin:.9rem 0}
-  .cursor .av{flex:none;width:2.6rem;height:2.6rem;border-radius:.6rem;background:#0f172a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.2rem}
-  .cursor .av span{animation:blink 1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-  @media (prefers-reduced-motion:reduce){.cursor .av span{animation:none}}
-  .cursor .say{background:var(--soft);border:1px solid var(--line);border-radius:.2rem .9rem .9rem .9rem;padding:.6rem .85rem;font-size:.95rem}
-
-  .hud{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
-  .hearts-b{font-size:1.1rem;letter-spacing:.1rem}
-  .repair-chip{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok);border-radius:999px;font-size:.75rem;font-weight:900;padding:.15rem .6rem}
-
-  .slots{display:grid;gap:.5rem;margin:.8rem 0}
-  .slot{display:flex;align-items:center;gap:.6rem;min-height:3rem;border:2px dashed var(--unit-line);border-radius:.8rem;padding:.4rem .7rem;background:var(--unit-soft);text-align:left;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;width:100%}
-  .slot .n{flex:none;width:1.7rem;height:1.7rem;border-radius:999px;background:var(--unit);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.85rem}
-  .slot.filled{border-style:solid;background:#fff}
-  .slot.bad{border-color:var(--bad);background:var(--bad-bg)}
-  .slot .empty{color:var(--ink-faint);font-weight:400}
-  .pool{display:flex;flex-wrap:wrap;gap:.5rem}
-  .pool .pick{flex:1 1 15rem}
-  .blk{font-family:inherit;border-radius:.55rem;border:none;border-left:10px solid #f59e0b;background:#fef3c7}
-  .blk.ask{border-left-color:#0ea5e9;background:#e0f2fe}
-  .blk.var{border-left-color:#f97316;background:#ffedd5}
-  .blk.look{border-left-color:#8b5cf6;background:#ede9fe}
-
-  .photo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:center;border:2px solid var(--line);border-radius:1rem;padding:.9rem;background:#fff}
-  .thumb{width:7.5rem;aspect-ratio:4/3;border-radius:.5rem;background:linear-gradient(180deg,#7dd3fc 0 55%,#fde68a 55% 70%,#38bdf8 70%);position:relative;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
-  .thumb.sq{aspect-ratio:1/1;width:5.6rem}
-  .thumb.wide{aspect-ratio:16/9}
-  .thumb.c8{filter:grayscale(1) contrast(1.1)}
-  .kv{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;font-size:.95rem}
-  .kv dt{color:var(--ink-soft);font-weight:700}.kv dd{margin:0;font-weight:900}
-  .ansrow{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.8rem}
-  .ansrow .input{width:9rem;margin:0}
-  .calc{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.6rem;font-size:.85rem}
-  .calc .input{width:15rem;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;padding:.4rem .6rem}
-  .clock{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink-soft);font-size:.85rem}
-
-  .bk{display:grid;gap:.45rem;margin:.8rem 0}
-  .bk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;border:2px solid var(--line);border-radius:.8rem;padding:.4rem .6rem;background:#fff}
-  .bk-row.bad{border-color:var(--bad);background:var(--bad-bg)}
-  .bk-row .it{font-weight:900}
-  .bk-row .opts .pick{padding:.3rem .55rem;font-size:.82rem}
-  @media (max-width:560px){.bk-row{grid-template-columns:minmax(0,1fr)}}
-  .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.7rem;margin-top:.8rem}
-  .formula{font-family:ui-monospace,Consolas,monospace;font-size:1rem;font-weight:800;background:#0f172a;color:#a5f3fc;border-radius:.7rem;padding:.7rem .9rem;overflow-x:auto}
-
-  .ed{width:100%;min-height:15rem;font-family:ui-monospace,Consolas,monospace;font-size:.95rem;line-height:1.5;padding:.8rem;border:2px solid var(--line);border-radius:.8rem;background:#fff;color:var(--ink);resize:vertical;tab-size:4}
-  .ed:focus{outline:none;border-color:var(--unit)}
-  .trial{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
-  .trial label{font-size:.78rem;font-weight:700}
-  .trial .input{margin-top:.15rem;padding:.4rem .5rem}
-  table.cmp{width:100%;border-collapse:collapse;font-size:.9rem}
-  table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:.45rem .4rem;text-align:left}
-  table.cmp th{font-size:.78rem;color:var(--ink-soft)}
-  .pass{color:var(--ok);font-weight:900}.fail{color:var(--bad);font-weight:900}
-  .bigbar{height:1.4rem;border-radius:.5rem;background:#e7e5e4;overflow:hidden;position:relative}
-  .bigbar>i{display:block;height:100%;background:var(--unit);transition:width .2s}
-  .bigbar>span{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;font-weight:900}
-  .req{display:grid;gap:.3rem;margin:0;padding-left:1.2rem}
-  .opts{display:flex;flex-wrap:wrap;gap:.45rem}
-  .opts .pick{padding:.5rem .75rem}
-  .vsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.6rem}
-  .vsum .card{padding:.8rem;text-align:center}
-  .vsum b{display:block;font-size:1.4rem}
-  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mp-layout{display:grid;grid-template-columns:19rem minmax(0,1fr);gap:1.25rem;align-items:start}
+  @media (max-width:900px){.mp-layout{grid-template-columns:minmax(0,1fr)}}
+  .mp-side{position:sticky;top:.75rem}
+  @media (max-width:900px){.mp-side{position:static}}
+  .phone{max-width:19rem;margin:0 auto;border-radius:2rem;border-width:8px;padding:1.1rem .9rem 1rem}
+  .phone .ph-notch{width:5rem;height:.9rem;margin:-1.1rem auto .5rem}
+  .mp-status{display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;color:#94a3b8}
+  .mp-name{font-weight:900;color:#fff;font-size:1rem;margin-top:.2rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mp-widget{margin-top:.6rem;background:#1e293b;border-radius:.9rem;padding:.5rem .65rem;font-size:.78rem}
+  .mp-widget b{font-size:1.05rem;color:#fff}
+  .mp-dots{display:flex;flex-wrap:wrap;gap:.2rem;margin-top:.3rem}
+  .mp-dots i{width:.7rem;height:.7rem;border-radius:999px;background:#334155;border:1px solid #475569}
+  .mp-dots i.on{background:#fde047;border-color:#facc15}
+  .mp-dots.bad i.on{background:#fca5a5;border-color:#ef4444}
+  .mp-ic.sys.ad b{background:#7f1d1d}
+  .mp-home{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem .35rem;margin-top:.7rem;align-items:start}
+  .mp-ic{appearance:none;border:0;background:none;color:#e2e8f0;text-align:center;font:inherit;font-size:.64rem;line-height:1.25;padding:.1rem 0;cursor:pointer}
+  .mp-ic b{display:grid;place-items:center;font-size:1.35rem;width:2.7rem;height:2.7rem;margin:0 auto .2rem;border-radius:.8rem;background:#1e293b}
+  .mp-ic.sys b{background:#312e81}
+  .mp-ic.ghost{color:#94a3b8}
+  .mp-ic.ghost b{background:transparent;border:2px dashed #475569}
+  .mp-ic.on b{box-shadow:0 0 0 2px #818cf8}
+  .mp-ic:focus-visible{outline:3px solid #818cf8;outline-offset:2px;border-radius:.6rem}
+  .mp-sep{grid-column:1/-1;font-size:.66rem;color:#cbd5e1;font-weight:800;border-top:1px solid #334155;padding-top:.3rem;margin-top:.1rem}
+  .mp-tabs{display:flex;flex-wrap:wrap;gap:.4rem}
+  .mp-tab{appearance:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:.35rem .8rem;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer;color:var(--ink)}
+  .mp-tab[aria-selected="true"]{border-color:#4338ca;background:#eef2ff;color:#312e81}
+  .mp-tab:focus-visible{outline:3px solid #818cf8;outline-offset:2px}
+  .mp-tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+  .mp-tbl th,.mp-tbl td{border-bottom:1px solid var(--line);padding:.45rem .4rem;text-align:left;vertical-align:top}
+  .mp-tbl td.n{text-align:right;white-space:nowrap;font-weight:800}
+  .mp-stack{display:flex;height:1.1rem;border-radius:999px;overflow:hidden;background:#e2e8f0}
+  .mp-stack i{display:block;height:100%}
+  .mp-legend{display:flex;flex-wrap:wrap;gap:.3rem .8rem;font-size:.8rem;margin-top:.4rem}
+  .mp-legend span::before{content:'';display:inline-block;width:.7rem;height:.7rem;border-radius:.2rem;background:var(--c);margin-right:.3rem;vertical-align:-.05rem}
+  .mp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem}
+  .mp-item{border:2px solid var(--line);border-radius:.9rem;padding:.6rem .75rem;background:#fff}
+  .mp-item.on{border-color:#a5b4fc;background:#eef2ff}
+  .mp-item .t{font-weight:900}
+  .mp-back{background:linear-gradient(160deg,#1e1b4b,#312e81);border-radius:1.6rem;padding:1rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;max-width:26rem}
+  .mp-stk{background:#fff;border-radius:1rem;padding:.5rem .3rem;text-align:center;font-size:.78rem;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+  .mp-stk span{display:block;font-size:1.8rem}
+  .mp-stk.off{background:transparent;color:#e0e7ff;border:2px dashed #818cf8}
+  .mp-stk.off span{filter:grayscale(1);opacity:.5}
+  .mp-q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-top:.4rem}
+  @media (max-width:560px){.mp-q{grid-template-columns:minmax(0,1fr)}}
+  .mp-v{border:2px solid var(--line);border-radius:.7rem;padding:.4rem .55rem;font-size:.82rem;background:#fff}
+  .mp-v.ok{border-color:#86efac;background:#f0fdf4}
+  .mp-v.lock{background:#f8fafc;color:var(--ink-soft)}
+  .mp-v.late{border-color:#fdba74}
+  .mp-dots{letter-spacing:.15rem;font-weight:900;color:#15803d}
+  .mp-dots i{color:#cbd5e1;font-style:normal}
 </style>
 </head>
 <body>
-<main class="wrap-wide">
+<main class="wrap">
   <header id="topbar"></header>
-  <p class="note warn small">🧪 <b>試玩原型</b>：方案 B「我的手機」的第一條跨單元任務。<b>不計星、不連伺服器</b>，上方三次來回可以直接切換（給老師試玩）。
-    畫面上是<b>模擬手機</b>（128 GB、8 GB RAM），不會讀取真實手機。規格見 <code>docs/07</code>、<code>08</code>、<code>13</code>。
-    <button class="btn sm" id="reset" type="button">↺ 全部重來</button></p>
-
-  <div class="pc-layout mt2">
-    <aside class="pc-side" aria-label="我的手機狀態">
-      <div class="phone">
-        <div class="notch" aria-hidden="true"></div>
-        <div class="ph-status" aria-hidden="true"><span id="clockTxt">9:41</span><span>📶 🔋 35%</span></div>
-        <div class="pc-name">📱 <label class="sr-only" for="pcname">手機名稱（設定 → 關於本機）</label><input id="pcname" maxlength="8" value="我的手機"></div>
-        <div class="pc-meter"><div class="lbl"><span>💾 儲存空間</span><span id="diskTxt"></span></div><div class="bar" id="diskBar"><i></i></div></div>
-        <div id="diskAlert"></div>
-        <div class="pc-meter"><div class="lbl"><span>🧠 RAM</span><span id="ramTxt"></span></div><div class="bar" id="ramBar"><i></i></div></div>
-        <div class="pc-meter"><div class="lbl"><span>🪙 升級點數</span><span id="ptsTxt"></span></div></div>
-        <div class="pc-desk" id="desk"></div>
-        <div class="tree" aria-label="運算思維技能樹">
-          <div style="font-weight:900">🌳 運算思維技能樹</div>
-          <div id="tree"></div>
-        </div>
-      </div>
-      <label class="small mt1" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="g4"> （原型）假裝已完成 G4 ⭐⭐：可以換 256 GB 手機</label>
-    </aside>
-
-    <section class="card">
-      <span class="tape"></span>
-      <div class="hud">
-        <h2 style="margin:0">📷 Q1 班遊照片存不下</h2>
-        <span><span id="repair"></span> <span class="hearts-b" id="hearts" aria-label="愛心"></span></span>
-      </div>
-      <nav class="visits mt1" id="visits" aria-label="三次來回"></nav>
-      <div class="steps" id="steps" aria-label="運算思維步驟"></div>
-      <div class="cursor"><div class="av" aria-hidden="true"><span>▍</span></div><div class="say" id="say"></div></div>
-      <div id="body"></div>
-      <div id="fb" class="mt2" aria-live="polite"></div>
-    </section>
-  </div>
+  <div id="mypc"><p class="soft">載入中…</p></div>
 </main>
-
 <script>
 (function () {
-  'use strict';
-  UI.topbar('#topbar', { title: '📱 我的手機', kicker: '方案 B 試玩原型 · 跨單元任務 Q1 · 不計星', hub: 'hub.html' });
+  var esc = UI.esc, S = window.CAPSULE_STORY, C = window.CONFIG, root = document.getElementById('mypc');
+  var TABS = [['home', '🏠 總覽'], ['set', '⚙️ 設定'], ['apps', '📦 App'], ['files', '💾 回憶檔案'], ['back', '📱 手機殼貼紙'], ['quest', '🧩 任務'], ['tree', '🌳 技能樹']];
+  var COLORS = { sys: '#64748b', apps: '#6366f1', photos: '#ec4899', chat: '#22c55e', cache: '#f59e0b', trash: '#94a3b8', rec: '#0ea5e9' };
+  var tab = (location.hash || '').slice(1); if (!TABS.some(function (t) { return t[0] === tab; })) tab = 'home';
+  function mb(x) { return x >= 1024 ? (Math.round(x / 1024 * 10) / 10).toLocaleString('zh-TW') + ' GB' : (x < 10 ? Math.round(x * 100) / 100 : Math.round(x)).toLocaleString('zh-TW') + ' MB'; }
+  function gb(x) { return (Math.round(x / 1024 * 10) / 10).toLocaleString('zh-TW') + ' GB'; }
+  function bytes(b) { return b.toLocaleString('zh-TW') + ' Byte'; }
+  function kindCount(D, k) { var a = S.parts.filter(function (p) { return p.kind === k; }); return a.filter(function (p) { return D.R.state[p.id].ok; }).length + ' / ' + a.length; }
+  function live(p) { return C.MODULES.some(function (m) { return m.id === p.mod || (m.parts || []).some(function (q) { return (q.mod || q.id) === p.mod; }); }); }
 
-  /* ── 常數（數字照 docs/08、docs/13；單位 1 GB ＝ 1024 MB） ── */
-  var GB = 1024, MB = 1024 * 1024;
-  var DISK = 128, DISK_UP = 256, RAM = 8, RAM_BASE = 6.5, APP_RAM = 0.1, PTS = 520, UP_COST = 500;
-  var FREE = [null, 864, 714, 414];          // 三次來回當週的剩餘空間（MB）：開學 1 GB − 單元一檔案 − 聊天 App 每週自動下載 50 MB
-  var POOL = [[4032,3024,24],[4000,3000,24],[3024,3024,24],[2048,1536,24],[1920,1080,24],[1280,960,24],[640,480,24],[4032,3024,8],[1920,1080,8]];
-  var HIDDEN = [[8064,6048,24],[1,1,24]];
-  var BATCH = []; for (var b = 0; b < 300; b++) BATCH.push(b < 200 ? [4032,3024,24] : [3024,3024,24]);
-  var PLAN = [{ t: '原始檔（像 BMP，不壓縮）4032 × 3024', p: [4032,3024,24], z: 1 }, { t: '4032 × 3024 JPEG 壓縮', p: [4032,3024,24], z: 10 },
-              { t: '1920 × 1080 JPEG 壓縮', p: [1920,1080,24], z: 10 }, { t: '1280 × 720 JPEG 壓縮', p: [1280,720,24], z: 10 }];
-  var RESERVED = ['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield','print','input','int','float','str'];
-
-  function mbOf(p) { return p[0] * p[1] * p[2] / 8 / MB; }
-  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function esc(s) { return UI.esc(String(s)); }
-  function $(s) { return document.querySelector(s); }
-  function fmt(n, d) { return Number(n).toLocaleString('zh-TW', { maximumFractionDigits: d == null ? 1 : d }); }
-  function mmss(sec) { sec = Math.round(sec); var m = Math.floor(sec / 60), s = sec % 60; return (m ? m + ' 分 ' : '') + s + ' 秒'; }
-  function size(mb) { return mb >= GB ? fmt(mb / GB, 2) + ' GB' : fmt(mb, 1) + ' MB'; }
-  function bytesOf(s) { try { return new Blob([s || '']).size; } catch (e) { return (s || '').length; } }
-
-  /* ── 狀態（原型存在本機；正式版由伺服器收據推算） ── */
-  var KEY = 'c116-mypc-proto-phone';
-  function fresh() {
-    return { name: '我的手機', g4: false, up: false, pts: PTS, app: false, stored: false, storedMB: 0, code: '',
-      skill: { dec: 0, pat: 0, abs: 0, alg: 0, dbg: 0 },
-      visit: [null, { step: 0, hearts: 3, done: false }, { step: 0, hearts: 3, done: false }, { step: 0, hearts: 3, done: false }],
-      photos: [], handSec: 0, names: null, choice: null, cur: 1 };
-  }
-  var S;
-  try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
-  if (!S.visit || !S.skill) S = fresh();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 本機存不了就算了，原型照玩 */ } }
-
-  var VISITS = [null,
-    { u: 'u1', w: '第 4 週 · 單元一 1-4', t: '🗂️ 手算照片大小', steps: ['① 拆解', '② 手動做＋看懂壓縮', '③ 找規律', '④ 抽象化'] },
-    { u: 'u2', w: '第 7 週 · 單元二 P3 之後', t: '🛠️ 寫成 App', steps: ['⑤ 排積木', '⑤ 寫 Python ＋ ⑥ 測試', '⑦ 處理 300 張'] },
-    { u: 'u3', w: '第 13 週 · 單元三 G3／G4', t: '🖥️ 存不下，做決定', steps: ['⑦ 選方案', '⑦ 寫理由'] }];
-  var cur = S.cur || 1;
-
-  /* ── 手機面板 ── */
-  function freeNow() { return FREE[cur] + (S.up ? DISK_UP * GB - DISK * GB : 0) - (S.stored && cur === 3 ? S.storedMB : 0); }
-  function renderPC(previewMB) {
-    $('#pcname').value = S.name;
-    var tot = (S.up ? DISK_UP : DISK) * GB, free = freeNow() - (previewMB || 0), used = tot - free, over = free < 0;
-    $('#diskTxt').textContent = over ? '超出 ' + size(-free) : '剩 ' + size(free) + ' ／ ' + (S.up ? DISK_UP : DISK) + ' GB';
-    var db = $('#diskBar'); db.className = 'bar' + (over ? ' over' : free < GB ? ' warn' : '');
-    db.firstChild.style.width = Math.min(100, used / tot * 100) + '%';
-    $('#diskAlert').innerHTML = over ? '<div class="alert">⚠️ 儲存空間不足，無法儲存</div>' : free < GB ? '<div class="alert">⚠️ 儲存空間幾乎已滿</div>' : '';
-    var ram = RAM_BASE + (S.app ? APP_RAM : 0);
-    $('#ramTxt').textContent = fmt(ram, 1) + ' ／ ' + RAM + ' GB'; $('#ramBar').firstChild.style.width = (ram / RAM * 100) + '%';
-    $('#ptsTxt').textContent = S.pts + ' 點';
-    $('#desk').innerHTML =
-      '<div class="pc-ic"><b>💬</b>聊天<small>1.2 GB</small></div>' +
-      '<div class="pc-ic"><b>🎮</b>遊戲<small>3.4 GB</small></div>' +
-      '<div class="pc-ic' + (S.visit[1].done ? '' : ' ghost') + '"><b>🖼️</b>相簿<small>' + (S.stored ? '班遊 300 張' : S.visit[1].done ? '班遊（空）' : '') + '</small></div>' +
-      '<div class="pc-ic' + (S.app ? '' : ' ghost') + '" title="App 本身只有幾百 Byte；在背景時佔 RAM 100 MB"><b>📷</b>照片大小' + (S.app && S.code ? '<small>' + bytesOf(S.code) + ' Byte</small>' : '') + '</div>';
-    var T = [['dec', '🧩 拆解'], ['pat', '🔍 樣式辨識'], ['abs', '🎯 抽象化'], ['alg', '📋 演算法'], ['dbg', '🐞 除錯與評估']];
-    $('#tree').innerHTML = T.map(function (t) {
-      var n = Math.min(4, S.skill[t[0]]);
-      return '<div class="tr"><span>' + t[1] + '</span><span class="dots" aria-label="' + n + ' 節">' + '●●●●'.slice(0, n) + '<i>' + '○○○○'.slice(0, 4 - n) + '</i></span></div>';
-    }).join('');
-    $('#g4').checked = !!S.g4;
-  }
-  $('#pcname').addEventListener('change', function () { S.name = this.value.trim().slice(0, 8) || '我的手機'; save(); renderPC(); });
-  $('#g4').addEventListener('change', function () { S.g4 = this.checked; if (!S.g4 && S.up) { S.up = false; S.pts += UP_COST; } save(); render(); });
-  $('#reset').addEventListener('click', function () { S = fresh(); cur = 1; save(); render(true); UI.toast && UI.toast('原型進度已清除，從第 4 週重來'); });
-
-  /* ── 外框：三次來回、步驟、愛心、游標 ── */
-  var tick = null;
-  var V = function () { return S.visit[cur]; };
-  function say(html) { $('#say').innerHTML = html; }
-  function fb(html, kind) { $('#fb').innerHTML = html ? '<div class="note ' + (kind || '') + '">' + html + '</div>' : ''; }
-  function loseHeart() { var v = V(); if (v.hearts > 0) v.hearts--; save(); hud(); return v.hearts; }
-  function heartNote(left) { return left === 0 ? '（愛心用完了，進入 🩹 修復站：繼續練習，不再扣心）' : ''; }
-  function hud() {
-    var v = V();
-    $('#hearts').textContent = v.hearts > 0 ? '❤️'.repeat(v.hearts) + '🤍'.repeat(3 - v.hearts) : '';
-    $('#repair').innerHTML = v.hearts > 0 ? '' : '<span class="repair-chip">🩹 修復站 · 不扣心</span>';
-  }
-  function render(scroll) {
-    clearInterval(tick);
-    UI.useUnitColor(VISITS[cur].u);
-    S.cur = cur; save();
-    $('#visits').innerHTML = [1, 2, 3].map(function (i) {
-      var x = VISITS[i];
-      return '<button type="button" class="visit' + (i === cur ? ' on' : '') + '" data-v="' + i + '" style="--vc:var(--' + x.u + ');--vb:var(--' + x.u + '-soft)" aria-pressed="' + (i === cur) + '">' +
-        '<div class="w">' + x.w + '</div><div class="t">' + (S.visit[i].done ? '✅ ' : '') + x.t + '</div></button>';
-    }).join('');
-    var v = V();
-    $('#steps').innerHTML = VISITS[cur].steps.map(function (s, i) {
-      return '<span class="stp' + (v.done || i < v.step ? ' ok' : i === v.step ? ' on' : '') + '">' + s + '</span>';
-    }).join('');
-    hud(); renderPC(); fb('');
-    if (scroll) { var top = $('#visits').getBoundingClientRect().top; if (top < 0) $('#visits').scrollIntoView({ block: 'start' }); }
-    STEPS[cur][v.done ? 'done' : v.step]();
-  }
-  $('#visits').addEventListener('click', function (e) { var b = e.target.closest('.visit'); if (!b) return; cur = +b.dataset.v; render(true); });
-  function next() { V().step++; save(); render(true); }
-  function finishVisit() { V().done = true; save(); render(true); }
-  function doneScreen(msg, nextV) {
-    $('#body').innerHTML = '<div class="note ok"><b>✅ 這一次完成了！</b> ' + msg +
-      '<div class="small mt1">⭐ 正式版這裡 +1⭐（附伺服器收據）；原型不計星。</div></div>' +
-      (nextV ? '<div class="row mt2"><button class="btn go big" type="button" id="goNext">前往 ' + VISITS[nextV].w + ' →</button></div>' : '');
-    var g = $('#goNext'); if (g) g.onclick = function () { cur = nextV; render(true); };
+  /* ── 左邊：模擬手機 ── */
+  function phoneHTML(D) {
+    var st = D.storage, rm = D.ram, f1 = D.files[0];
+    /* 任務做完的痕跡（docs/09～11）：倒數小工具會亮（Q2-2 起 8 個圓點、Q2-3 起大尺寸 16 個）、留言牆上雲端（Q3-3 ☁️）、「免費加速器」從第 8 週出現到 Q4-3 刪掉 */
+    function qok(id) { var x = D.quests.filter(function (x) { return x.p.id === id; })[0]; return !!(x && x.ok); }
+    var q22 = qok('Q2-2'), q23 = qok('Q2-3'), BW = q23 ? 16 : 8, day = Math.max(0, 280 - 7 * (D.week - 1)), shown = day % Math.pow(2, BW), bits = shown.toString(2);
+    while (bits.length < BW) bits = '0' + bits;
+    var ad = D.week >= 8 && !qok('Q4-3');
+    var widget = !f1.ok ? '🔢 倒數小工具<br><span class="tiny">1-1 快速檢核拿到 ⭐ 就會出現</span>'
+      : !q22 ? '🔢 <b>畢業倒數小工具</b><br><span class="tiny">設定檔 256 Byte（1-1 存進來的）；Q2 第 2 次寫好 App 才會亮</span>'
+      : '🔢 <b>離畢業 ' + day + ' 天</b>' + (q23 ? ' <span class="tiny">（大尺寸 · 16 個圓點）</span>' : '') +
+        '<span class="mp-dots' + (shown !== day ? ' bad' : '') + '" role="img" aria-label="圓點顯示 ' + bits + '">' + bits.split('').map(function (b) { return '<i class="' + (b === '1' ? 'on' : '') + '"></i>'; }).join('') + '</span>' +
+        (shown !== day ? '<span class="tiny">⚠️ 顯示成 ' + shown + ' 天：8 個位元不夠（Q2 第 3 次會修好）</span>' : '');
+    function ic(id, icon, label, cls) { return '<button type="button" class="mp-ic ' + (cls || '') + (tab === id ? ' on' : '') + '" data-tab="' + id + '"><b aria-hidden="true">' + icon + '</b>' + esc(label) + '</button>'; }
+    return '<div class="phone" role="group" aria-label="模擬手機：' + esc(D.name) + '"><span class="ph-notch" aria-hidden="true"></span>' +
+      '<div class="mp-status"><span>08:30</span><span aria-hidden="true">📶 🔋</span></div><div class="mp-name">' + esc(D.name) + '</div>' +
+      '<div class="mp-widget">' + widget + '</div>' +
+      '<div class="ph-m"><span>💾 剩 ' + mb(Math.max(0, st.free)) + '</span><span>' + D.storageGB + ' GB</span></div>' +
+      '<span class="bar' + (st.full ? ' over' : st.low ? ' warn' : '') + '"><i style="width:' + Math.min(100, st.used / st.total * 100).toFixed(1) + '%"></i></span>' +
+      '<div class="ph-m"><span>🧠 RAM ' + gb(rm.used) + '</span><span>' + S.phone.ramGB + ' GB</span></div>' +
+      '<span class="bar' + (rm.crash ? ' over' : '') + '"><i style="width:' + Math.min(100, rm.used / rm.total * 100).toFixed(0) + '%"></i></span>' +
+      (st.full ? '<span class="ph-alert">⚠️ 儲存空間已滿</span>' : st.low ? '<span class="ph-alert">⚠️ 儲存空間快滿了</span>' : '') + (rm.crash ? '<span class="ph-alert">⚠️ 記憶體不足，相機閃退</span>' : '') +
+      '<div class="mp-home">' + ic('set', '⚙️', '設定', 'sys') + ic('files', '🖼️', '相簿', 'sys') + ic('files', '🎙️', qok('Q4-1') ? '錄音機・祝福' : '錄音機', 'sys') + ic('files', '💬', qok('Q3-3') ? '聊天 ☁️' : '聊天', 'sys') +
+      ic('back', '📱', '手機殼', 'sys') + ic('quest', '🧩', '任務', 'sys') + ic('tree', '🌳', '技能樹', 'sys') + ic('home', '🖱️', '游標', 'sys') +
+      (ad ? ic('quest', '🚀', '免費加速器', 'sys ad') : '') +
+      '<span class="mp-sep">你寫的 App（' + kindCount(D, 'app') + '）</span>' +
+      D.apps.map(function (a) { return ic('apps', a.ok ? a.p.icon : '＋', a.ok ? a.p.name : '還沒裝', a.ok ? '' : 'ghost'); }).join('') + '</div></div>';
   }
 
-  /* ── 共用：依序點進空格（拆解、排積木） ── */
-  function orderUI(opt) {
-    var slots = new Array(opt.n).fill(null), pool = shuffle(opt.cards);
-    function draw(bad) {
-      $('#body').innerHTML = '<p class="bold">' + opt.prompt + '</p>' +
-        '<div class="slots">' + slots.map(function (c, i) {
-          return '<button type="button" class="slot' + (c ? ' filled' : '') + (bad === i ? ' bad' : '') + (c && opt.cls ? ' ' + opt.cls(c) : '') + '" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 格' + (c ? '：' + c.t + '（點一下拿回來）' : '：空的') + '">' +
-            '<span class="n">' + (i + 1) + '</span>' + (c ? esc(c.t) : '<span class="empty">點下面的卡片放進來</span>') + '</button>';
+  /* ── 右邊：各個畫面 ── */
+  var VIEW = {
+    home: function (D) {
+      var next = S.parts.filter(function (p) { return live(p) && !D.R.state[p.id].ok; }).sort(function (a, b) { return a.w - b.w; })[0];
+      var ch = [['digital', 'file', '💾 回憶檔案'], ['python', 'app', '📦 App'], ['platform', 'sticker', '📱 手機殼貼紙'], ['arduino', 'core', '🛡️ 守護站核心']];
+      return '<h2 class="black" style="font-size:1.2rem">🖱️ 游標：「' + esc(D.name) + '現在的樣子」</h2>' +
+        '<div class="mp-grid mt2"><div class="mp-item"><p class="tiny soft bold">📅 故事進度</p><p class="t">故事第 ' + D.week + ' 週</p><p class="tiny soft">看你完成到哪裡，不看今天幾號</p></div>' +
+        '<div class="mp-item"><p class="tiny soft bold">🪙 升級點數</p><p class="t">' + D.points + ' 點</p><p class="tiny soft">每顆 ⭐ ＋' + S.phone.pointsPerStar + ' 點（現在 ' + D.stars + ' 顆）' + (D.spent ? '，換手機花了 ' + D.spent + ' 點' : '') + '</p></div>' +
+        '<div class="mp-item"><p class="tiny soft bold">💾 儲存空間</p><p class="t">剩 ' + mb(Math.max(0, D.storage.free)) + '</p><p class="tiny soft">共 ' + D.storageGB + ' GB</p></div>' +
+        '<div class="mp-item"><p class="tiny soft bold">🧠 RAM</p><p class="t">' + gb(D.ram.used) + ' / ' + S.phone.ramGB + ' GB</p><p class="tiny soft">' + (D.ram.crash ? '⚠️ 記憶體不足' : '執行中的程式') + '</p></div></div>' +
+        (next ? '<div class="note mt2 small"><b>下一個：</b>' + S.kinds[next.kind].icon + ' ' + esc(next.name || next.id) + ' —— ' + esc(next.need) + '</div>' : '') +
+        '<h3 class="black mt3" style="font-size:1rem">四段主線</h3><table class="mp-tbl mt1"><tr><th>章</th><th>收集品</th><th>進度</th></tr>' +
+        ch.map(function (c) { var k = S.chapters[c[0]]; return '<tr><td><b>' + esc(k.no) + '</b> ' + esc(k.title) + '</td><td>' + esc(c[2]) + '</td><td class="n">' + kindCount(D, c[1]) + '</td></tr>'; }).join('') +
+        '<tr><td><b>跨單元</b> 🧩 四條任務</td><td>每條來回 3 次</td><td class="n">' + kindCount(D, 'quest') + '</td></tr></table>' +
+        '<details class="mt2"><summary class="bold small" style="cursor:pointer">📜 重看序章</summary><div class="cap-story ph-story mt1">' + S.prologue.map(function (s) { return '<p>' + s + '</p>'; }).join('') + '</div></details>';
+    },
+    set: function (D) {
+      var st = D.storage, rm = D.ram, cats = st.cats.filter(function (c) { return c.mb > 0; });
+      return '<h2 class="black" style="font-size:1.2rem">⚙️ 設定 → 儲存空間</h2>' +
+        '<p class="small mt1">已使用 <b>' + mb(st.used) + '</b> / ' + D.storageGB + ' GB，剩 <b>' + mb(Math.max(0, st.free)) + '</b>' + (st.full ? '　<span class="ph-warn">⚠️ 已滿</span>' : '') + '</p>' +
+        '<div class="mp-stack mt1" role="img" aria-label="儲存空間怎麼分配（下面的表格有數字）">' + cats.map(function (c) { return '<i style="width:' + (c.mb / st.total * 100).toFixed(2) + '%;background:' + (COLORS[c.id] || '#a3a3a3') + '"></i>'; }).join('') + '</div>' +
+        '<div class="mp-legend">' + cats.map(function (c) { return '<span style="--c:' + (COLORS[c.id] || '#a3a3a3') + '">' + esc(c.t) + '</span>'; }).join('') + '<span style="--c:#e2e8f0">剩下</span></div>' +
+        '<table class="mp-tbl mt2"><tr><th>類別</th><th>這學期多了什麼</th><th>大小</th></tr>' + cats.map(function (c) {
+          return '<tr><td><b>' + esc(c.t) + '</b></td><td class="small">' + (c.add.length ? c.add.map(function (a) { return esc(a.t) + '（' + mb(a.mb) + '）'; }).join('<br>') : '<span class="soft">開學時就有</span>') + '</td><td class="n">' + mb(c.mb) + '</td></tr>';
+        }).join('') + '</table>' +
+        '<p class="tiny soft mt1">單位照課本：1 GB ＝ 1024 MB。手機廠商標的「128 GB」其實是 1000 進位，所以實際能用的比較少（📎 補充，不考）。</p>' +
+        '<h2 class="black mt3" style="font-size:1.2rem">⚙️ 設定 → RAM（隨機存取記憶體）</h2>' +
+        '<table class="mp-tbl mt1"><tr><th>執行中</th><th>佔用</th></tr>' + rm.items.map(function (x) { return '<tr><td>' + esc(x.t) + (x.sys ? ' <span class="tiny soft">（系統軟體，不能關）</span>' : '') + '</td><td class="n">' + mb(x.mb) + '</td></tr>'; }).join('') +
+        '<tr><td><b>合計</b></td><td class="n">' + gb(rm.used) + ' / ' + S.phone.ramGB + ' GB</td></tr></table>' +
+        (rm.crash ? '<div class="note bad mt1 small">⚠️ 超過 ' + S.phone.ramGB + ' GB：記憶體不足，相機一打開就閃退。單元三 G5 會學到怎麼處理。</div>' : '') +
+        (rm.closed ? '<p class="small mt1">✅ ' + esc(S.phone.ram.close.t) + '</p>' : '') +
+        '<h2 class="black mt3" style="font-size:1.2rem">⚙️ 設定 → 關於本機</h2>' +
+        '<form class="row mt1 ph-name" id="mp-rename"><label class="small bold" for="mp-name">名稱</label><input class="input" id="mp-name" maxlength="8" value="' + esc(D.name) + '"><button class="btn sm primary" type="submit">儲存</button></form>' +
+        '<table class="mp-tbl mt1"><tr><td>儲存空間</td><td class="n">' + D.storageGB + ' GB</td></tr><tr><td>RAM</td><td class="n">' + S.phone.ramGB + ' GB</td></tr><tr><td>系統平臺</td><td class="n">📱 可攜式系統平臺</td></tr></table>' +
+        '<p class="tiny soft mt1">🔒 這是一支模擬手機，規格只是例子，和你的手機不一定一樣。想比一比，可以回家打開自己手機的「設定 → 儲存空間」看看（不用輸入到這裡）。</p>';
+    },
+    apps: function (D) {
+      return '<h2 class="black" style="font-size:1.2rem">📦 你寫的 App（' + kindCount(D, 'app') + '）</h2>' +
+        '<p class="small mt1">Python 每關拿到 2⭐，你的程式就裝到主畫面；跨單元任務第 2 次也會做出一個 App。App 在背景時會佔 RAM（Python App 各 ' + S.phone.ram.appMB + ' MB、任務 App 各 ' + S.phone.ram.questAppMB + ' MB）。</p>' +
+        '<div class="mp-grid mt2">' + D.apps.map(function (a) {
+          return '<div class="mp-item' + (a.ok ? ' on' : '') + '"><p class="t">' + (a.ok ? a.p.icon : '🔒') + ' ' + esc(a.p.name) + '</p><p class="tiny soft">' +
+            (a.ok ? (a.bytes ? '程式只有 ' + bytes(a.bytes) : '已安裝') : esc(a.p.need) + (a.live ? '' : '（任務頁建置中）')) + '</p></div>';
         }).join('') + '</div>' +
-        '<div class="pool">' + pool.map(function (c, i) {
-          return slots.indexOf(c) >= 0 ? '' : '<button type="button" class="pick' + (opt.cls ? ' ' + opt.cls(c) : '') + '" data-p="' + i + '">' + esc(c.t) + '</button>';
-        }).join('') + '</div>' +
-        '<div class="row mt2"><button class="btn go" type="button" id="chk"' + (slots.indexOf(null) >= 0 ? ' disabled' : '') + '>✅ 檢查順序</button></div>';
-      $('#body').querySelectorAll('.slot').forEach(function (el) { el.onclick = function () { slots[+el.dataset.i] = null; fb(''); draw(); }; });
-      $('#body').querySelectorAll('.pool .pick').forEach(function (el) {
-        el.onclick = function () { var k = slots.indexOf(null); if (k < 0) return; slots[k] = pool[+el.dataset.p]; fb(''); draw(); };
-      });
-      $('#chk').onclick = function () {
-        var bad = opt.check(slots);
-        if (bad < 0) { opt.ok(); return; }
-        var left = loseHeart();
-        fb('第 ' + (bad + 1) + ' 格不對。' + opt.hint(slots, bad) + heartNote(left), 'bad');
-        pool = shuffle(opt.cards); draw(bad);
-      };
+        '<div class="note mt2 small">💡 你寫的 App 只有幾百 Byte，聊天 App 卻有 1.2 GB —— 因為它帶了很多圖片、影片和別人寫好的程式。<b>程式很小，資料很大。</b></div>';
+    },
+    files: function (D) {
+      var where = { home: '主畫面', chat: '💬 聊天 App 的記事本', rec: '🎙️ 錄音機', photos: '🖼️ 相簿' };
+      return '<h2 class="black" style="font-size:1.2rem">💾 回憶檔案（' + kindCount(D, 'file') + '）</h2>' +
+        '<p class="small mt1">單元一每一課的 ✅ 快速檢核拿到 ⭐，就把一個檔案存進手機。看看大小是怎麼算出來的。</p>' +
+        '<div class="mp-grid mt2">' + D.files.map(function (f) {
+          var p = f.p;
+          return '<div class="mp-item' + (f.ok ? ' on' : '') + '"><p class="t">' + (f.ok ? p.icon : '🔒') + ' ' + esc(p.name) + '</p><p class="tiny soft">在 ' + esc(where[p.app] || p.app) + '</p>' +
+            (f.ok ? '<p class="small mt1"><b>' + bytes(p.bytes) + '</b>' + (p.bytes >= 1048576 ? '（約 ' + mb(p.bytes / 1048576) + '）' : '') + '</p><p class="tiny mt1">📐 ' + esc(p.how) + '</p>' +
+              (p.raw ? '<p class="tiny mt1">🗜️ 公式算的是沒壓縮的 ' + mb(p.raw / 1048576) + '，相簿實際存的是壓縮後的大小。</p>' : '') : '<p class="tiny mt1">' + esc(p.need) + '</p>') + '</div>';
+        }).join('') + '</div>';
+    },
+    back: function (D) {
+      return '<h2 class="black" style="font-size:1.2rem">📱 手機殼貼紙（' + kindCount(D, 'sticker') + '）</h2>' +
+        '<p class="small mt1">單元三「🔧 手機怎麼了？」每解決一件事（三階全過），就貼上一張。</p>' +
+        '<div class="mp-back mt2" role="group" aria-label="手機背面">' + D.stickers.map(function (s) {
+          return '<div class="mp-stk' + (s.ok ? '' : ' off') + '" title="' + esc(s.p.need) + '"><span aria-hidden="true">' + s.p.icon + '</span>' + esc(s.ok ? s.p.name : '？？？') + '</div>';
+        }).join('') + '</div>' + (D.stickers.every(function (s) { return s.ok; }) ? '<p class="note ok mt2 small"><b>🔧 集滿 8 張！小標「手機維修師」</b></p>' : '') +
+        '<p class="small mt2"><a class="bold" href="platform.html">→ 前往單元三 系統平臺</a></p>';
+    },
+    quest: function (D) {
+      var by = {}; D.quests.forEach(function (x) { (by[x.p.q] = by[x.p.q] || []).push(x); });
+      return '<h2 class="black" style="font-size:1.2rem">🧩 跨單元任務（' + kindCount(D, 'quest') + '）</h2>' +
+        '<p class="small mt1">四條任務、每條來回 3 次。<b>做完前面的就開，不看日期</b>；晚做不扣分，回來補就好。</p>' +
+        ['Q2', 'Q3', 'Q4', 'Q1'].map(function (q) {
+          var Q = S.quests[q], V = (by[q] || []).sort(function (a, b) { return a.p.n - b.p.n; });
+          return '<div class="mp-item mt2"><p class="t">' + Q.icon + ' ' + q + ' ' + esc(Q.name) + ' <span class="tiny soft">（' + esc(Q.app) + '）</span>' +
+            (Q.ready ? ' <a class="tiny bold" href="quest.html?q=' + q + '">→ 進入任務</a>' : ' <span class="chip">建置中</span>') + '</p><div class="mp-q">' + V.map(function (v) {
+              var cls = v.ok ? 'ok' : !v.open ? 'lock' : v.late ? 'late' : '';
+              var state = v.ok ? '✅ 完成' : !v.open ? '🔒 先完成：' + esc(v.p.need) : !v.live ? '🔓 可以做了（任務建置中）' : '🔓 可以做了';
+              var go = v.live && (v.open || v.ok) ? ' <a class="tiny bold" href="quest.html?q=' + q + '&n=' + v.p.n + '">' + (v.ok ? '再看一次' : '開始 →') + '</a>' : '';
+              return '<div class="mp-v ' + cls + '"><b>第 ' + v.p.n + ' 次</b>・' + esc(Q.visits[v.p.n - 1]) + '<br><span class="tiny soft">建議第 ' + v.p.w + ' 週' + (v.late ? ' · ⏪ 還沒完成' : '') + '</span><br><span class="tiny">' + state + go + '</span></div>';
+            }).join('') + '</div></div>';
+        }).join('');
+    },
+    tree: function (D) {
+      return '<h2 class="black" style="font-size:1.2rem">🌳 運算思維技能樹</h2>' +
+        '<p class="small mt1">跨單元任務的每一步都在練運算思維：做到對應的步驟，那一枝就長一節（每枝最多 4 節，不計星）。</p>' +
+        '<table class="mp-tbl mt2"><tr><th>分支</th><th>怎麼長</th><th>節數</th></tr>' + D.tree.map(function (t) {
+          return '<tr><td><b>' + t.b.icon + ' ' + esc(t.b.t) + '</b></td><td class="small">' + esc(t.b.how) + '</td><td class="n"><span class="mp-dots" role="img" aria-label="' + t.n + ' / 4 節">' + '●'.repeat(Math.floor(t.n)) + (t.n % 1 ? '◐' : '') + '<i>' + '●'.repeat(4 - Math.ceil(t.n)) + '</i></span></td></tr>';
+        }).join('') + '</table><p class="tiny soft mt1">◐ ＝ 半節。現在只有 Q1 開放，其他三條任務建置中。</p>';
     }
-    draw();
-  }
-
-  var STEPS = [null, [], [], []];
-
-  /* ════════════════ 第 1 次：手算（第 4 週） ════════════════ */
-  STEPS[1][0] = function () {
-    say('群組裡傳來一大堆班遊照片！可是你的手機只剩 1 GB 左右……先算算一張照片有多大。<br>我們先想清楚<b>要做哪些事</b>。');
-    var C = [{ id: 1, t: '查出照片的寬、高、色彩位元數' }, { id: 2, t: '算出一張照片有多大' }, { id: 3, t: '乘上照片張數，算出全部有多大' },
-             { id: 4, t: '和手機剩下的空間比一比' }, { id: 0, t: '把每張照片印出來看看' }, { id: 0, t: '先幫每張照片加濾鏡' }];
-    orderUI({ n: 4, cards: C, prompt: '🧩 <b>拆解</b>：把「存照片」這個大任務拆成 4 個步驟，依照先後順序點進格子。有 2 張卡片是不需要的。',
-      check: function (s) { for (var i = 0; i < 4; i++) if (s[i].id !== i + 1) return i; return -1; },
-      hint: function (s, i) { return s[i].id === 0 ? '這一步和「算出照片大小」有關係嗎？' : '想想看：做這一步之前，要先知道什麼？'; },
-      ok: function () { S.skill.dec++; save(); fb('大問題拆成小步驟，每一步都會做了，大問題就解決了。', 'ok'); setTimeout(next, 900); } });
   };
 
-  STEPS[1][1] = function () {
-    say('那就照步驟來：<b>自己算 3 張照片沒有壓縮時</b>有多大（MB）。旁邊有計算機。<br>我會幫你記時間 ⏱️。');
-    if (!S.photos.length || S.photos.length !== 3) {
-      var gray = POOL.filter(function (p) { return p[2] === 8; }), color = POOL.filter(function (p) { return p[2] === 24; });
-      S.photos = shuffle([shuffle(gray)[0]].concat(shuffle(color).slice(0, 2))).map(function (p) { return { p: p.slice(), ok: false }; }); save();
-    }
-    var i = S.photos.filter(function (x) { return x.ok; }).length, tries = 0, t0 = Date.now();
-    function thumbCls(p) { return (p[0] === p[1] ? ' sq' : p[0] / p[1] > 1.5 ? ' wide' : '') + (p[2] === 8 ? ' c8' : ''); }
-    function draw() {
-      var ph = S.photos[i], p = ph.p;
-      $('#body').innerHTML = '<p class="bold">✍️ <b>手動做</b>：第 ' + (i + 1) + ' ／ 3 張 <span class="clock" id="clk"></span></p>' +
-        '<div class="photo"><div class="thumb' + thumbCls(p) + '" aria-hidden="true"></div>' +
-        '<dl class="kv"><dt>寬</dt><dd>' + p[0] + ' 像素</dd><dt>高</dt><dd>' + p[1] + ' 像素</dd><dt>量化</dt><dd>' + (p[2] === 8 ? '灰階 8 位元' : '全彩 24 位元（RGB 各 8）') + '</dd></dl></div>' +
-        '<div class="ansrow"><label for="ans" class="bold">沒有壓縮時多大？</label><input class="input" id="ans" inputmode="decimal" autocomplete="off"> <b>MB</b>' +
-        '<button class="btn go" type="button" id="ok">確認</button></div><p class="small soft">四捨五入到小數第一位。</p>' +
-        '<div class="calc"><label for="calc">🧮 計算機</label><input class="input" id="calc" placeholder="例如 4032*3024" autocomplete="off"><span id="calcOut" class="bold"></span></div>' +
-        (tries ? '<div class="note mt1 small">💡 ' + (tries === 1 ? '先算出幾個 <b>Byte</b>（1 Byte＝8 位元），再 ÷ 1024 兩次變成 <b>MB</b>。' : '寬 × 高 × 色彩位元數 ÷ 8 ＝ Byte；÷ 1024 ＝ KB；再 ÷ 1024 ＝ MB') + '</div>' : '');
-      $('#ans').focus();
-      $('#calc').oninput = function () {
-        var s = this.value.replace(/×/g, '*').replace(/÷/g, '/');
-        if (!/^[\d+\-*/().\s]*$/.test(s) || !s.trim()) { $('#calcOut').textContent = ''; return; }
-        try { var r = Function('"use strict";return (' + s + ')')(); $('#calcOut').textContent = isFinite(r) ? '＝ ' + fmt(r, 4) : ''; } catch (e) { $('#calcOut').textContent = ''; }
+  function render() {
+    if (!window.CAPSULE || !CAPSULE.phone) { root.innerHTML = '<p class="note bad">主線劇本沒有載入。</p>'; return; }
+    var D = CAPSULE.phone();
+    UI.topbar('#topbar', { title: '📱 ' + D.name, kicker: '上學期主線 · 我的手機 · 故事第 ' + D.week + ' 週' });
+    root.innerHTML = '<div class="mp-layout mt2"><div class="mp-side">' + phoneHTML(D) + '<p class="tiny soft center mt1">點主畫面的圖示，右邊會打開</p></div>' +
+      '<section class="card"><div class="mp-tabs" role="tablist" aria-label="我的手機">' + TABS.map(function (t) {
+        return '<button type="button" class="mp-tab" role="tab" id="tab-' + t[0] + '" aria-controls="mp-view" aria-selected="' + (t[0] === tab) + '" data-tab="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div><div id="mp-view" class="mt2" role="tabpanel" aria-labelledby="tab-' + tab + '">' + VIEW[tab](D) + '</div></section></div>';
+    root.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.onclick = function () {
+        var fromPhone = b.classList.contains('mp-ic');
+        tab = b.getAttribute('data-tab'); try { history.replaceState(null, '', '#' + tab); } catch (e) {}
+        render();
+        if (fromPhone && innerWidth < 900) document.getElementById('mp-view').scrollIntoView();
       };
-      $('#ans').onkeydown = function (e) { if (e.key === 'Enter') $('#ok').click(); };
-      $('#ok').onclick = function () {
-        var raw = $('#ans').value.trim(), a = parseFloat(raw.replace(/,/g, ''));
-        if (!raw || isNaN(a)) { fb('先輸入一個數字。', 'warn'); return; }
-        if (Math.abs(a - mbOf(p)) <= 0.1) {
-          ph.ok = true; S.handSec += (Date.now() - t0) / 1000; save(); i++; tries = 0; t0 = Date.now();
-          fb('答對了：' + p[0] + ' × ' + p[1] + ' × ' + p[2] + ' ÷ 8 ÷ 1024 ÷ 1024 ≈ <b>' + fmt(mbOf(p)) + ' MB</b>', 'ok');
-          if (i >= 3) { clearInterval(tick); setTimeout(compress, 900); } else setTimeout(draw, 900);
-          return;
-        }
-        var left = loseHeart(); tries++;
-        var used = S.photos.map(function (x) { return String(x.p); }), alt = shuffle(POOL).filter(function (q) { return used.indexOf(String(q)) < 0; })[0];
-        S.photos[i] = { p: alt.slice(), ok: false }; save();
-        fb('不對喔，換一張照片再試一次。' + heartNote(left), 'bad');
-        draw();
-      };
-    }
-    function compress() {
-      var big = S.photos.map(function (x) { return x.p; }).sort(function (a, b) { return mbOf(b) - mbOf(a); })[0], want = mbOf(big) / 10;
-      say('你算的是<b>沒有壓縮</b>的大小。來看看相簿 App 實際存了多大……');
-      $('#body').innerHTML = '<p class="bold">🖼️ 相簿 App 裡的「檔案大小」</p><table class="cmp"><thead><tr><th>照片</th><th>✍️ 公式算的（沒壓縮）</th><th>🖼️ 相簿實際存的</th></tr></thead><tbody>' +
-        S.photos.map(function (x) { var p = x.p; return '<tr><td>' + p[0] + ' × ' + p[1] + '</td><td>' + fmt(mbOf(p)) + ' MB</td><td>' + (p === big ? '❓' : fmt(mbOf(p) / 10, 2) + ' MB') + '</td></tr>'; }).join('') +
-        '</tbody></table>' +
-        '<div class="note mt2">相簿 App 存照片時用 <b>JPEG 壓縮</b>：丟掉一些眼睛不容易發現的細節，大約變成原本的 <b>1/10</b>（任務設定的比例）。課本 1-4：BMP 不壓縮、檔案大；JPEG 會壓縮，壓得越多越失真；PNG 是非破壞性壓縮。</div>' +
-        '<div class="ansrow"><label for="cz" class="bold">' + big[0] + ' × ' + big[1] + ' 這張，壓縮後大約幾 MB？</label><input class="input" id="cz" inputmode="decimal" autocomplete="off"> <b>MB</b><button class="btn go" type="button" id="ok">確認</button></div>';
-      $('#cz').onkeydown = function (e) { if (e.key === 'Enter') $('#ok').click(); };
-      $('#ok').onclick = function () {
-        var a = parseFloat(($('#cz').value || '').replace(/,/g, ''));
-        if (isNaN(a)) { fb('先輸入一個數字。', 'warn'); return; }
-        if (Math.abs(a - want) <= Math.max(0.2, want * 0.05)) { fb('對！公式算 ' + fmt(mbOf(big)) + ' MB，相簿裡大約只有 ' + fmt(want, 2) + ' MB。', 'ok'); setTimeout(summary, 1100); return; }
-        var left = loseHeart(); fb('再想想：沒壓縮的大小 ÷ 10。' + heartNote(left), 'bad');
-      };
-    }
-    function summary() {
-      say('壓縮讓照片小很多……可是群組裡有 <b>300 張</b>。');
-      $('#body').innerHTML = '<div class="vsum"><div class="card"><span class="small soft">你算 3 張花了</span><b>' + mmss(S.handSec) + '</b></div>' +
-        '<div class="card"><span class="small soft">300 張大約要</span><b>' + mmss(S.handSec / 3 * 300) + '</b></div></div>' +
-        '<p class="mt2">😵 一天都算不完……先別急，看看這 3 次計算有什麼<b>一樣的地方</b>。</p>' +
-        '<div class="row"><button class="btn go" type="button" id="nx">下一步 →</button></div>';
-      $('#nx').onclick = next;
-    }
-    if (i >= 3) { compress(); return; }
-    tick = setInterval(function () { var c = $('#clk'); if (c) c.textContent = '⏱️ ' + mmss(S.handSec + (Date.now() - t0) / 1000); }, 500);
-    draw();
-  };
-
-  STEPS[1][2] = function () {
-    say('你剛剛算了 3 次。仔細想想：<b>哪些步驟每次都一樣？哪些東西每次都不同？</b>');
-    var Q = [
-      { q: '算這 3 張照片時，<b>每一次都一樣</b>的步驟是？（可以複選）', o: [['寬 × 高', 1], ['再乘色彩位元數', 1], ['÷ 8 換成 Byte', 1], ['÷ 1024 兩次換成 MB', 1], ['看照片裡有誰', 0], ['看是誰傳的', 0]] },
-      { q: '那<b>每一次都不一樣</b>的是？（可以複選）', o: [['寬', 1], ['高', 1], ['色彩位元數', 1], ['8', 0], ['1024', 0], ['拍攝日期', 0]] },
-      { q: '和 1-3 的<b>聲音公式</b>比一比：<br>聲音 ＝ 取樣頻率 × 秒數（取樣的數量）× 量化的位元組 × 通道數<br>照片公式裡的「<b>寬 × 高</b>」，對到聲音公式的哪一部分？', o: [['取樣的數量（取樣頻率 × 秒數）', 1], ['量化的位元組', 0], ['通道數', 0]] }];
-    var k = 0;
-    function draw() {
-      var q = Q[k], opts = shuffle(q.o), sel = {};
-      $('#body').innerHTML = '<p>🔍 <b>找規律</b>（' + (k + 1) + '／' + Q.length + '）：' + q.q + '</p><div class="opts">' +
-        opts.map(function (o, i) { return '<button type="button" class="pick" data-i="' + i + '" aria-pressed="false">' + esc(o[0]) + '</button>'; }).join('') +
-        '</div><div class="row mt2"><button class="btn go" type="button" id="chk">✅ 確認</button></div>';
-      $('#body').querySelectorAll('.pick').forEach(function (b) {
-        b.onclick = function () { sel[b.dataset.i] = !sel[b.dataset.i]; b.classList.toggle('on', !!sel[b.dataset.i]); b.setAttribute('aria-pressed', !!sel[b.dataset.i]); };
-      });
-      $('#chk').onclick = function () {
-        if (opts.every(function (o, i) { return !!sel[i] === !!o[1]; })) {
-          k++;
-          if (k < Q.length) { fb(k === 2 ? '對！<b>步驟都一樣、只有數字不同</b> —— 這種工作最適合交給手機。' : '對！', 'ok'); setTimeout(function () { fb(''); draw(); }, k === 2 ? 1300 : 700); return; }
-          S.skill.pat++; save(); fb('聲音和照片用的是<b>同一個樣式</b>：取樣的數量 × 每個樣本幾個位元組。課本沒寫照片的公式，你自己推出來了！', 'ok'); setTimeout(next, 1800); return;
-        }
-        var left = loseHeart(); fb('還有選錯或漏選的，選項順序換過了，再想一次。' + heartNote(left), 'bad'); draw();
-      };
-    }
-    draw();
-  };
-
-  STEPS[1][3] = function () {
-    say('程式只需要「每次不一樣」的數字；有些是<b>固定的規則</b>，有些根本<b>用不到</b>。<br>把它們分成三類 —— 這就叫<b>抽象化</b>。');
-    var B = [['var', '🔄 會變的'], ['rule', '📏 固定的規則'], ['none', '🗑️ 用不到']];
-    var ITEMS = [['寬 4032 像素', 'var'], ['高 3024 像素', 'var'], ['每個像素 24 位元', 'var'], ['÷ 8 換成 Byte', 'rule'], ['÷ 1024 換單位', 'rule'], ['壓縮後約 1/10', 'rule'],
-                 ['11 月 20 日', 'none'], ['在墾丁拍的', 'none'], ['小安用 iPhone 拍的', 'none'], ['檔名 IMG_2048.jpg', 'none'], ['傳到「九三班遊」群組', 'none']];
-    var order = shuffle(ITEMS), pick = {};
-    function drawSort(bad) {
-      $('#body').innerHTML = '<p>🎯 <b>抽象化</b>：這張班遊照片的資訊，各屬於哪一類？</p><div class="bk">' +
-        order.map(function (it, i) {
-          return '<div class="bk-row' + (bad && bad.indexOf(i) >= 0 ? ' bad' : '') + '"><span class="it">' + esc(it[0]) + '</span><div class="opts" role="group" aria-label="' + esc(it[0]) + '">' +
-            B.map(function (bk) { return '<button type="button" class="pick' + (pick[i] === bk[0] ? ' on' : '') + '" data-i="' + i + '" data-b="' + bk[0] + '" aria-pressed="' + (pick[i] === bk[0]) + '">' + bk[1] + '</button>'; }).join('') +
-            '</div></div>';
-        }).join('') + '</div><div class="row"><button class="btn go" type="button" id="chk">✅ 分好了</button></div>';
-      $('#body').querySelectorAll('.bk .pick').forEach(function (b) { b.onclick = function () { pick[b.dataset.i] = b.dataset.b; fb(''); drawSort(); }; });
-      $('#chk').onclick = function () {
-        var miss = order.filter(function (it, i) { return !pick[i]; }).length;
-        if (miss) { fb('還有 ' + miss + ' 個沒分。', 'warn'); return; }
-        var wrong = []; order.forEach(function (it, i) { if (pick[i] !== it[1]) wrong.push(i); });
-        if (!wrong.length) { fb(''); drawNames(); return; }
-        var left = loseHeart(), w = order[wrong[0]];
-        var tip = w[0].indexOf('2048') >= 0 ? '檔名裡的數字會影響照片有多大嗎？' : w[1] === 'rule' ? '「' + esc(w[0]) + '」每一張照片都一樣嗎？' : w[1] === 'var' ? '「' + esc(w[0]) + '」換一張照片會不會變？' : '「' + esc(w[0]) + '」會影響照片有多大嗎？';
-        fb('有 ' + wrong.length + ' 個分錯了（紅框）。' + tip + heartNote(left), 'bad'); drawSort(wrong);
-      };
-    }
-    function drawNames() {
-      var F = [['w', '4032（寬）', 'width'], ['h', '3024（高）', 'height'], ['b', '24（色彩位元數）', 'bits']];
-      $('#body').innerHTML = '<p>👍 三個<b>會變的</b>就是變數。幫它們取<b>英文變數名稱</b>（之後寫程式要用）。</p><div class="names">' +
-        F.map(function (f) { return '<label class="field">' + f[1] + '<input id="nm_' + f[0] + '" placeholder="例如 ' + f[2] + '" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace"></label>'; }).join('') +
-        '</div><div class="row mt2"><button class="btn go" type="button" id="chk">✅ 確認名稱</button></div>';
-      $('#chk').onclick = function () {
-        var names = {}, err = '';
-        F.forEach(function (f) {
-          var n = $('#nm_' + f[0]).value.trim(); names[f[0]] = n;
-          if (err) return;
-          if (!n) err = f[1] + ' 還沒取名字。';
-          else if (/\s/.test(n)) err = '「' + esc(n) + '」中間不能有空格，可以用底線：' + esc(n.replace(/\s+/g, '_'));
-          else if (/^\d/.test(n)) err = '「' + esc(n) + '」不能用數字開頭。';
-          else if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)) err = '「' + esc(n) + '」請只用英文字母、數字和底線。';
-          else if (RESERVED.indexOf(n) >= 0) err = '「' + esc(n) + '」是 Python 已經在用的字，換一個吧。';
-        });
-        if (!err && (names.w === names.h || names.h === names.b || names.w === names.b)) err = '三個數字要用三個不同的名字，不然程式會分不清楚。';
-        if (err) { fb('🌐 ' + err, 'warn'); return; }
-        S.names = names; S.skill.abs++; save();
-        $('#body').innerHTML = '<p>這就是照片大小的<b>樣式</b> —— 不管哪一張照片都適用：</p>' +
-          '<div class="formula">size_mb = ' + esc(names.w) + ' × ' + esc(names.h) + ' × ' + esc(names.b) + ' ÷ 8 ÷ 1024 ÷ 1024</div>' +
-          '<p class="mt2">下次學會 Python，就把它寫成一個 App。</p><div class="row"><button class="btn go" type="button" id="fin">完成這一次 ✅</button></div>';
-        $('#fin').onclick = finishVisit;
-      };
-    }
-    drawSort();
-  };
-  STEPS[1].done = function () {
-    say('第 4 週的任務完成了！相簿裡多了一本「班遊」，照片還沒存進去。');
-    doneScreen('你拆解了任務、手算了 3 張照片、看懂了壓縮、找到規律，也把資訊分成了變數、規則和用不到的。', 2);
-  };
-
-  /* ════════════════ 第 2 次：寫成 App（第 7 週） ════════════════ */
-  function names() { return S.names || { w: 'width', h: 'height', b: 'bits' }; }
-
-  STEPS[2][0] = function () {
-    say('還記得你算 3 張照片花了 <b>' + (S.handSec ? mmss(S.handSec) : '好幾分鐘') + '</b> 嗎？群組裡已經 300 張了。<br>把你找到的樣式寫成 App 吧！先用熟悉的<b>積木</b>排排看。');
-    var n = names();
-    var C = [{ k: 'ask', t: '詢問「寬是多少像素？」並等待 → 變數 ' + n.w + ' 設為 答案' }, { k: 'ask', t: '詢問「高是多少像素？」並等待 → 變數 ' + n.h + ' 設為 答案' },
-             { k: 'ask', t: '詢問「色彩位元數？」並等待 → 變數 ' + n.b + ' 設為 答案' }, { k: 'calc', t: '變數 size 設為 ' + n.w + ' × ' + n.h + ' × ' + n.b + ' ÷ 8 ÷ 1024 ÷ 1024' },
-             { k: 'say', t: '說 size' }, { k: 'x', t: '說 34.9' }, { k: 'x', t: '重複執行 300 次' }];
-    orderUI({ n: 5, cards: C, prompt: '📋 <b>排積木</b>：從下面挑 5 塊積木排出照片大小計算機（有 2 塊用不到）。',
-      cls: function (c) { return 'blk ' + (c.k === 'ask' ? 'ask' : c.k === 'calc' ? 'var' : 'look'); },
-      check: function (s) { for (var i = 0; i < 3; i++) if (s[i].k !== 'ask') return i; if (s[3].k !== 'calc') return 3; if (s[4].k !== 'say') return 4; return -1; },
-      hint: function (s, i) {
-        if (s[i].t === '說 34.9') return '把答案寫死，換一張照片就不對了。';
-        if (s[i].k === 'x') return '一張照片的計算機，還不需要重複。';
-        return i < 3 ? '要先拿到所有數字，才能開始算。' : '先算出 size，才能說出來。';
-      },
-      ok: function () { S.skill.alg++; save(); fb('積木排好了！接下來把它翻成 Python。', 'ok'); setTimeout(next, 900); } });
-  };
-
-  var pyBoot = null;
-  function bootPy(cb) {
-    if (!pyBoot) {
-      PYRUN.onStatus(function (s) {
-        var el = $('#pyst'); if (!el) return;
-        el.textContent = s === 'ready' ? '🟢 Python 準備好了' : s === 'fail' ? '🔴 Python 載入失敗（網路擋住 CDN？）' : '⏳ 正在載入 Python（第一次約 5～15 秒）…';
-      });
-      pyBoot = PYRUN.init(CONFIG.PYODIDE_URL);
-    } else { var st = $('#pyst'); if (st) st.textContent = '🟢 Python 準備好了'; }
-    pyBoot.then(cb || function () {}, function () {});
-    return pyBoot;
-  }
-  function lastNum(events) {
-    var out = (events || []).filter(function (e) { return e[0] === 'out'; }).map(function (e) { return e[1]; }).join('');
-    var m = out.replace(/,/g, '').match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi);
-    return m ? parseFloat(m[m.length - 1]) : null;
-  }
-  function explainHTML(r, code) {
-    var x = PYRUN.explain(r.error, code) || {};
-    return '<b>' + esc(x.title || r.error.type) + '</b>' + (x.line ? '（第 ' + x.line + ' 行）' : '') + (x.tip ? '<div class="small mt1">' + esc(x.tip) + '</div>' : '') +
-      (x.fixed ? '<div class="small mt1">可以改成：<code>' + esc(x.fixed) + '</code></div>' : '');
-  }
-
-  STEPS[2][1] = function () {
-    var n = names();
-    say('把積木一塊一塊翻成 Python：<b>依序</b>問寬、高、色彩位元數，印出沒有壓縮時幾 MB。<br>寫好先 ▶ 試跑，再按 🧪 用你<b>手算過的照片</b>測試。');
-    if (!S.code) S.code = '# 📷 照片大小計算機：算出照片「沒有壓縮」時是幾 MB\n# 1. 依序問：寬、高、色彩位元數（記得用 int() 換成整數）\n' + n.w + ' = int(input("寬是多少像素？"))\n\n\n# 2. 算出 MB（÷ 8 ÷ 1024 ÷ 1024）\n\n\n# 3. 印出結果\n';
-    var hp = S.photos.length === 3 ? S.photos.map(function (x) { return x.p; }) : POOL.slice(0, 3);
-    $('#body').innerHTML =
-      '<div class="note small">積木對照：<b>詢問…並等待</b> → <code>input()</code>　<b>變數…設為</b> → <code>=</code>　<b>說</b> → <code>print()</code>　<b>×</b> → <code>*</code>　<b>÷</b> → <code>/</code></div>' +
-      '<label class="sr-only" for="ed">我的程式</label><textarea class="ed mt1" id="ed" spellcheck="false"></textarea>' +
-      '<div class="trial mt1"><label>寬<input class="input" id="t0" value="' + hp[0][0] + '" inputmode="numeric"></label><label>高<input class="input" id="t1" value="' + hp[0][1] + '" inputmode="numeric"></label><label>色彩位元<input class="input" id="t2" value="' + hp[0][2] + '" inputmode="numeric"></label></div>' +
-      '<div class="row mt1"><button class="btn primary" type="button" id="run">▶ 試跑</button><button class="btn go" type="button" id="test">🧪 測試我的 App</button><span class="small soft" id="pyst"></span></div>' +
-      '<pre class="console mt1" id="con" aria-live="polite">（輸出會顯示在這裡）</pre><div id="res"></div>';
-    var ed = $('#ed'); ed.value = S.code;
-    ed.addEventListener('input', function () { S.code = ed.value; save(); });
-    ed.addEventListener('keydown', function (e) {
-      if (e.key !== 'Tab' || e.shiftKey) return;
-      e.preventDefault(); var a = ed.selectionStart; ed.setRangeText('    ', a, ed.selectionEnd, 'end'); S.code = ed.value; save();
     });
-    bootPy();
-    $('#run').onclick = function () {
-      var ins = ['#t0', '#t1', '#t2'].map(function (s) { return $(s).value.trim(); });
-      $('#con').textContent = '執行中…';
-      bootPy(function () {
-        PYRUN.run(ed.value, ins, { seed: 116 }).then(function (r) {
-          $('#con').textContent = PYRUN.transcript(r.events) || '（沒有輸出）';
-          if (r.timeout) fb('程式停不下來（超過 3 秒），檢查有沒有不會結束的迴圈。', 'bad');
-          else if (r.need) fb('程式要的輸入比 3 個多：這個 App 只要問寬、高、色彩位元數。', 'warn');
-          else if (r.error) fb(explainHTML(r, ed.value), 'bad');
-          else fb('');
-        });
-      });
-    };
-    $('#test').onclick = function () {
-      var code = ed.value, cases = hp.map(function (p) { return { p: p }; }).concat(HIDDEN.map(function (p) { return { p: p, hidden: true }; }));
-      $('#res').innerHTML = '<p class="small soft">測試中…</p>';
-      bootPy(function () {
-        var rows = [], feats = null, chain = Promise.resolve();
-        cases.forEach(function (c, i) {
-          chain = chain.then(function () {
-            return PYRUN.run(code, c.p.map(String), { seed: 116 + i }).then(function (r) {
-              feats = feats || r.features;
-              var got = r.error || r.need || r.timeout ? null : lastNum(r.events);
-              rows.push({ c: c, r: r, got: got, pass: got != null && Math.abs(got - mbOf(c.p)) < 0.1 });
-            });
-          });
-        });
-        chain.then(function () {
-          var calls = (feats && feats.calls) || {}, reqIn = (calls.input || 0) >= 3, reqInt = (calls.int || 0) + (calls.float || 0) >= 1;
-          var allPass = rows.every(function (x) { return x.pass; }) && reqIn && reqInt;
-          $('#res').innerHTML = '<table class="cmp mt1"><thead><tr><th>照片</th><th>✍️ 你手算的</th><th>🤖 App 算的</th><th>結果</th></tr></thead><tbody>' +
-            rows.map(function (x, i) {
-              var p = x.c.p;
-              return '<tr><td>' + (x.c.hidden ? '🙈 隱藏測資 ' + (i - 2) : p[0] + ' × ' + p[1] + ' × ' + p[2]) + '</td>' +
-                '<td>' + (x.c.hidden ? '—' : fmt(mbOf(p)) + ' MB') + '</td>' +
-                '<td>' + (x.c.hidden ? (x.pass ? '（對）' : '（不對）') : x.got == null ? '沒算出數字' : fmt(x.got, 2) + ' MB') + '</td>' +
-                '<td class="' + (x.pass ? 'pass">✔ 通過' : 'fail">✘ 不通過') + '</td></tr>';
-            }).join('') + '</tbody></table>' +
-            '<ul class="small mt1"><li class="' + (reqIn ? 'pass' : 'fail') + '">' + (reqIn ? '✔' : '✘') + ' 用 input() 問了 3 次</li>' +
-            '<li class="' + (reqInt ? 'pass' : 'fail') + '">' + (reqInt ? '✔' : '✘') + ' 用 int()（或 float()）把文字換成數字</li></ul>';
-          var firstErr = rows.filter(function (x) { return x.r.error && !x.r.timeout; })[0];
-          if (allPass) {
-            S.skill.dbg++; save();
-            fb('🎉 App 算的和你手算的<b>對得起來</b>，連沒看過的照片也對 —— 這就是<b>測試</b>。可以安裝了！', 'ok');
-            $('#res').insertAdjacentHTML('beforeend', '<div class="row mt1"><button class="btn go big" type="button" id="inst">📦 安裝到「' + esc(S.name) + '」</button></div>');
-            $('#inst').onclick = function () { S.app = true; save(); next(); };
-          } else if (rows.some(function (x) { return x.r.timeout; })) fb('程式停不下來（超過 3 秒），檢查有沒有不會結束的迴圈。', 'bad');
-          else if (rows.some(function (x) { return x.r.need; })) fb('程式要的輸入比 3 個多：這個 App 只要依序問寬、高、色彩位元數。', 'warn');
-          else if (firstErr) fb(explainHTML(firstErr.r, code), 'bad');
-          else if (rows.slice(0, 3).every(function (x) { return x.pass; }) && reqIn && reqInt) fb('你手算過的照片都對，但<b>隱藏測資</b>不對：是不是把某個數字寫死了？', 'bad');
-          else if (!reqIn || !reqInt) fb('程式要用 input() 問 3 個數字，並用 int() 換成整數，才能算任何一張照片。', 'warn');
-          else fb('有幾張算出來和手算的不一樣。檢查：÷ 8 有做嗎？÷ 1024 有做兩次嗎？', 'bad');
-        });
-      });
-    };
-  };
-
-  STEPS[2][2] = function () {
-    say('📷 照片大小計算機裝好了！它只有 <b>' + bytesOf(S.code) + ' Byte</b>，旁邊的聊天 App 卻有 1.2 GB —— 程式很小，資料很大。<br>現在讓它處理<b>整個班遊相簿的 300 張</b>，用的是<b>你寫的程式</b>。');
-    $('#body').innerHTML = '<p>🖼️ 班遊相簿：300 張（200 張 4032 × 3024、100 張 3024 × 3024，都是全彩）</p>' +
-      '<div class="row"><button class="btn go big" type="button" id="batch">📂 處理整個相簿</button><span class="small soft" id="pyst"></span></div>' +
-      '<div class="bigbar mt2" aria-hidden="true"><i id="bbi" style="width:0"></i><span id="bbt">0 ／ 300</span></div><div id="bres" class="mt2"></div>';
-    bootPy();
-    $('#batch').onclick = function () {
-      this.disabled = true;
-      bootPy(function () {
-        var t0 = performance.now(), total = 0, k = 0, chain = Promise.resolve(), bad = false;
-        BATCH.forEach(function (p) {
-          chain = chain.then(function () {
-            return PYRUN.run(S.code, p.map(String), { seed: 116 }).then(function (r) {
-              var g = lastNum(r.events); if (g == null) bad = true; else total += g;
-              k++; if (k % 10 === 0 || k === 300) { $('#bbi').style.width = (k / 3) + '%'; $('#bbt').textContent = k + ' ／ 300'; }
-            });
-          });
-        });
-        chain.then(function () {
-          var sec = (performance.now() - t0) / 1000, zip = total / 10, free = freeNow();
-          renderPC(zip);
-          $('#bres').innerHTML = (bad ? '<div class="note bad">有幾張照片 App 沒算出數字，回上一步檢查程式。</div>' : '') +
-            '<div class="vsum"><div class="card"><span class="small soft">沒有壓縮</span><b>' + size(total) + '</b></div>' +
-            '<div class="card"><span class="small soft">壓縮後（約 1/10）</span><b>' + size(zip) + '</b></div>' +
-            '<div class="card"><span class="small soft">🤖 App 花了</span><b>' + fmt(sec, 1) + ' 秒</b></div>' +
-            '<div class="card"><span class="small soft">✍️ 手算估計</span><b>' + (S.handSec ? mmss(S.handSec / 3 * 300) : '好幾個小時') + '</b></div></div>' +
-            '<div class="note bad mt2">💾 手機只剩 <b>' + size(free) + '</b>（聊天 App 每週自動下載同學傳的影片），照片壓縮後還要 <b>' + size(zip) + '</b> —— <b>存不下！</b></div>' +
-            '<div class="row mt2"><button class="btn go" type="button" id="fin">完成這一次 ✅</button></div>';
-          $('#fin').onclick = finishVisit;
-          say('壓縮了還是放不下……等我們學會<b>記憶體和儲存空間</b>，再來想辦法。第 13 週見！');
-        });
-      });
-    };
-  };
-  STEPS[2].done = function () {
-    say('你的 App 已經在主畫面上了。照片還卡在群組裡，等學完記憶體和儲存空間再來處理。');
-    doneScreen('你把手算的樣式寫成了 Python App，用自己手算過的答案測試，還讓它一次處理了 300 張照片。', 3);
-  };
-
-  /* ════════════════ 第 3 次：存不下，做決定（第 13 週） ════════════════ */
-  STEPS[3][0] = function () {
-    say('你已經知道 RAM 和儲存空間的差別了。班遊照片還卡在群組裡，手機又更滿了。<br><b>這次你來做決定。</b>');
-    var c = S.choice || (S.choice = { k: -1 });
-    function draw() {
-      $('#body').innerHTML =
-        '<div class="note"><b>📋 班導的要求</b><ul class="req"><li>300 張全部存進「' + esc(S.name) + '」（現在剩 <b>' + size(freeNow()) + '</b>）</li>' +
-        '<li>禮堂大螢幕播放要清楚：像素<b>至少 1920 × 1080</b>、<b>全彩</b></li></ul></div>' +
-        '<p class="bold mt2">1. 300 張要存成哪一種？</p><div class="opts" id="optP">' +
-        PLAN.map(function (x, i) { return '<button type="button" class="pick' + (c.k === i ? ' on' : '') + '" data-k="' + i + '" aria-pressed="' + (c.k === i) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>' +
-        '<p class="bold mt2">2. 🪙 要不要換一支 256 GB 的手機？</p>' +
-        (S.g4 ? '<div class="opts"><button type="button" class="pick' + (S.up ? ' on' : '') + '" id="up" aria-pressed="' + !!S.up + '">' + (S.up ? '✅ 已換成 256 GB（再點一次退回，拿回 ' + UP_COST + ' 點）' : '花 ' + UP_COST + ' 點換成 256 GB（你有 ' + S.pts + ' 點）') + '</button></div>'
-          : '<p class="small soft">🔒 完成 G4 ⭐⭐（挑規格）之後才能選（原型可以勾左邊的「假裝已完成 G4」）。</p>') +
-        '<p class="bold mt2">3. 用你的 App 算算看</p>' +
-        '<div class="row"><button class="btn primary" type="button" id="app"' + (c.k < 0 ? ' disabled' : '') + '>📷 用我的 App 算一張</button><span id="appOut" class="bold"></span><span class="small soft" id="pyst"></span></div>' +
-        '<div class="ansrow"><label for="mb" class="bold">300 張一共幾 MB？</label><input class="input" id="mb" inputmode="decimal" autocomplete="off"> <b>MB</b>' +
-        '<button class="btn go" type="button" id="ok"' + (c.k < 0 ? ' disabled' : '') + '>✅ 確認方案</button></div>' +
-        '<p class="small soft mt1">提示：App 算的是<b>沒壓縮</b>的大小；選「壓縮」的話要 ÷ 10，再乘 300 張。可以四捨五入到整數。</p>';
-      $('#optP').onclick = function (e) { var b = e.target.closest('.pick'); if (!b) return; c.k = +b.dataset.k; save(); fb(''); draw(); };
-      var u = $('#up'); if (u) u.onclick = function () { S.up = !S.up; S.pts += S.up ? -UP_COST : UP_COST; save(); renderPC(); draw(); };
-      $('#app').onclick = function () {
-        var p = PLAN[c.k].p;
-        if (!S.app || !S.code) { $('#appOut').textContent = '（還沒有 App：先完成第 7 週）→ 原型用內建計算：一張 ' + fmt(mbOf(p), 2) + ' MB'; return; }
-        $('#appOut').textContent = '計算中…';
-        bootPy(function () {
-          PYRUN.run(S.code, p.map(String), { seed: 116 }).then(function (r) {
-            var g = lastNum(r.events);
-            $('#appOut').textContent = g == null ? 'App 沒算出數字，回第 7 週檢查程式' : '📷 一張（沒壓縮）' + fmt(g, 2) + ' MB';
-          });
-        });
-      };
-      $('#mb').onkeydown = function (e) { if (e.key === 'Enter') $('#ok').click(); };
-      $('#ok').onclick = function () {
-        var x = PLAN[c.k], need = mbOf(x.p) / x.z * 300, a = parseFloat(($('#mb').value || '').replace(/,/g, ''));
-        if (isNaN(a)) { fb('先輸入 300 張一共幾 MB。', 'warn'); return; }
-        var why = [];
-        if (Math.abs(a - need) > 1) why.push('MB 算得不對：一張的 MB' + (x.z > 1 ? ' ÷ 10（壓縮）' : '') + ' × 300 張');
-        else {
-          if (need > freeNow()) why.push('<b>存不下</b>：要 ' + size(need) + '，只剩 ' + size(freeNow()));
-          if (x.p[0] < 1920 || x.p[1] < 1080) why.push('<b>不夠清楚</b>：班導要像素至少 1920 × 1080');
-        }
-        if (why.length) { var left = loseHeart(); fb('這個方案還不行：<ul class="req">' + why.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul>' + heartNote(left), 'bad'); return; }
-        S.choice.mb = need; S.storedMB = need; save();
-        fb(S.up ? '✅ 可行！畫質最好，可是點數幾乎花光了。工程師常常要在<b>畫質、空間、預算</b>之間取捨。'
-          : '✅ 可行！剛好符合要求，還剩約 <b>' + size(freeNow() - need) + '</b>。可是聊天 App 每週還在自動下載影片……要想清楚喔。', 'ok');
-        setTimeout(next, 1600);
-      };
-    }
-    draw();
-  };
-  STEPS[3][1] = function () {
-    var c = S.choice, x = PLAN[c.k];
-    say('最後一步：寫下你為什麼選這個方案。這句話會放進 🧾 單元學習卡。');
-    $('#body').innerHTML = '<p>你的方案：<b>' + esc(x.t) + (S.up ? '、換 256 GB 手機' : '、不換手機') + '</b>，300 張一共 ' + size(c.mb) + '。</p>' +
-      '<label class="field">我選這個方案，是因為……（15 字以上）<textarea class="input" id="why" rows="3"></textarea></label>' +
-      '<div class="row mt1"><span class="small soft" id="cnt">0 字</span><button class="btn go" type="button" id="ok">💾 存進相簿，完成任務</button></div>';
-    $('#why').oninput = function () { $('#cnt').textContent = this.value.trim().length + ' 字'; };
-    $('#ok').onclick = function () {
-      var t = $('#why').value.trim();
-      if (t.length < 15) { fb('再多寫一點：說說看你在畫質、空間、預算之間怎麼取捨（15 字以上）。', 'warn'); return; }
-      S.reason = t; S.stored = true; S.skill.dbg++; save(); finishVisit();
-    };
-  };
-  STEPS[3].done = function () {
-    say('300 張班遊照片都存進「' + esc(S.name) + '」了！畢業紀念機又完成了一塊。');
-    doneScreen('你用自己寫的 App 算出方案的大小，在空間、畫質（和預算）的限制下做出可行的決定。' + (S.reason ? '<div class="small mt1">📝 你的理由：' + esc(S.reason) + '</div>' : ''), 0);
-  };
-
-  render();
+    var f = document.getElementById('mp-rename');
+    if (f) f.onsubmit = function (e) { e.preventDefault(); var n = CAPSULE.setName(document.getElementById('mp-name').value); UI.toast('📱 名稱改好了：' + n); render(); };
+  }
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h !== tab && TABS.some(function (t) { return t[0] === h; })) { tab = h; render(); } });
+  UI.requireLogin(function () { render(); window.addEventListener('store:change', render); });
 })();
 </script>
 </body>

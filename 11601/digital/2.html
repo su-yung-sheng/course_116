@@ -36,6 +36,7 @@
         <!-- 標題與選單 -->
         <!-- 116 全站頁首與課程小卡（progress-hook.js 產生） -->
         <header id="topbar"></header>
+<div id="capsule" role="region" aria-label="主線：我的手機"></div>
         <nav id="ucards"></nav>
 
         <!-- 單元二內容 -->
@@ -114,7 +115,7 @@
                         <label for="name-in" class="text-sm font-bold text-indigo-800">✅ 查完 Unicode 之後，在這裡打你的名字對答案（名字只在你的電腦上顯示，不會傳出去，也不會存下來）：</label>
                         <input id="name-in" type="text" maxlength="6" autocomplete="off" placeholder="例如：王大明" class="mt-2 w-full max-w-xs px-3 py-2 rounded-xl border-2 border-indigo-200 text-lg" oninput="nameShow()">
                         <div id="name-out" class="mt-3 flex flex-wrap gap-2"></div>
-                        <p class="text-xs text-slate-500 mt-2">Big-5 沒辦法在這裡算，請以全字庫查到的為準。Unicode 每個字都是 16 位元（4 個 16 進位數字）。</p>
+                        <p class="text-xs text-slate-600 mt-2">Big-5 沒辦法在這裡算，請以全字庫查到的為準。Unicode 每個字都是 16 位元（4 個 16 進位數字）。</p>
                     </div>
                 </div>
 
@@ -398,5 +399,8 @@
     <script src="../../shared/api.js"></script>
     <script src="xt-widgets.js"></script>
     <script src="progress-hook.js"></script>
+<script src="../mypc-story.js"></script>
+<script src="../../shared/capsule.js"></script>
+<script>CAPSULE.banner('#capsule', 'digital', { base: '../' });</script>
 </body>
 </html>

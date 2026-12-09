@@ -94,6 +94,7 @@
         <!-- 標題與選單 -->
         <!-- 116 全站頁首與課程小卡（progress-hook.js 產生） -->
         <header id="topbar"></header>
+<div id="capsule" role="region" aria-label="主線：我的手機"></div>
         <nav id="ucards"></nav>
 
         <main class="relative">
@@ -2095,5 +2096,8 @@
     <script src="../../shared/api.js"></script>
     <script src="xt-widgets.js"></script>
     <script src="progress-hook.js"></script>
+<script src="../mypc-story.js"></script>
+<script src="../../shared/capsule.js"></script>
+<script>CAPSULE.banner('#capsule', 'digital', { base: '../' });</script>
 </body>
 </html>

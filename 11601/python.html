@@ -21,6 +21,7 @@
 <script src="../shared/pyapp.js"></script>
 <style>
 .supp{display:inline-flex;align-items:center;font-size:.72rem;font-weight:800;padding:.12rem .5rem;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;vertical-align:middle;white-space:nowrap}
+.bk-intro{margin-bottom:1.25rem}   /* 下面 pyapp 的副標列有 margin-top:-.5rem，不留空會被卡片蓋到（手機寬度） */
 .bk-intro summary{cursor:pointer;font-weight:800}
 .bk-tbl{width:100%;border-collapse:collapse;font-size:.92rem}.bk-tbl th,.bk-tbl td{border:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top}.bk-tbl th{background:var(--soft)}
 .bk-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.6rem}.bk-flow div{border:1px solid var(--line);border-radius:.8rem;padding:.6rem .8rem;background:#fff}
@@ -30,6 +31,7 @@
 <body>
 <main class="wrap-wide">
   <header id="topbar"></header>
+  <div id="capsule"></div>
   <details class="card bk-intro mt1" id="bk-intro">
     <summary>📖 課本導讀：程式與生活、Python 是什麼、這一章要學什麼（課本 p.54～56、p.70）</summary>
     <div class="mt1">
@@ -97,5 +99,8 @@ PYAPP.mount({
   ref: 'pyref.html'
 });
 </script>
+<script src="mypc-story.js"></script>
+<script src="../shared/capsule.js"></script>
+<script>CAPSULE.banner('#capsule', 'python', { base: '' });</script>
 </body>
 </html>

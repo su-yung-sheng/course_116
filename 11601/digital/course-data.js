@@ -63,7 +63,7 @@ window.CourseData = {
         questions: [
           { question: '聲音的響度主要對應？', choices: [{ label: '振幅大小' }, { label: '波形密度' }] },
           { question: '取樣點變少時，常見結果是？', choices: [{ label: '保留更多細節' }, { label: '失去波形細節' }] },
-          { question: '想節省音訊容量可優先選？', choices: [{ label: 'WAV' }, { label: 'MP3' }] }
+          { question: '想節省聲音檔案的容量可優先選？', choices: [{ label: 'WAV' }, { label: 'MP3' }] }
         ]
       },
       discussion: { scenario: '要把一段訪談上傳到網路，你會優先採用哪種格式？', choices: ['MP3：兼顧容量與聆聽需求', 'WAV：保留更多原始細節'] }
