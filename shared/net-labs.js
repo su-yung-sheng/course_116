@@ -459,7 +459,7 @@
     var b = api.pub.b, read = 0;
     el.dataset.lab = 'barcodeScan';
     el.innerHTML = '<div class="bc"><p class="small">簡化版條碼：<b>黑色吸光＝1、白色反光＝0</b>。按「🔦 掃描」讓雷射劃過條碼，看掃描器讀出什麼，再換成十進位數字。</p>' +
-      tip(api, '讀出 8 個位元後，權值由左到右是 128、64、32、16、8、4、2、1，把 1 的權值加起來。') +
+      tip(api, '讀出 8 個位元後，權重由左到右是 128、64、32、16、8、4、2、1，把 1 的權重加起來。') +
       '<div class="bc-code" id="bc-code">' + b.split('').map(function (x) { return '<i class="' + (x === '1' ? 'k' : 'w') + '"></i>'; }).join('') + '<span class="bc-laser" id="bc-laser"></span></div>' +
       '<div class="bc-read" id="bc-read">' + b.split('').map(function (_, i) { return '<span data-i="' + i + '">?</span>'; }).join('') + '</div>' +
       '<div class="row mt2"><button type="button" class="btn" id="bc-scan">🔦 掃描</button><input class="input" id="bc-ans" placeholder="換成十進位" aria-label="換成十進位" style="max-width:10rem;margin:0" disabled><button type="button" class="btn go" id="bc-ok" disabled>確定</button></div></div>';
@@ -483,7 +483,7 @@
     el.dataset.lab = 'barcodePrint'; el.dataset.d = d;
     el.innerHTML = '<div class="bc"><p class="small">印一張代表 <b class="mono" style="font-size:1.3rem">' + d + '</b> 的條碼：點格子塗黑（1）或塗白（0）。<b>這次不顯示總和</b>，自己算！</p>' +
       tip(api, '從 128 開始：放得下就塗黑，再看剩下多少。') +
-      '<div class="bc-code print" id="bc-print"></div><div class="tiny soft mt1">權值：128　64　32　16　8　4　2　1</div>' +
+      '<div class="bc-code print" id="bc-print"></div><div class="tiny soft mt1">權重：128　64　32　16　8　4　2　1</div>' +
       '<div class="row mt2"><button type="button" class="btn go" id="bc-pok">🖨️ 印出來</button></div></div>';
     function draw() {
       el.querySelector('#bc-print').innerHTML = bits.map(function (x, i) { return '<button type="button" class="bc-cell ' + (x ? 'k' : 'w') + '" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 格"></button>'; }).join('');

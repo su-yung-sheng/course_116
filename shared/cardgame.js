@@ -184,7 +184,7 @@ CARDGAME.mount = function (opts) {
     app.innerHTML =
       '<section class="card pop"><div class="tape"></div>' +
       (chap(lv) ? '<p class="kicker story-ch">' + chap(lv).bg + ' ' + esc(chap(lv).ch + '・' + chap(lv).place) + '</p>' : '') +
-      '<p class="kicker">第 ' + (i + 1) + ' 關 · ' + esc(lv.book) + '</p>' +
+      '<p class="kicker nocase">第 ' + (i + 1) + ' 關 · ' + esc(lv.book) + '</p>' +
       '<h2 class="black" style="font-size:1.6rem">' + lv.icon + ' ' + esc(lv.title) + '</h2>' +
       (window.K12 ? K12.chips(lv.id) : '') +
       (chap(lv) ? talk(chap(lv).intro, pref('ch') !== '0', 'ch') : '') +
@@ -899,9 +899,9 @@ CARDGAME.tools = {   // 答題工具：畫在題目下面，幫學生算（不�
   /* 維吉尼亞：列出每個位置的金鑰，並附一小張密碼表 */
   vigenere: function (el) {
     var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    el.innerHTML = '<details class="card soft-bg" style="padding:.8rem"><summary class="bold small" style="cursor:pointer">📜 維吉尼亞密碼表（點開）</summary><div class="scroll-x mt1"><table class="t mono" style="min-width:44rem;font-size:.78rem"><tr><th>金鑰</th>' +
+    el.innerHTML = '<details class="card soft-bg" style="padding:.8rem"><summary class="bold small" style="cursor:pointer">📜 維吉尼亞密碼表（點開）</summary><div class="scroll-x mt1"><table class="t mono" style="min-width:44rem;font-size:.78rem"><tr><th>金鑰（列）</th>' +
       A.split('').map(function (c) { return '<th style="text-align:center;padding:.15rem">' + c + '</th>'; }).join('') + '</tr>' +
-      A.split('').map(function (_, r) { return '<tr><th>' + r + '</th>' + A.split('').map(function (c, i) { return '<td style="text-align:center;padding:.15rem">' + A[(i + r) % 26] + '</td>'; }).join('') + '</tr>'; }).join('') +
+      A.split('').map(function (_, r) { return '<tr><th style="white-space:nowrap">' + r + ' ' + A[r] + '</th>' + A.split('').map(function (c, i) { return '<td style="text-align:center;padding:.15rem">' + A[(i + r) % 26] + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</table></div></details>';
   },
   /* 位元權值表：8 個位元，點一下切換 0／1 */

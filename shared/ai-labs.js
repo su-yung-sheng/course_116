@@ -98,8 +98,8 @@
     var P = api.pub, G = P.G, s = P.s, limit = P.limit, H = G.length, W = G[0].length, prog = [], lastRun = null;
     el.dataset.lab = 'robotAlgo'; el.dataset.map = JSON.stringify(P);
     var BL = [['fwd', '⬆ 前進 1 格'], ['left', '↺ 左轉'], ['right', '↻ 右轉'], ['pick', '✋ 拿起']];
-    if (limit) BL.splice(3, 0, ['rep', '🔁 重複執行 _ 次（下一塊）']);
-    el.innerHTML = '<div class="ra"><p class="small">機器人很<b>死板</b>：只會照積木一步一步做。排出步驟，讓 🤖 走到 🪥 牙刷那一格再「拿起」。碰到牆壁 🧱 或走出地圖就會停；在 🚽 那格拿起，就拿到馬桶刷了！' + (limit ? '<br>⚡ <b>挑戰：最多只能用 ' + limit + ' 塊積木</b>（用「重複執行」讓程式變短 —— 這就是<b>優化</b>）。' : '') + '</p>' +
+    if (limit) BL.splice(3, 0, ['rep', '🔁 重複 ( ) 次（下一塊）']);
+    el.innerHTML = '<div class="ra"><p class="small">機器人很<b>死板</b>：只會照積木一步一步做。排出步驟，讓 🤖 走到 🪥 牙刷那一格再「拿起」。碰到牆壁 🧱 或走出地圖就會停；在 🚽 那格拿起，就拿到馬桶刷了！' + (limit ? '<br>⚡ <b>挑戰：最多只能用 ' + limit + ' 塊積木</b>（用「重複 ( ) 次」讓程式變短 —— 這就是<b>優化</b>）。' : '') + '</p>' +
       tip(api, '機器人的「前進」是朝它面對的方向。先想好路線，轉彎時想想它現在面向哪裡。') +
       '<div class="ra-grid"><div class="ra-map" id="ra-map" style="grid-template-columns:repeat(' + W + ',1fr)"></div><div><div class="ra-pal">' + BL.map(function (b) { return '<button type="button" class="blk ra-b" data-b="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>' +
       '<ol class="ra-prog" id="ra-prog"></ol><div class="row mt1" style="gap:.35rem"><button type="button" class="btn sm" id="ra-run">▶ 試跑</button><button type="button" class="btn sm" id="ra-clr">🗑️ 清空</button><span class="chip" id="ra-n"></span></div><div id="ra-msg" class="small mt1"></div></div></div>' +
@@ -136,7 +136,7 @@
         h += '<div class="ra-c' + (c === 'wall' ? ' wall' : '') + (on[x + ',' + y] ? ' trail' : '') + '">' + (here ? '<b>🤖<i>' + ARROW[rp.d] + '</i></b>' : c === 'wall' ? '🧱' : c === 'goal' ? '🪥' : c === 'trap' ? '🚽' : '') + '</div>';
       }
       el.querySelector('#ra-map').innerHTML = h;
-      el.querySelector('#ra-prog').innerHTML = prog.length ? prog.map(function (b, i) { return '<li><span class="blk ra-k-' + b.t + '">' + (b.t === 'rep' ? '🔁 重複執行 <input class="ra-rep" data-i="' + i + '" value="' + (b.n || '') + '" inputmode="numeric" aria-label="重複次數"> 次' : BL.filter(function (x) { return x[0] === b.t; })[0][1]) + '</span><button type="button" class="ra-x" data-i="' + i + '" aria-label="刪除第 ' + (i + 1) + ' 塊">✕</button></li>'; }).join('') : '<li class="soft small">（點上面的積木加進來）</li>';
+      el.querySelector('#ra-prog').innerHTML = prog.length ? prog.map(function (b, i) { return '<li><span class="blk ra-k-' + b.t + '">' + (b.t === 'rep' ? '🔁 重複 <input class="ra-rep" data-i="' + i + '" value="' + (b.n || '') + '" inputmode="numeric" aria-label="重複次數"> 次' : BL.filter(function (x) { return x[0] === b.t; })[0][1]) + '</span><button type="button" class="ra-x" data-i="' + i + '" aria-label="刪除第 ' + (i + 1) + ' 塊">✕</button></li>'; }).join('') : '<li class="soft small">（點上面的積木加進來）</li>';
       el.querySelector('#ra-n').textContent = '積木 ' + prog.length + (limit ? '／' + limit : '') + ' 塊';
       el.querySelectorAll('.ra-x').forEach(function (b) { b.onclick = function () { prog.splice(+b.dataset.i, 1); lastRun = null; draw(); }; });
       el.querySelectorAll('.ra-rep').forEach(function (inp) { inp.onchange = function () { prog[+inp.dataset.i].n = +inp.value; lastRun = null; }; });
@@ -247,7 +247,7 @@
       tip(api, '一張一張數：手（含大拇指）應該有 5 根手指' + (P.hard ? '；時鐘應該剛好是 1～12，順序正確、不重複、不多也不少' : '') + '。') +
       '<div class="fk-grid" id="fk-g"></div><div class="row mt2"><button type="button" class="btn go" id="fk-ok">✅ 確認</button></div></div>';
     function draw() {
-      el.querySelector('#fk-g').innerHTML = imgs.map(function (x, i) { return '<button type="button" class="fk-i' + (mark[i] ? ' on' : '') + '" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 張' + (mark[i] ? '（已標記）' : '') + '"><b>' + (i + 1) + '</b>' + (x.k === 'hand' ? handSVG(x.n, x.hue) : clockSVG(x.nums)) + (mark[i] ? '<span class="fk-tag">🤖 有破綻</span>' : '') + '</button>'; }).join('');
+      el.querySelector('#fk-g').innerHTML = imgs.map(function (x, i) { return '<button type="button" class="fk-i' + (mark[i] ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (mark[i] ? 'true' : 'false') + '"><b>' + (i + 1) + '</b> <span role="img" aria-label="第 ' + (i + 1) + ' 張圖">' + (x.k === 'hand' ? handSVG(x.n, x.hue) : clockSVG(x.nums)) + '</span>' + (mark[i] ? ' <span class="fk-tag">🤖 有破綻</span>' : '') + '</button>'; }).join('');
       el.querySelectorAll('.fk-i').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; if (mark[i]) delete mark[i]; else mark[i] = 1; draw(); }; });
     }
     draw();

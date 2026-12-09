@@ -308,7 +308,7 @@
   SV.labs.barcodeScan = {
     make: function (hard) { var d = between(hard ? 100 : 20, 255); return { pub: { b: ('00000000' + d.toString(2)).slice(-8) }, sec: { d: d, b: ('00000000' + d.toString(2)).slice(-8) } }; },
     check: function (s, v) {
-      if (+v.v !== s.d) return svNo('讀到的 ' + s.b + ' 不是 ' + v.v + '。', '把 1 的位置的權值加起來：128、64、32、16、8、4、2、1。', '例：10000011 ＝ 128＋2＋1 ＝ 131。');
+      if (+v.v !== s.d) return svNo('讀到的 ' + s.b + ' 不是 ' + v.v + '。', '把 1 的位置的權重加起來：128、64、32、16、8、4、2、1。', '例：10000011 ＝ 128＋2＋1 ＝ 131。');
       return svYes('掃描器讀到 ' + s.b + ' ＝ ' + s.d + '。真實的條碼用寬窄不同的黑白色塊，原理一樣：照光 → 黑吸白反 → 轉成數位訊號 → 解碼。');
     }
   };

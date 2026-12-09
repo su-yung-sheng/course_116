@@ -152,7 +152,7 @@
       var r = robotRun(s.G, s.s, prog);
       if (!r.done) return svNo(r.err, '按「▶ 試跑」看機器人走到哪裡停下來，從那裡開始修改。');
       if (r.i !== prog.length - 1) return svNo('拿到牙刷之後還有多餘的積木。', '「拿起」應該是最後一塊。');
-      if (s.limit && prog.length > s.limit) return svNo('用了 ' + prog.length + ' 塊積木，超過 ' + s.limit + ' 塊。', '連續好幾個「前進」，可以換成「重複執行 N 次」＋一個「前進」。', '也想想看：換一條轉彎比較少的路線。');
+      if (s.limit && prog.length > s.limit) return svNo('用了 ' + prog.length + ' 塊積木，超過 ' + s.limit + ' 塊。', '連續好幾個「前進」，可以換成「重複 ( ) 次」＋一個「前進」。', '也想想看：換一條轉彎比較少的路線。');
       return svYes(s.limit ? '同樣走到終點，積木更少 —— 目標是「程式短」，所以演算法就往這個方向優化。' : '步驟明確、順序正確，死板的機器人也能完成任務 —— 這就是演算法。');
     }
   };

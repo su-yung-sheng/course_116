@@ -1258,7 +1258,7 @@ window.MEDIA_AI_LEVELS = [
     ]
    },
    {
-    "goal": "🧪 積木有上限：用「重複執行」優化（🎲）",
+    "goal": "🧪 積木有上限：用「重複 ( ) 次」優化（🎲）",
     "rounds": [
      {
       "type": "lab",

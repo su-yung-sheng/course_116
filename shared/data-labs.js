@@ -60,14 +60,14 @@
      基本：每一筆會員資料判斷問題：正常／不完整／有雜訊／格式不一致
      挑戰：真的動手清：有雜訊的刪除、漏填成績用平均填補、日期統一成 YYYY/M/D
      ================================================================= */
-  var LAB = { ok: '✅ 正常', miss: '🕳️ 不完整', noise: '⚡ 有雜訊', fmt: '🔀 格式不一致' };
+  var LAB = { ok: '✅ 正常', miss: '🕳️ 不完整', noise: '⚡ 有雜訊', fmt: '🔀 格式不一致（要做資料轉換）' };   // 課本 3-1：不完整、雜訊在資料清理；格式不一致在資料轉換
   L.cleanLab = function (el, api) {
     el.dataset.lab = 'cleanLab';
     var P = api.pub, rows = P.rows;
     el.dataset.rows = JSON.stringify(rows);
     if (P.kind === 'members') {
       el.innerHTML = '<div class="cl"><p class="small">會員資料要拿來分析之前，先檢查每一筆：它有什麼問題？</p>' +
-        tip(api, '空白＝不完整；不可能的數值（200 歲、11 碼手機、一百多年前出生）＝雜訊；同一種資料寫法不同＝格式不一致。') +
+        tip(api, '空白＝不完整；不可能的數值（200 歲、11 碼手機、一百多年前出生）＝雜訊；同一種資料寫法不同＝格式不一致（不在清理，是下一步「資料轉換」要統一的）。') +
         '<div class="scroll-x"><table class="t cl-t"><tr><th>姓名</th><th>年齡</th><th>生日</th><th>手機</th><th>這一筆…</th></tr>' + rows.map(function (r, i) {
           return '<tr><td>' + esc(r.name) + '</td><td class="mono">' + r.age + '</td><td class="mono">' + (r.birth ? esc(r.birth) : '<i class="cl-empty">（空白）</i>') + '</td><td class="mono">' + (r.phone ? esc(r.phone) : '<i class="cl-empty">（空白）</i>') + '</td><td><span class="pb-opts">' +
             Object.keys(LAB).map(function (k) { return '<button type="button" class="btn sm cl-k" data-i="' + i + '" data-k="' + k + '">' + LAB[k] + '</button>'; }).join('') + '</span></td></tr>';
