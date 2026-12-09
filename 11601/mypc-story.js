@@ -100,6 +100,41 @@ window.CAPSULE_STORY = {
     { id: 'dbg', icon: '🐞', t: '除錯與評估', how: '每條任務第 2 次的 ⑥、第 3 次的 ⑦（各半節）' }
   ],
 
+  /* 🎨 手機外觀（docs/19 第六節，2026-12-09 老師決定：桌布跟著進度免費解鎖、手機殼花點數）
+     桌布 need：某一類收集品拿到幾個就解鎖（kind：file／app／sticker／quest／core；app 只算 Python 的 App）
+     手機殼 price：點數，買過就一直可以換；點數和 Q1 第 3 次換 256 GB 手機（500 點）共用 —— 買之前要想一想 */
+  looks: {
+    wallpapers: [
+      { id: 'night', t: '夜空', how: '一開始就有' },
+      { id: 'bits', t: '0 與 1', need: ['file', 2], how: '存進 2 個回憶檔案（單元一）' },
+      { id: 'code', t: '程式碼', need: ['app', 5], how: '裝好 5 個 Python App（單元二）' },
+      { id: 'circuit', t: '電路板', need: ['sticker', 4], how: '貼上 4 張手機殼貼紙（單元三）' },
+      { id: 'sunset', t: '畢旅夕陽', need: ['quest', 3], how: '完成 3 次跨單元任務' },
+      { id: 'guard', t: '教室守護站', need: ['core', 1], how: '裝好守護站核心（5016B）' }
+    ],
+    cases: [
+      { id: 'graphite', t: '石墨', price: 0 },
+      { id: 'ocean', t: '海藍', price: 50 },
+      { id: 'mint', t: '薄荷', price: 50 },
+      { id: 'berry', t: '莓果', price: 50 },
+      { id: 'amber', t: '琥珀', price: 50 },
+      { id: 'star', t: '星紫', price: 50 }
+    ]
+  },
+
+  /* 🏅 上學期主線徽章（接在 hub.js 的 9 個通用徽章後面；test 由 capsule.js 判斷） */
+  badges: [
+    { id: 'ph-files', ic: '💾', t: '回憶全收', need: '4 個回憶檔案都存進手機', test: ['file', 'all'] },
+    { id: 'ph-apps', ic: '📦', t: 'App 滿格', need: '10 個 Python App 都裝上', test: ['app', 'all'] },
+    { id: 'ph-fix', ic: '🔧', t: '手機維修師', need: '8 張手機殼貼紙都貼上', test: ['sticker', 'all'] },
+    { id: 'ph-q1', ic: '📷', t: '照片管家', need: 'Q1 班遊照片三次都完成', test: ['quest', 'Q1'] },
+    { id: 'ph-q2', ic: '🔢', t: '倒數工程師', need: 'Q2 畢業倒數小工具三次都完成', test: ['quest', 'Q2'] },
+    { id: 'ph-q3', ic: '💬', t: '留言牆版主', need: 'Q3 畢業留言牆三次都完成', test: ['quest', 'Q3'] },
+    { id: 'ph-q4', ic: '🎙️', t: '錄音師', need: 'Q4 錄音祝福三次都完成', test: ['quest', 'Q4'] },
+    { id: 'ph-tree', ic: '🌳', t: '技能樹開花', need: '技能樹五枝都長滿（各 4 節）', test: ['tree'] },
+    { id: 'ph-rep', ic: '🩹', t: '越挫越勇', need: '進過修復站以後，回來把那一次任務做完', test: ['rep'] }
+  ],
+
   /* 📱 手機規格與數值（docs/13 第五節；全部由學習紀錄算出來） */
   phone: {
     storageGB: 128, ramGB: 8,

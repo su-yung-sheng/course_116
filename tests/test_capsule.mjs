@@ -17,6 +17,7 @@ ok(await page.$eval('#cap-hub', e => e.textContent.includes('雲端時光膠囊'
 ok((await page.$$('#cap-hub .cap-slot')).length === 6, '五個零件槽＋一個加分槽');
 ok(await page.$eval('#cap-hub', e => e.textContent.includes('隨身碟')), '第一次來：序章直接展開在卡片裡（不跳對話框）');
 ok(!(await page.$('.modal')), '沒有自動跳出對話框');
+ok(await page.$eval('#cap-hub', e => e.textContent.includes('是游標 🖱️') && e.textContent.includes('時時，接下來交給你了') && !e.textContent.includes('{name}')), '序章有上學期游標交棒（全班同一句，docs/21）');
 await page.screenshot({ path: SHOTS + 'capsule_hub_prologue.png', fullPage: false });
 await page.click('#cap-hub [data-cap="go"]');
 ok(await page.$eval('#cap-hub', e => e.textContent.includes('下一個零件') && e.textContent.includes('影像晶片')), '按「出發」後顯示下一個零件');
@@ -60,7 +61,7 @@ ok(await page.$eval('#cap-hub .chip', e => e.textContent.includes('5 / 5')), '�
 ok((await page.$$('#cap-hub .cap-slot.on')).length === 5, '五個零件槽都亮（加分槽還沒）');
 ok(!!(await page.$('#cap-hub [data-cap="seal"]')), '出現「舉行封存典禮」');
 await page.click('#cap-hub [data-cap="seal"]');
-ok(await page.$eval('.modal', e => e.textContent.includes('2031') && e.textContent.includes('畢業快樂')), '封存典禮台詞（2031 年打開）');
+ok(await page.$eval('.modal', e => e.textContent.includes('2031') && e.textContent.includes('畢業快樂') && e.textContent.includes('三年後見')), '封存典禮台詞（2031 年打開、游標呼應）');
 await page.click('.modal [data-close]');
 ok(!!(await page.$('#cap-hub [data-cap="finale"]')), '之後可以重看封存典禮');
 await page.screenshot({ path: SHOTS + 'capsule_hub_sealed.png' });

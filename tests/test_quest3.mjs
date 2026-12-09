@@ -100,7 +100,7 @@ await page.fill('#q-nm-d', 'days'); await page.fill('#q-nm-b', 'bits'); await pa
 await page.waitForFunction(() => /這一次完成了/.test(document.querySelector('#q-main').textContent), null, { timeout: 10000 });
 const r1 = await page.evaluate(() => STORE.level('quest', 'Q2-1'));
 row = rowOf('Q2-1');
-ok(r1.extra.makeup === 1 && r1.extra.hand.length === 1 && row[6] === '完成' && row[7] === '全部完成', '補做模式完成：1⭐、收據記補做、手算 1 題；任務進度「完成」');
+ok(r1.extra.makeup === 1 && r1.extra.rep === 1 && r1.extra.hand.length === 1 && row[6] === '完成' && row[7] === '全部完成', '補做模式完成：1⭐、收據記補做、手算 1 題；任務進度「完成」');
 
 /* ── ✍️ 填空版 ── */
 gas.ctx.SV_ANS.quest.termStart = '2027-08-30';

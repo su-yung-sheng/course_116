@@ -65,6 +65,12 @@
   .mp-stk{background:#fff;border-radius:1rem;padding:.5rem .3rem;text-align:center;font-size:.78rem;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
   .mp-stk span{display:block;font-size:1.8rem}
   .mp-stk.off{background:transparent;color:#e0e7ff;border:2px dashed #818cf8}
+  .mp-looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2rem,1fr));gap:.5rem;margin-top:.4rem}
+  .mp-look{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.45rem;border:2px solid var(--line);border-radius:.8rem;background:#fff;font:inherit;cursor:pointer;min-height:2.75rem}
+  .mp-look.on{border-color:var(--unit,#4338ca);background:#eef2ff}
+  .mp-look.off{cursor:default;background:#f8fafc}
+  .mp-look b{font-size:.85rem}.mp-look small{font-size:.72rem;color:var(--ink-soft);text-align:center}
+  .mp-sw{display:grid;place-items:center;width:100%;height:3.2rem;border-radius:.55rem;color:#fff;font-size:1.1rem}
   .mp-stk.off span{filter:grayscale(1);opacity:.5}
   .mp-q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-top:.4rem}
   @media (max-width:560px){.mp-q{grid-template-columns:minmax(0,1fr)}}
@@ -107,7 +113,7 @@
         '<span class="mp-dots' + (shown !== day ? ' bad' : '') + '" role="img" aria-label="圓點顯示 ' + bits + '">' + bits.split('').map(function (b) { return '<i class="' + (b === '1' ? 'on' : '') + '"></i>'; }).join('') + '</span>' +
         (shown !== day ? '<span class="tiny">⚠️ 顯示成 ' + shown + ' 天：8 個位元不夠（Q2 第 3 次會修好）</span>' : '');
     function ic(id, icon, label, cls) { return '<button type="button" class="mp-ic ' + (cls || '') + (tab === id ? ' on' : '') + '" data-tab="' + id + '"><b aria-hidden="true">' + icon + '</b>' + esc(label) + '</button>'; }
-    return '<div class="phone" role="group" aria-label="模擬手機：' + esc(D.name) + '"><span class="ph-notch" aria-hidden="true"></span>' +
+    return '<div class="phone ' + CAPSULE.skin() + '" role="group" aria-label="模擬手機：' + esc(D.name) + '"><span class="ph-notch" aria-hidden="true"></span>' +
       '<div class="mp-status"><span>08:30</span><span aria-hidden="true">📶 🔋</span></div><div class="mp-name">' + esc(D.name) + '</div>' +
       '<div class="mp-widget">' + widget + '</div>' +
       '<div class="ph-m"><span>💾 剩 ' + mb(Math.max(0, st.free)) + '</span><span>' + D.storageGB + ' GB</span></div>' +
@@ -153,6 +159,7 @@
         '<tr><td><b>合計</b></td><td class="n">' + gb(rm.used) + ' / ' + S.phone.ramGB + ' GB</td></tr></table>' +
         (rm.crash ? '<div class="note bad mt1 small">⚠️ 超過 ' + S.phone.ramGB + ' GB：記憶體不足，相機一打開就閃退。單元三 G5 會學到怎麼處理。</div>' : '') +
         (rm.closed ? '<p class="small mt1">✅ ' + esc(S.phone.ram.close.t) + '</p>' : '') +
+        lookHTML(D) +
         '<h2 class="black mt3" style="font-size:1.2rem">⚙️ 設定 → 關於本機</h2>' +
         '<form class="row mt1 ph-name" id="mp-rename"><label class="small bold" for="mp-name">名稱</label><input class="input" id="mp-name" maxlength="8" value="' + esc(D.name) + '"><button class="btn sm primary" type="submit">儲存</button></form>' +
         '<table class="mp-tbl mt1"><tr><td>儲存空間</td><td class="n">' + D.storageGB + ' GB</td></tr><tr><td>RAM</td><td class="n">' + S.phone.ramGB + ' GB</td></tr><tr><td>系統平臺</td><td class="n">📱 可攜式系統平臺</td></tr></table>' +
@@ -181,7 +188,7 @@
     back: function (D) {
       return '<h2 class="black" style="font-size:1.2rem">📱 手機殼貼紙（' + kindCount(D, 'sticker') + '）</h2>' +
         '<p class="small mt1">單元三「🔧 手機怎麼了？」每解決一件事（三階全過），就貼上一張。</p>' +
-        '<div class="mp-back mt2" role="group" aria-label="手機背面">' + D.stickers.map(function (s) {
+        '<div class="mp-back mt2 cs-' + CAPSULE.looks().cs + '" role="group" aria-label="手機背面（' + esc(lookName('cases', CAPSULE.looks().cs)) + '手機殼）">' + D.stickers.map(function (s) {
           return '<div class="mp-stk' + (s.ok ? '' : ' off') + '" title="' + esc(s.p.need) + '"><span aria-hidden="true">' + s.p.icon + '</span>' + esc(s.ok ? s.p.name : '？？？') + '</div>';
         }).join('') + '</div>' + (D.stickers.every(function (s) { return s.ok; }) ? '<p class="note ok mt2 small"><b>🔧 集滿 8 張！小標「手機維修師」</b></p>' : '') +
         '<p class="small mt2"><a class="bold" href="platform.html">→ 前往單元三 系統平臺</a></p>';
@@ -210,6 +217,32 @@
     }
   };
 
+  /* 🎨 外觀（docs/19 第六節）：桌布跟著進度免費解鎖；手機殼花點數，買過就能一直換 */
+  function lookName(k, id) { var x = (S.looks[k] || []).filter(function (o) { return o.id === id; })[0]; return x ? x.t : id; }
+  function lookHTML(D) {
+    var K = CAPSULE.looks();
+    return '<h2 class="black mt3" style="font-size:1.2rem" id="mp-look">⚙️ 設定 → 外觀</h2>' +
+      '<p class="bold small mt1">🖼️ 桌布（跟著進度解鎖，免費）</p><div class="mp-looks" role="group" aria-label="桌布">' + K.wallpapers.map(function (x) {
+        var on = x.w.id === K.wp;
+        return x.open ? '<button type="button" class="mp-look' + (on ? ' on' : '') + '" data-wp="' + x.w.id + '" aria-pressed="' + on + '"><span class="mp-sw wp-' + x.w.id + '" aria-hidden="true"></span><b>' + esc(x.w.t) + '</b><small>' + (on ? '使用中' : '換這張') + '</small></button>'
+          : '<div class="mp-look off"><span class="mp-sw wp-' + x.w.id + '" aria-hidden="true">🔒</span><b>' + esc(x.w.t) + '</b><small>' + esc(x.w.how) + '</small></div>';
+      }).join('') + '</div>' +
+      '<p class="bold small mt2">📱 手機殼（花點數，買過就能一直換）<span class="chip">🪙 ' + D.points + ' 點</span></p><div class="mp-looks" role="group" aria-label="手機殼">' + K.cases.map(function (x) {
+        var on = x.c.id === K.cs;
+        return '<button type="button" class="mp-look' + (on ? ' on' : '') + '" data-cs="' + x.c.id + '" aria-pressed="' + on + '"><span class="mp-sw cs-' + x.c.id + '" aria-hidden="true"></span><b>' + esc(x.c.t) + '</b><small>' + (on ? '使用中' : x.own ? '換這個' : '買：' + x.c.price + ' 點') + '</small></button>';
+      }).join('') + '</div>' +
+      '<p class="tiny soft mt1">💡 點數是共用的：Q1 第 3 次換 256 GB 的手機要 500 點。先買殼還是先存起來？想清楚再按 —— 不換手機也一定有辦法過關。</p>';
+  }
+  function bindLooks() {
+    root.querySelectorAll('[data-wp]').forEach(function (b) { b.onclick = function () { if (CAPSULE.setWallpaper(b.dataset.wp)) { UI.toast('🖼️ 桌布換好了'); render(); } }; });
+    root.querySelectorAll('[data-cs]').forEach(function (b) {
+      b.onclick = function () {
+        var r = CAPSULE.useCase(b.dataset.cs);
+        if (r.ok) { UI.toast(r.bought ? '📱 買好了，手機殼換上了！' : '📱 手機殼換好了'); render(); }
+        else if (r.need) UI.toast('🪙 點數不夠：要 ' + r.need + ' 點，你有 ' + r.have + ' 點');
+      };
+    });
+  }
   function render() {
     if (!window.CAPSULE || !CAPSULE.phone) { root.innerHTML = '<p class="note bad">主線劇本沒有載入。</p>'; return; }
     var D = CAPSULE.phone();
@@ -226,6 +259,7 @@
         if (fromPhone && innerWidth < 900) document.getElementById('mp-view').scrollIntoView();
       };
     });
+    bindLooks();
     var f = document.getElementById('mp-rename');
     if (f) f.onsubmit = function (e) { e.preventDefault(); var n = CAPSULE.setName(document.getElementById('mp-name').value); UI.toast('📱 名稱改好了：' + n); render(); };
   }

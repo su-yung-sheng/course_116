@@ -94,15 +94,16 @@
     { id: 'maker', ic: '🛠️', t: '動手做', need: '完成一個實作步驟（廣告工作站、5016B 專題）', ok: function (R) { return R.some(function (x) { return x.r.done; }); } },
     { id: 'all', ic: '🎓', t: '全部制霸', need: '所有計星單元都拿滿', ok: function () { var S = C.MODULES.filter(function (m) { return m.maxStars; }); return S.length && S.every(function (m) { return modStars(m) >= m.maxStars; }); } }
   ];
+  function allBadges() { return BADGES.concat(window.CAPSULE && CAPSULE.badges ? CAPSULE.badges() : []); }   // 116-1 再接上學期主線徽章（mypc-story.js 的 badges）
   function badges() {
     var R = allRecs(), had = (STORE.draft('badges') || '').split(',').filter(Boolean), got = had.slice(), fresh = [];
-    BADGES.forEach(function (b) { if (got.indexOf(b.id) < 0 && b.ok(R)) { got.push(b.id); fresh.push(b); } });
+    allBadges().forEach(function (b) { if (got.indexOf(b.id) < 0 && b.ok(R)) { got.push(b.id); fresh.push(b); } });
     if (fresh.length) STORE.draft('badges', got.join(','));
     return { got: got, fresh: fresh };
   }
   function badgeCard(B) {
-    return '<section class="card mt3" aria-label="成就徽章"><div class="row between"><h2 class="black" style="font-size:1.1rem">🏅 成就徽章</h2><span class="chip">' + B.got.length + ' / ' + BADGES.length + '</span></div>' +
-      '<div class="bdg-list mt1">' + BADGES.map(function (b) {
+    return '<section class="card mt3" aria-label="成就徽章"><div class="row between"><h2 class="black" style="font-size:1.1rem">🏅 成就徽章</h2><span class="chip">' + B.got.length + ' / ' + allBadges().length + '</span></div>' +
+      '<div class="bdg-list mt1">' + allBadges().map(function (b) {
         var on = B.got.indexOf(b.id) >= 0;
         return '<div class="bdg' + (on ? ' on' : '') + '" title="' + esc(b.need) + '"><span class="bdg-ic" aria-hidden="true">' + (on ? b.ic : '🔒') + '</span><b>' + esc(b.t) + '</b><small>' + esc(b.need) + '</small></div>';
       }).join('') + '</div></section>';

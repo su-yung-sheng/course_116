@@ -229,7 +229,8 @@
       return { b: b, n: Math.min(4, n) };
     });
     var core = kind('core')[0];
-    return { R: R, week: W, realWeek: rw, name: phoneName(), points: stars * P.pointsPerStar - spent, spent: spent, stars: stars, storageGB: P.storageGB + moreGB,
+    var cos = cosSpent();   // 🎨 手機殼花掉的點數（外觀，docs/19 第六節）
+    return { R: R, week: W, realWeek: rw, name: phoneName(), points: stars * P.pointsPerStar - spent - cos, spent: spent, cosSpent: cos, stars: stars, storageGB: P.storageGB + moreGB,
       storage: { total: total, used: used, free: free, cats: cats, full: free <= 0, low: free > 0 && free < P.alerts.low },
       ram: { total: rTotal, used: rUsed, items: items, crash: rUsed > rTotal, closed: closed },
       files: files, apps: apps, stickers: kind('sticker').map(function (p) { return { p: p, ok: ok(p) }; }), quests: quests, tree: tree,
@@ -245,7 +246,7 @@
     var st = D.storage, rm = D.ram, name = esc(D.name);
     var sp = Math.min(100, Math.round(st.used / st.total * 1000) / 10), rp = Math.min(100, Math.round(rm.used / rm.total * 100));
     var alert = st.full ? '⚠️ 儲存空間已滿' : rm.crash ? '⚠️ 記憶體不足，相機閃退' : st.low ? '⚠️ 儲存空間快滿了' : '';
-    var mini = '<a class="ph-mini" href="' + esc(S.page) + '"><span class="vh">打開我的手機頁：</span>' +
+    var mini = '<a class="ph-mini ' + skin() + '" href="' + esc(S.page) + '"><span class="vh">打開我的手機頁：</span>' +
       '<span class="ph-notch" aria-hidden="true"></span><span class="ph-top"><b>' + name + '</b><span aria-hidden="true">📶 🔋</span></span>' +
       '<span class="ph-m"><span>💾 剩 ' + fmtMB(Math.max(0, st.free)) + '</span><span>' + D.storageGB + ' GB</span></span>' +
       '<span class="bar' + (st.full ? ' over' : st.low ? ' warn' : '') + '"><i style="width:' + sp + '%"></i></span>' +
@@ -300,6 +301,53 @@
   function forModule(id) {
     var R = check();
     return S.parts.filter(function (p) { return (p.src ? p.src.split('/')[0] : p.mod) === id; }).map(function (p) { return { icon: p.icon || '🧩', name: partName(p), ok: R.state[p.id].ok, kind: p.kind }; });
+  }
+
+  /* ── 🎨 手機外觀：桌布（跟著進度免費解鎖）、手機殼（花點數；docs/19 第六節）── 存在 STORE.draft('phone-look')（只是外觀，不影響星數） */
+  function lookState() { var o = {}; try { o = JSON.parse(STORE.draft('phone-look') || '{}') || {}; } catch (e) {} return { wp: o.wp || 'night', cs: o.cs || 'graphite', own: Array.isArray(o.own) ? o.own : [] }; }
+  function lookSave(o) { STORE.draft('phone-look', JSON.stringify(o)); }
+  function cosSpent() {
+    var L = (S.looks || {}).cases || [], o = lookState();
+    return L.reduce(function (a, c) { return a + (o.own.indexOf(c.id) >= 0 ? +c.price || 0 : 0); }, 0);
+  }
+  function countKind(k) {
+    return S.parts.filter(function (p) { return p.kind === k && (k !== 'app' || p.mod === 'python') && prog(p).ok; }).length;
+  }
+  function looks() {   // 目前的外觀＋每一款能不能用
+    var L = S.looks || { wallpapers: [], cases: [] }, o = lookState();
+    var wps = L.wallpapers.map(function (w) { return { w: w, open: !w.need || countKind(w.need[0]) >= w.need[1] }; });
+    var css = L.cases.map(function (c) { return { c: c, own: !c.price || o.own.indexOf(c.id) >= 0 }; });
+    var wp = wps.filter(function (x) { return x.w.id === o.wp && x.open; })[0] ? o.wp : 'night';
+    var cs = css.filter(function (x) { return x.c.id === o.cs && x.own; })[0] ? o.cs : 'graphite';
+    return { wp: wp, cs: cs, wallpapers: wps, cases: css };
+  }
+  function skin() { if (!PHONE || !STORE.me()) return ''; var k = looks(); return 'wp-' + k.wp + ' cs-' + k.cs; }
+  function setWallpaper(id) { var k = looks(), x = k.wallpapers.filter(function (w) { return w.w.id === id; })[0]; if (!x || !x.open) return false; var o = lookState(); o.wp = id; lookSave(o); return true; }
+  function useCase(id) {   // 買過的直接換；沒買過的扣點數（點數不夠就不行）
+    var k = looks(), x = k.cases.filter(function (c) { return c.c.id === id; })[0], o = lookState();
+    if (!x) return { ok: false };
+    if (!x.own) {
+      var D = phone();
+      if (D.points < x.c.price) return { ok: false, need: x.c.price, have: D.points };
+      o.own.push(id);
+    }
+    o.cs = id; lookSave(o); return { ok: true, bought: !x.own };
+  }
+  /* 🏅 上學期主線徽章（hub.js 接在通用徽章後面） */
+  function badges() {
+    if (!PHONE) return [];
+    return (S.badges || []).map(function (b) {
+      return { id: b.id, ic: b.ic, t: b.t, need: b.need, ok: function () {
+        var D = phone(), t = b.test;
+        if (t[0] === 'file') return D.files.every(function (x) { return x.ok; });
+        if (t[0] === 'app') return D.apps.filter(function (x) { return x.p.mod === 'python'; }).every(function (x) { return x.ok; });
+        if (t[0] === 'sticker') return D.stickers.every(function (x) { return x.ok; });
+        if (t[0] === 'quest') return D.quests.filter(function (x) { return x.p.q === t[1]; }).every(function (x) { return x.ok; });
+        if (t[0] === 'tree') return D.tree.every(function (x) { return x.n >= 4; });
+        if (t[0] === 'rep') return S.parts.filter(function (p) { return p.kind === 'quest'; }).some(function (p) { var r = STORE.level(p.mod, p.levels[0]); return !!(r && r.extra && r.extra.rep); });
+        return false;
+      } };
+    });
   }
 
   /* ── 關卡連結與名稱（任務上鎖時「🔒 先完成 ○○」可以直接點過去；base＝這一頁到 11601/ 的相對路徑）── */
@@ -365,5 +413,5 @@
   }
 
   window.CAPSULE = { check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
-    href: href, levelName: levelName, starsOf: starsOf, lateCard: lateCard };
+    href: href, levelName: levelName, starsOf: starsOf, lateCard: lateCard, looks: looks, skin: skin, setWallpaper: setWallpaper, useCase: useCase, badges: badges };
 })();

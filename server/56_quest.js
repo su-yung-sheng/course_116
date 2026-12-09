@@ -242,6 +242,7 @@ SV_ACTIONS.qs = function (req) {
   var dec = V.steps.filter(function (s) { return s.type === 'decide'; })[0];
   if (dec) {   // Q1 第 3 次：換手機要 G4 ⭐⭐、而且點數夠（點數＝驗過章的星星 × 10）
     var pts = 0; for (var k in W) pts += W[k] * 10;
+    pts -= Math.max(0, Math.min(1000, +req.cos || 0));   // 🎨 買手機殼花掉的點數（網頁記的，只是外觀；docs/19 第六節）
     run.points = pts; run.canUp = (open || (W[dec.upNeed[0] + '/' + dec.upNeed[1]] || 0) >= dec.upNeed[2]) && pts >= dec.cost;
   }
   var steps = V.steps.map(function (st, si) { return qsPub(run, Q, st, si); });
@@ -420,6 +421,7 @@ SV_ACTIONS.qf = function (req) {
     }
     if (run.out.reason) extra.reason = run.out.reason;
     if (run.out.fill) extra.fill = 1;
+    if (qsRepaired(run, X.V)) extra.rep = 1;   // 🩹 越挫越勇：這一次來回之前進過修復站（快取 6 小時內），還是回來做完了
     if (run.makeup) extra.makeup = 1;
     if (run.demos) extra.demos = run.demos;
     svLog(run, 1, '跨單元任務，剩 ' + run.hearts + ' 顆❤️' + (run.makeup ? '、補做模式' : '') + (run.out.fill ? '、填空版' : '') + (run.demos ? '、看示範 ' + run.demos + ' 次' : ''));
@@ -513,4 +515,10 @@ function qsTrack(run, ev) {
     if (ev.done) { o[14] = new Date(); o[7] = '全部完成'; }
     if (row > 0) sh.getRange(row, 1, 1, o.length).setValues([o]); else sh.appendRow(o);
   } catch (e) { /* 紀錄失敗不影響作答 */ }
+}
+
+/* 這一次來回的任何一步，最近進過修復站嗎（hit() 記的次數，快取 6 小時） */
+function qsRepaired(run, V) {
+  var w = run.who || {};
+  return V.steps.some(function (st) { return (svGet('qrep:' + qsHash([run.term, w.cls, w.seat, w.name, run.lv, st.id].join('|'))) || 0) > 0; });
 }

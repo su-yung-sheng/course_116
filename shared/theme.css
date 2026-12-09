@@ -298,3 +298,18 @@ table.t th{background:var(--soft);font-weight:800}
 .cap-late-list{list-style:none;padding:0;margin:.35rem 0;display:grid;gap:.4rem}
 .cap-late-list li{border:1px solid var(--line);border-radius:.6rem;padding:.45rem .7rem;background:#fff;font-size:.9rem}
 .ph-story,.modal .ph-story{--cap:#a78bfa;--cap-bg:#f5f3ff}
+/* 🎨 116-1 手機外觀（docs/19 第六節）：桌布 wp-*（螢幕底色＋淡淡的花紋，字一律淺色）、手機殼 cs-*（外框顏色） */
+.phone.wp-night,.ph-mini.wp-night,.mp-sw.wp-night{background:#0f172a radial-gradient(#ffffff26 1px,transparent 1.6px) 0 0/14px 14px}
+.phone.wp-bits,.ph-mini.wp-bits,.mp-sw.wp-bits{background:#0b2545 repeating-linear-gradient(90deg,#ffffff0f 0 6px,transparent 6px 12px)}
+.phone.wp-code,.ph-mini.wp-code,.mp-sw.wp-code{background:#052e2b repeating-linear-gradient(0deg,#34d39917 0 2px,transparent 2px 9px)}
+.phone.wp-circuit,.ph-mini.wp-circuit,.mp-sw.wp-circuit{background:#1e1b4b linear-gradient(#a5b4fc1f 1px,transparent 1px) 0 0/16px 16px,#1e1b4b linear-gradient(90deg,#a5b4fc1f 1px,transparent 1px) 0 0/16px 16px}
+.phone.wp-sunset,.ph-mini.wp-sunset,.mp-sw.wp-sunset{background:linear-gradient(180deg,#312e81,#7c2d12)}
+.phone.wp-guard,.ph-mini.wp-guard,.mp-sw.wp-guard{background:#3f1d0f repeating-linear-gradient(45deg,#fb923c17 0 6px,transparent 6px 14px)}
+.phone.cs-graphite,.ph-mini.cs-graphite{border-color:#1e293b}
+.phone.cs-ocean,.ph-mini.cs-ocean{border-color:#1d4ed8;box-shadow:0 0 0 2px #1e3a8a}
+.phone.cs-mint,.ph-mini.cs-mint{border-color:#0f766e;box-shadow:0 0 0 2px #134e4a}
+.phone.cs-berry,.ph-mini.cs-berry{border-color:#9d174d;box-shadow:0 0 0 2px #831843}
+.phone.cs-amber,.ph-mini.cs-amber{border-color:#b45309;box-shadow:0 0 0 2px #78350f}
+.phone.cs-star,.ph-mini.cs-star{border-color:#6d28d9;box-shadow:0 0 0 2px #4c1d95}
+.mp-sw.cs-graphite,.mp-back.cs-graphite{background:#334155}.mp-sw.cs-ocean,.mp-back.cs-ocean{background:#1d4ed8}.mp-sw.cs-mint,.mp-back.cs-mint{background:#0f766e}
+.mp-sw.cs-berry,.mp-back.cs-berry{background:#9d174d}.mp-sw.cs-amber,.mp-back.cs-amber{background:#b45309}.mp-sw.cs-star,.mp-back.cs-star{background:#6d28d9}

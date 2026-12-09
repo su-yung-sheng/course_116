@@ -79,7 +79,7 @@
       }).join('') + '</nav>';
     }
     function phoneSide(D) {
-      return '<div class="phone q-phone" role="group" aria-label="模擬手機：' + esc(D.name) + '"><span class="ph-notch" aria-hidden="true"></span>' +
+      return '<div class="phone q-phone ' + CAPSULE.skin() + '" role="group" aria-label="模擬手機：' + esc(D.name) + '"><span class="ph-notch" aria-hidden="true"></span>' +
         '<div class="ph-top"><b>' + esc(D.name) + '</b><span aria-hidden="true">📶 🔋</span></div>' +
         '<div class="ph-m"><span>💾 剩 ' + size(Math.max(0, D.storage.free)) + '</span><span>' + D.storageGB + ' GB</span></div><span class="bar' + (D.storage.full ? ' over' : D.storage.low ? ' warn' : '') + '"><i style="width:' + Math.min(100, D.storage.used / D.storage.total * 100).toFixed(1) + '%"></i></span>' +
         '<div class="ph-m"><span>🧠 RAM ' + fmt(D.ram.used / 1024, 1) + ' GB</span><span>' + S.phone.ramGB + ' GB</span></div><span class="bar' + (D.ram.crash ? ' over' : '') + '"><i style="width:' + Math.min(100, D.ram.used / D.ram.total * 100).toFixed(0) + '%"></i></span>' +
@@ -124,12 +124,15 @@
     function start() {
       var M = $('#q-main'); M.innerHTML = '<p class="soft">連線到驗證伺服器…</p>';
       var r1 = rec(q + '-1'), hand = n > 1 && r1 && r1.extra && (r1.extra.hand || r1.extra.photos);
-      API.call('qs', { q: q, n: n, who: STORE.me(), wallet: wallet(), hand: hand || null }).then(function (r) {
+      API.call('qs', { q: q, n: n, who: STORE.me(), wallet: wallet(), hand: hand || null, cos: CAPSULE.phone().cosSpent || 0 }).then(function (r) {
         R = r; G = { s: 0, hearts: r.hearts, hand: 0, t0: Date.now(), done: [], repair: false };
         draw();
       }, function (e) {
         if (e && e.err === 'locked') { M.innerHTML = '<p class="note bad">🔒 伺服器說前面的還沒完成（或收據對不上）：' + esc((e.need || []).join('、')) + '。先回去把它完成吧。</p>'; return; }
-        M.innerHTML = '<p class="note bad">⚠️ ' + esc(API.msg(e)) + '</p><p class="small soft mt1">跨單元任務一定要連上驗證伺服器才能做。</p><div class="row mt1"><button class="btn" type="button" id="retry">再試一次</button></div>';
+        M.innerHTML = (e && e.err === 'offline'
+          ? '<p class="note bad">📴 連不上驗證伺服器（可能沒網路，或學校網路擋住了）。</p><p class="small mt1">跨單元任務的題目和答案都放在伺服器上（評分與防弊），所以<b>一定要連線才能做</b>，沒有練習模式。其他單元可以先用練習模式。請檢查網路後再試一次，或跟老師說。</p>'
+          : '<p class="note bad">⚠️ ' + esc(API.msg(e)) + '</p><p class="small soft mt1">跨單元任務一定要連上驗證伺服器才能做。</p>') +
+          '<div class="row mt1"><button class="btn" type="button" id="retry">再試一次</button></div>';
         $('#retry').onclick = function () { API.retry(); start(); };
       });
     }
