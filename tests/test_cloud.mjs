@@ -89,6 +89,7 @@ await page.evaluate(L => L.forEach(x => STORE.saveLevel(x[0], x[1], x[2])), [['d
 await page.waitForTimeout(1500);
 let P = DB['11601-progress/1410101'];
 ok(P.modules.digital.levels.x1.stars === 3 && P.modules.digital.levels.x1.rc && JSON.parse(P.modules.digital.levels.x1.x).stars === 3, '過關紀錄 1 秒內上傳（stars、收據 rc、完整紀錄 x）');
+ok(JSON.parse(P.modules.digital.levels.x1.x).sa.length === 3 && P.att && Object.keys(P.att).length === 1 && P.now && /11601\/hub\.html/.test(P.now.p), '教師端用的資料：每顆星的時間 sa、今天出席 att、現在在哪一頁 now', JSON.stringify({ att: P.att, now: P.now }));
 await flush();
 P = DB['11601-progress/1410101'];
 ok(P.drafts['phone-name'] && P.drafts['phone-name'].v === '小橘' && P.drafts['cap-seen-prologue'], '草稿上傳：手機名字、看過序章');

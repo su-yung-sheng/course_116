@@ -88,6 +88,8 @@
     if (a.done || b.done) r.done = true;
     if (a.extra || b.extra) r.extra = Object.assign({}, o.extra || {}, w.extra || {});
     var c = (a.lastAt || 0) >= (b.lastAt || 0) ? a : b; if (c.code != null) r.code = c.code; else if (r.code == null) delete r.code;
+    if (a.sa || b.sa) { var A = a.sa || [], B = b.sa || [], S = []; for (var i = 0; i < Math.max(A.length, B.length); i++) S[i] = A[i] && B[i] ? Math.min(A[i], B[i]) : (A[i] || B[i] || null); r.sa = S; }   // 每顆星最早拿到的時間
+    if (a.da || b.da) r.da = a.da && b.da ? Math.min(a.da, b.da) : (a.da || b.da);
     if (!w.rc) { delete r.rc; delete r.ts; }
     return r;
   }
@@ -162,6 +164,11 @@
       if (rec.done && !old.done) { next.done = true; next.at = next.at || Date.now(); improved = true; }
       if (rec.extra) next.extra = Object.assign({}, old.extra || {}, rec.extra);
       if (rec.code != null) next.code = String(rec.code).slice(0, 8000);   // Python：保留最後一次送出的程式
+      /* sa：第 1、2、3 顆星第一次拿到的時間（教師端「每週評分」只算當週新增的星，同 115；重做沒進步不變） */
+      var now = Date.now(), sa = (old.sa || []).slice();
+      for (var k = 0; k < (next.stars || 0); k++) if (!sa[k]) sa[k] = now;
+      if (sa.length) next.sa = sa;
+      if (next.done && !old.done) next.da = now;   // 完成（工作站這種不計星的步驟）的時間
       d.modules[mod].levels[id] = next;
       safeSet(progressKey(p), JSON.stringify(d));
       queue(p, 'lv|' + mod + '|' + id);

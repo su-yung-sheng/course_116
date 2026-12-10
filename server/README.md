@@ -68,6 +68,7 @@ cd private/server && clasp push -f
 | `PYLAB_SHEET_ID` | 🐍 pylab 學生進度試算表「course_116 pylab 學生進度」。**不用自己填**，第一次有學生拿到星星時自動建立 |
 | `PYLAB_TEACHER_KEY` | 📊 pylab 老師密碼（teacher.html 看學生進度表）。編輯器選函式 `pylab老師密碼` → 執行 → 執行記錄印出密碼和試算表網址；想換就直接改這個屬性 |
 | `LOG_SHEET_ID` | 填一份 Google 試算表的 ID（網址 `/d/` 和 `/edit` 中間那段），每次過關就記一列到「紀錄」工作表：時間、班級座號姓名、關卡、星、剩幾顆 ❤️、花幾秒。第一次要重新授權（部署 → 管理部署作業 → 新版本） |
+| `TEACHER_KEY` | 👩‍🏫 教師端（`shared/teacher.html`）的老師密碼：「可疑紀錄」（`vrc` 驗收據）、「任務卡住與題目分析」（`tst` 讀 `LOG_SHEET_ID` 試算表）要用。編輯器選函式 `老師密碼` → 執行 → 執行記錄印出密碼；想換就直接改這個屬性（2026-12-10） |
 
 ## 四、在自己電腦預覽（不用部署）
 

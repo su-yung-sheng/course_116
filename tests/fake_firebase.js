@@ -43,6 +43,11 @@
     },
     deleteDoc: async ref => { await call('delete', ref.path); },
     getDocs: async q => { const r = await call('list', q.col); return { forEach: f => r.docs.forEach(d => f({ id: d.id, data: () => d.data })), size: r.docs.length }; },
+    onSnapshot: (q, cb) => {   // 即時監聽：每 400ms 重新讀一次，有變就通知
+      let last = '', stop = false;
+      const tick = async () => { if (stop) return; try { const r = await call('list', q.col); const k = JSON.stringify(r.docs); if (k !== last) { last = k; cb({ forEach: f => r.docs.forEach(d => f({ id: d.id, data: () => d.data })), size: r.docs.length }); } } catch (e) {} if (!stop) setTimeout(tick, 400); };
+      tick(); return () => { stop = true; };
+    },
     writeBatch: () => { const ops = []; return { set: (ref, data) => ops.push([ref.path, data]), commit: async () => { for (const o of ops) await call('set', o[0], o[1]); } }; }
   };
 })();

@@ -43,8 +43,10 @@ function svNeed(rd) {
 
 function svRun(id) { var r = svGet('run:' + id); if (!r) svFail('run-expired'); return r; }
 function svSave(run) { svPut('run:' + run.id, run); }
-function svHit(run, ok, r) {
+function svHit(run, ok, r, i) {
   if (ok || run.practice || run.free) return;
+  var mk = 'R' + (r + 1) + (i != null ? '#' + (+i + 1) : '');   // 📊 題目分析（教師端）：錯在哪一回合、哪一題（只記代號，不記答案）
+  run.miss = run.miss || {}; run.miss[mk] = (run.miss[mk] || 0) + 1;
   run.hearts--; if (run.hearts <= 0) { run.dead = true; svDown(run, r); }
 }
 /* ── 💔 倒下紀錄（每個學生 × 每一關 × 每一階，存 6 小時）：
@@ -132,7 +134,7 @@ SV_ACTIONS.ans = function (req) {
       res = ti.a.some(function (a) { return svNorm(a) === nv; }) ? { ok: true, why: ti.why } : { ok: false };
     } else svFail('bad-round');
     if (res.ok && (rd.type !== 'order' || res.pos === svNeed(rd))) got[rd.type === 'order' ? 0 : i] = 1;
-    svHit(run, res.ok, r); svSave(run);
+    svHit(run, res.ok, r, rd.type === 'order' ? null : i); svSave(run);
     res.hearts = run.hearts; if (run.dead) res.dead = true; if (run.down) { res.down = run.down.n; res.wait = run.down.wait; }
     return res;
   });

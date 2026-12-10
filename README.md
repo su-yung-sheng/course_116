@@ -52,7 +52,7 @@
 - **雲端版已做好**（2026-12-09，照 course_115 的作法）：學校 Google 帳號登入、名冊帶出班級座號、星星和收據存 Firestore，還原卡清掉、換電腦一登入就拿回來。兩學期共用，頁面不用改。
 - **要切換**：老師建好 Firebase 專案（約 20 分鐘），把設定填進 `shared/store.js` 的 `FIREBASE`、發布 `shared/firestore.rules`、在 `shared/roster.html` 貼名冊。步驟見 [docs/02 的「老師要做的」](docs/02_系統架構.md)。
 - 沒填設定之前、以及 localhost 預覽和所有測試，都是本機版（localStorage，登入填班級座號姓名）。
-- 還沒有教師端：老師看成績用 Apps Script 的過關試算表（`LOG_SHEET_ID`）。
+- 👩‍🏫 教師端 `shared/teacher.html`（2026-12-10，參考 115）：全班總覽、學生明細、每週評分＋CSV、即時看板、可疑紀錄、任務卡住與題目分析、作品檢視、上課日設定；兩學期同一頁。說明見 [docs/23](docs/23_教師端設計.md)。
 
 ## 🛠️ 改內容看這裡
 

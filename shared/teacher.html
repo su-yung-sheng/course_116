@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👩‍🏫 教師端 · 116 資訊科技</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<!-- =====================================================================
+   👩‍🏫 教師端（兩學期共用；設計 docs/23，參考 course_115 的 11501/teacher.html）
+   ---------------------------------------------------------------------
+   · 只有老師帳號（suyungsheng@mail.qfm.kh.edu.tw）進得去：Firestore 規則只讓老師列出全班
+   · ?term=11601／11602 決定看哪個學期（預設照 shared/semester.js 的日期）；上方切換＝換網址重新載入
+   · 讀：/roster、{學期}-progress（星星、收據、sa＝每顆星的時間、att＝出席、now＝現在在哪一頁）、{學期}-config/schedule
+   · 寫：只有「上課日設定」寫 {學期}-config/schedule；學生的星星一律不改
+   · 可疑紀錄、任務卡住與題目分析要問 Apps Script（vrc、tst），要老師密碼（server/57_teacher.js）
+   ===================================================================== -->
+<script src="semester.js"></script>
+<script>
+(function () {
+  var t = new URLSearchParams(location.search).get('term');
+  if (!/^1160[12]$/.test(t || '')) t = window.SEMESTER ? SEMESTER.current() : '11601';
+  window.__TERM = t;
+  window.C116_NO_AUTOCLOUD = true;   // 教師端自己連 Firebase（不要 cloud.js 把老師當成測試學生）
+  document.write('<script src="../' + t + '/config.js"><\/script>');
+})();
+</script>
+<script src="store.js"></script>
+<script src="ui.js"></script>
+<script src="api.js"></script>
+<script src="schedule.js"></script>
+<style>
+  body{background:var(--paper-bg)}
+  .tw{max-width:1280px;margin:0 auto;padding:1rem}
+  .t-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .t-bar{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+  .t-bar .btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .t-met{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+  .t-met div{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.6rem .9rem}
+  .t-met small{color:var(--ink-soft);display:block;font-size:.8rem}
+  .t-met b{font-size:1.4rem}
+  .t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:.5rem}
+  .t-card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.5rem .6rem;text-align:left;cursor:pointer;font:inherit;color:inherit;position:relative;line-height:1.35}
+  .t-card:hover,.t-card:focus-visible{border-color:var(--ink);outline:none}
+  .t-card .no{font-size:.75rem;color:var(--ink-soft)}
+  .t-card .nm{font-weight:800;display:block}
+  .t-card .st{font-weight:800;color:var(--star-ink)}
+  .t-card .up{font-size:.8rem;color:var(--ok);font-weight:700}
+  .t-card .up.z{color:var(--ink-faint)}
+  .t-card .fl{position:absolute;top:.35rem;right:.45rem;font-size:.85rem}
+  .t-card.idle{opacity:.55}
+  .t-card .pg{font-size:.78rem;color:var(--ink-soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-scroll{overflow-x:auto}
+  table.t td.c,table.t th.c{text-align:center}
+  table.t td.z{color:var(--ink-faint)}
+  table.t td.off{background:var(--soft);color:var(--ink-faint)}
+  .t-heat td{text-align:center;min-width:3.2rem;cursor:pointer}
+  .t-heat td.h0{background:#fff}.t-heat td.h1{background:#fef3c7}.t-heat td.h2{background:#fde68a}.t-heat td.h3{background:#fbbf24}.t-heat td.h4{background:#f59e0b;color:#fff}
+  pre.t-code{background:#0f172a;color:#e2e8f0;padding:.6rem .8rem;border-radius:.6rem;overflow:auto;max-height:22rem;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+  .t-tabs{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:.6rem}
+  .t-tabs button{border:0;background:none;padding:.4rem .7rem;font:inherit;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;color:var(--ink-soft)}
+  .t-tabs button[aria-selected="true"]{border-color:var(--ink);color:var(--ink)}
+  .t-sched td{text-align:center;padding:.25rem}
+  .t-sched input{width:4.2rem;text-align:center;padding:.25rem;border:1px solid var(--line);border-radius:.4rem;font:inherit}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .lv-s{color:var(--star-ink);font-weight:800}
+  .modal .card{max-width:min(1100px,96vw) !important}
+  label.f{display:inline-flex;flex-direction:column;font-size:.8rem;color:var(--ink-soft);gap:.15rem}
+  label.f input,label.f select{font:inherit;font-size:.95rem;padding:.3rem .45rem;border:1px solid var(--line);border-radius:.4rem;color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="tw">
+  <header class="t-top">
+    <div><p class="kicker">老師用</p><h1 class="title" style="font-size:1.6rem">👩‍🏫 教師端 · 116 資訊科技</h1></div>
+    <div class="t-bar small">
+      <label class="f">學期<select id="term"><option value="11601">116-1 上學期</option><option value="11602">116-2 下學期</option></select></label>
+      <span id="who" class="soft">尚未登入</span>
+      <button class="btn sm" id="btn-in" disabled>載入中…</button><button class="btn sm" id="btn-out" hidden>登出</button>
+    </div>
+  </header>
+  <div id="msg" class="mt1" aria-live="polite"></div>
+
+  <div id="app" hidden>
+    <nav class="t-bar mt2" aria-label="班級" id="cls"></nav>
+    <nav class="t-bar mt1" aria-label="功能" id="views">
+      <button class="btn sm" data-v="grid">👥 全班</button>
+      <button class="btn sm" data-v="weekly">📅 每週評分</button>
+      <button class="btn sm" data-v="live">📡 即時看板</button>
+      <button class="btn sm" data-v="audit">🔍 可疑紀錄</button>
+      <button class="btn sm" data-v="stats">🧩 任務卡住與題目分析</button>
+      <button class="btn sm" data-v="works">📦 作品檢視</button>
+      <button class="btn sm" data-v="sched">🗓️ 上課日設定</button>
+      <a class="btn sm" href="roster.html">📋 名冊</a>
+      <label class="f" style="margin-left:auto"><span class="sr-only">搜尋</span><input id="q" type="search" placeholder="🔍 搜尋學號或姓名" aria-label="搜尋學號或姓名"></label>
+      <button class="btn sm" id="btn-reload" title="重新讀取全班資料">🔄</button>
+    </nav>
+    <section id="view" class="mt2"></section>
+  </div>
+</main>
+<script type="module">
+const C = window.CONFIG || {}, S = window.STORE, esc = UI.esc, $ = s => document.querySelector(s);
+const TERM = window.__TERM, COL = TERM + '-progress', TEACHER = 'suyungsheng@mail.qfm.kh.edu.tw', CDN = 'https://www.gstatic.com/firebasejs/11.6.1/';
+const MODE = S.cloudMode(), DAY = 864e5, WEEK = 7 * DAY;
+let sdk, auth, db, roster = [], prog = {}, sched = {}, pick = '', view = 'grid', vrc = null, tstData = null, liveOff = null;
+const KEY_K = 'c116-teacher-key';
+function msg(html, kind) { $('#msg').innerHTML = html ? '<div class="note ' + (kind || '') + ' small">' + html + '</div>' : ''; }
+$('#term').value = TERM;
+$('#term').onchange = e => { const u = new URL(location.href); u.searchParams.set('term', e.target.value); location.href = u.toString(); };
+
+/* ── 計算（和學生端 hub.js 同一套：平均完成度、稱號）── */
+const MODS = (C.MODULES || []).filter(m => !m.soon);
+function lv(d, mod, id) { const m = d && d.modules && d.modules[mod]; return (m && m.levels && m.levels[id]) || null; }
+function levelsOf(m) { return m.parts ? m.parts.flatMap(p => p.levels.map(id => [p.mod || p.id, id, p])) : m.levels.map(id => [m.id, id, null]); }
+function modStars(d, m) { return levelsOf(m).reduce((a, [mod, id]) => a + ((lv(d, mod, id) || {}).stars || 0), 0); }
+function total(d) { return MODS.reduce((a, m) => a + modStars(d, m), 0); }
+const MAX = MODS.reduce((a, m) => a + (m.maxStars || 0), 0);
+function avgPct(d) { const L = MODS.filter(m => m.maxStars); return L.length ? Math.floor(L.reduce((a, m) => a + Math.min(1, modStars(d, m) / m.maxStars), 0) / L.length * 100) : 0; }
+function rankOf(p) { let r = (C.RANKS || [[0, '']])[0]; (C.RANKS || []).forEach(x => { if (p >= x[0]) r = x; }); return r[1]; }
+function allRecs(d) { const out = []; MODS.forEach(m => levelsOf(m).forEach(([mod, id]) => { const r = lv(d, mod, id); if (r) out.push([mod, id, r, m]); })); return out; }
+/* 某段時間內新增幾顆星：sa＝每顆星第一次拿到的時間（舊紀錄沒有 sa 就用 at） */
+function gained(d, from, to) {
+  let n = 0;
+  allRecs(d).forEach(([, , r]) => {
+    const st = r.stars || 0; if (!st) return;
+    const sa = Array.isArray(r.sa) ? r.sa : null;
+    if (sa) { for (let k = 0; k < st; k++) if (sa[k] >= from && sa[k] < to) n++; }
+    else if (r.at >= from && r.at < to) n += st;
+  });
+  return n;
+}
+const monday = t => SCHEDULE.mondayOf(t ? new Date(t) : new Date()).getTime();
+function lastAct(d) { let t = (d && d.now && d.now.t) || 0; allRecs(d).forEach(([, , r]) => { t = Math.max(t, r.lastAt || 0, r.at || 0); }); return t; }
+/* 上學期：任務落後兩週以上（照 config.js 的 WEEKS 和 TERM_START，同 docs/18） */
+function questLate(d) {
+  if (TERM !== '11601' || !C.TERM_START) return 0;
+  const rw = Math.floor((Date.now() - new Date(C.TERM_START + 'T00:00:00')) / WEEK) + 1;
+  let n = 0;
+  (C.WEEKS || []).forEach(w => w.levels.forEach(id => { if (/^Q\d-\d$/.test(id) && w.w <= rw - 2) { const r = lv(d, 'quest', id); if (!(r && r.stars)) n++; } }));
+  return n;
+}
+function dt(t) { if (!t) return ''; const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function unpack(o) { if (!o) return null; if (typeof o.x === 'string') { try { return JSON.parse(o.x); } catch (e) {} } const r = Object.assign({}, o); delete r.x; return r; }
+function normDoc(raw) {
+  const out = { modules: {}, drafts: raw.drafts || {}, att: raw.att || {}, now: raw.now || null };
+  Object.keys(raw.modules || {}).forEach(mod => { const L = (raw.modules[mod] || {}).levels || {}; out.modules[mod] = { levels: {} }; Object.keys(L).forEach(id => { out.modules[mod].levels[id] = unpack(L[id]); }); });
+  return out;
+}
+const students = () => roster.filter(s => (!pick || s.cls === pick) && (!$('#q').value.trim() || (s.sid + s.name).includes($('#q').value.trim())));
+const who = s => ({ cls: s.cls, seat: s.seat, name: s.name });
+function csv(name, rows) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(x => { x = String(x == null ? '' : x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function teacherKey(force) {
+  let k = ''; try { k = localStorage.getItem(KEY_K) || ''; } catch (e) {}
+  if (!k || force) { k = (prompt('請輸入教師端密碼（Apps Script 編輯器執行「老師密碼」函式會印出來）', '') || '').trim(); if (k) try { localStorage.setItem(KEY_K, k); } catch (e) {} }
+  return k;
+}
+async function ask(a, data) {
+  const k = teacherKey(); if (!k) throw { err: 'no-key' };
+  try { return await API.call(a, Object.assign({ key: k }, data)); }
+  catch (e) { if (e && e.err === 'teacher-key') { try { localStorage.removeItem(KEY_K); } catch (x) {} } throw e; }
+}
+const askErr = e => ({ 'teacher-key': '老師密碼不對（已清掉，再按一次重新輸入）', 'no-teacher-key': 'Apps Script 還沒設老師密碼：編輯器執行「老師密碼」函式', 'no-key': '沒有輸入老師密碼', offline: '連不上驗證伺服器', 'no-action': '驗證伺服器還是舊版：請更新 Apps Script' }[e && e.err] || ('出錯了（' + esc((e && (e.err || e.message)) || e) + '）'));
+
+/* ── 登入 ── */
+async function load() {
+  if (!MODE) {
+    msg(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '本機預覽沒有連 Firebase。網址加 <code>?cloud=1</code> 連真的專案。' : '還沒設定 Firebase（shared/store.js 的 FIREBASE，docs/02）。', 'warn');
+    $('#btn-in').textContent = '無法登入'; return;
+  }
+  try {
+    if (MODE === 'fake') { for (let i = 0; i < 100 && !window.__C116_FAKE_FB; i++) await new Promise(r => setTimeout(r, 20)); sdk = window.__C116_FAKE_FB; }
+    else { const [a, b, c] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]); sdk = Object.assign({}, a, b, c); }
+    const app = sdk.initializeApp(S._cloud.firebase); auth = sdk.getAuth(app); db = sdk.getFirestore(app);
+  } catch (e) { msg('連不上 Firebase：' + esc(e.message), 'bad'); return; }
+  $('#btn-in').disabled = false; $('#btn-in').textContent = '🔑 老師登入';
+  sdk.onAuthStateChanged(auth, u => u ? enter(u) : out());
+}
+function out() { $('#who').textContent = '尚未登入'; $('#btn-in').hidden = false; $('#btn-out').hidden = true; $('#app').hidden = true; }
+async function enter(u) {
+  $('#who').textContent = u.email; $('#btn-in').hidden = true; $('#btn-out').hidden = false;
+  if (String(u.email).toLowerCase() !== TEACHER) { msg('教師端只有老師帳號能用（你登入的是 ' + esc(u.email) + '）。', 'bad'); return; }
+  msg(''); $('#app').hidden = false;
+  await refresh();
+  go(location.hash.replace('#', '') || 'grid');
+}
+$('#btn-in').onclick = async () => {
+  const p = new sdk.GoogleAuthProvider(); if (p.setCustomParameters) p.setCustomParameters({ hd: 'mail.qfm.kh.edu.tw', prompt: 'select_account' });
+  try { await sdk.signInWithPopup(auth, p); } catch (e) { msg('登入失敗（' + esc(e.code || e.message) + '）', 'bad'); }
+};
+$('#btn-out').onclick = () => sdk.signOut(auth);
+$('#btn-reload').onclick = async () => { await refresh(); render(); };
+
+async function refresh() {
+  try {
+    const [rs, ps, sc] = await Promise.all([sdk.getDocs(sdk.collection(db, 'roster')), sdk.getDocs(sdk.collection(db, COL)), sdk.getDoc(sdk.doc(db, TERM + '-config', 'schedule')).catch(() => null)]);
+    roster = []; rs.forEach(d => roster.push(Object.assign({ sid: d.id }, d.data())));
+    roster.forEach(s => { s.cls = String(s.cls || ''); s.seat = String(s.seat || s.no || '').padStart(2, '0'); s.name = String(s.name || ''); });
+    roster.sort((a, b) => (a.cls + a.seat).localeCompare(b.cls + b.seat));
+    prog = {}; ps.forEach(d => { prog[d.id] = normDoc(d.data() || {}); });
+    sched = sc && sc.exists() ? (sc.data() || {}) : {};
+    try { vrc = JSON.parse(sessionStorage.getItem('c116-vrc-' + TERM) || 'null'); } catch (e) { vrc = null; }
+    drawCls();
+  } catch (e) { msg('讀不到資料（' + esc(e.code || e.message) + '）：安全規則發布了嗎？', 'bad'); }
+}
+function drawCls() {
+  const C2 = [...new Set(roster.map(s => s.cls))].sort();
+  if (!pick && C2.length) pick = C2[0];
+  $('#cls').innerHTML = C2.map(c => '<button class="btn sm" data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '">' + esc(c) + ' 班</button>').join('') +
+    '<button class="btn sm" data-c="" aria-pressed="' + (pick === '') + '">全部</button>';
+}
+$('#cls').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pick = b.dataset.c; drawCls(); render(); };
+$('#q').oninput = () => render();
+$('#views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
+function go(v) {
+  if (!VIEWS[v]) v = 'grid';
+  view = v; history.replaceState(null, '', '#' + v);
+  document.querySelectorAll('#views [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  if (liveOff && v !== 'live') { liveOff(); liveOff = null; }
+  render();
+}
+function render() { VIEWS[view](); }
+
+/* ── 👥 全班總覽 ── */
+function flags(s, d) {
+  let f = '';
+  if (vrc && vrc[s.sid] && vrc[s.sid].bad) f += '<span title="有星星的收據對不上（可疑紀錄）" aria-label="收據對不上">⚠️</span>';
+  if (questLate(d) > 0) f += '<span title="跨單元任務落後兩週以上" aria-label="任務落後">⏪</span>';
+  if (total(d) >= MAX && MAX) f += '<span title="滿星" aria-label="滿星">🌟</span>';
+  return f;
+}
+function cardHTML(s, extra) {
+  const d = prog[s.sid] || { modules: {} }, wk = monday();
+  const up = gained(d, wk, wk + WEEK);
+  return '<button class="t-card' + (extra && extra.idle ? ' idle' : '') + '" data-sid="' + esc(s.sid) + '">' +
+    '<span class="fl">' + flags(s, d) + '</span><span class="no">' + esc(s.cls) + '-' + esc(s.seat) + '</span>' +
+    '<span class="nm">' + esc(s.name) + '</span>' +
+    (extra && extra.body != null ? extra.body :
+      '<span class="st">' + total(d) + '⭐</span> <span class="up' + (up ? '' : ' z') + '">↑' + up + '</span>' +
+      '<span class="pg">' + esc(rankOf(avgPct(d))) + '</span>') + '</button>';
+}
+function metrics(L) {
+  const wk = monday(), avg = L.length ? Math.round(L.reduce((a, s) => a + total(prog[s.sid] || {}), 0) / L.length) : 0;
+  const here = L.filter(s => { const att = (prog[s.sid] || {}).att || {}; return Object.keys(att).some(k => { const t = new Date(k + 'T12:00:00').getTime(); return t >= wk && t < wk + WEEK; }); }).length;
+  const warn = L.filter(s => (vrc && vrc[s.sid] && vrc[s.sid].bad) || questLate(prog[s.sid] || {}) > 0).length;
+  const none = L.filter(s => !prog[s.sid]).length;
+  return '<div class="t-met"><div><small>' + (pick ? esc(pick) + ' 班' : '全部') + '人數</small><b>' + L.length + '</b></div><div><small>平均星數（滿分 ' + MAX + '）</small><b>' + avg + '</b></div>' +
+    '<div><small>這週有上線</small><b>' + here + '</b></div><div><small>要留意（⚠️ ⏪）</small><b style="color:var(--warn)">' + warn + '</b></div><div><small>還沒登入過</small><b>' + none + '</b></div></div>';
+}
+const VIEWS = {};
+VIEWS.grid = () => {
+  const L = students();
+  $('#view').innerHTML = metrics(L) + '<div class="t-grid mt2" id="grid">' + (L.map(s => cardHTML(s)).join('') || '<p class="soft">名冊是空的：先到 📋 名冊 貼全班。</p>') + '</div>' +
+    '<p class="small soft mt1">↑n＝這週多幾顆星　⚠️ 收據對不上（先跑一次 🔍 可疑紀錄）　⏪ 跨單元任務落後兩週以上　🌟 滿星　點卡片看學生明細</p>';
+  $('#grid').onclick = e => { const b = e.target.closest('[data-sid]'); if (b) detail(b.dataset.sid); };
+};
+
+/* ── 學生明細 ── */
+function detail(sid) {
+  const L = students(), i = L.findIndex(s => s.sid === sid), s = roster.find(x => x.sid === sid), d = prog[sid] || { modules: {}, drafts: {}, att: {} };
+  const tabs = [['lv', '各單元'], ...(TERM === '11601' ? [['q', '跨單元任務']] : []), ['code', '程式與作品'], ['wk', '每週']];
+  const dlg = UI.modal('<div class="row between"><h2 class="title" style="font-size:1.3rem">' + esc(s.cls) + ' 班 ' + esc(s.seat) + ' 號 ' + esc(s.name) + ' <span class="chip">' + esc(sid) + '</span></h2>' +
+    '<div class="row"><button class="btn sm" id="d-prev"' + (i > 0 ? '' : ' disabled') + '>◀ 上一位</button><button class="btn sm" id="d-next"' + (i >= 0 && i < L.length - 1 ? '' : ' disabled') + '>下一位 ▶</button><button class="btn sm" id="d-x">關閉</button></div></div>' +
+    '<p class="small soft">' + total(d) + '⭐／' + MAX + '　平均完成度 ' + avgPct(d) + '%　' + esc(rankOf(avgPct(d))) + (d.now ? '　最後在：' + esc(d.now.h || d.now.p) + '（' + dt(d.now.t) + '）' : '') + '</p>' +
+    '<div class="t-tabs" role="tablist">' + tabs.map((t, k) => '<button role="tab" data-t="' + t[0] + '" aria-selected="' + (k === 0) + '">' + t[1] + '</button>').join('') + '</div><div id="d-body"></div>', { label: '學生明細' });
+  const body = dlg.el.querySelector('#d-body');
+  function show(t) {
+    dlg.el.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
+    body.innerHTML = DETAIL[t](s, d);
+  }
+  dlg.el.querySelector('.t-tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) show(b.dataset.t); };
+  dlg.el.querySelector('#d-x').onclick = () => dlg.close();
+  dlg.el.querySelector('#d-prev').onclick = () => { dlg.close(); detail(L[i - 1].sid); };
+  dlg.el.querySelector('#d-next').onclick = () => { dlg.close(); detail(L[i + 1].sid); };
+  show('lv');
+}
+function vrcMark(sid, mod, id) { const v = vrc && vrc[sid] && vrc[sid].lv && vrc[sid].lv[mod + '/' + id]; return v == null ? '' : v === 'ok' ? '✅' : '<span title="' + esc(v) + '">⚠️</span>'; }
+const DETAIL = {
+  lv: (s, d) => MODS.map(m => '<h3 class="bold mt2">' + esc(m.icon || '') + ' ' + esc(m.title) + ' <span class="chip">' + modStars(d, m) + '／' + (m.maxStars || 0) + '⭐</span></h3>' +
+    '<div class="t-scroll"><table class="t small"><thead><tr><th>關卡</th><th class="c">星</th><th>拿到時間</th><th class="c">試了幾次</th><th class="c">收據</th></tr></thead><tbody>' +
+    levelsOf(m).map(([mod, id]) => { const r = lv(d, mod, id); return '<tr><td>' + esc(id) + '</td><td class="c lv-s">' + (r ? (r.stars ? '⭐'.repeat(r.stars) : r.done ? '✔ 完成' : '0') : '<span class="z">—</span>') + '</td><td>' + (r ? dt(r.at || r.da) : '') + '</td><td class="c">' + (r ? r.tries || '' : '') + '</td><td class="c">' + (r && (r.stars || r.done) ? (r.rc ? vrcMark(s.sid, mod, id) || '🧾' : '<span title="沒有伺服器收據">❔</span>') : '') + '</td></tr>'; }).join('') +
+    '</tbody></table></div>').join('') + '<p class="tiny soft mt1">收據：🧾 有收據（還沒驗）、✅ 驗過、⚠️ 對不上、❔ 沒有收據。驗證在 🔍 可疑紀錄。</p>',
+  q: (s, d) => {
+    const st = tstData ? tstData.quest.filter(r => r[1] === s.cls && r[2] === s.seat) : null;
+    return '<div class="t-scroll"><table class="t small"><thead><tr><th>任務</th><th class="c">完成</th><th>時間</th><th>紀錄</th>' + (st ? '<th>卡住的步驟</th><th class="c">修復站／示範／填空</th>' : '') + '</tr></thead><tbody>' +
+      ((MODS.find(m => m.id === 'quest') || { levels: [] }).levels).map(id => {
+        const r = lv(d, 'quest', id), x = (r && r.extra) || {}, t = st && st.find(q => q[4] === id);
+        const notes = [x.makeup ? '補做模式' : '', x.fill ? '用了填空版' : '', x.rep ? '越挫越勇' : '', x.hand ? '手算 ' + x.hand.length + ' 題' : ''].filter(Boolean).join('、');
+        return '<tr><td>' + esc(id) + '</td><td class="c">' + (r && r.stars ? '⭐' : '<span class="z">—</span>') + '</td><td>' + (r ? dt(r.at) : '') + '</td><td>' + esc(notes) + '</td>' +
+          (st ? '<td>' + esc(t ? (t[7] || '') : '') + '</td><td class="c">' + (t ? esc((t[8] || 0) + '／' + (t[9] || 0) + '／' + (t[10] || '')) : '') + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table></div>' + (st ? '' : '<p class="tiny soft mt1">卡在哪一步要先開 🧩 任務卡住與題目分析（讀 Apps Script 的「任務進度」）。</p>');
+  },
+  code: (s, d) => {
+    const L = [];
+    allRecs(d).forEach(([mod, id, r]) => { if (r.code) L.push(['🐍 ' + id + '（最後送出）', r.code]); });
+    Object.keys(d.drafts || {}).sort().forEach(k => { const v = (d.drafts[k] || {}).v; if (worksKey(k) && v) L.push(['📝 ' + k + '（草稿，' + dt(d.drafts[k].t) + '）', v]); });
+    return L.length ? L.map(x => '<h3 class="bold mt2 small">' + esc(x[0]) + '</h3><pre class="t-code">' + esc(x[1]) + '</pre>').join('') : '<p class="soft">還沒有程式或作品。</p>';
+  },
+  wk: (s, d) => {
+    const P = weeklyParams(), rows = weekRow(s, d, P);
+    return '<div class="t-scroll"><table class="t small"><thead><tr><th>週</th><th>上課日</th><th class="c">新增星</th><th class="c">出席</th><th class="c">分數</th></tr></thead><tbody>' +
+      rows.map((w, k) => '<tr><td>第 ' + (k + 1) + ' 週</td><td>' + esc(w.days.join('、') || (w.noSched ? '（沒設課表）' : '沒課')) + '</td><td class="c">' + w.stars + '</td><td class="c">' + (w.here ? '✔' : '<span class="z">—</span>') + '</td><td class="c bold">' + (w.score == null ? '—' : w.score) + '</td></tr>').join('') +
+      '</tbody></table></div><p class="tiny soft">分數規則和 📅 每週評分一樣（基本分 ' + P.base + '、每顆星 +' + P.per + '）。</p>';
+  }
+};
+function worksKey(k) { return !/^(cap-seen-|phone-|look|ph-|lastExport|seen-|wk-)/.test(k); }
+
+/* ── 📅 每週評分（照 115：基本分＋當週新增星數 × 每顆星加分，最高 100；有上線 0 星＝基本分，缺席＝0）── */
+function weeklyParams() {
+  const g = k => { try { return localStorage.getItem('c116-wky-' + k); } catch (e) { return null; } };
+  const st = g('start-' + TERM) || C.TERM_START || SCHEDULE.key(new Date());
+  const passed = Math.max(1, Math.min(22, Math.floor((Date.now() - new Date(st + 'T00:00:00')) / WEEK) + 1));
+  return { start: st, base: +(g('base') || 60), per: +(g('per') || 4), weeks: +(g('weeks-' + TERM) || passed) };
+}
+const hasSched = () => !!(sched && sched.base && Object.keys(sched.base).length);
+function weekRow(s, d, P) {
+  const start = monday(new Date(P.start + 'T00:00:00')), att = d.att || {}, out = [];
+  for (let k = 0; k < P.weeks; k++) {
+    const m = start + k * WEEK, stars = gained(d, m, m + WEEK);
+    let days, noSched = false;
+    if (hasSched()) days = SCHEDULE.classDatesOfWeek(sched, s.cls, new Date(m));
+    else { noSched = true; days = []; for (let i = 0; i < 5; i++) days.push(SCHEDULE.key(new Date(m + i * DAY))); }
+    const here = days.some(x => att[x]);
+    const score = hasSched() && !days.length ? null : SCHEDULE.weekScore(stars, here, P.base, P.per);
+    out.push({ stars, here, score, days: noSched ? [] : days, noSched });
+  }
+  return out;
+}
+VIEWS.weekly = () => {
+  const P = weeklyParams(), L = students();
+  const rows = L.map(s => ({ s, w: weekRow(s, prog[s.sid] || {}, P) }));
+  const head = Array.from({ length: P.weeks }, (_, k) => '<th class="c">第' + (k + 1) + '週</th>').join('');
+  $('#view').innerHTML = '<div class="card"><div class="t-bar">' +
+    '<label class="f">學期開始日（第 1 週的星期一）<input type="date" id="w-start" value="' + esc(P.start) + '"></label>' +
+    '<label class="f">基本分<input type="number" id="w-base" min="0" max="100" value="' + P.base + '"></label>' +
+    '<label class="f">每顆星加分<input type="number" id="w-per" min="1" max="40" value="' + P.per + '"></label>' +
+    '<label class="f">顯示週數<input type="number" id="w-weeks" min="1" max="25" value="' + P.weeks + '"></label>' +
+    '<button class="btn primary sm" id="w-go">計算</button><button class="btn sm" id="w-csv">⬇ 匯出 CSV</button></div>' +
+    '<p class="small soft mt1">分數＝<b>基本分＋該週新增星數 × 每顆星加分</b>（最高 100）；那週有上線但 0 星＝基本分，缺席＝0 分（同 115）。重做沒進步不重複計分。' +
+    (hasSched() ? '出席看 🗓️ 上課日設定的上課日有沒有登入；沒課的週顯示 —。' : '<b>還沒設上課日</b>：每週都當成有課，那週星期一到五有登入就算出席（設了 🗓️ 上課日之後會更準）。') + '</p></div>' +
+    '<div class="t-scroll mt2"><table class="t small" id="w-tab"><thead><tr><th>座號</th><th>姓名</th>' + head + '<th class="c">平均</th></tr></thead><tbody>' +
+    rows.map(({ s, w }) => { const sc = w.filter(x => x.score != null); const avg = sc.length ? Math.round(sc.reduce((a, x) => a + x.score, 0) / sc.length) : '';
+      return '<tr><td>' + esc(s.cls + '-' + s.seat) + '</td><td>' + esc(s.name) + '</td>' + w.map(x => x.score == null ? '<td class="c off">—</td>' : '<td class="c' + (x.score ? '' : ' z') + '" title="新增 ' + x.stars + ' 星' + (x.here ? '' : '，那週沒登入') + '">' + x.score + (x.here ? '' : '<span style="color:var(--bad)">·</span>') + '</td>').join('') + '<td class="c bold">' + avg + '</td></tr>'; }).join('') +
+    '</tbody></table></div><p class="tiny soft">紅點＝那週上課日沒登入。滑鼠移到分數上看新增幾顆星。</p>';
+  const save = () => { const set = (k, v) => { try { localStorage.setItem('c116-wky-' + k, v); } catch (e) {} }; set('start-' + TERM, $('#w-start').value); set('base', $('#w-base').value); set('per', $('#w-per').value); set('weeks-' + TERM, $('#w-weeks').value); };
+  $('#w-go').onclick = () => { save(); VIEWS.weekly(); };
+  $('#w-csv').onclick = () => { save(); const P2 = weeklyParams(); csv('每週評分_' + TERM + '_' + (pick || '全部') + '.csv', [['班級', '座號', '學號', '姓名', ...Array.from({ length: P2.weeks }, (_, k) => '第' + (k + 1) + '週'), '平均']].concat(students().map(s => { const w = weekRow(s, prog[s.sid] || {}, P2), sc = w.filter(x => x.score != null); return [s.cls, s.seat, s.sid, s.name, ...w.map(x => x.score == null ? '' : x.score), sc.length ? Math.round(sc.reduce((a, x) => a + x.score, 0) / sc.length) : '']; }))); };
+};
+
+/* ── 📡 即時看板（這節課：誰在哪一頁、幾分鐘前有動作、這節課多拿幾顆星；Firestore 即時更新）── */
+let liveStart = Date.now() - 50 * 60000;
+VIEWS.live = () => {
+  const draw = () => {
+    const L = students(), now = Date.now();
+    const body = s => { const d = prog[s.sid] || {}, la = lastAct(d), min = la ? Math.floor((now - la) / 60000) : null, g = gained(d, liveStart, now + 1);
+      return { idle: min == null || min >= 5, body: '<span class="pg">' + esc(d.now ? (d.now.h || d.now.p) + (d.now.l ? ' · ' + d.now.l : '') : '還沒上線') + '</span><span class="st">+' + g + '⭐</span> <span class="up z">' + (min == null ? '' : min < 1 ? '剛剛' : min + ' 分鐘前') + '</span>' }; };
+    const on = L.filter(s => { const la = lastAct(prog[s.sid] || {}); return la && now - la < 5 * 60000; }).length;
+    $('#view').innerHTML = '<div class="card row between"><div><b>📡 即時看板</b>　<span class="small soft">這節課從 ' + dt(liveStart) + ' 算起；5 分鐘沒動作變淡。在線 ' + on + '／' + L.length + ' 人。</span></div><button class="btn sm" id="l-now">從現在開始</button></div>' +
+      '<div class="t-grid mt2" id="grid">' + L.map(s => cardHTML(s, body(s))).join('') + '</div>';
+    $('#l-now').onclick = () => { liveStart = Date.now(); draw(); };
+    $('#grid').onclick = e => { const b = e.target.closest('[data-sid]'); if (b) detail(b.dataset.sid); };
+  };
+  draw();
+  if (!liveOff && sdk.onSnapshot) {
+    liveOff = sdk.onSnapshot(sdk.collection(db, COL), snap => { snap.forEach(d => { prog[d.id] = normDoc(d.data() || {}); }); if (view === 'live') draw(); });
+    const tick = setInterval(() => { if (view === 'live') draw(); }, 30000);
+    const off0 = liveOff; liveOff = () => { off0(); clearInterval(tick); };
+  }
+};
+
+/* ── 🔍 可疑紀錄（請 Apps Script 用 SECRET 重算每一張收據）── */
+VIEWS.audit = () => {
+  const draw = () => {
+    const L = students(), rows = [];
+    if (vrc) L.forEach(s => ((vrc[s.sid] || {}).list || []).forEach(x => rows.push([s, x])));
+    $('#view').innerHTML = '<div class="card"><div class="row between"><b>🔍 可疑紀錄</b><div class="row"><button class="btn primary sm" id="a-go">驗證' + (pick ? ' ' + esc(pick) + ' 班' : '全部') + '</button><button class="btn sm" id="a-csv"' + (rows.length ? '' : ' disabled') + '>⬇ 匯出 CSV</button></div></div>' +
+      '<p class="small soft mt1">把每一顆星的收據送去驗證伺服器重算（只有伺服器有金鑰）。列出來的是：<b>沒有收據的星星</b>、<b>收據對不上</b>（被改過）、<b>收據證明的星數比紀錄少</b>。只看不改，要不要處理由老師決定。<br>⚠️ 名冊改過姓名或座號的學生，改之前拿到的收據會對不上。</p>' +
+      (vrc ? '<p class="small">上次驗證：' + dt(vrc._at) + '，共 ' + vrc._n + ' 顆星的紀錄。</p>' : '') + '</div>' +
+      (vrc ? (rows.length ? '<div class="t-scroll mt2"><table class="t small"><thead><tr><th>座號</th><th>姓名</th><th>單元／關卡</th><th class="c">紀錄的星</th><th>問題</th><th>拿到時間</th></tr></thead><tbody>' +
+        rows.map(([s, x]) => '<tr><td>' + esc(s.cls + '-' + s.seat) + '</td><td>' + esc(s.name) + '</td><td>' + esc(x.mod + ' / ' + x.lv) + '</td><td class="c">' + x.stars + '</td><td>' + esc(x.why) + '</td><td>' + dt(x.at) + '</td></tr>').join('') + '</tbody></table></div>'
+        : '<div class="note ok mt2">✅ 這些學生的星星都有對得上的收據。</div>') : '');
+    $('#a-go').onclick = run;
+    $('#a-csv').onclick = () => csv('可疑紀錄_' + TERM + '.csv', [['班級', '座號', '姓名', '單元', '關卡', '紀錄的星', '問題']].concat(rows.map(([s, x]) => [s.cls, s.seat, s.name, x.mod, x.lv, x.stars, x.why])));
+  };
+  async function run() {
+    const L = students(), items = [], ref = [];
+    L.forEach(s => allRecs(prog[s.sid] || {}).forEach(([mod, id, r]) => { if ((r.stars || 0) > 0 || r.done) { ref.push([s, mod, id, r]); items.push({ term: TERM, who: who(s), mod, lv: id, stars: r.stars || 0, rc: r.rc || '', ts: r.ts || 0 }); } }));
+    $('#a-go').disabled = true; $('#a-go').textContent = '驗證中…';
+    try {
+      const res = [];
+      for (let i = 0; i < items.length; i += 500) { const o = await ask('vrc', { items: items.slice(i, i + 500) }); res.push(...o.res); }
+      const V = Object.assign({}, vrc || {}); V._at = Date.now(); V._n = items.length;
+      L.forEach(s => { V[s.sid] = { bad: 0, list: [], lv: {} }; });
+      ref.forEach(([s, mod, id, r], k) => {
+        const got = res[k], st = r.stars || 0, o = V[s.sid]; let why = '';
+        if (!r.rc) why = st ? '沒有伺服器收據' : ''; else if (got < 0) why = '收據對不上（可能被改過）'; else if (got < st) why = '收據只證明 ' + got + ' 顆星';
+        o.lv[mod + '/' + id] = why || 'ok';
+        if (why) { o.bad++; o.list.push({ mod, lv: id, stars: st, why, at: r.at }); }
+      });
+      vrc = V; try { sessionStorage.setItem('c116-vrc-' + TERM, JSON.stringify(V)); } catch (e) {}
+      draw();
+    } catch (e) { msg(askErr(e), 'bad'); $('#a-go').disabled = false; $('#a-go').textContent = '驗證'; }
+  }
+  draw();
+};
+
+/* ── 🧩 任務卡住與題目分析（Apps Script 的「任務進度」「紀錄」）── */
+const STEP_N = ['拆解', '手動', '找規律', '抽象化', '寫程式', '測試', '用在平台上'];
+const stepNo = m => '①②③④⑤⑥⑦'.indexOf(String(m || '').trim().charAt(0)) + 1;   // 任務進度的步驟寫成「② 手動做」
+VIEWS.stats = () => {
+  const draw = () => {
+    const inCls = r => !pick || r[1] === pick;
+    let html = '<div class="card row between"><div><b>🧩 任務卡住與題目分析</b> <span class="small soft">資料來自驗證伺服器的過關紀錄（LOG_SHEET_ID 試算表）' + (tstData ? '，讀取時間 ' + dt(tstData._at) : '') + '</span></div><button class="btn primary sm" id="s-go">' + (tstData ? '重新讀取' : '讀取') + '</button></div>';
+    if (tstData && tstData.noSheet) html += '<div class="note warn mt2">Apps Script 還沒設 <code>LOG_SHEET_ID</code>，沒有紀錄可以分析（Apps Script 部署說明第三節）。</div>';
+    if (tstData && !tstData.noSheet) {
+      if (TERM === '11601') {
+        const Q = (MODS.find(m => m.id === 'quest') || { levels: [] }).levels, rows = tstData.quest.filter(inCls);
+        html += '<h3 class="bold mt2">跨單元任務：卡在哪一步（卡住＝同一步修復第 3 次）</h3><div class="t-scroll"><table class="t small t-heat" id="s-heat"><thead><tr><th>任務</th><th class="c">做過</th>' + STEP_N.map((n, k) => '<th class="c">' + (k + 1) + ' ' + n + '</th>').join('') + '</tr></thead><tbody>' +
+          Q.map(id => { const R = rows.filter(r => r[4] === id); return '<tr><td>' + esc(id) + '</td><td class="c">' + R.length + '</td>' + STEP_N.map((n, k) => { const c = R.filter(r => stepNo(r[7]) === k + 1).length, h = !c ? 0 : c >= 5 ? 4 : c >= 3 ? 3 : c >= 2 ? 2 : 1; return '<td class="h' + h + '" data-q="' + id + '" data-k="' + (k + 1) + '" title="' + c + ' 人卡住">' + (c || '') + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table></div><div id="s-who" class="small mt1"></div>';
+      }
+      const log = tstData.log.filter(inCls), by = {};
+      log.forEach(r => { const k = r[3] + ' / ' + r[4]; const o = by[k] = by[k] || { n: 0, hearts: 0, sec: 0, miss: {}, low: 0 }; o.n++; o.hearts += r[7]; o.sec += r[8]; if (r[6] <= 1) o.low++; String(r[10] || '').split(/\s+/).filter(Boolean).forEach(m => { const [q, c] = m.split('×'); o.miss[q] = (o.miss[q] || 0) + (+c || 1); }); });
+      const K = Object.keys(by).sort((a, b) => (by[b].low / by[b].n) - (by[a].low / by[a].n));
+      html += '<h3 class="bold mt2">題目分析：每一關（照「只拿 1 星的比例」排）</h3><div class="t-scroll"><table class="t small"><thead><tr><th>單元 / 關卡</th><th class="c">過關次數</th><th class="c">只拿 1 星</th><th class="c">平均剩 ❤️</th><th class="c">平均秒數</th><th>最常錯（回合#題，次數）</th></tr></thead><tbody>' +
+        (K.map(k => { const o = by[k], top = Object.entries(o.miss).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0] + '（' + x[1] + '）').join('、'); return '<tr><td>' + esc(k) + '</td><td class="c">' + o.n + '</td><td class="c">' + Math.round(o.low / o.n * 100) + '%</td><td class="c">' + (o.hearts / o.n).toFixed(1) + '</td><td class="c">' + Math.round(o.sec / o.n) + '</td><td>' + esc(top) + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="soft">這個學期還沒有過關紀錄。</td></tr>') +
+        '</tbody></table></div><p class="tiny soft">「R2#3」＝第 2 回合第 3 題（只有代號，對照關卡內容看是哪一題；出題器的題目每次不同，只記到回合）。</p>';
+    }
+    $('#view').innerHTML = html;
+    $('#s-go').onclick = async () => { $('#s-go').disabled = true; try { tstData = await ask('tst', { since: 0 }); tstData._at = Date.now(); draw(); } catch (e) { msg(askErr(e), 'bad'); $('#s-go').disabled = false; } };
+    const hm = $('#s-heat'); if (hm) hm.onclick = e => { const td = e.target.closest('[data-q]'); if (!td) return; const R = tstData.quest.filter(inCls).filter(r => r[4] === td.dataset.q && stepNo(r[7]) === +td.dataset.k); $('#s-who').innerHTML = '<b>' + esc(td.dataset.q) + ' 第 ' + td.dataset.k + ' 步卡住：</b>' + (R.map(r => esc(r[1] + '-' + r[2] + ' ' + r[3])).join('、') || '沒有人'); };
+  };
+  draw();
+};
+
+/* ── 📦 作品檢視（Python 最後送出的程式、任務與廣告的草稿）── */
+VIEWS.works = () => {
+  const L = students(), src = {};
+  L.forEach(s => { const d = prog[s.sid] || {};
+    allRecs(d).forEach(([mod, id, r]) => { if (r.code) { const k = 'lv:' + mod + '/' + id; src[k] = (src[k] || 0) + 1; } });
+    Object.keys(d.drafts || {}).forEach(k => { if (worksKey(k) && (d.drafts[k] || {}).v) src['dr:' + k] = (src['dr:' + k] || 0) + 1; }); });
+  const keys = Object.keys(src).sort();
+  const cur = $('#wk-src') ? $('#wk-src').value : keys[0];
+  const val = (s, k) => { const d = prog[s.sid] || {}; if (!k) return ''; if (k.startsWith('lv:')) { const [mod, id] = k.slice(3).split('/'); return (lv(d, mod, id) || {}).code || ''; } return ((d.drafts || {})[k.slice(3)] || {}).v || ''; };
+  const lab = k => k.startsWith('lv:') ? '🐍 ' + k.slice(3) + '（最後送出的程式）' : '📝 ' + k.slice(3) + '（草稿）';
+  const k = keys.includes(cur) ? cur : keys[0];
+  $('#view').innerHTML = '<div class="card t-bar"><label class="f">作品<select id="wk-src">' + keys.map(x => '<option value="' + esc(x) + '"' + (x === k ? ' selected' : '') + '>' + esc(lab(x)) + '（' + src[x] + ' 人）</option>').join('') + '</select></label><button class="btn sm" id="wk-dl"' + (k ? '' : ' disabled') + '>⬇ 全部下載（.txt）</button></div>' +
+    (k ? L.map(s => { const v = val(s, k); return '<details class="card mt1"' + (v ? '' : '') + '><summary><b>' + esc(s.cls + '-' + s.seat + ' ' + s.name) + '</b> <span class="small soft">' + (v ? v.split('\n').length + ' 行' : '沒有') + '</span></summary>' + (v ? '<pre class="t-code">' + esc(v) + '</pre>' : '') + '</details>'; }).join('') : '<p class="soft mt2">這些學生還沒有程式或作品。</p>');
+  $('#wk-src').onchange = () => VIEWS.works();
+  $('#wk-dl').onclick = () => { const t = L.map(s => '===== ' + s.cls + '-' + s.seat + ' ' + s.name + ' (' + s.sid + ') =====\n' + (val(s, k) || '（沒有）')).join('\n\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/plain' })); a.download = '作品_' + TERM + '_' + (pick || '全部') + '_' + k.slice(3).replace(/[^\w\-]+/g, '_') + '.txt'; document.body.appendChild(a); a.click(); a.remove(); };
+};
+
+/* ── 🗓️ 上課日設定（格式同 115 的 shared/schedule.js：base 課表、off 停課、extra 補課；調課＝停課＋補課）── */
+VIEWS.sched = () => {
+  const base = Object.assign({}, sched.base || {}), off = JSON.parse(JSON.stringify(sched.off || {})), extra = JSON.parse(JSON.stringify(sched.extra || {}));
+  const WD = ['一', '二', '三', '四', '五'];
+  const list = () => [...Object.keys(off).flatMap(d => off[d].map(sl => ['off', d, sl, ''])), ...Object.keys(extra).flatMap(d => Object.keys(extra[d]).map(sl => ['extra', d, sl, extra[d][sl]]))].sort((a, b) => a[1].localeCompare(b[1]));
+  const draw = () => {
+    $('#view').innerHTML = '<div class="card"><b>🗓️ 上課日設定（' + esc(TERM) + '）</b><p class="small soft mt1">每週固定的課表：在格子裡填班級（例如 901）。每週評分用它判斷「那週有沒有課、有沒有出席」。存在 Firestore <code>' + esc(TERM) + '-config/schedule</code>，只有老師讀得到。</p>' +
+      '<div class="t-scroll"><table class="t t-sched small"><thead><tr><th>節</th>' + WD.map(w => '<th class="c">星期' + w + '</th>').join('') + '</tr></thead><tbody>' +
+      Array.from({ length: SCHEDULE.PERIODS }, (_, p) => '<tr><td>第 ' + (p + 1) + ' 節</td>' + WD.map((w, i) => { const sl = (i + 1) + '-' + (p + 1); return '<td><label class="sr-only" for="sc-' + sl + '">星期' + w + '第' + (p + 1) + '節</label><input id="sc-' + sl + '" data-sl="' + sl + '" value="' + esc(base[sl] || '') + '" maxlength="3" inputmode="numeric"></td>'; }).join('') + '</tr>').join('') +
+      '</tbody></table></div>' +
+      '<h3 class="bold mt2">停課、補課</h3><div class="t-bar"><label class="f">日期<input type="date" id="sx-d"></label><label class="f">節次<select id="sx-p">' + Array.from({ length: SCHEDULE.PERIODS }, (_, p) => '<option>' + (p + 1) + '</option>').join('') + '</select></label>' +
+      '<label class="f">補課的班級（停課不用填）<input id="sx-c" maxlength="3" inputmode="numeric" style="width:6rem"></label><button class="btn sm" id="sx-off">＋ 停課</button><button class="btn sm" id="sx-ext">＋ 補課</button></div>' +
+      '<ul class="small mt1" id="sx-list">' + (list().map(([t, d, sl, c], k) => '<li>' + (t === 'off' ? '⛔ 停課 ' : '➕ 補課 ') + esc(d) + ' 星期' + WD[+sl.split('-')[0] - 1] + ' 第 ' + esc(sl.split('-')[1]) + ' 節' + (c ? ' · ' + esc(c) + ' 班' : '') + ' <button class="btn sm" data-del="' + k + '">刪除</button></li>').join('') || '<li class="soft">沒有。</li>') + '</ul>' +
+      '<p class="tiny soft">調課：在原本那天加「停課」、在新的那天加「補課」。</p>' +
+      '<div class="row mt2"><button class="btn go" id="sc-save">💾 儲存</button><span id="sc-msg" class="small"></span></div></div>';
+    document.querySelectorAll('[data-sl]').forEach(inp => inp.oninput = () => { const v = inp.value.trim(); if (v) base[inp.dataset.sl] = v; else delete base[inp.dataset.sl]; });
+    const pickSlot = () => { const d = $('#sx-d').value; if (!d) { $('#sc-msg').textContent = '先選日期'; return null; } const wd = (new Date(d + 'T12:00:00').getDay() + 6) % 7 + 1; if (wd > 5) { $('#sc-msg').textContent = '週末不能排課'; return null; } return [d, wd + '-' + $('#sx-p').value]; };
+    $('#sx-off').onclick = () => { const x = pickSlot(); if (!x) return; (off[x[0]] = off[x[0]] || []).includes(x[1]) || off[x[0]].push(x[1]); draw(); };
+    $('#sx-ext').onclick = () => { const x = pickSlot(); if (!x) return; const c = $('#sx-c').value.trim(); if (!/^9\d{2}$/.test(c)) { $('#sc-msg').textContent = '補課要填班級（例如 901）'; return; } (extra[x[0]] = extra[x[0]] || {})[x[1]] = c; draw(); };
+    $('#sx-list').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; const [t, d, sl] = list()[+b.dataset.del]; if (t === 'off') { off[d] = off[d].filter(x => x !== sl); if (!off[d].length) delete off[d]; } else { delete extra[d][sl]; if (!Object.keys(extra[d]).length) delete extra[d]; } draw(); };
+    $('#sc-save').onclick = async () => {
+      const bad = Object.values(base).find(v => !/^9\d{2}$/.test(v)); if (bad) { $('#sc-msg').textContent = '班級要三位數、9 開頭（' + bad + '）'; return; }
+      try { await sdk.setDoc(sdk.doc(db, TERM + '-config', 'schedule'), { base, off, extra, at: sdk.serverTimestamp() }); sched = { base, off, extra }; $('#sc-msg').textContent = '✅ 已儲存'; }
+      catch (e) { $('#sc-msg').textContent = '儲存失敗（' + (e.code || e.message) + '）'; }
+    };
+  };
+  draw();
+};
+
+load();
+</script>
+</body>
+</html>

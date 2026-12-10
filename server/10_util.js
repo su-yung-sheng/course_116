@@ -37,13 +37,15 @@ function svReceipt(run, stars) {
   var body = [run.term, w.cls || '', w.seat || '', w.name || '', run.mod, run.lv, stars, ts].join('|');
   return { ts: ts, rc: svSign(body) };
 }
-/* 過關紀錄（選用）：指令碼屬性 LOG_SHEET_ID 填一份 Google 試算表的 ID，就會一列一列記下來 */
+/* 過關紀錄（選用）：指令碼屬性 LOG_SHEET_ID 填一份 Google 試算表的 ID，就會一列一列記下來；教師端（shared/teacher.html）透過 tst 讀它 */
+var SV_LOG_HEAD = ['時間', '學期', '班級', '座號', '姓名', '單元', '關卡', '階', '星', '剩餘❤️', '秒數', '備註', '錯的題目'];
 function svLog(run, stars, extra) {
   var id = PropertiesService.getScriptProperties().getProperty('LOG_SHEET_ID');
   if (!id) return;
   try {
     var ss = SpreadsheetApp.openById(id), sh = ss.getSheetByName('紀錄') || ss.insertSheet('紀錄'), w = run.who || {};
-    if (sh.getLastRow() === 0) sh.appendRow(['時間', '學期', '班級', '座號', '姓名', '單元', '關卡', '階', '星', '剩餘❤️', '秒數', '備註']);
-    sh.appendRow([new Date(), run.term, w.cls || '', w.seat || '', w.name || '', run.mod, run.lv, run.st == null ? '' : run.st + 1, stars, run.hearts, Math.round((Date.now() - run.t0) / 1000), extra || '']);
+    if (sh.getLastRow() === 0) sh.appendRow(SV_LOG_HEAD);
+    var miss = run.miss ? Object.keys(run.miss).map(function (k) { return k + '×' + run.miss[k]; }).join(' ') : '';   // 錯的題目代號（教師端題目分析；2026-12-10 加的第 13 欄）
+    sh.appendRow([new Date(), run.term, w.cls || '', w.seat || '', w.name || '', run.mod, run.lv, run.st == null ? '' : run.st + 1, stars, run.hearts, Math.round((Date.now() - (run.t0 || Date.now())) / 1000), extra || '', miss]);
   } catch (e) { /* 紀錄失敗不影響作答 */ }
 }

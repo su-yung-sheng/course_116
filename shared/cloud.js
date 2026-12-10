@@ -12,7 +12,8 @@
         關卡紀錄 1 秒內傳、草稿每 15 秒一批（Spark 免費方案每天 2 萬次寫入，一個班一節課約幾百次）；
         待上傳清單存在這台電腦，斷線、關分頁都不會掉，下次開任何一頁就補傳
    文件形狀（{學期}-progress/{學號}）：
-     { sid, term, at, modules: { 單元: { levels: { 關卡: { stars, done, at, rc, ts, x } } } }, drafts: { 鍵: { v, t } } }
+     { sid, term, at, modules: { 單元: { levels: { 關卡: { stars, done, at, rc, ts, x } } } }, drafts: { 鍵: { v, t } },
+       att: { 'YYYY-MM-DD': true }（出席）, now: { p 頁面, l 關卡, h 標題, t 時間 }（教師端即時看板） }
      x 是整筆紀錄的 JSON（extra 裡有陣列套陣列，Firestore 不收）；stars／done／rc 另外放一份給教師端直接讀
    ⚠️ 真正的把關在 shared/firestore.rules（只能寫自己的、要在名冊上、學期鎖）；這裡的檢查只是早點給學生看得懂的訊息。
    ===================================================================== */
@@ -115,7 +116,28 @@ async function adopt(user) {
   setState('in', '');
   S._cloud.fire();
   flush();
+  presence(me, true);
   return me;
+}
+
+/* ── 教師端用（docs/23）：出席 att.{日期}（一天第一次登入寫一次）、現在在哪一頁 now（換頁就寫，同一頁每 4 分鐘報一次「還在」）── */
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function pageInfo() {
+  const p = location.pathname.replace(/^.*?\/(116\d\d\/|shared\/)/, '$1');
+  const q = new URLSearchParams(location.search), lv = q.get('q') ? q.get('q') + (q.get('n') ? '-' + q.get('n') : '') : (q.get('lv') || location.hash.replace(/^#/, '') || '');
+  return { p: p.slice(0, 80), l: String(lv).slice(0, 20), h: String(document.title || '').replace(/\s*[·|｜-]\s*116.*$/, '').slice(0, 40), t: Date.now() };
+}
+let lastNow = 0, beat = null;
+function presence(me, first) {
+  if (api.state !== 'in' || !db || !me || !me.sid) return;
+  const ref = sdk.doc(db, COL, me.sid), args = [], d = today(), ak = 'c116-att-' + TERM + '-' + me.sid + '-' + d;
+  let mark = false; try { mark = !localStorage.getItem(ak); } catch (e) {}
+  if (mark) args.push(new sdk.FieldPath('att', d), true);
+  if (first || Date.now() - lastNow > 60000) args.push(new sdk.FieldPath('now'), pageInfo());
+  if (!args.length) return;
+  lastNow = Date.now();
+  sdk.updateDoc(ref, ...args).then(() => { if (mark) try { localStorage.setItem(ak, '1'); } catch (e) {} }, e => console.warn('[cloud] now/att', e));
+  if (!beat) beat = setInterval(() => { if (document.visibilityState === 'visible') presence(S.me(), true); }, 240000);
 }
 function adoptOnce(user) {
   if (adopting && adopting.uid === user.uid) return adopting.p;
@@ -175,7 +197,7 @@ async function flush() {
   }).finally(() => { flushing = null; });
   return flushing;
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else presence(S.me(), false); });
 window.addEventListener('pagehide', () => { flush(); });
 
 /* ── 啟動 ── */
