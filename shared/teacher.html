@@ -301,9 +301,9 @@ const DETAIL = {
   },
   wk: (s, d) => {
     const P = weeklyParams(), rows = weekRow(s, d, P);
-    return '<div class="t-scroll"><table class="t small"><thead><tr><th>週</th><th>上課日</th><th class="c">新增星</th><th class="c">出席</th><th class="c">分數</th></tr></thead><tbody>' +
-      rows.map((w, k) => '<tr><td>第 ' + (k + 1) + ' 週</td><td>' + esc(w.days.join('、') || (w.noSched ? '（沒設課表）' : '沒課')) + '</td><td class="c">' + w.stars + '</td><td class="c">' + (w.here ? '✔' : '<span class="z">—</span>') + '</td><td class="c bold">' + (w.score == null ? '—' : w.score) + '</td></tr>').join('') +
-      '</tbody></table></div><p class="tiny soft">分數規則和 📅 每週評分一樣（基本分 ' + P.base + '、每顆星 +' + P.per + '）。</p>';
+    return '<div class="t-scroll"><table class="t small"><thead><tr><th>週</th><th>上課日</th><th class="c">' + (P.mode === 'done' ? '本週完成' : '新增星') + '</th><th class="c">出席</th><th class="c">分數</th></tr></thead><tbody>' +
+      rows.map((w, k) => '<tr><td>第 ' + (k + 1) + ' 週</td><td>' + esc(w.days.join('、') || (w.noSched ? '（沒設課表）' : '沒課')) + '</td><td class="c">' + (P.mode === 'done' ? (w.full ? Math.min(w.got, w.full) + '／' + w.full : '—') : w.stars) + '</td><td class="c">' + (w.here ? '✔' : '<span class="z">—</span>') + '</td><td class="c bold">' + (w.score == null ? '—' : w.score) + '</td></tr>').join('') +
+      '</tbody></table></div><p class="tiny soft">分數規則和 📅 每週評分一樣（' + (P.mode === 'done' ? '基本分 ' + P.base + '＋本週完成度' : '基本分 ' + P.base + '、每顆星 +' + P.per) + '）。</p>';
   }
 };
 function worksKey(k) { return !/^(cap-seen-|phone-|look|ph-|lastExport|seen-|wk-)/.test(k); }
@@ -313,7 +313,16 @@ function weeklyParams() {
   const g = k => { try { return localStorage.getItem('c116-wky-' + k); } catch (e) { return null; } };
   const st = g('start-' + TERM) || C.TERM_START || SCHEDULE.key(new Date());
   const passed = Math.max(1, Math.min(22, Math.floor((Date.now() - new Date(st + 'T00:00:00')) / WEEK) + 1));
-  return { start: st, base: +(g('base') || 60), per: +(g('per') || 4), weeks: +(g('weeks-' + TERM) || passed) };
+  const mode = g('mode-' + TERM) || (TERM === '11602' ? 'done' : 'star');   // 下學期預設「本週完成度」（2026-12-10 老師決定；docs/01 第六節），上學期照 115
+  return { start: st, base: +(g('base-' + TERM) || g('base') || 60), per: +(g('per') || 4), weeks: +(g('weeks-' + TERM) || passed), mode };
+}
+/* 本週完成度：本週任務（config.js 的 WEEKS，w 剛好是這一週的那一筆）每關滿分 3；拿到的分＝這週新增的星（補做前面的也算）＋這週完成的工作站步驟 × 3 */
+function planOf(n) { const x = (C.WEEKS || []).find(x => x.w === n); return x ? x.levels : null; }
+function stepsDone(d, from, to) { return allRecs(d).filter(([, , r]) => r.done && !(r.stars > 0) && (r.da || r.at) >= from && (r.da || r.at) < to).length; }
+function doneScore(got, full, here, base) {
+  if (!full) return (here || got > 0) ? base : 0;   // 沒排任務的週（總複習、課堂挑戰）：只看出席
+  if (got <= 0) return here ? base : 0;
+  return Math.min(100, Math.round(base + (100 - base) * Math.min(1, got / full)));
 }
 const hasSched = () => !!(sched && sched.base && Object.keys(sched.base).length);
 function weekRow(s, d, P) {
@@ -324,8 +333,9 @@ function weekRow(s, d, P) {
     if (hasSched()) days = SCHEDULE.classDatesOfWeek(sched, s.cls, new Date(m));
     else { noSched = true; days = []; for (let i = 0; i < 5; i++) days.push(SCHEDULE.key(new Date(m + i * DAY))); }
     const here = days.some(x => att[x]);
-    const score = hasSched() && !days.length ? null : SCHEDULE.weekScore(stars, here, P.base, P.per);
-    out.push({ stars, here, score, days: noSched ? [] : days, noSched });
+    const plan = planOf(k + 1), full = plan ? plan.length * 3 : 0, got = stars + 3 * stepsDone(d, m, m + WEEK);
+    const score = hasSched() && !days.length ? null : P.mode === 'done' ? doneScore(got, full, here, P.base) : SCHEDULE.weekScore(stars, here, P.base, P.per);
+    out.push({ stars, got, full, here, score, days: noSched ? [] : days, noSched });
   }
   return out;
 }
@@ -335,17 +345,20 @@ VIEWS.weekly = () => {
   const head = Array.from({ length: P.weeks }, (_, k) => '<th class="c">第' + (k + 1) + '週</th>').join('');
   $('#view').innerHTML = '<div class="card"><div class="t-bar">' +
     '<label class="f">學期開始日（第 1 週的星期一）<input type="date" id="w-start" value="' + esc(P.start) + '"></label>' +
+    '<label class="f">計分方式<select id="w-mode"><option value="done"' + (P.mode === 'done' ? ' selected' : '') + '>本週完成度</option><option value="star"' + (P.mode === 'star' ? ' selected' : '') + '>每顆星加分（115）</option></select></label>' +
     '<label class="f">基本分<input type="number" id="w-base" min="0" max="100" value="' + P.base + '"></label>' +
-    '<label class="f">每顆星加分<input type="number" id="w-per" min="1" max="40" value="' + P.per + '"></label>' +
+    (P.mode === 'star' ? '<label class="f">每顆星加分<input type="number" id="w-per" min="1" max="40" value="' + P.per + '"></label>' : '') +
     '<label class="f">顯示週數<input type="number" id="w-weeks" min="1" max="25" value="' + P.weeks + '"></label>' +
     '<button class="btn primary sm" id="w-go">計算</button><button class="btn sm" id="w-csv">⬇ 匯出 CSV</button></div>' +
-    '<p class="small soft mt1">分數＝<b>基本分＋該週新增星數 × 每顆星加分</b>（最高 100）；那週有上線但 0 星＝基本分，缺席＝0 分（同 115）。重做沒進步不重複計分。' +
+    (P.mode === 'done'
+      ? '<p class="small soft mt1">分數＝<b>基本分＋（100－基本分）× 本週完成度</b>（最高 100）。本週滿分＝本週任務每關 3 分（工作站完成一步也算 3）；拿到的分＝這週新增的星（補做前面的關卡也算）＋這週完成的工作站步數 × 3。那週有上線但沒進度＝基本分，缺席＝0 分；沒排任務的週（總複習、課堂挑戰）只看出席。作品（30 秒廣告）請另外打分。'
+      : '<p class="small soft mt1">分數＝<b>基本分＋該週新增星數 × 每顆星加分</b>（最高 100）；那週有上線但 0 星＝基本分，缺席＝0 分（同 115）。重做沒進步不重複計分。') +
     (hasSched() ? '出席看 🗓️ 上課日設定的上課日有沒有登入；沒課的週顯示 —。' : '<b>還沒設上課日</b>：每週都當成有課，那週星期一到五有登入就算出席（設了 🗓️ 上課日之後會更準）。') + '</p></div>' +
     '<div class="t-scroll mt2"><table class="t small" id="w-tab"><thead><tr><th>座號</th><th>姓名</th>' + head + '<th class="c">平均</th></tr></thead><tbody>' +
     rows.map(({ s, w }) => { const sc = w.filter(x => x.score != null); const avg = sc.length ? Math.round(sc.reduce((a, x) => a + x.score, 0) / sc.length) : '';
-      return '<tr><td>' + esc(s.cls + '-' + s.seat) + '</td><td>' + esc(s.name) + '</td>' + w.map(x => x.score == null ? '<td class="c off">—</td>' : '<td class="c' + (x.score ? '' : ' z') + '" title="新增 ' + x.stars + ' 星' + (x.here ? '' : '，那週沒登入') + '">' + x.score + (x.here ? '' : '<span style="color:var(--bad)">·</span>') + '</td>').join('') + '<td class="c bold">' + avg + '</td></tr>'; }).join('') +
-    '</tbody></table></div><p class="tiny soft">紅點＝那週上課日沒登入。滑鼠移到分數上看新增幾顆星。</p>';
-  const save = () => { const set = (k, v) => { try { localStorage.setItem('c116-wky-' + k, v); } catch (e) {} }; set('start-' + TERM, $('#w-start').value); set('base', $('#w-base').value); set('per', $('#w-per').value); set('weeks-' + TERM, $('#w-weeks').value); };
+      return '<tr><td>' + esc(s.cls + '-' + s.seat) + '</td><td>' + esc(s.name) + '</td>' + w.map(x => x.score == null ? '<td class="c off">—</td>' : '<td class="c' + (x.score ? '' : ' z') + '" title="' + (P.mode === 'done' ? '本週 ' + x.got + '／' + x.full + ' 分' : '新增 ' + x.stars + ' 星') + (x.here ? '' : '，那週沒登入') + '">' + x.score + (x.here ? '' : '<span style="color:var(--bad)">·</span>') + '</td>').join('') + '<td class="c bold">' + avg + '</td></tr>'; }).join('') +
+    '</tbody></table></div><p class="tiny soft">紅點＝那週上課日沒登入。滑鼠移到分數上看' + (P.mode === 'done' ? '本週拿到幾分／滿分。' : '新增幾顆星。') + '</p>';
+  const save = () => { const set = (k, v) => { try { localStorage.setItem('c116-wky-' + k, v); } catch (e) {} }; set('start-' + TERM, $('#w-start').value); set('mode-' + TERM, $('#w-mode').value); set('base-' + TERM, $('#w-base').value); if ($('#w-per')) set('per', $('#w-per').value); set('weeks-' + TERM, $('#w-weeks').value); };
   $('#w-go').onclick = () => { save(); VIEWS.weekly(); };
   $('#w-csv').onclick = () => { save(); const P2 = weeklyParams(); csv('每週評分_' + TERM + '_' + (pick || '全部') + '.csv', [['班級', '座號', '學號', '姓名', ...Array.from({ length: P2.weeks }, (_, k) => '第' + (k + 1) + '週'), '平均']].concat(students().map(s => { const w = weekRow(s, prog[s.sid] || {}, P2), sc = w.filter(x => x.score != null); return [s.cls, s.seat, s.sid, s.name, ...w.map(x => x.score == null ? '' : x.score), sc.length ? Math.round(sc.reduce((a, x) => a + x.score, 0) / sc.length) : '']; }))); };
 };

@@ -26,8 +26,9 @@ await page.goto(BASE + '/11601/pyref.html#P6'); await page.waitForSelector('.rf-
 const p6 = await cards();
 ok(p6.includes('elif') && !p6.includes('for') && await page.$eval('[data-lv="P6"]', b => b.classList.contains('on')), '#P6 → 只看第 6 關用到的', p6.join(','));
 await page.click('[data-lv="P6"]'); ok((await cards()).length === all.length, '再按一次 → 取消篩選');
-await page.goto(BASE + '/11601/pyref.html#while'); await page.waitForTimeout(900);
-ok(await page.$eval('#while', e => { const r = e.getBoundingClientRect(); return r.top < 400 && r.bottom > 0; }), '#while → 捲到 while 那一張');
+await page.goto(BASE + '/11601/pyref.html#while');   // 平順捲動約 13,000 px 要 1～1.5 秒：等它捲到，不用固定秒數
+const inView = await page.waitForFunction(() => { const e = document.getElementById('while'); if (!e) return false; const r = e.getBoundingClientRect(); return r.top < 400 && r.bottom > 0; }, null, { timeout: 5000 }).then(() => true, () => false);
+ok(inView, '#while → 捲到 while 那一張');
 
 /* 🧪 試試看：打開範例 → 載入 Python → 執行 → 需要輸入時在結果區打字 */
 await page.click('#convert [data-try="' + await page.$eval('#convert', e => e.dataset.k) + ':0"]');
