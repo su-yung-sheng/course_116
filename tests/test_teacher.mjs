@@ -89,7 +89,7 @@ ok(true, '老師登入：全班卡片');
 
 console.log('👥 全班總覽');
 const cards = await page.$$eval('#grid .t-card', L => L.map(c => c.textContent));
-ok(cards.length === 3 && cards[0].includes('王小明') && cards[0].includes('9⭐') && cards[0].includes('↑5'), '901 班 3 人；王小明 9⭐、這週 ↑5（u1 兩顆＋P1 三顆）', JSON.stringify(cards));
+ok(cards.length === 3 && cards[0].includes('王小明') && cards[0].includes('9/90') && cards[0].includes('↑5'), '901 班 3 人；王小明 9/90（★ 圖示＋星數／滿分，和 115 一樣）、這週 ↑5（u1 兩顆＋P1 三顆）', JSON.stringify(cards));
 ok(!cards.some(c => c.includes('⏪')), '還沒開學（TERM_START 在 2027-08）：不會出現 ⏪');
 ok((await page.textContent('.t-met')).includes('還沒登入過1'), '指標：還沒登入過 1 人（陳大文）');
 await page.click('[data-c="902"]');
@@ -212,7 +212,7 @@ ok(ardCsv.includes('網站檢核（節）') && ardCsv.includes('901,01,王小明
 A = await axe(page); ok(!A.length, '♿ 5016B 評分 axe 0', A.join('\n'));
 await page.screenshot({ path: SHOTS + 'teacher_ard.png', fullPage: true });
 await page.click('[data-v="grid"]');
-ok((await page.$eval('#grid .t-card[data-sid="1410101"]', c => c.textContent)).includes('9⭐'), '全班卡片：5016B 的伺服器星數不算進總星（還是 9⭐）');
+ok((await page.$eval('#grid .t-card[data-sid="1410101"] .st span', c => c.textContent)).startsWith('9/'), '全班卡片：5016B 的伺服器星數不算進總星（還是 9⭐）');
 await page.click('#grid .t-card[data-sid="1410101"]'); await page.waitForSelector('#d-body');
 ok((await page.textContent('#d-body')).includes('另外計分 · 網站完成 2／5 節'), '學生明細：5016B 顯示「另外計分 · 網站完成 2／5 節」');
 await page.click('#d-x');
@@ -240,7 +240,7 @@ await page.waitForSelector('#app:not([hidden])', { timeout: 10000 });
 ok((await page.$eval('[data-v="grid"]', b => b.getAttribute('aria-pressed'))) === 'true', '換學期後停在同一個功能（全班）');
 await page.click('[data-v="grid"]');
 await page.waitForSelector('#grid .t-card', { timeout: 10000 });
-ok((await page.evaluate(() => CONFIG.TERM)) === '11602' && (await page.$eval('#grid .t-card[data-sid="1410101"]', c => c.textContent)).includes('0⭐'), '11602：讀下學期設定、星數從 0 開始');
+ok((await page.evaluate(() => CONFIG.TERM)) === '11602' && (await page.$eval('#grid .t-card[data-sid="1410101"] .st span', c => c.textContent)).startsWith('0/'), '11602：讀下學期設定、星數從 0 開始');
 
 console.log('🎬 工作站成果（下學期廣告工作站）');
 await page.click('[data-v="works"]');

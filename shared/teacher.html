@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>👩‍🏫 教師端 · 116 資訊科技</title>
 <meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
 <!-- =====================================================================
    👩‍🏫 教師端（兩學期共用；設計 docs/23，參考 course_115 的 11501/teacher.html）
@@ -32,98 +31,104 @@
 <script src="schedule.js"></script>
 <script src="labkit.js"></script><!-- 只用 LABKIT.score（5016B 另外計分，和學生頁同一支算法） -->
 <style>
-  /* ── 介面風格照 course_115 八年級教師端（2026-12-11 老師）：灰白底、白色頁首、白色控制列、膠囊按鈕、一排 8 張學生卡、藍紫漸層明細 ── */
-  :root{--tb:#2563eb;--tb-d:#1d4ed8;--tg50:#f9fafb;--tg100:#f3f4f6;--tg200:#e5e7eb;--tg300:#d1d5db;--tg400:#9ca3af;--tg500:#6b7280;--tg600:#4b5563;--tg700:#374151;--tg800:#1f2937}
-  body{background:var(--tg50);background-image:none;min-height:100vh}
-  .tw{max-width:1280px;margin:0 auto;padding:1rem 1.5rem 2rem}
+  /* ── 介面照 course_115 八年級教師端（11501/teacher.html，Tailwind）一比一換成手寫 CSS（2026-12-11 老師）：
+       字型、顏色、大小、圓角、陰影都用同一組 Tailwind 數值；不載入 Tailwind CDN（教師端不依賴外部 CSS） ── */
+  html,body,button,input,select,textarea{font-family:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji"}
+  body{background:#f9fafb;background-image:none;min-height:100vh;color:#1f2937;margin:0}
   [hidden]{display:none !important}
-  .t-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  /* 頁首 */
-  .t-head{background:#fff;border-bottom:1px solid var(--tg200);box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;z-index:40}
-  .t-head-in{max-width:1280px;margin:0 auto;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-  .t-head h1{font-size:1.5rem;font-weight:800;color:var(--tg800);margin:0;line-height:1.3}
-  .t-status{font-size:.875rem;color:var(--tg500);margin:.25rem 0 0}
-  .t-acct{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.8rem;color:var(--tg500)}
-  .t-acct select{font:inherit;font-size:.85rem;font-weight:700;color:var(--tg700);background:var(--tg50);border:1px solid var(--tg300);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
-  .t-out{display:inline-flex;align-items:center;gap:.25rem;font:inherit;font-size:.75rem;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:.4rem;padding:.35rem .75rem;cursor:pointer}
-  .t-out:hover{color:#334155;background:#f1f5f9}
-  /* 登入卡 */
-  .t-login{display:flex;justify-content:center;padding:3rem 0}
-  .t-login-card{background:#fff;padding:2.5rem 2rem;border-radius:1.5rem;box-shadow:0 8px 30px rgba(0,0,0,.04);border:1px solid #f1f5f9;width:100%;max-width:28rem;text-align:center}
-  .t-login-ic{width:5rem;height:5rem;background:#eff6ff;color:var(--tb);border-radius:999px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem}
-  .t-login-card h2{font-size:1.5rem;font-weight:800;color:#1e293b;margin:0 0 .5rem}
+  .t-msg{max-width:80rem;margin:0 auto;padding:0 1.5rem}.t-msg:not(:empty){padding-top:1rem}
+  .t-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+  /* 登入畫面（全螢幕置中，和 115 一樣沒有頁首） */
+  .t-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+  .t-login-card{background:#fff;padding:2.5rem;border-radius:1.5rem;box-shadow:0 8px 30px rgba(0,0,0,.04);border:1px solid #f1f5f9;width:100%;max-width:28rem;text-align:center}
+  .t-login-ic{width:5rem;height:5rem;background:#eff6ff;color:#2563eb;border-radius:999px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem}
+  .t-login-card h2{font-size:1.5rem;line-height:2rem;font-weight:700;color:#1e293b;margin:0 0 .5rem}
   .t-login-card p{color:#64748b;font-size:.875rem;margin:0 0 1.5rem}
-  .t-google{width:100%;display:flex;align-items:center;justify-content:center;gap:.6rem;background:#fff;border:2px solid #cbd5e1;color:#334155;font:inherit;font-weight:800;padding:.85rem;border-radius:.75rem;cursor:pointer;transition:background .15s}
+  .t-google{width:100%;display:flex;align-items:center;justify-content:center;gap:.75rem;background:#fff;border:2px solid #cbd5e1;color:#334155;font-size:1rem;font-weight:700;padding:.75rem;border-radius:.75rem;cursor:pointer;transition:background .15s}
   .t-google:hover{background:#f8fafc}.t-google:active{transform:scale(.98)}.t-google:disabled{opacity:.5;cursor:not-allowed}
-  .t-login-card .t-note{font-size:.75rem;color:#64748b;margin:1rem 0 0}
-  /* 控制列（班級分頁、人數、搜尋、功能按鈕）*/
-  .t-ctl{position:sticky;top:0;z-index:30;background:var(--tg50);padding:.5rem 0 1rem}
-  .t-ctl-card{background:#fff;border:1px solid var(--tg200);border-radius:.5rem;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:.5rem;display:flex;flex-direction:column;gap:.5rem}
-  .t-ctl-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
+  .t-switch{display:inline-block;margin-top:1.25rem;font-size:.75rem;color:#64748b;text-decoration:underline}
+  /* 頁首（bg-white border-b shadow-sm px-6 py-4） */
+  .t-head{background:#fff;border-bottom:1px solid #e5e7eb;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;position:relative;z-index:40}
+  .t-head h1{font-size:1.5rem;line-height:2rem;font-weight:700;color:#1f2937;margin:0}
+  .t-status{font-size:.875rem;line-height:1.25rem;color:#6b7280;margin:.25rem 0 0}
+  .t-status b{color:#374151}
+  .t-acct{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.75rem;color:#64748b}
+  .t-acct select{font-size:.75rem;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:.375rem;padding:.375rem .5rem;cursor:pointer}
+  .t-out{display:inline-flex;align-items:center;gap:.25rem;font-size:.75rem;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:.375rem;padding:.375rem .75rem;cursor:pointer;transition:color .15s}
+  .t-out:hover{color:#334155}
+  /* 主畫面（max-w-7xl p-6 gap-6） */
+  .tw{max-width:80rem;margin:0 auto;padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+  @media (max-width:639px){.tw{padding:1rem}}
+  /* 控制列：sticky、白卡片（rounded-lg shadow-sm border p-2），班級分頁在左、其他靠右換行 */
+  .t-ctl{position:sticky;top:0;z-index:30;background:#f9fafb;padding:.5rem 0 1rem;margin:-.5rem 0 1.5rem}
+  .t-ctl-card{background:#fff;border:1px solid #e5e7eb;border-radius:.5rem;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
   .t-tabs-c{display:flex;flex-wrap:wrap;gap:.5rem}
-  .t-tabs-c button{font:inherit;font-size:.875rem;padding:.5rem 1.5rem;border-radius:999px;border:1px solid var(--tg200);background:#fff;color:var(--tg600);font-weight:500;cursor:pointer;transition:all .2s}
-  .t-tabs-c button:hover{background:var(--tg100)}
-  .t-tabs-c button[aria-pressed="true"]{background:var(--tb);border-color:var(--tb);color:#fff;font-weight:800;box-shadow:0 4px 6px -1px rgba(37,99,235,.3)}
+  .t-tabs-c button{font-size:.875rem;line-height:1.25rem;padding:.5rem 1.5rem;border-radius:999px;border:1px solid #e5e7eb;background:#fff;color:#4b5563;font-weight:500;cursor:pointer;transition:all .2s}
+  .t-tabs-c button:hover{background:#f3f4f6;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .t-tabs-c button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+  .t-tabs-c button[aria-pressed="true"]:hover{transform:scale(1.05)}
   .t-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding:0 .5rem}
-  .t-count{display:inline-flex;align-items:center;gap:.4rem;font-size:.875rem;color:var(--tg600);font-weight:600;background:#eff6ff;padding:.35rem .8rem;border-radius:999px}
-  .t-search{font:inherit;font-size:.875rem;padding:.5rem 1rem;border:1px solid var(--tg300);border-radius:999px;background:var(--tg50);width:12rem;color:var(--tg800)}
-  .t-search:focus{outline:none;border-color:var(--tb);box-shadow:0 0 0 2px rgba(37,99,235,.35)}
-  .t-views{display:flex;flex-wrap:wrap;gap:.5rem;padding:.5rem .25rem 0;border-top:1px dashed var(--tg200)}
-  .t-pill{display:inline-flex;align-items:center;gap:.35rem;font:inherit;font-size:.875rem;font-weight:800;padding:.5rem 1rem;border-radius:999px;border:1px solid;cursor:pointer;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,color .15s}
+  .t-views{display:contents}
+  .t-count{display:inline-flex;align-items:center;gap:.5rem;font-size:.875rem;color:#4b5563;font-weight:500;background:#eff6ff;padding:.375rem .75rem;border-radius:999px}
+  .t-search{font-size:.875rem;padding:.5rem 1rem;border:1px solid #d1d5db;border-radius:999px;background:#f9fafb;width:12rem;color:#1f2937}
+  @media (max-width:639px){.t-search{width:9rem}}
+  .t-search:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 2px #3b82f6}
+  .t-pill{display:inline-flex;align-items:center;gap:.375rem;font-size:.875rem;line-height:1.25rem;font-weight:700;padding:.5rem 1rem;border-radius:999px;border:1px solid;cursor:pointer;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background-color .15s,color .15s}
   .t-pill.blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}.t-pill.blue:hover{background:#dbeafe}
   .t-pill.rose{background:#fff1f2;color:#be123c;border-color:#fecdd3}.t-pill.rose:hover{background:#ffe4e6}
   .t-pill.sky{background:#f0f9ff;color:#0369a1;border-color:#bae6fd}.t-pill.sky:hover{background:#e0f2fe}
   .t-pill.stone{background:#f5f5f4;color:#44403c;border-color:#d6d3d1}.t-pill.stone:hover{background:#e7e5e4}
-  .t-pill.orange{background:#ffedd5;color:#c2410c;border-color:#fdba74}.t-pill.orange:hover{background:#fed7aa}
+  .t-pill.orange{background:#fff7ed;color:#c2410c;border-color:#fed7aa}.t-pill.orange:hover{background:#ffedd5}
   .t-pill.teal{background:#f0fdfa;color:#0f766e;border-color:#99f6e4}.t-pill.teal:hover{background:#ccfbf1}
   .t-pill.indigo{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}.t-pill.indigo:hover{background:#e0e7ff}
   .t-pill.violet{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}.t-pill.violet:hover{background:#ede9fe}
   .t-pill.amber{background:#fffbeb;color:#b45309;border-color:#fde68a}.t-pill.amber:hover{background:#fef3c7}
-  .t-pill.slate{background:#f1f5f9;color:#334155;border-color:#cbd5e1}.t-pill.slate:hover{background:#e2e8f0}
+  .t-pill.slate{background:#f8fafc;color:#334155;border-color:#e2e8f0}.t-pill.slate:hover{background:#f1f5f9}
+  /* 目前開著的功能：實心（115 的工具是另開視窗，116 是同一頁切換，所以多這個狀態） */
   .t-pill[aria-pressed="true"],.t-pill[aria-pressed="true"]:hover{background:currentColor !important;border-color:currentColor !important}
-  .t-pill[aria-pressed="true"] span{color:#fff}
-  /* 指標 */
-  .t-met{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem}
-  .t-met div{background:#fff;border:1px solid var(--tg200);border-radius:.75rem;padding:.7rem 1rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-  .t-met small{color:var(--tg500);display:block;font-size:.78rem;font-weight:600}
-  .t-met b{font-size:1.5rem;color:var(--tg800)}
-  /* 學生卡：一排 8 張（和 115 同一種排法） */
-  .t-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.625rem}
-  @media (min-width:640px){.t-grid{grid-template-columns:repeat(4,1fr)}}
-  @media (min-width:768px){.t-grid{grid-template-columns:repeat(6,1fr)}}
-  @media (min-width:1024px){.t-grid{grid-template-columns:repeat(8,1fr)}}
-  .t-card{background:#fff;border:1px solid var(--tg200);border-radius:.75rem;padding:.625rem;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:inherit;color:inherit;position:relative;overflow:hidden;line-height:1.3;transition:box-shadow .3s,transform .3s,border-color .3s;min-width:0}
-  .t-card:hover,.t-card:focus-visible{border-color:#93c5fd;box-shadow:0 10px 15px -3px rgba(0,0,0,.1);transform:translateY(-2px);outline:none}
-  .t-card:focus-visible{box-shadow:0 0 0 3px rgba(37,99,235,.45)}
+  .t-pill[aria-pressed="true"] > *{color:#fff}
+  /* 學生卡（grid-cols-2 sm:4 md:6 lg:8 gap-2.5；卡片 rounded-xl p-2.5） */
+  .t-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
+  @media (min-width:640px){.t-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (min-width:768px){.t-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  @media (min-width:1024px){.t-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+  .t-card{background:#fff;border:1px solid #e5e7eb;border-radius:.75rem;padding:.625rem;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:inherit;position:relative;overflow:hidden;transition:all .3s;min-width:0;font-size:1rem;line-height:1.5}
+  .t-card:hover{border-color:#93c5fd;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);transform:translateY(-.125rem)}
+  .t-card:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.45)}
   .t-card.full{background:linear-gradient(#fefce8,#fff);border-color:#facc15;box-shadow:0 0 15px rgba(250,204,21,.4)}
+  .t-card.full::before{content:"";position:absolute;top:-1.5rem;right:-1.5rem;width:4rem;height:4rem;background:#facc15;opacity:.2;border-radius:999px;filter:blur(24px)}
   .t-card.idle{opacity:.55}
-  .t-card .t-up{position:absolute;top:.25rem;left:.25rem;font-size:.65rem;font-weight:800;color:#047857;background:#d1fae5;border:1px solid #a7f3d0;padding:.05rem .35rem;border-radius:.375rem;line-height:1.3}
-  .t-card .fl{position:absolute;top:.2rem;right:.3rem;font-size:.8rem;letter-spacing:-.05em}
-  .t-card .av{width:2.75rem;height:2.75rem;border-radius:999px;display:flex;align-items:center;justify-content:center;margin-bottom:.375rem;transition:transform .3s}
+  .t-card .t-up{position:absolute;top:.25rem;left:.25rem;z-index:20;line-height:1;font-size:10px;font-weight:700;color:#047857;background:#d1fae5;border:1px solid #a7f3d0;padding:.125rem .375rem;border-radius:.375rem}
+  .t-card .fl{position:absolute;top:.25rem;right:.25rem;z-index:20;font-size:.75rem;line-height:1}
+  .t-card .av{position:relative;z-index:10;width:2.75rem;height:2.75rem;border-radius:999px;display:flex;align-items:center;justify-content:center;margin-bottom:.375rem;transition:transform .15s}
   .t-card:hover .av{transform:scale(1.1)}
-  .av.c0{background:#dbeafe;color:#2563eb}.av.c1{background:#cffafe;color:#0891b2}.av.c2{background:#ccfbf1;color:#0d9488}.av.c3{background:#e0e7ff;color:#4f46e5}.av.c4{background:#fce7f3;color:#db2777}
-  .av.c5{background:#ffe4e6;color:#e11d48}.av.c6{background:#ffedd5;color:#ea580c}.av.c7{background:#fef3c7;color:#d97706}.av.c8{background:#f3e8ff;color:#9333ea}.av.c9{background:#d1fae5;color:#059669}
-  .t-card .nm{font-weight:800;color:var(--tg800);font-size:.875rem;display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-  .t-card .no{font-size:.65rem;color:var(--tg500);font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
-  .t-card .t-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:.5rem;white-space:nowrap;gap:.25rem}
-  .t-card .st{font-weight:800;color:var(--tg700);font-size:.875rem}
-  .t-card .st small{font-size:.65rem;color:var(--tg500);font-weight:400}
-  .t-card.full .st,.t-card.full .pct{color:#a16207}
-  .t-card .pct{font-size:.65rem;font-weight:800;color:var(--tg500)}
-  .t-card .bar{display:block;width:100%;height:.375rem;background:var(--tg100);border-radius:999px;overflow:hidden;margin-top:.25rem;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
-  .t-card .bar i{display:block;height:100%;border-radius:999px}
+  .t-card .av .gs{position:absolute;top:-.25rem;right:-.25rem;background:#facc15;border-radius:999px;padding:.125rem;display:flex;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .av.blue{background:#dbeafe;color:#2563eb}.av.cyan{background:#cffafe;color:#0891b2}.av.teal{background:#ccfbf1;color:#0d9488}.av.indigo{background:#e0e7ff;color:#4f46e5}
+  .av.pink{background:#fce7f3;color:#db2777}.av.rose{background:#ffe4e6;color:#e11d48}.av.red{background:#fee2e2;color:#dc2626}.av.orange{background:#ffedd5;color:#ea580c}.av.amber{background:#fef3c7;color:#d97706}
+  .av.purple{background:#f3e8ff;color:#9333ea}.av.emerald{background:#d1fae5;color:#059669}.av.gray{background:#f3f4f6;color:#4b5563}
+  .t-card .nm{position:relative;z-index:10;font-weight:700;color:#1f2937;font-size:.875rem;line-height:1.25;display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .t-card .no{position:relative;z-index:10;font-size:10px;line-height:1.5;color:#6b7280;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
+  .t-card .t-row{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;width:100%;margin:.5rem 0 .25rem;white-space:nowrap;gap:.25rem}
+  .t-card .st{display:flex;align-items:center;gap:.125rem;min-width:0;font-size:.875rem;font-weight:700;color:#374151}
+  .t-card .st svg{color:#facc15;flex-shrink:0}
+  .t-card .st small{font-size:10px;color:#6b7280;font-weight:400}
+  .t-card .pct{font-size:10px;font-weight:700;color:#6b7280}
+  .t-card.full .st span,.t-card.full .pct{color:#a16207}
+  .t-card .bar{position:relative;z-index:10;display:block;width:100%;height:.375rem;background:#f3f4f6;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.05)}
+  .t-card .bar i{display:block;height:100%;border-radius:999px;transition:width .7s ease-out}
   .bar i.lo{background:#f87171}.bar i.mid{background:#fbbf24}.bar i.hi{background:#34d399}.bar i.gold{background:#facc15}
-  .t-card .pg{font-size:.68rem;color:var(--tg500);display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.3rem;text-align:center}
-  .t-card .up{font-size:.72rem;color:var(--ok);font-weight:700}.t-card .up.z{color:var(--tg500)}
-  .t-legend{font-size:.8rem;color:var(--tg500);margin-top:.75rem}
+  .t-card .up{font-size:.72rem;color:var(--ok);font-weight:700}.t-card .up.z{color:#6b7280}
+  .t-card .pg{font-size:.68rem;color:#6b7280;display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.3rem;text-align:center}
+  .t-legend{font-size:11px;color:#6b7280;margin:0}
+  .t-empty{padding:5rem 1rem;text-align:center;color:#6b7280;background:#fff;border:1px dashed #d1d5db;border-radius:.75rem}
   /* 各功能頁：白卡片、膠囊按鈕、表格 */
-  #view .card{border:1px solid var(--tg200);border-radius:.75rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-  .tw .btn{border-radius:999px;border-color:var(--tg300);font-weight:700}
-  .tw .btn.sm{border-radius:999px;padding:.4rem .9rem}
-  .tw .btn.primary,.modal .btn.primary{background:var(--tb);border-color:var(--tb)}.tw .btn.primary:hover,.modal .btn.primary:hover{background:var(--tb-d)}
-  .t-scroll{overflow-x:auto;background:#fff;border:1px solid var(--tg200);border-radius:.75rem}
-  .t-scroll table.t th{background:var(--tg50);color:var(--tg600);font-size:.8rem}
+  #view{display:flex;flex-direction:column;gap:1rem}
+  #view .card{border:1px solid #e5e7eb;border-radius:1rem;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .tw .btn{border-radius:.5rem;border-color:#d1d5db;font-weight:700}
+  .tw .btn.primary,.modal .btn.primary{background:#2563eb;border-color:#2563eb}.tw .btn.primary:hover,.modal .btn.primary:hover{background:#1d4ed8}
+  .t-scroll{overflow-x:auto;background:#fff;border:1px solid #e2e8f0;border-radius:1rem;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .t-scroll table.t th{background:#f8fafc;color:#64748b;font-size:.8rem}
   .t-scroll table.t tr:last-child td{border-bottom:0}
   .t-scroll table.t tbody tr:hover td{background:#f8fafc}
   table.t td.c,table.t th.c{text-align:center}
@@ -135,79 +140,85 @@
   pre.t-code{background:#0f172a;color:#e2e8f0;padding:.6rem .8rem;border-radius:.6rem;overflow:auto;max-height:22rem;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
   .t-sched td{text-align:center;padding:.25rem}
   .t-ard td,.t-ard th{text-align:center;vertical-align:middle}.t-ard td.l,.t-ard th.l{text-align:left}
-  .t-ard input[type=checkbox]{width:1.15rem;height:1.15rem;cursor:pointer;accent-color:var(--tb)}
-  .t-ard input[type=number]{width:4.4rem;text-align:center;padding:.25rem;border:1px solid var(--tg300);border-radius:.4rem;font:inherit}
+  .t-ard input[type=checkbox]{width:1.15rem;height:1.15rem;cursor:pointer;accent-color:#2563eb}
+  .t-ard input[type=number]{width:4.4rem;text-align:center;padding:.25rem;border:1px solid #d1d5db;border-radius:.4rem}
   .t-ard tr.chg td{background:#fffbeb}
   .t-ard .on{letter-spacing:-.1em}
-  .t-sched input{width:4.2rem;text-align:center;padding:.25rem;border:1px solid var(--tg300);border-radius:.4rem;font:inherit}
+  .t-sched input{width:4.2rem;text-align:center;padding:.25rem;border:1px solid #d1d5db;border-radius:.4rem}
   .lv-s{color:var(--star-ink);font-weight:800}
   label.f{display:inline-flex;flex-direction:column;font-size:.8rem;color:var(--ink-soft);gap:.15rem}
-  label.f input,label.f select{font:inherit;font-size:.95rem;padding:.3rem .55rem;border:1px solid var(--tg300);border-radius:.5rem;color:var(--ink)}
-  /* 對話框：學生明細（藍紫漸層頁首＋分頁列，和 115 一樣）*/
+  label.f input,label.f select{font-size:.95rem;padding:.3rem .55rem;border:1px solid #d1d5db;border-radius:.5rem;color:var(--ink)}
+  /* 對話框（fixed inset-0 bg-gray-900/40 backdrop-blur-sm）；學生明細＝115 的 task-modal */
   .modal{background:rgba(17,24,39,.4);backdrop-filter:blur(4px)}
   .modal .card{max-width:min(1100px,96vw) !important;border-radius:1rem}
-  .modal.t-dlg .card{width:min(1100px,96vw);padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh;box-shadow:0 25px 50px -12px rgba(0,0,0,.25)}
-  .t-dh{background:linear-gradient(90deg,#2563eb,#4f46e5);color:#fff;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;flex-shrink:0}
+  .modal.t-dlg .card{width:91.666%;max-width:72rem !important;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh;border-radius:1rem;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);border:0}
+  .t-dh{background:linear-gradient(to right,#2563eb,#4f46e5);color:#fff;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
   .t-dh .t-who{display:flex;align-items:center;gap:.75rem}
   .t-dh .ic{background:rgba(255,255,255,.2);border-radius:999px;padding:.5rem;display:flex}
-  .t-dh h2{font-size:1.25rem;font-weight:800;margin:0;color:#fff}
-  .t-dh .sid{color:#fff;opacity:.92;font-size:.85rem;font-family:ui-monospace,Consolas,monospace;margin:0}
-  .t-dh button{font:inherit;font-size:.8rem;font-weight:700;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
-  .t-dh button:hover:not(:disabled){background:rgba(255,255,255,.3)}.t-dh button:disabled{opacity:.4;cursor:not-allowed}
-  .t-dsum{background:#fff;padding:.6rem 1.5rem;font-size:.85rem;color:var(--tg600);border-bottom:1px solid #e0e7ff;flex-shrink:0}
-  .t-tabs{display:flex;gap:1.5rem;flex-wrap:wrap;background:#eef2ff;padding:.75rem 1.5rem 0;border-bottom:1px solid #e0e7ff;flex-shrink:0}
-  .t-tabs button{border:0;background:none;padding:0 0 .5rem;font:inherit;font-size:.875rem;font-weight:800;cursor:pointer;border-bottom:4px solid transparent;color:#4f46e5}
+  .t-dh h2{font-size:1.25rem;line-height:1.75rem;font-weight:700;margin:0;color:#fff}
+  .t-dh .sid{color:#fff;font-size:.875rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+  .t-dh .x{color:#fff;background:none;border:0;padding:.375rem;border-radius:999px;cursor:pointer;display:flex;transition:background .15s}
+  .t-dh .x:hover{background:rgba(255,255,255,.2)}
+  .t-tabs{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;background:#eef2ff;padding:.75rem 1.5rem 0;border-bottom:1px solid #e0e7ff;flex-shrink:0}
+  .t-tabs button{display:flex;align-items:center;gap:.375rem;border:0;background:none;padding:0 0 .5rem;font-size:.875rem;font-weight:700;cursor:pointer;border-bottom:4px solid transparent;color:#4f46e5;transition:color .15s}
   .t-tabs button:hover{color:#3730a3}
-  .t-tabs button[aria-selected="true"]{border-color:var(--tb);color:#1e3a8a}
-  .t-dbody{padding:1.25rem 1.5rem;overflow-y:auto;background:var(--tg50);flex:1}
+  .t-tabs button[aria-selected="true"]{border-color:#2563eb;color:#1d4ed8}
+  .t-dbody{padding:1.5rem;overflow-y:auto;background:#f9fafb;flex:1}
+  .t-dsum{margin:0 0 1.25rem;background:#fff;border:1px solid #e2e8f0;border-radius:1rem;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:.6rem 1rem;font-size:.875rem;color:#475569}
+  .t-dsum b{color:#334155}
+  .t-df{background:#fff;padding:1rem 1.5rem;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;gap:1rem}
+  .t-df .nav{display:flex;flex-direction:column;gap:.25rem}
+  .t-df .nav div{display:flex;gap:.5rem}
+  .t-df .nb{display:flex;align-items:center;gap:.25rem;padding:.5rem .75rem;background:#f3f4f6;color:#4b5563;font-size:.875rem;font-weight:500;border:0;border-radius:.5rem;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,color .15s}
+  .t-df .nb:hover:not(:disabled){background:#e5e7eb;color:#2563eb}.t-df .nb:disabled{opacity:.45;cursor:not-allowed}
+  .t-df .hint{font-size:.75rem;color:#6b7280}
+  @media (max-width:639px){.t-df .hint{display:none}}
+  .t-df .done{padding:.625rem 2rem;background:#2563eb;color:#fff;font-size:1.125rem;font-weight:500;border:0;border-radius:.5rem;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .t-df .done:hover{background:#1d4ed8}
 </style>
 </head>
 <body>
-<header class="t-head">
-  <div class="t-head-in">
-    <div><h1>教師成績登錄系統</h1><p id="status" class="t-status">正準備載入資料…</p></div>
-    <div class="t-acct">
-      <label><span class="sr-only">學期</span><select id="term" aria-label="學期"><option value="11601">116-1 上學期</option><option value="11602">116-2 下學期</option></select></label>
-      <span id="who">尚未登入</span>
-      <button class="t-out" id="btn-out" hidden><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>登出</button>
-    </div>
+<div id="msg" class="t-msg" aria-live="polite"></div>
+<section id="login" class="t-login" aria-label="老師登入">
+  <div class="t-login-card">
+    <div class="t-login-ic"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <h2 id="login-title">教師成績系統</h2>
+    <p>請以教師帳號登入系統。</p>
+    <button class="t-google" id="btn-in" disabled>載入中…</button>
+    <a class="t-switch" id="login-switch" href="?term=11602">切換到 116-2 下學期</a>
+  </div>
+</section>
+
+<header class="t-head" id="head" hidden>
+  <div><h1>教師成績登錄系統</h1><p id="status" class="t-status">正準備載入資料…</p></div>
+  <div class="t-acct">
+    <select id="term" aria-label="學期"><option value="11601">116-1 上學期</option><option value="11602">116-2 下學期</option></select>
+    <span id="who">尚未登入</span>
+    <button class="t-out" id="btn-out" hidden><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>登出</button>
   </div>
 </header>
-<main class="tw">
-  <div id="msg" class="mt1" aria-live="polite"></div>
 
-  <section id="login" class="t-login" aria-label="老師登入">
-    <div class="t-login-card">
-      <div class="t-login-ic"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-      <h2 id="login-title">教師成績系統</h2>
-      <p>請以教師帳號登入系統。</p>
-      <button class="t-google" id="btn-in" disabled>載入中…</button>
-      <p class="t-note">只有老師的學校帳號能進入；學生帳號登入會被擋下來。</p>
-    </div>
-  </section>
-
+<main class="tw" id="main" hidden>
   <div id="app" hidden>
     <div class="t-ctl">
       <div class="t-ctl-card">
-        <div class="t-ctl-row">
-          <nav class="t-tabs-c" aria-label="班級" id="cls"></nav>
-          <div class="t-tools">
-            <span class="t-count"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span id="count">載入中…</span></span>
-            <input id="q" class="t-search" type="search" placeholder="搜尋學號或姓名..." aria-label="搜尋學號或姓名">
-            <button class="t-pill slate" id="btn-reload" title="重新讀取全班資料">🔄 重新讀取</button>
-          </div>
+        <nav class="t-tabs-c" aria-label="班級" id="cls"></nav>
+        <div class="t-tools">
+          <span class="t-count"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span id="count">載入中…</span></span>
+          <input id="q" class="t-search" type="search" placeholder="搜尋學號或姓名..." aria-label="搜尋學號或姓名">
+          <nav class="t-views" aria-label="功能" id="views">
+            <button class="t-pill blue" data-v="grid"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>全班總覽</span></button>
+            <a class="t-pill amber" href="roster.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span>名冊管理</span></a>
+            <button class="t-pill teal" data-v="works"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>作品檢視</span></button>
+            <button class="t-pill sky" data-v="live"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>即時看板</span></button>
+            <button class="t-pill violet" data-v="sched"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01"/></svg><span>上課日設定</span></button>
+            <button class="t-pill rose" data-v="weekly"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>每週評分</span></button>
+            <button class="t-pill indigo" data-v="ard"><span>🔧 5016B 評分</span></button>
+            <button class="t-pill stone" data-v="audit"><span>🔍 可疑紀錄</span></button>
+            <button class="t-pill orange" data-v="stats"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg><span>題目分析</span></button>
+            <button class="t-pill slate" id="btn-reload" title="重新讀取全班資料"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>重新讀取</span></button>
+          </nav>
         </div>
-        <nav class="t-views" aria-label="功能" id="views">
-          <button class="t-pill blue" data-v="grid"><span>👥 全班</span></button>
-          <button class="t-pill rose" data-v="weekly"><span>📅 每週評分</span></button>
-          <button class="t-pill sky" data-v="live"><span>📡 即時看板</span></button>
-          <button class="t-pill stone" data-v="audit"><span>🔍 可疑紀錄</span></button>
-          <button class="t-pill orange" data-v="stats"><span>🧩 任務卡住與題目分析</span></button>
-          <button class="t-pill teal" data-v="works"><span>📦 作品檢視</span></button>
-          <button class="t-pill indigo" data-v="ard"><span>💡 5016B 評分</span></button>
-          <button class="t-pill violet" data-v="sched"><span>🗓️ 上課日設定</span></button>
-          <a class="t-pill amber" href="roster.html"><span>📋 名冊管理</span></a>
-        </nav>
       </div>
     </div>
     <section id="view"></section>
@@ -222,7 +233,10 @@ const KEY_K = 'c116-teacher-key';
 function msg(html, kind) { $('#msg').innerHTML = html ? '<div class="note ' + (kind || '') + ' small">' + html + '</div>' : ''; }
 $('#term').value = TERM;
 const TERM_NAME = TERM === '11602' ? '116-2 下學期' : '116-1 上學期';
-$('#login-title').textContent = '教師成績系統（' + TERM_NAME + '）';
+$('#login-title').textContent = '教師成績系統(' + TERM + ')';
+$('#login-switch').href = '?term=' + (TERM === '11602' ? '11601' : '11602');
+$('#login-switch').textContent = '切換到 ' + (TERM === '11602' ? '116-1 上學期' : '116-2 下學期');
+function statusHTML(h) { $('#status').innerHTML = h; }
 function status(t) { $('#status').textContent = t; }
 status(TERM_NAME + ' · 請先登入');
 $('#term').onchange = e => { const u = new URL(location.href); u.searchParams.set('term', e.target.value); location.href = u.toString(); };
@@ -298,9 +312,9 @@ async function load() {
   $('#btn-in').disabled = false; $('#btn-in').innerHTML = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24c0-1.6-.1-2.7-.4-4H24v7.5h12c-.2 2-1.5 5-4.4 7l6.7 5.2C42.2 36 45 30.6 45 24z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.3-5.4l-6.7-5.2c-1.8 1.3-4.3 2.2-7.6 2.2-5.8 0-10.7-3.9-12.5-9.2l-6.9 5.3C8.1 40.6 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.5 28.4c-.5-1.4-.7-2.8-.7-4.4s.3-3 .7-4.4l-6.9-5.3C3.2 17.2 2.4 20.5 2.4 24s.8 6.8 2.2 9.7l6.9-5.3z"/><path fill="#EA4335" d="M24 10.4c3.3 0 5.5 1.4 6.8 2.6l5-4.9C32.9 5.4 28.9 3.6 24 3.6 15.4 3.6 8.1 9 4.6 16.3l6.9 5.3C13.3 14.3 18.2 10.4 24 10.4z"/></svg><span>用學校帳號登入</span>';
   sdk.onAuthStateChanged(auth, u => u ? enter(u) : out());
 }
-function out() { $('#who').textContent = '尚未登入'; $('#login').hidden = false; $('#btn-out').hidden = true; $('#app').hidden = true; status(TERM_NAME + ' · 請先登入'); }
+function out() { $('#who').textContent = '尚未登入'; $('#login').hidden = false; $('#head').hidden = true; $('#main').hidden = true; $('#btn-out').hidden = true; $('#app').hidden = true; status(TERM_NAME + ' · 請先登入'); }
 async function enter(u) {
-  $('#who').textContent = u.email; $('#login').hidden = true; $('#btn-out').hidden = false;
+  $('#who').textContent = u.email; $('#login').hidden = true; $('#head').hidden = false; $('#main').hidden = false; $('#btn-out').hidden = false;
   if (String(u.email).toLowerCase() !== TEACHER) { msg('教師端只有老師帳號能用（你登入的是 ' + esc(u.email) + '）。', 'bad'); return; }
   msg(''); $('#app').hidden = false; status(TERM_NAME + ' · 正在讀取全班資料…');
   await refresh();
@@ -331,8 +345,8 @@ async function refresh() {
 function drawCls() {
   const C2 = [...new Set(roster.map(s => s.cls))].sort();
   if (!pick && C2.length) pick = C2[0];
-  $('#cls').innerHTML = C2.map(c => '<button class="btn sm" data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '">' + esc(c) + ' 班</button>').join('') +
-    '<button class="btn sm" data-c="" aria-pressed="' + (pick === '') + '">全部</button>';
+  $('#cls').innerHTML = C2.map(c => '<button data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '" aria-label="' + esc(c) + ' 班">' + esc(c) + '</button>').join('') +
+    '<button data-c="" aria-pressed="' + (pick === '') + '">全部</button>';
 }
 $('#cls').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pick = b.dataset.c; drawCls(); render(); };
 $('#q').oninput = () => render();
@@ -347,7 +361,7 @@ function go(v) {
 function render() {
   const L = students();
   $('#count').textContent = '共 ' + L.length + ' 名學生';
-  status(TERM_NAME + ' · ' + (pick ? pick + ' 班' : '全部班級') + ' · 名冊 ' + roster.length + ' 人 · 資料讀取時間 ' + dt(loadedAt));
+  statusHTML('資料已同步（Firebase 雲端）· ' + esc(TERM_NAME) + ' · ' + dt(loadedAt) + metrics(L));
   VIEWS[view]();
 }
 
@@ -360,33 +374,36 @@ function flags(s, d) {
   return f;
 }
 const AV = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-const avColor = sid => { let h = 0; String(sid).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) % 997; }); return 'c' + (h % 10); };
-/* 學生卡（風格照 115：頭像、姓名、座號、⭐／滿分、百分比、進度條；滿星金色、這週 ↑n 在左上角、⚠️ ⏪ 在右上角） */
+const STAR = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+/* 頭像顏色和 115 一樣：學號第 3 碼 1＝冷色、2＝暖色、其他＝中性，再用最後一碼挑一個 */
+const avColor = sid => { sid = String(sid); const g = sid.charAt(2), h = sid.charCodeAt(sid.length - 1) || 0;
+  const L = g === '1' ? ['blue', 'cyan', 'teal', 'indigo'] : g === '2' ? ['pink', 'rose', 'red', 'orange', 'amber'] : ['purple', 'emerald', 'gray'];
+  return L[h % L.length]; };
+/* 學生卡（115 的 renderCards：頭像、姓名、學號、★ 星數／滿分、百分比、進度條；滿星金色；這週 ↑n 在左上角）。
+   116 多的：⚠️ ⏪ 在右上角，稱號放在 title（滑鼠移上去看）。 */
 function cardHTML(s, extra) {
   const d = prog[s.sid] || { modules: {} }, wk = monday();
   const up = gained(d, wk, wk + WEEK), t = total(d), pct = MAX ? Math.round(t / MAX * 100) : 0, full = MAX && t >= MAX;
   const live = extra && extra.body != null;
-  return '<button class="t-card' + (full && !live ? ' full' : '') + (extra && extra.idle ? ' idle' : '') + '" data-sid="' + esc(s.sid) + '">' +
+  return '<button class="t-card' + (full && !live ? ' full' : '') + (extra && extra.idle ? ' idle' : '') + '" data-sid="' + esc(s.sid) + '" title="' + esc(s.cls + '-' + s.seat + ' ' + s.name + '　' + rankOf(avgPct(d))) + '">' +
     (!live && up ? '<span class="t-up">↑' + up + '</span>' : '') + '<span class="fl">' + flags(s, d) + '</span>' +
-    '<span class="av ' + avColor(s.sid) + '">' + AV + '</span>' +
-    '<span class="nm" title="' + esc(s.name) + '">' + esc(s.name) + '</span><span class="no">' + esc(s.cls) + '-' + esc(s.seat) + '</span>' +
+    '<span class="av ' + avColor(s.sid) + '">' + AV + (full && !live ? '<span class="gs">' + STAR.replace('width="12" height="12"', 'width="10" height="10"').replace('fill="currentColor"', 'fill="#fff"') + '</span>' : '') + '</span>' +
+    '<span class="nm">' + esc(s.name) + '</span><span class="no">' + esc(s.sid) + '</span>' +
     (live ? extra.body :
-      '<span class="t-row"><span class="st">' + t + '⭐<small>／' + MAX + '</small></span><span class="pct">' + pct + '%</span></span>' +
-      '<span class="bar"><i class="' + (full ? 'gold' : pct < 33 ? 'lo' : pct < 66 ? 'mid' : 'hi') + '" style="width:' + pct + '%"></i></span>' +
-      '<span class="pg">' + esc(rankOf(avgPct(d))) + '</span>') + '</button>';
+      '<span class="t-row"><span class="st">' + STAR + '<span>' + t + '<small>/' + MAX + '</small></span></span><span class="pct">' + pct + '%</span></span>' +
+      '<span class="bar"><i class="' + (full ? 'gold' : pct < 33 ? 'lo' : pct < 66 ? 'mid' : 'hi') + '" style="width:' + pct + '%"></i></span>') + '</button>';
 }
 function metrics(L) {
   const wk = monday(), avg = L.length ? Math.round(L.reduce((a, s) => a + total(prog[s.sid] || {}), 0) / L.length) : 0;
   const here = L.filter(s => { const att = (prog[s.sid] || {}).att || {}; return Object.keys(att).some(k => { const t = new Date(k + 'T12:00:00').getTime(); return t >= wk && t < wk + WEEK; }); }).length;
   const warn = L.filter(s => (vrc && vrc[s.sid] && vrc[s.sid].bad) || questLate(prog[s.sid] || {}) > 0).length;
   const none = L.filter(s => !prog[s.sid]).length;
-  return '<div class="t-met"><div><small>' + (pick ? esc(pick) + ' 班' : '全部') + '人數</small><b>' + L.length + '</b></div><div><small>平均星數（滿分 ' + MAX + '）</small><b>' + avg + '</b></div>' +
-    '<div><small>這週有上線</small><b>' + here + '</b></div><div><small>要留意（⚠️ ⏪）</small><b style="color:var(--warn)">' + warn + '</b></div><div><small>還沒登入過</small><b>' + none + '</b></div></div>';
+  return '<span class="t-met">　｜　平均 <b>' + avg + '</b>⭐　這週有上線 <b>' + here + '</b> 人　要留意 <b>' + warn + '</b> 人　還沒登入過<b>' + none + '</b> 人</span>';
 }
 const VIEWS = {};
 VIEWS.grid = () => {
   const L = students();
-  $('#view').innerHTML = metrics(L) + '<div class="t-grid mt2" id="grid">' + (L.map(s => cardHTML(s)).join('') || '<p class="soft">名冊是空的：先到 📋 名冊 貼全班。</p>') + '</div>' +
+  $('#view').innerHTML = (L.length ? '<div class="t-grid" id="grid">' + L.map(s => cardHTML(s)).join('') + '</div>' : '<div class="t-empty" id="grid">目前雲端尚無名冊，請先到「名冊管理」建立學生。</div>') +
     '<p class="t-legend">↑n＝這週多幾顆星　⚠️ 收據對不上（先跑一次 🔍 可疑紀錄）　⏪ 跨單元任務落後兩週以上　🌟 滿星　點卡片看學生明細</p>';
   $('#grid').onclick = e => { const b = e.target.closest('[data-sid]'); if (b) detail(b.dataset.sid); };
 };
@@ -394,21 +411,32 @@ VIEWS.grid = () => {
 /* ── 學生明細 ── */
 function detail(sid) {
   const L = students(), i = L.findIndex(s => s.sid === sid), s = roster.find(x => x.sid === sid), d = prog[sid] || { modules: {}, drafts: {}, att: {} };
+  const TI = {"lv": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/><line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\"/><line x1=\"16\" y1=\"17\" x2=\"8\" y2=\"17\"/></svg>", "q": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\" ry=\"2\"/><line x1=\"12\" y1=\"18\" x2=\"12.01\" y2=\"18\"/></svg>", "code": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"16 18 22 12 16 6\"/><polyline points=\"8 6 2 12 8 18\"/></svg>", "wk": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><line x1=\"16\" y1=\"2\" x2=\"16\" y2=\"6\"/><line x1=\"8\" y1=\"2\" x2=\"8\" y2=\"6\"/><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"/><path d=\"m9 16 2 2 4-4\"/></svg>"};
   const tabs = [['lv', '各單元'], ...(TERM === '11601' ? [['q', '跨單元任務']] : []), ['code', '程式與作品'], ['wk', '每週']];
-  const dlg = UI.modal('<div class="t-dh"><div class="t-who"><span class="ic">' + AV + '</span><div><h2>' + esc(s.cls) + ' 班 ' + esc(s.seat) + ' 號 ' + esc(s.name) + '</h2><p class="sid">' + esc(sid) + '</p></div></div>' +
-    '<div class="row"><button id="d-prev"' + (i > 0 ? '' : ' disabled') + '>◀ 上一位</button><button id="d-next"' + (i >= 0 && i < L.length - 1 ? '' : ' disabled') + '>下一位 ▶</button><button id="d-x" aria-label="關閉">✕ 關閉</button></div></div>' +
-    '<p class="t-dsum">' + total(d) + '⭐／' + MAX + '　平均完成度 ' + avgPct(d) + '%　' + esc(rankOf(avgPct(d))) + (d.now ? '　最後在：' + esc(d.now.h || d.now.p) + '（' + dt(d.now.t) + '）' : '') + '</p>' +
-    '<div class="t-tabs" role="tablist">' + tabs.map((t, k) => '<button role="tab" data-t="' + t[0] + '" aria-selected="' + (k === 0) + '">' + t[1] + '</button>').join('') + '</div><div id="d-body" class="t-dbody"></div>', { label: '學生明細' });
+  const AVL = AV.replace('width="22" height="22"', 'width="24" height="24"');
+  const dlg = UI.modal('<div class="t-dh"><div class="t-who"><span class="ic">' + AVL + '</span><div><h2>' + esc(s.name) + '</h2><p class="sid">' + esc(sid) + '　' + esc(s.cls) + ' 班 ' + esc(s.seat) + ' 號</p></div></div>' +
+    '<button class="x" id="d-x" aria-label="關閉"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>' +
+    '<div class="t-tabs" role="tablist">' + tabs.map((t, k) => '<button role="tab" data-t="' + t[0] + '" aria-selected="' + (k === 0) + '">' + TI[t[0]] + t[1] + '</button>').join('') + '</div>' +
+    '<div class="t-dbody"><p class="t-dsum"><b>' + total(d) + '⭐／' + MAX + '</b>　平均完成度 <b>' + avgPct(d) + '%</b>　' + esc(rankOf(avgPct(d))) + (d.now ? '　最後在：' + esc(d.now.h || d.now.p) + '（' + dt(d.now.t) + '）' : '') + '</p><div id="d-body"></div></div>' +
+    '<div class="t-df"><div class="nav"><div><button class="nb" id="d-prev"' + (i > 0 ? '' : ' disabled') + '><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>上一位</button><button class="nb" id="d-next"' + (i >= 0 && i < L.length - 1 ? '' : ' disabled') + '>下一位<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button></div>' +
+    '<span class="hint">💡 可使用鍵盤 ⬅️ ➡️ 鍵快速切換</span></div><button class="done" id="d-done">完成</button></div>', { label: '學生明細' });
   dlg.el.classList.add('t-dlg');
   const body = dlg.el.querySelector('#d-body');
   function show(t) {
     dlg.el.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
     body.innerHTML = DETAIL[t](s, d);
   }
+  const close = () => { document.removeEventListener('keydown', key); dlg.close(); };
+  const go = j => { if (j >= 0 && j < L.length) { close(); detail(L[j].sid); } };
+  function key(e) { if (!document.body.contains(dlg.el)) { document.removeEventListener('keydown', key); return; }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); } }
+  document.addEventListener('keydown', key);
   dlg.el.querySelector('.t-tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) show(b.dataset.t); };
-  dlg.el.querySelector('#d-x').onclick = () => dlg.close();
-  dlg.el.querySelector('#d-prev').onclick = () => { dlg.close(); detail(L[i - 1].sid); };
-  dlg.el.querySelector('#d-next').onclick = () => { dlg.close(); detail(L[i + 1].sid); };
+  dlg.el.querySelector('#d-x').onclick = close;
+  dlg.el.querySelector('#d-done').onclick = close;
+  dlg.el.querySelector('#d-prev').onclick = () => go(i - 1);
+  dlg.el.querySelector('#d-next').onclick = () => go(i + 1);
   show('lv');
 }
 function vrcMark(sid, mod, id) { const v = vrc && vrc[sid] && vrc[sid].lv && vrc[sid].lv[mod + '/' + id]; return v == null ? '' : v === 'ok' ? '✅' : '<span title="' + esc(v) + '">⚠️</span>'; }
