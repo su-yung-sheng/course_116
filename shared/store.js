@@ -108,7 +108,7 @@
       if (CLOUD_MODE) return '請用學校的 Google 帳號登入';
       cls = String(cls || '').trim(); seat = String(seat || '').trim(); name = String(name || '').trim();
       if (!/^9\d{2}$/.test(cls)) return '班級請填三位數，例如 901';
-      if (!/^\d{1,2}$/.test(seat) || +seat < 1 || +seat > 40) return '座號請填 1～40';
+      if (!/^\d{1,2}$/.test(seat) || +seat > 40) return '座號請填 0～40';   // 0＝測試帳號（2026-12-12 老師）
       if (!name) return '請填姓名';
       seat = String(+seat).padStart(2, '0');
       safeSet(profileKey(), JSON.stringify({ cls: cls, seat: seat, name: name.slice(0, 12) }));

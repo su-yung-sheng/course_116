@@ -1,4 +1,5 @@
 // 教師端「回上一層」（2026-12-12 老師：功能頁要有回上一層的按鈕）：← 回全班總覽、瀏覽器上一頁、Esc、名冊頁 ← 回教師端
+// ＋座號 00 測試帳號不計入統計（2026-12-12 老師）
 // 👩‍🏫 教師端（shared/teacher.html，docs/23）測試：假 Firebase（tests/fake_firebase.js）＋照規則擋的模擬資料庫＋本機 Apps Script（vrc、tst）
 //   非老師被擋、全班卡片（星數、這週 ↑、⚠️ ⏪）、學生明細、每週評分（和 115 同一套算法）＋CSV、上課日設定、即時看板、可疑紀錄、任務卡住與題目分析、作品檢視、切換學期、無障礙
 import { launch, BASE, SHOTS, gas } from './harness.mjs';
@@ -76,6 +77,7 @@ const page = await context.newPage();
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error' && !/permission|Failed to load resource/.test(m.text())) errors.push(m.text()); });
 const R2 = []; const ok2 = (c, m) => R2.push((c ? '✔ ' : '✘ ') + m);
+DB['roster/1410700'] = { cls: '901', seat: '00', name: '測試帳號' };   // 座號 00＝測試帳號（2026-12-12）：卡片照樣顯示，但不算進統計
 await page.goto(BASE + '/shared/roster.html?cloud=fake'); ok2(await page.isVisible('#btn-back'), '名冊頁有「← 回教師端」');
 await page.goto(BASE + '/shared/teacher.html?term=11601&cloud=fake'); await page.waitForSelector('#btn-in:not([disabled])');
 await page.evaluate(e => sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringify({ email: e })), TEACHER); await page.click('#btn-in');
@@ -96,4 +98,24 @@ await page.click('[data-v="works"]'); await page.waitForTimeout(300); await page
 ok2(await page.$('#grid') && await page.isHidden('#t-back'), '按「全班總覽」也回得去');
 await page.goBack(); await page.waitForTimeout(400);
 ok2(!page.url().includes('#works'), '按全班總覽回來後，上一頁不會又跳回作品檢視');
+// 🧪 測試帳號（座號 00）不計入統計
+ok2(page.url().includes('roster.html'), '（上一頁再按一次就回到進教師端之前的頁面，和一般網頁一樣）');
+await page.goto(BASE + '/shared/teacher.html?term=11601&cloud=fake'); await page.waitForSelector('#btn-in:not([disabled])');
+if (await page.isVisible('#btn-in')) { await page.evaluate(e => sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringify({ email: e })), TEACHER); await page.click('#btn-in'); }
+await page.waitForSelector('#grid .t-card'); await page.waitForTimeout(300);
+ok2((await page.textContent('#count')).includes('另有測試帳號 1 個') && !(await page.textContent('#count')).startsWith('共 4'), '人數不算測試帳號：' + await page.textContent('#count'));
+ok2(await page.$eval('#grid .t-card[data-sid="1410700"]', c => c.classList.contains('test') && c.textContent.includes('測試帳號・不計入統計')), '測試帳號卡片照樣顯示、標 🧪');
+ok2((await page.textContent('#status')).includes('還沒登入過1'), '狀態列「還沒登入過」不算測試帳號：' + await page.textContent('#status'));
+await page.click('[data-v="weekly"]'); await page.waitForTimeout(400);
+ok2(!(await page.textContent('#view')).includes('測試帳號'), '每週評分不列測試帳號');
+await page.click('[data-v="ard"]'); await page.waitForTimeout(400);
+ok2(!(await page.textContent('#view')).includes('測試帳號'), '5016B 評分不列測試帳號');
+// 名冊接受座號 0，顯示補成 00
+await page.goto(BASE + '/shared/roster.html?cloud=fake'); await page.waitForSelector('#btn-in:not([disabled])');
+if (await page.isVisible('#btn-in')) { await page.evaluate(e => sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringify({ email: e })), TEACHER); await page.click('#btn-in'); }
+await page.waitForSelector('#sec-import:not([hidden])');
+await page.fill('#bulk', '1410701,901,0,測試二\n1410702,901,5,小五\n1410703,901,41,太大');
+await page.click('#btn-check'); await page.waitForTimeout(300);
+const chk = await page.textContent('#msg') + await page.textContent('#check');
+ok2(chk.includes('座號要 0～40（41）') && !chk.includes('（0）'), '名冊：座號 0 可以、41 擋下：' + chk.replace(/\s+/g, ' ').slice(0, 120));
 console.log(R2.join('\n')); console.log('errors', errors); await browser.close();

@@ -38,7 +38,7 @@
 
   <section class="card mt3" id="sec-import" hidden>
     <h2 class="black" style="font-size:1.1rem">⬆ 匯入／更新</h2>
-    <p class="small soft">一行一位：<code>學號,班級,座號,姓名</code>（逗號或 Tab；可以直接從 Excel 複製四欄貼上）。學號一樣的會更新成新的資料。</p>
+    <p class="small soft">一行一位：<code>學號,班級,座號,姓名</code>（逗號或 Tab；可以直接從 Excel 複製四欄貼上）。學號一樣的會更新成新的資料。座號 0～40，<b>0 給測試帳號</b>（例如 <code>1410700,907,0,測試帳號</code>）；個位數會自動補 0（5 → 05）。</p>
     <label class="sr-only" for="bulk">名冊資料</label>
     <textarea class="input mt1" id="bulk" rows="6" placeholder="1410112,901,1,王小明&#10;1410204,901,2,李小華"></textarea>
     <div class="row mt1"><button class="btn primary" id="btn-check">檢查</button><button class="btn go" id="btn-save" disabled>寫入名冊</button><span id="check" class="small"></span></div>
@@ -109,7 +109,7 @@ function parse(text) {
     const [sid, cls, seat, name] = c;
     if (!/^\d{7}$/.test(sid)) { bad.push('第 ' + (i + 1) + ' 行：學號要 7 位數字（' + sid + '）'); return; }
     if (!/^9\d{2}$/.test(cls)) { bad.push('第 ' + (i + 1) + ' 行：班級要三位數、9 開頭（' + cls + '）'); return; }
-    if (!/^\d{1,2}$/.test(seat) || +seat < 1 || +seat > 40) { bad.push('第 ' + (i + 1) + ' 行：座號要 1～40（' + seat + '）'); return; }
+    if (!/^\d{1,2}$/.test(seat) || +seat > 40) { bad.push('第 ' + (i + 1) + ' 行：座號要 0～40（' + seat + '）'); return; }   // 0＝測試帳號（例如 1410700），2026-12-12 老師
     if (!name) { bad.push('第 ' + (i + 1) + ' 行：沒有姓名'); return; }
     if (seen[sid]) { bad.push('第 ' + (i + 1) + ' 行：學號 ' + sid + ' 重複'); return; }
     seen[sid] = 1; out.push({ sid, cls, seat: String(+seat).padStart(2, '0'), name: name.slice(0, 12) });

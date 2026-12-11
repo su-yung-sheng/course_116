@@ -99,6 +99,8 @@
   .t-card.full{background:linear-gradient(#fefce8,#fff);border-color:#facc15;box-shadow:0 0 15px rgba(250,204,21,.4)}
   .t-card.full::before{content:"";position:absolute;top:-1.5rem;right:-1.5rem;width:4rem;height:4rem;background:#facc15;opacity:.2;border-radius:999px;filter:blur(24px)}
   .t-card.idle{opacity:.55}
+  .t-card.test{border-style:dashed;border-color:#94a3b8;background:#f8fafc}
+  .t-card .tt{position:relative;z-index:10;font-size:10px;font-weight:700;color:#475569;background:#e2e8f0;border-radius:.375rem;padding:.05rem .375rem;margin-top:.25rem;white-space:nowrap}
   .t-card .t-up{position:absolute;top:.25rem;left:.25rem;z-index:20;line-height:1;font-size:10px;font-weight:700;color:#047857;background:#d1fae5;border:1px solid #a7f3d0;padding:.125rem .375rem;border-radius:.375rem}
   .t-card .fl{position:absolute;top:.25rem;right:.25rem;z-index:20;font-size:.75rem;line-height:1}
   .t-card .av{position:relative;z-index:10;width:2.75rem;height:2.75rem;border-radius:999px;display:flex;align-items:center;justify-content:center;margin-bottom:.375rem;transition:transform .15s}
@@ -286,6 +288,10 @@ function normDoc(raw) {
   Object.keys(raw.modules || {}).forEach(mod => { const L = (raw.modules[mod] || {}).levels || {}; out.modules[mod] = { levels: {} }; Object.keys(L).forEach(id => { out.modules[mod].levels[id] = unpack(L[id]); }); });
   return out;
 }
+/* 座號 00＝測試帳號（2026-12-12 老師）：卡片照樣顯示（標 🧪），但人數、平均、每週評分、題目分析、5016B 評分都不算 */
+const isTest = s => String(s.seat) === '00';
+const testSeat = v => String(v) !== '' && /^0+$/.test(String(v));   // 伺服器紀錄的座號可能是 0 或 00
+const realOnly = L => L.filter(s => !isTest(s));
 const students = () => roster.filter(s => (!pick || s.cls === pick) && (!$('#q').value.trim() || (s.sid + s.name).includes($('#q').value.trim())));
 const who = s => ({ cls: s.cls, seat: s.seat, name: s.name });
 function csv(name, rows) {
@@ -373,9 +379,9 @@ function go(v, replace) {
   render();
 }
 function render() {
-  const L = students();
-  $('#count').textContent = '共 ' + L.length + ' 名學生';
-  statusHTML('資料已同步（Firebase 雲端）· ' + esc(TERM_NAME) + ' · ' + dt(loadedAt) + metrics(L));
+  const L = students(), R = realOnly(L), nT = L.length - R.length;
+  $('#count').textContent = '共 ' + R.length + ' 名學生' + (nT ? '（另有測試帳號 ' + nT + ' 個）' : '');
+  statusHTML('資料已同步（Firebase 雲端）· ' + esc(TERM_NAME) + ' · ' + dt(loadedAt) + metrics(R));
   VIEWS[view]();
 }
 
@@ -399,10 +405,10 @@ function cardHTML(s, extra) {
   const d = prog[s.sid] || { modules: {} }, wk = monday();
   const up = gained(d, wk, wk + WEEK), t = total(d), pct = MAX ? Math.round(t / MAX * 100) : 0, full = MAX && t >= MAX;
   const live = extra && extra.body != null;
-  return '<button class="t-card' + (full && !live ? ' full' : '') + (extra && extra.idle ? ' idle' : '') + '" data-sid="' + esc(s.sid) + '" title="' + esc(s.cls + '-' + s.seat + ' ' + s.name + '　' + rankOf(avgPct(d))) + '">' +
+  return '<button class="t-card' + (full && !live ? ' full' : '') + (extra && extra.idle ? ' idle' : '') + (isTest(s) ? ' test' : '') + '" data-sid="' + esc(s.sid) + '" title="' + esc(s.cls + '-' + s.seat + ' ' + s.name + '　' + rankOf(avgPct(d))) + '">' +
     (!live && up ? '<span class="t-up">↑' + up + '</span>' : '') + '<span class="fl">' + flags(s, d) + '</span>' +
     '<span class="av ' + avColor(s.sid) + '">' + AV + (full && !live ? '<span class="gs">' + STAR.replace('width="12" height="12"', 'width="10" height="10"').replace('fill="currentColor"', 'fill="#fff"') + '</span>' : '') + '</span>' +
-    '<span class="nm">' + esc(s.name) + '</span><span class="no">' + esc(s.sid) + '</span>' +
+    '<span class="nm">' + esc(s.name) + '</span><span class="no">' + esc(s.sid) + '</span>' + (isTest(s) ? '<span class="tt">🧪 測試帳號・不計入統計</span>' : '') +
     (live ? extra.body :
       '<span class="t-row"><span class="st">' + STAR + '<span>' + t + '<small>/' + MAX + '</small></span></span><span class="pct">' + pct + '%</span></span>' +
       '<span class="bar"><i class="' + (full ? 'gold' : pct < 33 ? 'lo' : pct < 66 ? 'mid' : 'hi') + '" style="width:' + pct + '%"></i></span>') + '</button>';
@@ -418,7 +424,7 @@ const VIEWS = {};
 VIEWS.grid = () => {
   const L = students();
   $('#view').innerHTML = (L.length ? '<div class="t-grid" id="grid">' + L.map(s => cardHTML(s)).join('') + '</div>' : '<div class="t-empty" id="grid">目前雲端尚無名冊，請先到「名冊管理」建立學生。</div>') +
-    '<p class="t-legend">↑n＝這週多幾顆星　⚠️ 收據對不上（先跑一次 🔍 可疑紀錄）　⏪ 跨單元任務落後兩週以上　🌟 滿星　點卡片看學生明細</p>';
+    '<p class="t-legend">↑n＝這週多幾顆星　⚠️ 收據對不上（先跑一次 🔍 可疑紀錄）　⏪ 跨單元任務落後兩週以上　🌟 滿星　🧪 座號 00＝測試帳號，不計入人數與統計　點卡片看學生明細</p>';
   $('#grid').onclick = e => { const b = e.target.closest('[data-sid]'); if (b) detail(b.dataset.sid); };
 };
 
@@ -546,7 +552,7 @@ function weekRow(s, d, P) {
   return out;
 }
 VIEWS.weekly = () => {
-  const P = weeklyParams(), L = students();
+  const P = weeklyParams(), L = realOnly(students());   // 測試帳號（座號 00）不列入
   const rows = L.map(s => ({ s, w: weekRow(s, prog[s.sid] || {}, P) }));
   const head = Array.from({ length: P.weeks }, (_, k) => '<th class="c">第' + (k + 1) + '週</th>').join('');
   $('#view').innerHTML = '<div class="card"><div class="t-bar">' +
@@ -576,7 +582,7 @@ VIEWS.live = () => {
     const L = students(), now = Date.now();
     const body = s => { const d = prog[s.sid] || {}, la = lastAct(d), min = la ? Math.floor((now - la) / 60000) : null, g = gained(d, liveStart, now + 1);
       return { idle: min == null || min >= 5, body: '<span class="pg">' + esc(d.now ? (d.now.h || d.now.p) + (d.now.l ? ' · ' + d.now.l : '') : '還沒上線') + '</span><span class="st">+' + g + '⭐</span> <span class="up z">' + (min == null ? '' : min < 1 ? '剛剛' : min + ' 分鐘前') + '</span>' }; };
-    const on = L.filter(s => { const la = lastAct(prog[s.sid] || {}); return la && now - la < 5 * 60000; }).length;
+    const on = realOnly(L).filter(s => { const la = lastAct(prog[s.sid] || {}); return la && now - la < 5 * 60000; }).length;
     $('#view').innerHTML = '<div class="card row between"><div><b>📡 即時看板</b>　<span class="small soft">這節課從 ' + dt(liveStart) + ' 算起；5 分鐘沒動作變淡。在線 ' + on + '／' + L.length + ' 人。</span></div><button class="btn sm" id="l-now">從現在開始</button></div>' +
       '<div class="t-grid mt2" id="grid">' + L.map(s => cardHTML(s, body(s))).join('') + '</div>';
     $('#l-now').onclick = () => { liveStart = Date.now(); draw(); };
@@ -631,7 +637,7 @@ const STEP_N = ['拆解', '手動', '找規律', '抽象化', '寫程式', '測�
 const stepNo = m => '①②③④⑤⑥⑦'.indexOf(String(m || '').trim().charAt(0)) + 1;   // 任務進度的步驟寫成「② 手動做」
 VIEWS.stats = () => {
   const draw = () => {
-    const inCls = r => !pick || r[1] === pick;
+    const inCls = r => (!pick || r[1] === pick) && !testSeat(r[2]);   // 測試帳號不算
     let html = '<div class="card row between"><div><b>🧩 任務卡住與題目分析</b> <span class="small soft">資料來自驗證伺服器的過關紀錄（LOG_SHEET_ID 試算表）' + (tstData ? '，讀取時間 ' + dt(tstData._at) : '') + '</span></div><button class="btn primary sm" id="s-go">' + (tstData ? '重新讀取' : '讀取') + '</button></div>';
     if (tstData && tstData.noSheet) html += '<div class="note warn mt2">Apps Script 還沒設 <code>LOG_SHEET_ID</code>，沒有紀錄可以分析（Apps Script 部署說明第三節）。</div>';
     if (tstData && !tstData.noSheet) {
@@ -688,7 +694,7 @@ VIEWS.ard = () => {
   const doneOf = sid => id => { const r = lv(prog[sid] || {}, 'arduino', id); return !!(r && (r.done || r.stars)); };
   const gOf = sid => ardEdit[sid] || (grades[sid] && grades[sid].ard) || null;
   const scOf = sid => LABKIT.score(ids, doneOf(sid), gOf(sid));
-  const L = students(), nChg = () => Object.keys(ardEdit).length;
+  const L = realOnly(students()), nChg = () => Object.keys(ardEdit).length;   // 測試帳號不列入
   const row = s => {
     const sc = scOf(s.sid), g = gOf(s.sid) || {}, h = g.h || {}, nm = esc(s.cls + '-' + s.seat + ' ' + s.name);
     const hasCard = !!((lv(prog[s.sid] || {}, 'arduino', 'S5') || {}).extra);
