@@ -124,6 +124,11 @@
   .t-empty{padding:5rem 1rem;text-align:center;color:#6b7280;background:#fff;border:1px dashed #d1d5db;border-radius:.75rem}
   /* 各功能頁：白卡片、膠囊按鈕、表格 */
   #view{display:flex;flex-direction:column;gap:1rem}
+  /* 功能頁上方「← 回全班總覽」（2026-12-12 老師：功能頁要有回上一層的按鈕） */
+  .t-back{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:-.5rem 0 1rem}
+  .t-back button{display:inline-flex;align-items:center;gap:.375rem;font-size:.875rem;font-weight:700;color:#1d4ed8;background:#fff;border:1px solid #bfdbfe;border-radius:999px;padding:.5rem 1rem;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s}
+  .t-back button:hover{background:#eff6ff}
+  .t-back span{font-size:1.125rem;font-weight:700;color:#1f2937}
   #view .card{border:1px solid #e5e7eb;border-radius:1rem;box-shadow:0 1px 2px rgba(0,0,0,.05)}
   .tw .btn{border-radius:.5rem;border-color:#d1d5db;font-weight:700}
   .tw .btn.primary,.modal .btn.primary{background:#2563eb;border-color:#2563eb}.tw .btn.primary:hover,.modal .btn.primary:hover{background:#1d4ed8}
@@ -221,6 +226,7 @@
         </div>
       </div>
     </div>
+    <div class="t-back" id="t-back" hidden><button id="btn-back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>回全班總覽</button><span id="t-back-t"></span></div>
     <section id="view"></section>
   </div>
 </main>
@@ -318,7 +324,7 @@ async function enter(u) {
   if (String(u.email).toLowerCase() !== TEACHER) { msg('教師端只有老師帳號能用（你登入的是 ' + esc(u.email) + '）。', 'bad'); return; }
   msg(''); $('#app').hidden = false; status(TERM_NAME + ' · 正在讀取全班資料…');
   await refresh();
-  go(location.hash.replace('#', '') || 'grid');
+  go(location.hash.replace('#', '') || 'grid', true);
 }
 $('#btn-in').onclick = async () => {
   const p = new sdk.GoogleAuthProvider(); if (p.setCustomParameters) p.setCustomParameters({ hd: 'mail.qfm.kh.edu.tw', prompt: 'select_account' });
@@ -351,9 +357,17 @@ function drawCls() {
 $('#cls').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pick = b.dataset.c; drawCls(); render(); };
 $('#q').oninput = () => render();
 $('#views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
-function go(v) {
+$('#btn-back').onclick = () => { if (history.state && history.state.t116) history.back(); else go('grid', true); };
+window.addEventListener('popstate', () => { if (!$('#app').hidden) go(location.hash.replace('#', '') || 'grid', true); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && view !== 'grid' && !document.querySelector('.modal')) $('#btn-back').click(); });
+function go(v, replace) {
   if (!VIEWS[v]) v = 'grid';
-  view = v; history.replaceState(null, '', '#' + v);
+  if (v === 'grid' && !replace && view !== 'grid' && history.state && history.state.t116) { history.back(); return; }   // popstate 會再叫 go('grid', true)
+  const push = !replace && view === 'grid' && v !== 'grid';   // 只在「全班 → 功能頁」時多一筆紀錄；功能頁之間切換不疊，回上一層一定回到全班
+  view = v;
+  if (push) history.pushState({ t116: 1 }, '', '#' + v); else history.replaceState(v === 'grid' ? null : history.state, '', '#' + v);
+  const pill = document.querySelector('#views [data-v="' + v + '"]');
+  $('#t-back').hidden = v === 'grid'; $('#t-back-t').textContent = pill ? pill.textContent.trim() : '';
   document.querySelectorAll('#views [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   if (liveOff && v !== 'live') { liveOff(); liveOff = null; }
   render();
