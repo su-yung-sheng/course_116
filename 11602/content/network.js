@@ -579,8 +579,8 @@ window.NET_LEVELS = [
   "id": "N5",
   "icon": "🔢",
   "title": "IPv6 新地址",
-  "book": "2-1 網路位址 · 📎 課本延伸：IPv6 位址表示",
-  "learn": "<b>IPv4</b> 只有 32 個位元，位址不夠用了 → 改用 <b>IPv6</b>：<span class=\"hl\">128 個位元</span>，可以提供 2¹²⁸ 個位址，比 IPv4 多約 8×10²⁸ 倍。<ul><li>128 個 0 和 1 太長了 → 每 <span class=\"hl\">4 個位元換成 1 個十六進位數字</span>，變成 32 個十六進位數字</li><li>再分成 <span class=\"hl\">8 組、每組 4 個</span>，用「:」隔開，例如 <code>2531:0cb7:03a6:0000:0000:0000:0000:0f12</code></li></ul><b>省略的三個規則</b><ol><li>每組<span class=\"hl\">開頭的 0</span> 可以省略：<code>0cb7 → cb7</code></li><li>整組都是 0000，可以寫成 <code>0</code></li><li>連續好幾組都是 0，可以用 <code>::</code> 代替，但<span class=\"hl\">只能用一次</span>（用兩次就不知道各代表幾組）</li></ol>例：<code>2531:0cb7:03a6:0000:0000:0000:0000:0f12</code> → <code>2531:cb7:3a6::f12</code>",
+  "book": "2-1 網路位址 · 📎 課本延伸：IPv6 位址表示 · 選修（不算進總星數）",
+  "learn": "<b>IPv4</b> 只有 32 個位元，位址不夠用了 → 改用 <b>IPv6</b>：<span class=\"hl\">128 個位元</span>，可以提供 2¹²⁸ 個位址，比 IPv4 多約 8×10²⁸ 倍。<ul><li>128 個 0 和 1 太長了 → 每 <span class=\"hl\">4 個位元換成 1 個十六進位數字</span>，變成 32 個十六進位數字</li><li>再分成 <span class=\"hl\">8 組、每組 4 個</span>，用「:」隔開，例如 <code>2531:0cb7:03a6:0000:0000:0000:0000:0f12</code></li></ul><b>省略的三個規則</b><ol><li>每組<span class=\"hl\">開頭的 0</span> 可以省略：<code>0cb7 → cb7</code></li><li>整組都是 0000，可以寫成 <code>0</code></li><li>連續好幾組都是 0，可以用 <code>::</code> 代替，但<span class=\"hl\">只能用一次</span>（用兩次就不知道各代表幾組）</li></ol>例：<code>2531:0cb7:03a6:0000:0000:0000:0000:0f12</code> → <code>2531:cb7:3a6::f12</code><br>🔙 <b>上學期學過</b>：二進位與權重。十六進位的 1 個數字剛好等於 4 個位元（0000～1111），所以 IPv6 的 128 位元寫成 32 個十六進位數字。",
   "stages": [
    {
     "goal": "IPv4 和 IPv6 的差別、省略規則（題庫隨機抽）",
@@ -1296,7 +1296,7 @@ window.NET_LEVELS = [
   "icon": "🚀",
   "title": "網速計算機",
   "book": "2-2 Wi-Fi 的版本與頻寬",
-  "learn": "<b>網路速度的單位是 bps</b>（bit per second，每秒傳幾個位元），檔案大小的單位是 <b>Byte</b>，而 <span class=\"hl\">1 Byte ＝ 8 bit</span>。<br>所以：<span class=\"hl\">網速 ÷ 8 ＝ 每秒可以下載幾 MB</span>。例：100 Mbps ÷ 8 ＝ 12.5 MB/s，下載 50 MB 最少要 50 ÷ 12.5 ＝ <b>4 秒</b>。<ul><li>📶 <b>Wi-Fi 5</b>（IEEE 802.11ac，2013 年）、<b>Wi-Fi 6</b>（IEEE 802.11ax，2019 年）都支援兩個頻段：<br><b>5GHz</b> 速度快、距離短；<b>2.4GHz</b> 速度慢、傳得比較遠</li><li>🐢 上網速度會被<span class=\"hl\">比較慢的那一段</span>卡住：租用的 ISP 頻寬只有 100 Mbps，基地臺再快也超過不了 100 Mbps</li><li>🔁 Wi-Fi 6 可以<span class=\"hl\">向下相容</span>：Wi-Fi 5 的電腦也能連，但只有 Wi-Fi 5 的速度</li><li>🛣️ <b>頻寬</b>是同一時間能容許的資料流通量，就像道路的寬度；同一台基地臺的頻寬由連上的人<span class=\"hl\">一起共用</span></li><li>🏷️ 基地臺盒子上的 <b>AC1750</b>、<b>AX3000</b>：AC＝Wi-Fi 5、AX＝Wi-Fi 6；後面的數字是 2.4GHz 和 5GHz 兩個頻段最高速率<b>加起來</b>（例如 450＋1300＝1750 Mbps）—— 一台裝置實際用不到那麼快</li></ul>",
+  "learn": "<b>網路速度的單位是 bps</b>（bit per second，每秒傳幾個位元），檔案大小的單位是 <b>Byte</b>，而 <span class=\"hl\">1 Byte ＝ 8 bit</span>。<br>所以：<span class=\"hl\">網速 ÷ 8 ＝ 每秒可以下載幾 MB</span>。例：100 Mbps ÷ 8 ＝ 12.5 MB/s，下載 50 MB 最少要 50 ÷ 12.5 ＝ <b>4 秒</b>。<ul><li>📶 <b>Wi-Fi 5</b>（IEEE 802.11ac，2013 年）、<b>Wi-Fi 6</b>（IEEE 802.11ax，2019 年）都支援兩個頻段：<br><b>5GHz</b> 速度快、距離短；<b>2.4GHz</b> 速度慢、傳得比較遠</li><li>🐢 上網速度會被<span class=\"hl\">比較慢的那一段</span>卡住：租用的 ISP 頻寬只有 100 Mbps，基地臺再快也超過不了 100 Mbps</li><li>🔁 Wi-Fi 6 可以<span class=\"hl\">向下相容</span>：Wi-Fi 5 的電腦也能連，但只有 Wi-Fi 5 的速度</li><li>🛣️ <b>頻寬</b>是同一時間能容許的資料流通量，就像道路的寬度；同一台基地臺的頻寬由連上的人<span class=\"hl\">一起共用</span></li><li>🏷️ 基地臺盒子上的 <b>AC1750</b>、<b>AX3000</b>：AC＝Wi-Fi 5、AX＝Wi-Fi 6；後面的數字是 2.4GHz 和 5GHz 兩個頻段最高速率<b>加起來</b>（例如 450＋1300＝1750 Mbps）—— 一台裝置實際用不到那麼快</li></ul><br>🔙 <b>上學期學過</b>：資料儲存單位 1 Byte ＝ 8 bit。網速用 bps（每秒幾<b>位元</b>），下載檔案用 Byte，所以 100 Mbps 每秒大約只能下載 12.5 MB。",
   "stages": [
    {
     "goal": "頻段與網速的觀念（題庫隨機抽）",

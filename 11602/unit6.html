@@ -26,7 +26,7 @@ UI.topbar('#topbar', { title: '🗂️ 單元六：進階資料處理', kicker: 
 CAPSULE.banner('#capsule', 'unit6');   // 💊 主線橫幅（雲端時光膠囊）
 UI.requireLogin(function () {
   var u = UNIT.find('unit6'), esc = UI.esc;
-  var got = u.parts.reduce(function (a, p) { return a + STORE.moduleStars(p.id); }, 0);
+  var got = u.parts.reduce(function (a, p) { return a + STORE.partStars(p); }, 0);   // partStars：帶 mod 的部分只算列出的關卡（K6 選修不算）
   document.getElementById('intro').innerHTML = '<div class="tape"></div><div class="row between"><div>' +
     '<p class="kicker">看懂 → 動手 → 挑戰</p><h2 class="black" style="font-size:1.35rem">資料會說話，也需要被保護</h2>' +
     '<p class="small soft mt1">' + esc(u.desc) + '</p></div>' +

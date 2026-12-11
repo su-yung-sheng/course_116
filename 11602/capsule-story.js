@@ -29,15 +29,29 @@ window.CAPSULE_STORY = {
     { id: 'film', src: 'media', icon: '🎞️', name: '影像晶片', ch: '第一章',
       need: '概念闖關、AI 前導關每關拿到 ⭐，廣告工作站 W0～W5 都完成' },
     { id: 'net', src: 'network', icon: '📡', name: '天網通訊符', ch: '第二章',
-      need: '網路世界 N1～N10 每關拿到 ⭐' },
+      need: '網路世界 N1～N10 每關拿到 ⭐（N5 選修除外）' },
     { id: 'index', src: 'unit6/data', icon: '🗂️', name: '資料索引卡', ch: '第三章',
       need: '資料偵探 D1～D4 每關拿到 ⭐' },
     { id: 'stats', src: 'unit6/sheet', icon: '📊', name: '全班統計表', ch: '第三章',
       need: '試算表實作 T1～T5 每關拿到 ⭐' },
     { id: 'lock', src: 'unit6/cipher', icon: '🔐', name: '膠囊密碼鎖', ch: '第三章',
-      need: '密碼特務 K1～K6 每關拿到 ⭐' }
+      need: '密碼特務 K1～K5 每關拿到 ⭐（K6 選修除外）' }
   ],
   bonus: { id: 'seal', mod: 'review', levels: ['R1', 'R2', 'R3'], icon: '🏷️', name: '封存封條', ch: '番外', need: '總複習三關都拿到 ⭐（加分收藏，不影響封存）' },
+
+  /* 🏅 下學期主線徽章（2026-12-10，學年盤點 2-2；和上學期一樣 9 個，hub.js 接在通用 9 個後面）
+     test 的寫法見 shared/capsule.js 的 badgeOk：part／parts／count／levels */
+  badges: [
+    { id: 'cap-film', ic: '🎬', t: '廣告上映', need: '🎞️ 影像晶片到手（30 秒廣告完成）', test: ['part', 'film'] },
+    { id: 'cap-ai', ic: '🤖', t: 'AI 好夥伴', need: 'AI 前導關 A1～A6 都拿到 3⭐', test: ['levels', 'media', ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'], 3] },
+    { id: 'cap-net', ic: '☁️', t: '天網真人', need: '📡 天網通訊符到手（修仙篇必修九重都過關）', test: ['part', 'net'] },
+    { id: 'cap-net3', ic: '⚡', t: '雷劫全扛', need: '網路世界必修九關都拿到 3⭐（N5 選修除外）', test: ['levels', 'network', ['N1', 'N2', 'N3', 'N4', 'N6', 'N7', 'N8', 'N9', 'N10'], 3] },
+    { id: 'cap-index', ic: '🗂️', t: '資料偵探', need: '🗂️ 資料索引卡到手', test: ['part', 'index'] },
+    { id: 'cap-stats', ic: '📊', t: '統計高手', need: '📊 全班統計表到手', test: ['part', 'stats'] },
+    { id: 'cap-lock', ic: '🔐', t: '密碼特務', need: '🔐 膠囊密碼鎖到手', test: ['part', 'lock'] },
+    { id: 'cap-seal', ic: '🏷️', t: '封條收藏家', need: '總複習三關都拿到 ⭐（🏷️ 封存封條）', test: ['part', 'seal'] },
+    { id: 'cap-all', ic: '💊', t: '膠囊封存', need: '五個零件都到手，可以舉行封存典禮', test: ['parts', 'all'] }
+  ],
 
   /* 每一章：intro 開場、outro 拿到零件時、real 對回課本 */
   chapters: {
