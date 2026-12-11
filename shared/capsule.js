@@ -19,6 +19,10 @@
      · 闖關地圖：hub.js 在本週任務下面呼叫 CAPSULE.lateCard()（⏪ 還沒完成：建議週過了還沒做的任務，docs/18）
      · CAPSULE.href(mod, id, base)／levelName(mod, id)：任務上鎖時「🔒 先完成 ○○」的連結
      116-2（沒有 mode）的畫面與行為都不變
+   📡 膠囊模式的八章（劇本 arcs，2026-12-11，docs/25；手機模式完全不變）：
+     · 劇本有 arcs、而且 arcFrom 那個零件到手後（116-2：單元四的影像晶片），才照章節走
+     · 網路世界、資料偵探、試算表、密碼特務、單元六頁的橫幅改成「📡 第 N 章 ＋ 這一章要做的關卡」；闖關地圖「下一步建議」照章節
+     · CAPSULE.levelNote(id)：每一關上方「📡 膠囊的問題（第 N 章）」（劇本 notes）；itemLabel 用劇本 lvNames 的短名
    ===================================================================== */
 (function () {
   var S = window.CAPSULE_STORY, C = window.CONFIG;
@@ -96,6 +100,8 @@
       body = '<p class="small mt2">🎓 膠囊已封存，' + esc(S.openYear) + ' 年打開。</p>';
     } else {
       body = '<p class="small mt2"><b>下一個零件：</b>' + next.icon + ' ' + esc(next.name) + '（' + esc(next.ch) + '）—— ' + esc(next.need) + '</p>';
+      var A = arcOn() ? arcs() : null;   // 📡 八章（docs/25）：主線卡也寫現在第幾章
+      if (A && A.cur) body += '<p class="small bold mt1">📡 膠囊上傳之旅 · 第 ' + A.cur.a.n + ' 章 ' + A.cur.a.ic + ' ' + esc(A.cur.a.t) + '（' + arcWeeks(A.cur.a) + '，完成 ' + A.cur.n + '／' + A.cur.items.length + '）</p>' + arcList(A.cur, '');
     }
     return '<section class="card mt3 cap' + (R.sealed ? ' sealed' : '') + '" id="cap-hub" aria-label="下學期主線：' + esc(S.title) + '">' +
       '<div class="row between"><h2 class="black" style="font-size:1.1rem">' + esc(S.title) + ' <span class="tiny soft">下學期主線</span></h2>' +
@@ -121,23 +127,27 @@
   function rerender() { if (window.HUB && document.getElementById('hub')) HUB.render(); }
 
   /* ── 單元頁：主線橫幅（可收合） ─────────────────────────── */
+  var ARC_KEYS = { network: 1, data: 1, sheet: 1, cipher: 1, unit6: 1 };   // 膠囊模式：這幾頁的橫幅照八章顯示
   var PARTS_OF = { media: ['film'], network: ['net'], unit6: ['index', 'stats', 'lock'], data: ['index'], sheet: ['stats'], cipher: ['lock'], review: ['seal'] };
   function banner(sel, key, opts) {
     if (PHONE) return phoneBanner(sel, key, opts || {});
-    var root = document.querySelector(sel), ch = S.chapters[key];
+    var root = document.querySelector(sel), ch = S.chapters[key], base = (opts || {}).base || '';
     if (!root || !ch) return;
     var wasOpen = null;
     function draw() {
       if (!STORE.me()) { root.innerHTML = ''; return; }
       var R = check(), ids = PARTS_OF[key] || [], ps = ids.map(byId);
+      var A = ARC_KEYS[key] && arcOn() ? arcs() : null, X = A && (A.cur || A.list[A.list.length - 1]);   // 📡 八章（docs/25）
       var done = ps.every(function (p) { return R.state[p.id].ok; }), fresh = R.fresh.filter(function (id) { return ids.indexOf(id) >= 0; });
       var d = root.querySelector('details');
       if (d) wasOpen = d.open;
       var open = fresh.length ? true : (wasOpen != null ? wasOpen : !seen(key));
       var chips = ps.map(function (p) { var st = R.state[p.id]; return '<span class="chip cap-chip' + (st.ok ? ' on' : '') + '">' + (st.ok ? p.icon : '🔒') + ' ' + esc(p.name) + ' ' + (st.ok ? '✅' : st.n + '/' + st.t) + '</span>'; }).join(' ');
       root.innerHTML = '<details class="card cap cap-banner mt2"' + (open ? ' open' : '') + '>' +
-        '<summary><span class="kicker">' + esc(S.title) + ' · ' + esc(ch.no) + '</span><span class="cap-sum"><b>' + esc(ch.title) + '</b> ' + chips + '</span></summary>' +
-        '<div class="' + STC + ' mt1">' + lines(done ? ch.outro : ch.intro) + '</div>' +
+        '<summary><span class="kicker">' + esc(S.title) + ' · ' + esc(X ? '📡 第 ' + X.a.n + ' 章' : ch.no) + '</span><span class="cap-sum"><b>' + esc(X ? X.a.ic + ' ' + X.a.t : ch.title) + '</b> ' + chips + '</span></summary>' +
+        (X ? '<div class="' + STC + ' mt1">' + lines(X.done ? X.a.outro : X.a.intro) + '</div>' +
+          '<p class="small bold mt1">這一章要做（' + arcWeeks(X.a) + '，完成 ' + X.n + '／' + X.items.length + '）</p>' + arcList(X, base, key)
+          : '<div class="' + STC + ' mt1">' + lines(done ? ch.outro : ch.intro) + '</div>') +
         (done ? '' : '<p class="small mt1"><b>🔑 零件條件：</b>' + ps.map(function (p) { return p.icon + ' ' + esc(p.need); }).join('；') + '</p>') +
         '<p class="tiny soft mt1">🔙 對回課本：' + esc(ch.real) + '</p>' +
         '<p class="tiny mt1"><a class="bold" href="' + esc(C.HUB_PAGE || 'hub.html') + '">💊 看整個膠囊 →</a></p></details>';
@@ -181,7 +191,9 @@
     return w;
   }
   /* 📖 八章主線（劇本 arcs，2026-12-10 晚，docs/24）：每章的單元三、單元一、Python、任務；完成＝⭐（Python 2⭐），和開放條件同一套 */
-  var LINE = { platform: '📱', digital: '🗂️', python: '🛠️', quest: '🧩' };
+  var LINE = { platform: '📱', digital: '🗂️', python: '🛠️', quest: '🧩', network: '📡', data: '🕵️', sheet: '📊', cipher: '🔐' };   // 後四個：116-2 膠囊模式（docs/25）
+  /* 膠囊模式什麼時候開始照八章走：arcFrom 那個零件到手（沒寫就一開始）；手機模式一直是 */
+  function arcOn() { if (PHONE) return true; if (!S.arcs) return false; var p = S.arcFrom && byId(S.arcFrom); return !p || prog(p).ok; }
   function itemOk(mod, id) { var r = STORE.level(mod, id); return !!(r && ((r.stars || 0) >= (mod === 'python' ? 2 : 1) || (r.done && mod !== 'python'))); }
   function arcs() {
     if (!S.arcs) return null;
@@ -195,6 +207,7 @@
   function itemLabel(mod, id) {
     if (mod === 'platform') return id + ' ' + ((S.pfNames || {})[id] || '');
     if (mod === 'python') { var p = S.parts.filter(function (x) { return x.id === id && x.kind === 'app'; })[0]; return id + (p ? ' ' + p.name : ''); }
+    if (S.lvNames && S.lvNames[id]) return id + ' ' + S.lvNames[id];   // 116-2 膠囊模式的短名
     return levelName(mod, id);
   }
   function arcList(x, base, hi) {   // hi：這一頁的單元（橫幅上加粗）
@@ -206,7 +219,7 @@
   function arcWeeks(a) { return a.w[0] === a.w[1] ? '第 ' + a.w[0] + ' 週' : '第 ' + a.w[0] + '～' + a.w[1] + ' 週'; }
   /* 闖關地圖「下一步建議」用：這一章第一個還沒完成的 */
   function nextStep(base) {
-    if (!PHONE || !STORE.me()) return null; var A = arcs(); if (!A || !A.cur) return null;
+    if (!STORE.me() || !arcOn()) return null; var A = arcs(); if (!A || !A.cur) return null;
     var it = A.cur.items.filter(function (x) { return !x.ok; })[0];
     return { t: '第 ' + A.cur.a.n + ' 章「' + A.cur.a.t + '」：' + LINE[it.mod] + ' ' + itemLabel(it.mod, it.id), href: href(it.mod, it.id, base || '') };
   }
@@ -406,7 +419,12 @@
     if (mod === 'quest') { var m = /^(Q\d)-(\d)$/.exec(id); return base + (S.questPage || 'quest.html') + (m ? '?q=' + m[1] + '&n=' + m[2] : ''); }
     if (mod === 'digital') { var k = /^[xu](\d)$/.exec(id); return base + 'digital/' + (k ? k[1] + '.html' : 'index.html'); }
     var M = (C.MODULES || []).filter(function (x) { return x.id === mod; })[0];
-    return base + (M ? M.href : 'hub.html') + (mod === 'python' || mod === 'platform' ? '#' + id : '');
+    if (!PHONE && (!M || M.parts)) {   // 116-2：單元六的部分（資料偵探、試算表、密碼特務）各有自己的頁面，#關卡 直接打開那一關（docs/25）
+      var P = null;   // mod 是部分的 id（data），或闖關地圖傳來的單元 id（unit6）→ 找有這一關的部分
+      (C.MODULES || []).forEach(function (m) { (m.parts || []).forEach(function (q) { if (q.href && ((q.mod || q.id) === mod || (m.id === mod && q.levels.indexOf(id) >= 0))) P = q; }); });
+      if (P) return base + P.href + '#' + id;
+    }
+    return base + (M ? M.href : 'hub.html') + (mod === 'python' || mod === 'platform' || (!PHONE && M && S.arcs) ? '#' + id : '');
   }
   function levelName(mod, id) {
     if (mod === 'quest') { var m = /^(Q\d)-(\d)$/.exec(id), Q = m && S.quests && S.quests[m[1]]; return Q ? Q.icon + ' ' + m[1] + ' ' + Q.name + ' 第 ' + m[2] + ' 次' : id; }
@@ -464,6 +482,13 @@
     window.addEventListener('store:change', function () { clearTimeout(timer); timer = setTimeout(draw, 200); });
   }
 
-  window.CAPSULE = { arcs: PHONE ? arcs : null, nextStep: nextStep, itemLabel: itemLabel, check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
+  /* 📡 每一關上方「膠囊的問題（第 N 章）」（116-2，劇本 notes；docs/25）：資料偵探、試算表、密碼特務頁的 opts.note 用 */
+  function levelNote(id) {
+    var N = S.notes && S.notes[id]; if (!N) return '';
+    var a = (S.arcs || []).filter(function (x) { return x.n === N.ch; })[0];
+    return '<div class="note mt2 small cap-note"><b>📡 膠囊的問題' + (a ? '（第 ' + a.n + ' 章 ' + a.ic + ' ' + esc(a.t) + '）' : '') + '：</b>' + esc(N.q) + '</div>';
+  }
+
+  window.CAPSULE = { arcs: (PHONE || S.arcs) ? arcs : null, levelNote: levelNote, nextStep: nextStep, itemLabel: itemLabel, check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
     href: href, levelName: levelName, starsOf: starsOf, lateCard: lateCard, looks: looks, skin: skin, setWallpaper: setWallpaper, useCase: useCase, badges: badges };
 })();

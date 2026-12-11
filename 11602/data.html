@@ -13,6 +13,7 @@
 <script src="capsule-story.js"></script>
 <script src="../shared/capsule.js"></script>
 <script src="../shared/unit.js"></script>
+<script src="../shared/hub.js"></script>   <!-- HUB.openAll()：備課模式時依序開放的關卡全開（2026-12-11，docs/25） -->
 <script src="../shared/api.js"></script>
 <script src="../shared/cardgame.js"></script>
 <script src="../shared/data-labs.js"></script>
@@ -33,7 +34,9 @@ UI.topbar('#topbar', { title: '🕵️ 資料偵探', kicker: '單元六 · 3下
 CAPSULE.banner('#capsule', 'data');   // 💊 主線橫幅（雲端時光膠囊）
 UNIT.cards('#ucards', 'unit6', 'data');   // 單元六的三張課程小卡（登入後自動更新進度）
 UNIT.pager('#pager', 'unit6', 'data', 'unit6.html');   // 結尾：← 上一課／下一課 →
-CARDGAME.mount({ app: '#app', levels: DATA_LEVELS, mod: 'data', headline: '看懂資料、清理資料、保護資料' });
+/* 📡 八章主線（2026-12-11，docs/25）：跟著膠囊上傳之旅依序開放（gates 在 config.js），每關上方寫「膠囊的問題」 */
+CARDGAME.mount({ app: '#app', levels: DATA_LEVELS, mod: 'data', headline: '看懂資料、清理資料、保護資料',
+  gates: UNIT.find('unit6').parts.filter(function (p) { return p.id === 'data'; })[0].gates, gatesNote: '跟著📡膠囊上傳之旅依序開放', note: function (lv) { return CAPSULE.levelNote ? CAPSULE.levelNote(lv.id) : ''; } });
 </script>
 </body>
 </html>

@@ -14,6 +14,7 @@
 <script src="capsule-story.js"></script>
 <script src="../shared/capsule.js"></script>
 <script src="../shared/unit.js"></script>
+<script src="../shared/hub.js"></script>   <!-- HUB.openAll()：備課模式時依序開放的關卡全開（2026-12-11，docs/25） -->
 <script src="../shared/api.js"></script>
 <script src="../shared/refpanel.js"></script>
 <script src="../shared/sheet.js"></script>
@@ -32,7 +33,9 @@ UI.topbar('#topbar', { title: '📊 試算表實作', kicker: '單元六 · 3下
 CAPSULE.banner('#capsule', 'sheet');   // 💊 主線橫幅（雲端時光膠囊）
 UNIT.cards('#ucards', 'unit6', 'sheet');   // 單元六的三張課程小卡（登入後自動更新進度）
 UNIT.pager('#pager', 'unit6', 'sheet', 'unit6.html');   // 結尾：← 上一課／下一課 →
-SHEET.mount({ app: '#app', levels: SHEET_LEVELS, mod: 'sheet', ref: 'sheetref.html' });
+/* 📡 八章主線（2026-12-11，docs/25）：跟著膠囊上傳之旅依序開放（gates 在 config.js），每關上方寫「膠囊的問題」 */
+SHEET.mount({ app: '#app', levels: SHEET_LEVELS, mod: 'sheet', ref: 'sheetref.html',
+  gates: UNIT.find('unit6').parts.filter(function (p) { return p.id === 'sheet'; })[0].gates, note: function (lv) { return CAPSULE.levelNote ? CAPSULE.levelNote(lv.id) : ''; } });
 </script>
 </body>
 </html>

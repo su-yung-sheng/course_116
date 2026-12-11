@@ -10,6 +10,7 @@ const ok = (c, ...m) => { if (!c) bad++; console.log(c ? '  ✔' : '  ✘', ...m
 const cards = () => page.$$eval('.rf-card', cs => cs.map(c => c.id));
 
 await page.goto(BASE + '/11602/hub.html'); await login(page);
+await page.evaluate(() => { STORE.saveLevel('data', 'D2', { stars: 1 }); STORE.saveLevel('network', 'N9', { stars: 1 }); });   // 試算表跟著八章依序開放（docs/25）：先做完前置
 await page.goto(BASE + '/11602/sheetref.html'); await page.waitForSelector('.rf-card');
 const all = await cards();
 ok(all.length >= 14, '函式卡片', all.length, '種');

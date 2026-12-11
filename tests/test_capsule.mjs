@@ -28,7 +28,7 @@ await page.click('.modal [data-close]');
 // 單元四：只做一部分 → 橫幅顯示進度；全部完成 → 零件到手
 await page.goto(BASE + '/11602/media.html'); await page.waitForSelector('#capsule details');
 ok(await page.$eval('#capsule details', e => e.open), '第一次進單元四：主線橫幅展開');
-ok(await page.$eval('#capsule', e => e.textContent.includes('第一章') && e.textContent.includes('0/16')), '橫幅顯示第一章、零件進度 0/16');
+ok(await page.$eval('#capsule', e => e.textContent.includes('第一部') && e.textContent.includes('0/16')), '橫幅顯示第一部、零件進度 0/16');
 await page.screenshot({ path: SHOTS + 'capsule_media_banner.png' });
 await seed('media', [...L('M', 1, 4), ...L('A', 1, 6)]);
 ok(await page.$eval('#capsule', e => e.textContent.includes('10/16')), '拿到星星後橫幅即時更新 10/16');
@@ -39,15 +39,16 @@ ok(await page.$eval('#capsule details', e => e.open), '剛拿到零件時橫幅�
 await page.reload(); await page.waitForSelector('#capsule details');
 ok(!(await page.$eval('#capsule details', e => e.open)), '再來一次就收起來（不佔版面）');
 
-// 網路世界（修仙篇）上方也有橫幅，故事還在
+// 網路世界（📡 膠囊上傳之旅，2026-12-11 取代修仙篇）上方也有橫幅
 await page.goto(BASE + '/11602/network.html'); await page.waitForSelector('#capsule details');
-ok(await page.$eval('#capsule', e => e.textContent.includes('天網宗')), '單元五橫幅：接上科技修仙篇');
-ok(!!(await page.$('#app')), '修仙篇照常載入');
+ok(await page.$eval('#capsule', e => e.textContent.includes('📡 第 1 章') && e.textContent.includes('膠囊出發') && e.textContent.includes('N1 網路的範圍與設備') && e.textContent.includes('D1 大數據與資訊')),
+  '單元四做完後，單元五橫幅換成八章：📡 第 1 章 膠囊出發＋這一章的 N1、N2、D1（docs/25）');
+ok(!!(await page.$('#app')) && (await page.textContent('.story-head')).includes('膠囊上傳之旅'), '上傳之旅照常載入');
 await page.screenshot({ path: SHOTS + 'capsule_network_banner.png' });
 await seed('network', L('N', 1, 10));
 
 // 單元六三個部分
-for (const [pg, mod, ids, name] of [['unit6', null, null, '整理、統計、上鎖'], ['data', 'data', L('D', 1, 4), '資料索引卡'], ['sheet', 'sheet', L('T', 1, 5), '全班統計表'], ['cipher', 'cipher', L('K', 1, 6), '膠囊密碼鎖']]) {
+for (const [pg, mod, ids, name] of [['unit6', null, null, '📡 第 1 章'], ['data', 'data', L('D', 1, 4), '資料索引卡'], ['sheet', 'sheet', L('T', 1, 5), '全班統計表'], ['cipher', 'cipher', L('K', 1, 6), '膠囊密碼鎖']]) {
   await page.goto(BASE + '/11602/' + pg + '.html'); await page.waitForSelector('#capsule details');
   ok(await page.$eval('#capsule', (e, n) => e.textContent.includes(n), name), pg + '.html 有主線橫幅（' + name + '）');
   if (mod) await seed(mod, ids);

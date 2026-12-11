@@ -17,6 +17,7 @@
      lab    🧪 視覺化實驗站（CARDGAME.labs[名稱](el, api)）：伺服器產生情境、判斷結果
    opts.sequential：上一關 ≥ 2⭐ 才開下一關（HUB.openAll() 備課模式可暫時全開）
    opts.gates：{ 關卡 id: { ch: '第 N 章', need: [[模組, 關卡, 至少幾⭐, 名稱], …] } } —— 做完前置才開（可以跨單元；上學期單元三跟著八章主線，docs/24）
+   opts.note(lv, 最佳星數)：（選用，2026-12-11，docs/25）概念小卡上方多一段 HTML（例：下學期「📡 膠囊的問題（第 N 章）」）；沒傳就跟原本一樣
    opts.story：故事外框（例如 11601/platform-story.js 的 PF_STORY）── 只換外框，題目、判斷、計星都不變
      開場序章、關卡變成「章」、每章開場對話（可收起）、每階委託與過關台詞、愛心用完的提醒、
      三階全過 →「🔙 回到現實」＋技能卡，集滿全部技能卡 → 稱號；終章三階全過 → 尾聲
@@ -153,7 +154,9 @@ CARDGAME.mount = function (opts) {
   function menu() {
     G = null; if (SY) delete app.dataset.ch;   // 頁面風格：每一章有自己的色調（11601/platform-isekai.css 用 [data-ch]）
     var cb = document.getElementById('cool-box'); if (cb) cb.remove(); app.inert = false;
-    var total = L.reduce(function (s, lv) { return s + best(lv.id); }, 0);
+    /* opts.optional：選修關（例：11602 的 N5、K6，2026-12-10）—— 照樣能玩，但不算進這一頁的總星數；沒傳就跟原本一樣 */
+    var OPT = opts.optional || [], isOpt = function (lv) { return OPT.indexOf(lv.id) >= 0; };
+    var total = L.reduce(function (s, lv) { return s + (isOpt(lv) ? 0 : best(lv.id)); }, 0);
     var got = SY ? skills() : [], all = SY && got.length === L.length;
     var here = SY ? L.findIndex(function (lv, i) { return open(i) && best(lv.id) < 3; }) : -1;   // 📍 下一個還沒全破的章
     app.innerHTML =
@@ -166,7 +169,7 @@ CARDGAME.mount = function (opts) {
       '<section class="card pop' + (SY ? ' mt2' : '') + '"><div class="tape"></div><div class="row between"><div>' +
       '<p class="kicker">' + L.length + ' 個互動體驗關卡 · ' + (opts.gates ? (opts.gatesNote || '跟著主線依序開放') : opts.sequential ? '依序開放（上一關 2⭐ 開下一關）' : '自由挑戰順序') + '</p><h2 class="black" style="font-size:1.35rem">' + esc(opts.headline || '先讀「概念小卡」，再用遊戲證明你懂了') + '</h2>' +
       '<p class="small soft mt1">' + (L.some(function (lv) { return lv.stages; }) ? '每關三階：📘 基礎 ⭐ → 🛠️ 操作 ⭐⭐ → 🏆 挑戰 ⭐⭐⭐。過了第幾階就拿幾顆星；🎲 題目每次都不一樣。' : '每關 3 顆 ❤️，答錯扣一顆；過關時剩幾顆 ❤️ 就拿幾顆 ⭐。可以一直重玩刷新紀錄。') + '</p></div>' +
-      '<div class="center"><div class="black" style="font-size:1.8rem;color:var(--star-ink)">' + total + ' / ' + (L.length * 3) + '</div><div class="tiny soft bold">⭐ 總星數</div></div></div></section>' +
+      '<div class="center"><div class="black" style="font-size:1.8rem;color:var(--star-ink)">' + total + ' / ' + (L.filter(function (lv) { return !isOpt(lv); }).length * 3) + '</div><div class="tiny soft bold">⭐ 總星數' + (OPT.length ? '（選修 ' + esc(OPT.join('、')) + ' 不算）' : '') + '</div></div></div></section>' +
       '<div id="net-state"></div>' +
       '<section class="grid ' + UI.gridCols(L.length) + ' mt3">' + L.map(function (lv, i) {
         if (!open(i)) return '<button class="card lvcard locked" data-i="' + i + '" disabled aria-disabled="true">' + (chap(lv) ? '<p class="tiny bold story-ch">' + T('locked') + ' ' + esc(chap(lv).ch) + '・？？？</p>' : '') + '<div class="row between"><span style="font-size:2rem">🔒</span>' + UI.stars(0) + '</div>' +
@@ -199,6 +202,7 @@ CARDGAME.mount = function (opts) {
       '<p class="kicker nocase">第 ' + (i + 1) + ' 關 · ' + esc(lv.book) + '</p>' +
       '<h2 class="black" style="font-size:1.6rem">' + lv.icon + ' ' + esc(lv.title) + '</h2>' +
       (window.K12 ? K12.chips(lv.id) : '') +
+      (opts.note ? opts.note(lv, best(lv.id)) || '' : '') +
       (chap(lv) ? talk(chap(lv).intro, pref('ch') !== '0', 'ch') : '') +
       '<div class="note mt2 learn"><b>📖 概念小卡</b><div class="mt1">' + lv.learn + '</div></div>' +
       (lv.stages ? stageCards(lv) +

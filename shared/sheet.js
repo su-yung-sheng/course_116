@@ -3,6 +3,8 @@
    ---------------------------------------------------------------------
    SHEET.mount({ app:'#app', levels: SHEET_LEVELS, mod:'sheet', ref:'sheetref.html' })
      ref：函式小抄的網址；有給就顯示「📚」按鈕，在同一頁開浮動視窗（要先載入 shared/refpanel.js）
+     gates：（選用，2026-12-11，docs/25）{ 關卡 id: { ch: '第 N 章', need: [[模組, 關卡, 至少幾⭐, 名稱], …] } } —— 做完前置才開；寫法和 cardgame.js 一樣，HUB.openAll() 備課模式全開
+     note(lv, 最佳星數)：（選用）每關題目上方多一段 HTML（例：「📡 膠囊的問題（第 N 章）」）；沒傳就跟原本一樣
    SHEET.explain(公式, 錯誤)       → { title, tip, bad, good, ref } 國中生看得懂的錯誤說明（小抄頁也用它）
    SHEET.evaluate(formula, grid)   → 數值／字串，錯誤時丟出 { code:'#NAME?', msg }
 
@@ -248,6 +250,13 @@
     }
 
     function best(id) { var r = STORE.level(MOD, id); return r ? (r.stars || 0) : 0; }
+    function starsAt(mod, id) { var r = STORE.level(mod, id); return r ? (r.stars || 0) : 0; }
+    function missing(i) { var g = opts.gates && opts.gates[L[i].id]; return g ? g.need.filter(function (n) { return starsAt(n[0], n[1]) < n[2]; }) : []; }
+    function open(i) { return !opts.gates || !!(window.HUB && HUB.openAll && HUB.openAll()) || !missing(i).length; }
+    function lockNote(i) {
+      var g = (opts.gates && opts.gates[L[i].id]) || {};
+      return (g.ch ? g.ch + '：' : '') + '先完成 ' + missing(i).map(function (n) { return n[3] + '（' + starsAt(n[0], n[1]) + '／' + n[2] + '⭐）'; }).join('、');
+    }
 
     function menu() {
       S = null;
@@ -258,10 +267,12 @@
         (REF ? '<a class="btn sm mt1" id="ref-link" data-refp="all" href="' + REF + '" target="_blank" rel="noopener">📚 函式小抄（公式怎麼寫都在這裡）</a>' : '') + '</div>' +
         '<div class="center"><div class="black" style="font-size:1.8rem;color:var(--star-ink)">' + total + ' / ' + (L.length * 3) + '</div><div class="tiny soft bold">⭐ 總星數</div></div></div></section>' +
         '<section class="grid ' + UI.gridCols(L.length) + ' mt3">' + L.map(function (lv, i) {
+          if (!open(i)) return '<button class="card lvcard locked" data-i="' + i + '" disabled aria-disabled="true"><div class="row between"><span style="font-size:2rem">🔒</span>' + UI.stars(best(lv.id)) + '</div>' +
+            '<h3 class="black mt1">第 ' + (i + 1) + ' 關　' + esc(lv.title) + '</h3><p class="tiny soft bold mt1">' + esc(lockNote(i)) + '</p></button>';
           return '<button class="card lvcard pop" data-i="' + i + '"><div class="row between"><span style="font-size:2rem">' + lv.icon + '</span>' + UI.stars(best(lv.id)) + '</div>' +
             '<h3 class="black mt1">第 ' + (i + 1) + ' 關　' + esc(lv.title) + '</h3><p class="tiny soft bold mt1">' + esc(lv.book) + '</p></button>';
         }).join('') + '</section>';
-      app.querySelectorAll('.lvcard').forEach(function (b) { b.onclick = function () { start(+b.dataset.i); }; });
+      app.querySelectorAll('.lvcard:not(.locked)').forEach(function (b) { b.onclick = function () { start(+b.dataset.i); }; });
     }
 
     /* 🔐 評分在驗證伺服器（server/51_sheet.js）：標準答案、清理後的資料、提示、延伸說明都只在伺服器
@@ -301,6 +312,7 @@
         '<span class="chip">' + (S.stage === 'clean' ? '步驟 1：清理資料' : (lv.clean ? '步驟 2：計算' : '寫公式')) + '</span>' +
         (S.offline ? '<span class="chip">📴 練習模式 · 不判斷、不記星</span>' : '') +
         '<span style="margin-left:auto"></span>' + (S.offline ? '' : UI.hearts(S.hearts, HEARTS)) + '</div>' +
+        (opts.note ? opts.note(lv, best(lv.id)) || '' : '') +
         '<p class="mt2">' + lv.story + '</p>' +
         (S.stage === 'clean' ? '<div class="note warn mt1 small">' + lv.clean.prompt + '</div>' :
           '<ol class="small mt1" style="padding-left:1.3rem">' + lv.targets.map(function (t) { return '<li><b class="mono">' + t.cell + '</b>：' + esc(t.label) + '</li>'; }).join('') + '</ol>') +
@@ -420,7 +432,8 @@
       // 結尾：← 關卡選單／下一關 →（全站同一組樣式）
       var N = L[i + 1];
       UI.pager('#end-pager', { id: 'menu', lbl: '← 回到', title: '關卡選單', go: menu },
-        N ? { id: 'next', lbl: '下一關 →', title: N.icon + ' ' + N.title, go: function () { start(i + 1); } } : null);
+        N ? (open(i + 1) ? { id: 'next', lbl: '下一關 →', title: N.icon + ' ' + N.title, go: function () { start(i + 1); } }
+          : { id: 'next', locked: true, lbl: '🔒 下一關', title: lockNote(i + 1), go: function () { UI.toast(lockNote(i + 1)); } }) : null);
       if (r.improved) UI.toast('⭐ ' + lv.title + '：' + '★'.repeat(stars));
     }
 
@@ -439,7 +452,7 @@
     UI.requireLogin(function () {
       var want = (location.hash || '').slice(1);
       var i = L.findIndex(function (lv) { return lv.id === want; });
-      if (i >= 0) start(i); else menu();
+      if (i >= 0 && open(i)) start(i); else menu();
     });
     return { menu: menu, start: start };
   }

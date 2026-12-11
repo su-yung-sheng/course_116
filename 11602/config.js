@@ -43,14 +43,15 @@ window.CONFIG = {
     { w: 6, t: '廣告工作站 第 2 節：拍攝重點＋實拍', levels: ['W3'], href: 'media.html#W3' },
     { w: 7, t: '廣告工作站 第 3 節：配樂', levels: ['W4'], href: 'media.html#W4' },
     { w: 8, t: '廣告工作站 第 4 節：剪輯、試看、說明卡', levels: ['W5'], href: 'media.html#W5' },
-    { w: 9, t: '單元五 網路世界：範圍與設備、線材、封包', levels: ['N1', 'N2', 'N3'], href: 'network.html' },
-    { w: 10, t: '網路世界：IP 位址、網址與 DNS（N5 IPv6 選修）', levels: ['N4', 'N6'], href: 'network.html' },
-    { w: 11, t: '網路世界：電子郵件、無線網路、網速', levels: ['N7', 'N8', 'N9'], href: 'network.html' },
-    { w: 12, t: '網路世界收尾＋資料偵探開始', levels: ['N10', 'D1', 'D2'], href: 'network.html' },
-    { w: 13, t: '資料偵探＋試算表實作開始', levels: ['D3', 'D4', 'T1'], href: 'unit6.html' },
-    { w: 14, t: '試算表實作：公式、COUNTIF、清理', levels: ['T2', 'T3', 'T4'], href: 'sheet.html' },
-    { w: 15, t: '試算表統計＋密碼特務（上）：編號、繞圈圈', levels: ['T5', 'K1', 'K2'], href: 'cipher.html' },
-    { w: 16, t: '密碼特務（下）：加密、攔截密文、維吉尼亞（K6 答題統計選修）', levels: ['K3', 'K4', 'K5'], href: 'cipher.html' }
+    /* 2026-12-11 單元五、六整合成八章「📡 膠囊上傳之旅」（docs/25）：一週有不同頁面的關卡 → 寫 ch、不寫 href，闖關地圖每一關各自是連結 */
+    { w: 9, ch: 1, t: '第 1 章 膠囊出發：教室的網路、線路、膠囊裡的資料', levels: ['N1', 'N2', 'D1'] },
+    { w: 10, ch: 2, t: '第 2 章 太大了，傳不動：封包、壓縮與換格式', levels: ['N3', 'D3'] },
+    { w: 11, ch: 3, t: '第 3 章 寫對地址：IP、網址與 DNS、名單資料清理（N5 IPv6 選修）', levels: ['N4', 'N6', 'D2'] },
+    { w: 12, ch: 4, t: '第 4 章 全班膠囊清單：試算表 SUM、AVERAGE、COUNTIF', levels: ['T1', 'T2', 'T3'] },
+    { w: 13, ch: 5, t: '第 5 章 要傳多久？網速、清理資料再統計', levels: ['N9', 'T4', 'T5'] },
+    { w: 14, ch: 6, t: '第 6 章 通知大家：電子郵件與加密、無線網路、密碼入門', levels: ['N7', 'N8', 'D4'] },
+    { w: 15, ch: 7, t: '第 7 章 上鎖再上傳：編號、繞圈圈、凱薩加密', levels: ['K1', 'K2', 'K3'] },
+    { w: 16, ch: 8, t: '第 8 章 攻防與封存：攔截密文、維吉尼亞、嗶一下入場（K6 選修）', levels: ['K4', 'K5', 'N10'] }
     /* 5016B 守護站 2.0：2026-12-10 老師決定先移出下學期主線（不排週次、不計星），頁面保留當延伸挑戰 */
   ],
 
@@ -78,7 +79,7 @@ window.CONFIG = {
     /* 2026-12-10 減少份量（學年盤點 4-1，老師選「週數不變，延伸關卡改選修」）：N5 IPv6（📎 課本延伸）、K6 答題統計改選修 ——
        不排週次、不計星、不算零件條件；頁面上照樣能玩。parts 帶 mod，闖關地圖只加列出的關卡（選修的星不會算進總星數）。
        要恢復：levels、parts 加回 N5／K6，maxStars 改回 30／45（cipher 18），WEEKS 加回 */
-    { id: 'network', no: '五', title: '網路世界', sub: '☁️ 科技修仙篇・9 重＋1 重選修 · 三星三階🎲', icon: '🌐', color: 'u2',
+    { id: 'network', no: '五', title: '網路世界', sub: '📡 膠囊上傳之旅・9 站＋1 站選修 · 三星三階🎲', icon: '🌐', color: 'u2',
       href: 'network.html', maxStars: 27, levels: ['N1', 'N2', 'N3', 'N4', 'N6', 'N7', 'N8', 'N9', 'N10'],
       parts: [{ id: 'network', mod: 'network', maxStars: 27, levels: ['N1', 'N2', 'N3', 'N4', 'N6', 'N7', 'N8', 'N9', 'N10'] }], optional: ['N5'],
       desc: '網路線材、封包快遞、IP 與 IPv6、網址拆解、無線網路、網速計算，還有結帳時「嗶」的祕密。', chapter: '第 2 章' },
@@ -89,12 +90,19 @@ window.CONFIG = {
       levels: ['D1', 'D2', 'D3', 'D4', 'T1', 'T2', 'T3', 'T4', 'T5', 'K1', 'K2', 'K3', 'K4', 'K5'],
       desc: '看懂 → 動手 → 挑戰：先認識大數據與資料清理，再用小試算表寫公式統計，最後當密碼特務（🎲 每次隨機出題）。',
       parts: [
+        /* gates（2026-12-11，docs/25 第四節）：單元六跟著八章依序開放 —— 那一章的網路關卡拿到 ⭐ 才開；網路世界是主軸、不上鎖 */
         { id: 'data', icon: '🕵️', title: '資料偵探', ds: '大數據 5V、資料清理、檔案轉換、凱薩與維吉尼亞入門', href: 'data.html',
-          maxStars: 12, levels: ['D1', 'D2', 'D3', 'D4'] },
+          maxStars: 12, levels: ['D1', 'D2', 'D3', 'D4'],
+          gates: { D1: { ch: '第 1 章', need: [['network', 'N1', 1, 'N1']] }, D3: { ch: '第 2 章', need: [['network', 'N3', 1, 'N3']] },
+                   D2: { ch: '第 3 章', need: [['network', 'N4', 1, 'N4']] }, D4: { ch: '第 6 章', need: [['network', 'N7', 1, 'N7']] } } },
         { id: 'sheet', icon: '📊', title: '試算表實作', ds: '在網頁裡寫 SUM、AVERAGE、COUNTIF，清理資料再統計', href: 'sheet.html',
-          maxStars: 15, levels: ['T1', 'T2', 'T3', 'T4', 'T5'] },
+          maxStars: 15, levels: ['T1', 'T2', 'T3', 'T4', 'T5'],
+          gates: { T1: { ch: '第 4 章', need: [['data', 'D2', 1, 'D2']] }, T2: { ch: '第 4 章', need: [['data', 'D2', 1, 'D2']] }, T3: { ch: '第 4 章', need: [['data', 'D2', 1, 'D2']] },
+                   T4: { ch: '第 5 章', need: [['network', 'N9', 1, 'N9']] }, T5: { ch: '第 5 章', need: [['network', 'N9', 1, 'N9']] } } },
         { id: 'cipher', icon: '🔐', title: '密碼特務', ds: '不寫程式：加密、解密、暴力破解（答題統計選修），🎲 每次隨機', href: 'cipher.html',
-          mod: 'cipher', maxStars: 15, levels: ['K1', 'K2', 'K3', 'K4', 'K5'], sequential: true }
+          mod: 'cipher', maxStars: 15, levels: ['K1', 'K2', 'K3', 'K4', 'K5'], sequential: true,
+          gates: { K1: { ch: '第 7 章', need: [['data', 'D4', 1, 'D4']] }, K2: { ch: '第 7 章', need: [['cipher', 'K1', 2, 'K1']] }, K3: { ch: '第 7 章', need: [['cipher', 'K2', 2, 'K2']] },
+                   K4: { ch: '第 8 章', need: [['cipher', 'K3', 2, 'K3']] }, K5: { ch: '第 8 章', need: [['cipher', 'K4', 2, 'K4']] }, K6: { ch: '選修', need: [['cipher', 'K5', 2, 'K5']] } } }
       ] },
     /* 2026-12-10：先移出下學期主線 —— maxStars: 0＝不算進稱號、總星數、教師端的總星數；卡片和頁面保留（延伸挑戰，紀錄照存）。
        要恢復：maxStars 改回 15、WEEKS 第 15、16 週加回 S1～S5、RANKS 改回 15／33／55／75／92 */

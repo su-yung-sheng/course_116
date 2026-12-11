@@ -30,6 +30,7 @@ await page.waitForSelector('#app .note.warn');
 ok((await page.textContent('#app')).includes('要連上網路才能玩'), '出題器／實驗站回合：說明要連網，可以跳過');
 
 /* 試算表 */
+await page.evaluate(() => STORE.saveLevel('data', 'D2', { stars: 1 }));   // T1 跟著八章依序開放（docs/25）：前置 D2
 await page.goto(BASE + '/11602/sheet.html#T1'); await page.waitForSelector('td[data-ref]');
 await page.waitForFunction(() => document.querySelector('.hud') && document.querySelector('.hud').textContent.includes('練習模式'));
 const cell = await page.$eval('td[data-ref]', td => td.dataset.ref);

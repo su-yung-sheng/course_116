@@ -16,21 +16,23 @@
 <script src="../shared/cardgame.js"></script>
 <script src="../shared/net-labs.js"></script>
 <script src="content/network.js"></script>
-<script src="network-story.js"></script>
+<script src="network-capsule.js"></script>   <!-- 2026-12-11：📡 膠囊上傳之旅（原本的修仙篇 network-story.js、network-xianxia.css 保留不載入） -->
 <link rel="stylesheet" href="../shared/cardgame.css">
 <link rel="stylesheet" href="../shared/net-labs.css">
-<link rel="stylesheet" href="network-xianxia.css">
+<style>/* 時時 🕰️ 的台詞框用主線青色（游標才是淡紫） */
+.capnet .story-head{background:linear-gradient(135deg,#ecfeff,#f0fdfa)}.capnet .story-talk{border-color:#67e8f9}.capnet .story-say{background:#ecfeff;border-color:#a5f3fc}.capnet .story-say p{color:#164e63}</style>
 </head>
-<body class="xianxia">
+<body class="capnet">
 <main class="wrap">
   <header id="topbar"></header>
   <div id="capsule"></div>
   <div id="app"></div>
 </main>
 <script>
-UI.topbar('#topbar', { title: '🌐 網路世界', kicker: '單元五 · 3下 第 2 章 · ☁️ 科技修仙篇' });
-CAPSULE.banner('#capsule', 'network');   // 💊 主線橫幅（雲端時光膠囊）
-CARDGAME.mount({ app: '#app', levels: NET_LEVELS, mod: 'network', story: window.NET_STORY, headline: '拜入天網宗：先讀功法玉簡（概念小卡），再渡雷劫證明你懂了' });
+UI.topbar('#topbar', { title: '🌐 網路世界', kicker: '單元五 · 3下 第 2 章 · 📡 膠囊上傳之旅' });
+CAPSULE.banner('#capsule', 'network');   // 💊 主線橫幅（雲端時光膠囊）；單元四做完後改成「📡 第 N 章 ＋ 這一章要做的關卡」（docs/25）
+CARDGAME.mount({ app: '#app', levels: NET_LEVELS, mod: 'network', story: window.NET_STORY, optional: (CONFIG.MODULES.filter(function (m) { return m.id === 'network'; })[0] || {}).optional,   // N5 選修：不算這一頁的總星數
+  headline: '膠囊沿著網路一站一站上傳：先讀概念小卡，再用遊戲證明你懂了' });
 </script>
 </body>
 </html>

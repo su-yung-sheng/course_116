@@ -32,7 +32,10 @@ UI.topbar('#topbar', { title: '🔐 密碼特務', kicker: '單元六 · 3下 �
 CAPSULE.banner('#capsule', 'cipher');   // 💊 主線橫幅（雲端時光膠囊）
 UNIT.cards('#ucards', 'unit6', 'cipher');   // 單元六的三張課程小卡（登入後自動更新進度）
 UNIT.pager('#pager', 'unit6', 'cipher', 'unit6.html');   // 結尾：← 上一課／下一課 →
-CARDGAME.mount({ app: '#app', levels: CIPHER_LEVELS, mod: 'cipher', sequential: true,
+/* 📡 八章主線（2026-12-11，docs/25）：K1 等第 6 章的 D4；K2～K6 照原本「上一關 2⭐」—— 有 gates 時引擎只看 gates，所以都寫在 config.js */
+CARDGAME.mount({ app: '#app', levels: CIPHER_LEVELS, mod: 'cipher', sequential: true, optional: UNIT.find('unit6').optional,
+  gates: UNIT.find('unit6').parts.filter(function (p) { return p.id === 'cipher'; })[0].gates, gatesNote: '跟著📡膠囊上傳之旅依序開放（上一關 2⭐ 開下一關）', note: function (lv) { return CAPSULE.levelNote ? CAPSULE.levelNote(lv.id) : ''; },   // K6 選修：不算這一頁的總星數
+ 
   headline: '🎲 每次挑戰題目都不一樣：從字母編號一路練到破解密碼' });
 </script>
 </body>

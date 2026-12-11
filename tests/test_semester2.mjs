@@ -51,7 +51,9 @@ const H = p => p.evaluate(() => {
     capText: cap.textContent, rank: pct.closest('.center').firstElementChild.textContent, pct: parseInt(pct.textContent, 10),
     badges: [...document.querySelectorAll('.bdg.on b')].map(b => b.textContent), late: !!document.querySelector('.cap-late'), seal: !!cap.querySelector('[data-cap="seal"]') };
 });
-const CH = { media: '第一章', network: '第二章', unit6: '第三章', data: '第三章', sheet: '第三章', cipher: '第三章' };
+/* 主線橫幅（2026-12-11 單元五六整合，docs/25）：第 1～8 週單元四＝「第一部」；第 9～16 週照八章 —— 剛做完第 N 章，橫幅就換到第 N+1 章（最後停在第 8 章） */
+const PAGE = { media: 'media.html', network: 'network.html', data: 'data.html', sheet: 'sheet.html', cipher: 'cipher.html' };
+const bannerWant = w => week(w).ch ? '📡 第 ' + Math.min(8, week(w).ch + 1) + ' 章' : '第一部';
 
 /* ═════════════ 一、本機版 ═════════════ */
 console.log('🅰 準時生（本機版：每週照進度、全部滿星、工作站完成）');
@@ -76,23 +78,29 @@ for (let w = 1; w <= LAST; w++) {
   rows.push({ w, ...h });
   ok(h.wkTitle.includes('第 ' + w + ' 週') && h.wkChip.includes('本週完成') && h.rank === e.rank && h.pct === e.pct,
     `第 ${w} 週：本週任務 ${L.join('、')} ✅；零件 ${h.parts}/5；${h.rank}（${h.pct}%）`, h.wkTitle, h.wkChip, e.rank, e.pct);
-  /* 本週的「前往」頁面：主線橫幅是對的章 */
-  const page1 = week(w).href.split('#')[0], key = page1.replace('.html', '');
+  /* 本週的頁面：主線橫幅是對的章（第 9 週起一週有好幾個頁面，看第一關的頁面） */
+  const page1 = week(w).href ? week(w).href.split('#')[0] : PAGE[MOD(L[0])];
   await page.goto(BASE + '/11602/' + page1); await page.waitForSelector('#capsule details', { timeout: 15000 });
-  ok((await page.textContent('#capsule')).includes(CH[key]), `第 ${w} 週：${page1} 的主線橫幅是${CH[key]}`);
+  const bt = await page.textContent('#capsule');
+  ok(bt.includes(bannerWant(w)), `第 ${w} 週：${page1} 的主線橫幅是「${bannerWant(w)}」`, bt.slice(0, 80));
+  if (week(w).ch && week(w).ch < 8) {   // 闖關地圖「下一步建議」照章節：下一章的第一關
+    await hub(page); const nx = week(w + 1).levels[0];
+    const ns = await page.$eval('#hub', e => (e.querySelector('.note b') && e.querySelector('.note b').parentElement.textContent) || '');
+    ok(ns.includes('第 ' + (week(w).ch + 1) + ' 章') && ns.includes(nx), `第 ${w} 週：下一步建議是第 ${week(w).ch + 1} 章的 ${nx}`, ns.slice(0, 90));
+  }
 }
 console.log('  逐週：\n  | 週 | 本週任務 | 零件 | 裝上的零件 | 稱號 | 平均完成度 |\n  |---|---|---|---|---|---|\n' +
   rows.map(x => `  | ${x.w} | ${levelsOfWeek(x.w).join('、')} | ${x.parts}/5 | ${x.on.join('、')} | ${x.rank} | ${x.pct}% |`).join('\n'));
-ok(partWeek['影像晶片'] === 8 && partWeek['天網通訊符'] === 12 && partWeek['資料索引卡'] === 13 && partWeek['全班統計表'] === 15 && partWeek['膠囊密碼鎖'] === 16,
-  '零件時間點：影像晶片第 8 週（W5 剪輯完成）、天網通訊符第 12 週、資料索引卡第 13 週、全班統計表第 15 週（T5）、膠囊密碼鎖第 16 週（N5、K6 選修不用做）', JSON.stringify(partWeek));
+ok(partWeek['影像晶片'] === 8 && partWeek['全班統計表'] === 13 && partWeek['資料索引卡'] === 14 && partWeek['雲端通行證'] === 16 && partWeek['膠囊密碼鎖'] === 16,
+  '零件時間點（八章，docs/25）：影像晶片第 8 週（W5 剪輯完成）、全班統計表第 13 週（T5）、資料索引卡第 14 週（D4）、雲端通行證第 16 週（N10）、膠囊密碼鎖第 16 週（N5、K6 選修不用做）', JSON.stringify(partWeek));
 const order = C.RANKS.map(r => r[1]), rk = rows.map(r => r.rank);
 ok(rk.every((r, i) => i === 0 || order.indexOf(r) >= order.indexOf(rk[i - 1])) && rk[LAST - 1] === order[order.length - 1], '稱號一路往上升，第 ' + LAST + ' 週是「' + order[order.length - 1] + '」',
   [...new Set(rk)].map(r => r + '（第 ' + (rk.indexOf(r) + 1) + ' 週）').join(' → '));
 ok(firstBadge['起步'] === 1 && firstBadge['三星初體驗'] === 1 && firstBadge['準時完成'] === 1 && firstBadge['實驗家'] === 4 && firstBadge['挑戰王'] === 4 && firstBadge['單元制霸'] === 4 && firstBadge['動手做'] === 4 && firstBadge['全部制霸'] === LAST,
   '徽章時間點：起步、三星初體驗、準時完成第 1 週；實驗家、挑戰王、單元制霸、動手做（W0）第 4 週；全部制霸第 ' + LAST + ' 週', JSON.stringify(firstBadge));
 /* 下學期主線徽章 9 個（capsule-story.js 的 badges；學年盤點 2-2） */
-{ const want = { '廣告上映': 8, 'AI 好夥伴': 4, '天網真人': 12, '雷劫全扛': 12, '資料偵探': 13, '統計高手': 15, '密碼特務': 16, '膠囊封存': 16 };
-  ok(Object.entries(want).every(([k, w]) => firstBadge[k] === w), '主線徽章時間點：AI 好夥伴第 4 週、廣告上映第 8 週、天網真人＋雷劫全扛第 12 週、資料偵探第 13 週、統計高手第 15 週、密碼特務＋膠囊封存第 16 週',
+{ const want = { '廣告上映': 8, 'AI 好夥伴': 4, '上傳成功': 16, '網路全通': 16, '資料偵探': 14, '統計高手': 13, '密碼特務': 16, '膠囊封存': 16 };
+  ok(Object.entries(want).every(([k, w]) => firstBadge[k] === w), '主線徽章時間點：AI 好夥伴第 4 週、廣告上映第 8 週、統計高手第 13 週、資料偵探第 14 週、上傳成功＋網路全通＋密碼特務＋膠囊封存第 16 週',
     JSON.stringify(Object.fromEntries(Object.keys(want).map(k => [k, firstBadge[k]])))); }
 if (!firstBadge['手感發燙']) note('「🔥 手感發燙」（一次連對 8 題）要真的玩才拿得到，這裡用收據寫星星所以沒有；由 test_11602 等測試負責');
 /* 選修 N5、K6：不做也能封存；做了星星也不算進總星數 */
@@ -135,7 +143,7 @@ for (let w = 1; w <= LAST; w++) {
 await hub(page); h = await H(page);
 const eB = expectRank(starsB);
 ok(h.parts === 5 && h.seal, '一般生：每關有 ⭐ 就能裝零件 → 第 ' + LAST + ' 週一樣能舉行封存典禮');
-ok(h.rank === eB.rank && h.pct === eB.pct && !h.badges.includes('三星初體驗') && !h.badges.includes('全部制霸') && h.badges.includes('膠囊封存') && !h.badges.includes('AI 好夥伴') && !h.badges.includes('雷劫全扛'), `一般生：${h.rank}（${h.pct}%），有膠囊封存；沒有三星初體驗、全部制霸、AI 好夥伴、雷劫全扛（要 3⭐）`, JSON.stringify(h.badges));
+ok(h.rank === eB.rank && h.pct === eB.pct && !h.badges.includes('三星初體驗') && !h.badges.includes('全部制霸') && h.badges.includes('膠囊封存') && !h.badges.includes('AI 好夥伴') && !h.badges.includes('網路全通'), `一般生：${h.rank}（${h.pct}%），有膠囊封存；沒有三星初體驗、全部制霸、AI 好夥伴、網路全通（要 3⭐）`, JSON.stringify(h.badges));
 
 console.log('🅲 落後生（本機版：一直晚 3 週）');
 WHO = { cls: '930', seat: '03', name: '落後生' };
@@ -154,8 +162,8 @@ for (let w = 1; w <= LAST + 2; w++) {
 }
 await hub(page); h = await H(page);
 const left = levelsOfWeek(LAST);
-ok(h.wkTitle.includes('學期尾聲') && left.every(id => h.wkText.includes(id)) && !levelsOfWeek(LAST - 1).some(id => h.wkText.includes(id + ' ')) && h.parts === 4 && !h.seal,
-  '學期尾聲（第 ' + (LAST + 2) + ' 週，做到第 ' + (LAST - 1) + ' 週）：列出還沒完成的 ' + left.join('、') + '；零件 4 / 5，還不能封存', h.wkTitle, h.parts);
+ok(h.wkTitle.includes('學期尾聲') && left.every(id => h.wkText.includes(id)) && !levelsOfWeek(LAST - 1).some(id => h.wkText.includes(id + ' ')) && h.parts === 3 && !h.seal,
+  '學期尾聲（第 ' + (LAST + 2) + ' 週，做到第 ' + (LAST - 1) + ' 週）：列出還沒完成的 ' + left.join('、') + '；零件 3 / 5（雲端通行證差 N10、密碼鎖差 K4、K5），還不能封存', h.wkTitle, h.parts);
 
 /* ═════════════ 二、雲端版一班＋教師端 ═════════════ */
 console.log('☁️ 雲端版：901 班兩位學生每週登入 → 第 ' + (LAST + 1) + ' 週老師看教師端');

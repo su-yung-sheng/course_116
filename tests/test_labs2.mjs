@@ -9,6 +9,7 @@ page.on('pageerror', e => errors.push(e.message));
 page.on('dialog', d => d.accept());
 const ok = (c, ...m) => { if (!c) bad++; console.log(c ? '  ✔' : '  ✘', ...m); };
 await page.goto(BASE + '/11602/hub.html'); await login(page, '905', '9', '實驗生');
+await page.evaluate(() => { [['network', ['N1', 'N3', 'N4', 'N7', 'N9']], ['data', ['D2', 'D4']]].forEach(([m, L]) => L.forEach(id => STORE.saveLevel(m, id, { stars: 1 }))); });   // 單元六跟著八章依序開放（docs/25）：先把前置記成通過
 
 const open = async (id, s, q = 0) => {   // 直接打開某一關的第 s 階（先把前一階記成通過）
   const pg = id[0] === 'D' ? 'data' : 'media';
