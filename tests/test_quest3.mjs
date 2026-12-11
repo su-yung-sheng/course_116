@@ -30,7 +30,7 @@ await page.evaluate(w => localStorage.setItem('c116-profile', JSON.stringify(w))
 /* ── 單元頁的主線橫幅 ── */
 await page.goto(BASE + '/11601/digital/2.html'); await page.waitForSelector('#capsule details', { timeout: 15000 });
 let b = await page.textContent('#capsule');
-ok(b.includes('第一章') && b.includes('回憶檔案 0／4') && b.includes('Q3 畢業留言牆') && b.includes('🔒 先完成'), '單元一 1-2：主線橫幅（第一章、回憶檔案 0／4、Q3 第 1 次還鎖著）');
+ok(b.includes('主線第 1 章') && b.includes('新手機開機') && b.includes('這一章要做') && b.includes('回憶檔案 0／4') && b.includes('Q3 畢業留言牆') && b.includes('🔒 先完成'), '單元一 1-2：主線橫幅（現在第 1 章、這一章要做、回憶檔案 0／4、Q3 第 1 次還鎖著）');
 ok(await page.$eval('#capsule a[href*="digital/2.html"]', a => !!a).catch(() => false), '🔒 先完成：1-2 快速檢核 可以直接點');
 await seedRc('digital', ['u2'], 1);
 await page.waitForFunction(() => /回憶檔案 1／4/.test(document.querySelector('#capsule').textContent), null, { timeout: 5000 });
@@ -38,11 +38,14 @@ b = await page.textContent('#capsule');
 ok(b.includes('有任務可以做') && b.includes('去做 →'), '拿到 1-2 的 ⭐ → 橫幅即時更新：回憶檔案 1／4、Q3 第 1 次可以做了');
 await page.waitForFunction(() => /存進手機/.test(document.body.textContent), null, { timeout: 5000 }).then(() => ok(true, '跳出「💾 存進手機」提示'), () => ok(false, '跳出「💾 存進手機」提示'));
 await page.screenshot({ path: SHOTS + 'quest3_banner_digital.png' });
-for (const [u, key, re] of [['python.html', 'app', /第二章[\s\S]*App/], ['platform.html', 'sticker', /手機殼貼紙/], ['5016b.html', 'core', /教室守護站/]]) {
+for (const [u, key, re] of [['python.html', 'app', /主線第 \d 章[\s\S]*App/], ['platform.html', 'sticker', /手機殼貼紙/]]) {   // 5016B 2026-12-10 移出主線：沒有橫幅（下面另外檢查）
   await page.goto(BASE + '/11601/' + u); await page.waitForSelector('#capsule details', { timeout: 15000 });
   const t = await page.textContent('#capsule');
   ok(re.test(t) && (u !== 'platform.html' || !(await page.$('#capsule .cap-story'))), '主線橫幅：' + u + (u === 'platform.html' ? '（已經有手機外框，不重複台詞）' : ''));
 }
+
+await page.goto(BASE + '/11601/5016b.html'); await page.waitForSelector('#topbar .title', { timeout: 15000 });
+ok(!(await page.$('#capsule')) && !(await page.evaluate(() => !!window.CAPSULE)), '5016B 頁：移出主線，沒有主線橫幅（2026-12-10）');
 
 /* ── 🔒 先完成的連結 ── */
 await page.goto(BASE + '/11601/quest.html?q=Q3&n=2'); await page.waitForSelector('#q-main ul');
@@ -50,9 +53,9 @@ const lock = await page.$$eval('#q-main ul a', a => a.map(x => x.getAttribute('h
 ok(lock.some(x => x.startsWith('quest.html?q=Q3&n=1')) && lock.some(x => x.startsWith('python.html#P3') && x.includes('現在 0⭐，要 2⭐')), '上鎖畫面：每個前置都能點過去，顯示現在幾⭐、要幾⭐', JSON.stringify(lock));
 
 /* ── ⏪ 還沒完成（闖關地圖）── */
-await page.goto(BASE + '/11601/hub.html?today=2027-09-20'); await page.waitForSelector('.cap-late', { timeout: 15000 });
+await page.goto(BASE + '/11601/hub.html?today=2027-10-11');   // 第 7 週（2026-12-10 晚八章主線：Q2-1 第 2 週、Q3-1 第 4 週、Q4-1 第 6 週） await page.waitForSelector('.cap-late', { timeout: 15000 });
 const late = await page.$$eval('.cap-late-list li', l => l.map(x => x.textContent));
-ok(late.length === 3 && late[0].includes('Q2') && late[0].includes('⏪ 補做') && late[2].includes('Q4') && !late[2].includes('⏪ 補做'), '闖關地圖（第 4 週）：⏪ 還沒完成列出 Q2、Q3、Q4 第 1 次；晚兩週以上的標 ⏪ 補做', JSON.stringify(late));
+ok(late.length === 3 && late[0].includes('Q2') && late[0].includes('⏪ 補做') && late[2].includes('Q4') && !late[2].includes('⏪ 補做'), '闖關地圖（第 7 週）：⏪ 還沒完成列出 Q2、Q3、Q4 第 1 次；晚兩週以上的標 ⏪ 補做', JSON.stringify(late));
 await page.screenshot({ path: SHOTS + 'quest3_late.png', fullPage: true });
 
 /* ── 補做模式＋修復站第 2 次示範＋第 3 次卡住 ── */

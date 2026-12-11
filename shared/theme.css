@@ -30,6 +30,8 @@
   --unit:var(--u1); --unit-bg:var(--u1-bg); --unit-soft:var(--u1-soft); --unit-line:var(--u1-line);
   /* 步驟色：單元裡的「第 1、2、3、4 部分」（課程小卡），全站同一組 */
   --s1:#2563eb; --s1-bg:#eff6ff; --s2:#ea580c; --s2-bg:#fff7ed; --s3:#9333ea; --s3-bg:#faf5ff; --s4:#059669; --s4-bg:#ecfdf5;
+  /* 📎 補充色：課本沒有的內容（docs/04 第二節、docs/15 第八節）；兩學期一樣 */
+  --supp:#92400e; --supp-bg:#fef3c7; --supp-soft:#fffbeb; --supp-line:#fcd34d;
 }
 
 *{box-sizing:border-box}
@@ -313,3 +315,20 @@ table.t th{background:var(--soft);font-weight:800}
 .phone.cs-star,.ph-mini.cs-star{border-color:#6d28d9;box-shadow:0 0 0 2px #4c1d95}
 .mp-sw.cs-graphite,.mp-back.cs-graphite{background:#334155}.mp-sw.cs-ocean,.mp-back.cs-ocean{background:#1d4ed8}.mp-sw.cs-mint,.mp-back.cs-mint{background:#0f766e}
 .mp-sw.cs-berry,.mp-back.cs-berry{background:#9d174d}.mp-sw.cs-amber,.mp-back.cs-amber{background:#b45309}.mp-sw.cs-star,.mp-back.cs-star{background:#6d28d9}
+
+/* ── 📎 補充（課本沒有的內容；2026-12-10 從單元一、Python、單元三各自的樣式搬來這裡，兩學期共用）──
+   .supp：小標籤「📎 補充」「📎 課本延伸」「📎 課本補充」，放在標題或句子後面
+   .supp-box：長的補充說明收進 <details class="supp-box"><summary>📎 補充資料：…</summary>…</details>（預設收起）
+   規則（docs/04 第二節）：補充內容不考快速檢核、不進核心認證，可以放加分 */
+.supp{display:inline-flex;align-items:center;gap:.2rem;font-size:.72rem;font-weight:800;line-height:1.2;padding:.12rem .5rem;border-radius:999px;background:var(--supp-bg);color:var(--supp);border:1px solid var(--supp-line);vertical-align:middle;white-space:nowrap;text-transform:none;letter-spacing:normal}
+.supp-box{border:1px dashed var(--supp-line);background:var(--supp-soft);border-radius:1rem;padding:.7rem 1rem}
+.supp-box>summary{cursor:pointer;font-weight:800;color:var(--supp);font-size:.9rem}
+.supp-box[open]>summary{margin-bottom:.5rem}
+/* .kicker 預設轉大寫：有大小寫意義的英文（IPv6、Wi-Fi、Byte）加 .nocase（原本只在 cardgame.css，2026-12-10 搬來全站） */
+.kicker.nocase{text-transform:none}
+/* 📖 上學期八章主線（2026-12-10 晚，docs/24）：手機卡、單元頁橫幅「這一章要做」 */
+.ph-arc-list{list-style:none;padding:0;margin:.35rem 0 0;display:flex;flex-wrap:wrap;gap:.3rem .45rem}
+.ph-arc-list li{font-size:.85rem;background:var(--soft,#f8fafc);border:1px solid var(--line);border-radius:999px;padding:.15rem .6rem}
+.ph-arc-list li.ok{color:var(--ok,#15803d);background:var(--ok-bg,#f0fdf4)}
+.ph-arc-list li.hi{border-color:var(--ink);font-weight:800}
+.ph-arc-list a{font-weight:700}

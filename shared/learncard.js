@@ -39,7 +39,7 @@
       var cx = 60 + (i % 5) * 196, cy = y + Math.floor(i / 5) * 80;
       ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx, cy, 180, 64, 14) : ctx.rect(cx, cy, 180, 64); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#1e293b'; ctx.fillText(x.id, cx + 14, cy + 42);
-      ctx.fillStyle = '#b45309'; ctx.fillText(x.r.stars ? '⭐'.repeat(x.r.stars) : x.r.done ? '✅' : '—', cx + 72, cy + 42);
+      ctx.fillStyle = '#b45309'; ctx.fillText(x.r.stars && m.maxStars ? '⭐'.repeat(x.r.stars) : x.r.done || x.r.stars ? '✅' : '—', cx + 72, cy + 42);   // 不計星的單元（5016B 另外計分）只畫完成
       col = i;
     });
     y += (Math.floor(col / 5) + 1) * 80 + 20;

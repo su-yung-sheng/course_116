@@ -19,8 +19,9 @@
 <script src="../shared/refpanel.js"></script>
 <script src="../shared/varhelper.js"></script>
 <script src="../shared/pyapp.js"></script>
+<script src="mypc-story.js"></script>
+<script src="../shared/capsule.js"></script>
 <style>
-.supp{display:inline-flex;align-items:center;font-size:.72rem;font-weight:800;padding:.12rem .5rem;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;vertical-align:middle;white-space:nowrap}
 .bk-intro{margin-bottom:1.25rem}   /* 下面 pyapp 的副標列有 margin-top:-.5rem，不留空會被卡片蓋到（手機寬度） */
 .bk-intro summary{cursor:pointer;font-weight:800}
 .bk-tbl{width:100%;border-collapse:collapse;font-size:.92rem}.bk-tbl th,.bk-tbl td{border:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top}.bk-tbl th{background:var(--soft)}
@@ -96,11 +97,17 @@ PYAPP.mount({
   title: '🐍 進入 Python 的世界', kicker: '單元二 · 3上 第 2 章 · 畢旅籌備處',
   subtitle: '單元二 · 課本第 2 章「進入 Python 的世界」 · 故事：九年級畢旅籌備處',
   finale: '單元二全部完成，回闖關地圖看看你的稱號吧。',
-  ref: 'pyref.html'
+  ref: 'pyref.html',
+  /* 2026-12-10 晚（docs/24）：系統平臺是主軸、Python 是工具 —— 每關開頭說明這個 App 幫手機解決什麼，過關（2⭐）時游標說一句；題目不變 */
+  note: function (lv, st) {
+    var S = window.CAPSULE_STORY, N = S && S.pyNotes && S.pyNotes[lv.id], A = S && S.arcs && S.arcs.filter(function (a) { return N && a.n === N.ch; })[0];
+    if (!N) return '';
+    var name = (window.CAPSULE && CAPSULE.phoneName) ? UI.esc(CAPSULE.phoneName()) : '手機';
+    return '<div class="note mt2 small py-phone"><b>📱 手機的問題' + (A ? '（主線第 ' + A.n + ' 章 ' + A.ic + ' ' + UI.esc(A.t) + '）' : '') + '：</b>' + N.q +
+      (st >= 2 ? '<div class="cap-story ph-story mt1"><p>🖱️ ' + N.ok.replace('{name}', name) + '</p></div>' : '') + '</div>';
+  }
 });
 </script>
-<script src="mypc-story.js"></script>
-<script src="../shared/capsule.js"></script>
 <script>CAPSULE.banner('#capsule', 'python', { base: '' });</script>
 </body>
 </html>

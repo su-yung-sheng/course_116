@@ -103,6 +103,7 @@ window.PYAPP = { mount: function (opts) {
       '<h2 class="black" style="font-size:1.5rem">' + esc(lv.title) + '</h2>' + (window.K12 ? K12.chips(lv.id) : '') + '</div></div>' +
       '<div class="center"><span class="chip" style="background:var(--unit-bg);border-color:transparent;color:var(--ink)">' + esc(lv.concept) + '</span>' +
       '<div class="mt1" id="lv-best">' + UI.stars(best ? best.stars : 0) + '</div></div></div>' +
+      (opts.note ? opts.note(lv, stars(lv.id)) || '' : '') +   // 上學期：這個 App 幫手機解決什麼（11601/python.html，docs/24）
       tabs + body +
       '<details class="mt2"><summary class="bold small" style="cursor:pointer">🐱 和 Scratch 積木對照</summary>' +
       '<div class="scroll-x mt1"><table class="t map-t"><tr><th>Scratch 積木</th><th>Python</th></tr>' +

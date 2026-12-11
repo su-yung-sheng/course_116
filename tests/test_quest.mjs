@@ -144,9 +144,9 @@ ok(r2 && r2.stars === 1 && r2.code && r2.code.includes('1024 / 1024') && r2.extr
 await seedRc('platform', ['G3'], 1);
 await go(3);
 ok((await page.textContent('#q-main')).includes('還沒開放'), '🔒 G4 還沒 ⭐ → 第 3 次上鎖');
-await seedRc('platform', ['G4'], 2); await seedRc('python', ['P1', 'P2', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'], 3); await seedRc('platform', ['G1', 'G2', 'G5', 'G6', 'G7', 'G8'], 3);
+await seedRc('platform', ['G4'], 2); await seedRc('python', ['P1', 'P2', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'], 3); await seedRc('platform', ['G1', 'G2', 'G5', 'G6', 'G7', 'G8'], 3); await seedRc('digital', ['x1', 'x2', 'x3', 'x4'], 3);   // 換手機 2026-12-10 晚起要 600 點
 await go(3); await page.waitForSelector('#q-plan');
-ok((await page.textContent('#q-body')).includes('花 500 點換手機'), 'G4 ⭐⭐＋點數夠（伺服器驗收據算的）→ 可以選換手機');
+ok((await page.textContent('#q-body')).includes('花 600 點換手機'), 'G4 ⭐⭐＋點數夠（伺服器驗收據算的）→ 可以選換手機');
 await page.click('#q-plan .pick[data-k="0"]');
 await page.click('#q-app'); await page.waitForFunction(() => /一張（沒壓縮）/.test(document.querySelector('#q-appout').textContent), null, { timeout: 30000 });
 ok((await page.textContent('#q-appout')).includes('34.88'), '📷 用自己的 App 算一張（原始檔 34.88 MB）');

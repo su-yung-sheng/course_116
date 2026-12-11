@@ -11,7 +11,7 @@
      學習卡：learncard.js 呼叫 CAPSULE.forModule(單元 id)
    需要：config.js、store.js、ui.js、劇本（CAPSULE_STORY）。沒有劇本時什麼都不做
    📱 手機模式（劇本 mode: 'phone'，116-1 的 11601/mypc-story.js，2026-12-09 起）：
-     · 零件＝收集品（回憶檔案、App、手機殼貼紙、任務、守護站核心），part.min＝至少幾顆 ⭐
+     · 零件＝收集品（回憶檔案、App、手機殼貼紙、任務；5016B 2026-12-10 移出主線），part.min＝至少幾顆 ⭐
      · 數值（儲存空間、RAM、點數、技能樹）由 CAPSULE.phone() 從學習紀錄算出來（「故事週」＝完成到哪一週，不看今天日期，docs/18）
      · 闖關地圖的主線卡畫成一支手機；「我的手機」頁（11601/mypc.html）用 CAPSULE.phone() 的資料自己畫
      · 手機名字存在這位學生的暫存區（draft 'phone-name'），8 個字以內，只在本機
@@ -180,6 +180,36 @@
     S.parts.forEach(function (p) { if (p.kind === 'quest' && R.state[p.id].ok) w = Math.max(w, p.w); });
     return w;
   }
+  /* 📖 八章主線（劇本 arcs，2026-12-10 晚，docs/24）：每章的單元三、單元一、Python、任務；完成＝⭐（Python 2⭐），和開放條件同一套 */
+  var LINE = { platform: '📱', digital: '🗂️', python: '🛠️', quest: '🧩' };
+  function itemOk(mod, id) { var r = STORE.level(mod, id); return !!(r && ((r.stars || 0) >= (mod === 'python' ? 2 : 1) || (r.done && mod !== 'python'))); }
+  function arcs() {
+    if (!S.arcs) return null;
+    var L = S.arcs.map(function (a) {
+      var it = a.items.map(function (x) { return { mod: x[0], id: x[1], ok: itemOk(x[0], x[1]) }; });
+      return { a: a, items: it, n: it.filter(function (x) { return x.ok; }).length, done: it.every(function (x) { return x.ok; }) };
+    });
+    var cur = L.filter(function (x) { return !x.done; })[0] || null;
+    return { list: L, cur: cur, all: !cur };
+  }
+  function itemLabel(mod, id) {
+    if (mod === 'platform') return id + ' ' + ((S.pfNames || {})[id] || '');
+    if (mod === 'python') { var p = S.parts.filter(function (x) { return x.id === id && x.kind === 'app'; })[0]; return id + (p ? ' ' + p.name : ''); }
+    return levelName(mod, id);
+  }
+  function arcList(x, base, hi) {   // hi：這一頁的單元（橫幅上加粗）
+    return '<ul class="ph-arc-list">' + x.items.map(function (it) {
+      return '<li class="' + (it.ok ? 'ok' : '') + (hi === it.mod ? ' hi' : '') + '">' + LINE[it.mod] + ' ' + (it.ok ? '' : '<a href="' + esc(href(it.mod, it.id, base)) + '">') + esc(itemLabel(it.mod, it.id)) + (it.ok ? ' ✅' : '</a>') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function arcHead(x) { var a = x.a; return '📖 第 ' + a.n + ' 章 ' + a.ic + ' ' + a.t; }
+  function arcWeeks(a) { return a.w[0] === a.w[1] ? '第 ' + a.w[0] + ' 週' : '第 ' + a.w[0] + '～' + a.w[1] + ' 週'; }
+  /* 闖關地圖「下一步建議」用：這一章第一個還沒完成的 */
+  function nextStep(base) {
+    if (!PHONE || !STORE.me()) return null; var A = arcs(); if (!A || !A.cur) return null;
+    var it = A.cur.items.filter(function (x) { return !x.ok; })[0];
+    return { t: '第 ' + A.cur.a.n + ' 章「' + A.cur.a.t + '」：' + LINE[it.mod] + ' ' + itemLabel(it.mod, it.id), href: href(it.mod, it.id, base || '') };
+  }
   function bytesOf(s) { try { return new Blob([s || '']).size; } catch (e) { return String(s || '').length; } }
   /* 全部數值：儲存空間、RAM、點數、收集品、任務開放狀態（docs/13 第五節） */
   function phone() {
@@ -255,7 +285,7 @@
       (alert ? '<span class="ph-alert">' + alert + '</span>' : '') +
       '<span class="ph-dock" aria-hidden="true">' + D.apps.filter(function (a) { return a.ok; }).slice(0, 8).map(function (a) { return a.p.icon; }).join('') + '</span></a>';
     var chips = ['file', 'app', 'sticker', 'quest'].map(function (k) { var c = count(D, k), K = S.kinds[k]; return '<li><b>' + K.icon + ' ' + c.n + '</b><small>/ ' + c.t + ' ' + esc(K.t) + '</small></li>'; }).join('') +
-      '<li><b>' + (D.core && D.core.ok ? '🛡️ ✅' : '🛡️ —') + '</b><small>' + esc(S.kinds.core.t) + '</small></li>';
+      (S.kinds.core ? '<li><b>' + (D.core && D.core.ok ? '🛡️ ✅' : '🛡️ —') + '</b><small>' + esc(S.kinds.core.t) + '</small></li>' : '');   // 劇本有 core 才顯示（上學期 2026-12-10 拿掉了）
     var body;
     if (!seen('prologue')) {
       body = '<div class="' + STC + ' mt2">' + lines(S.prologue) + '</div>' +
@@ -268,8 +298,12 @@
     } else if (D.sealed) {
       body = '<p class="small mt2">🎓 ' + name + '已經是<b>畢業紀念機</b>了。</p>';
     } else {
-      var next = S.parts.filter(function (p) { return live(p) && !D.R.state[p.id].ok; }).sort(function (a, b) { return a.w - b.w; })[0];
-      body = next ? '<p class="small mt2"><b>下一個：</b>' + (S.kinds[next.kind] || {}).icon + ' ' + esc(partName(next)) + ' —— ' + esc(next.need) + '</p>' : '';
+      var A = arcs();
+      if (A && A.cur) body = '<div class="ph-arc mt2"><p class="small"><b>' + esc(arcHead(A.cur)) + '</b> <span class="tiny soft">建議' + arcWeeks(A.cur.a) + ' · 完成 ' + A.cur.n + '／' + A.cur.items.length + '</span></p>' + arcList(A.cur, '') + '</div>';
+      else {
+        var next = S.parts.filter(function (p) { return live(p) && !D.R.state[p.id].ok; }).sort(function (a, b) { return a.w - b.w; })[0];
+        body = next ? '<p class="small mt2"><b>下一個：</b>' + (S.kinds[next.kind] || {}).icon + ' ' + esc(partName(next)) + ' —— ' + esc(next.need) + '</p>' : '';
+      }
       if (alert) body += '<p class="small mt1 ph-warn">' + (st.full ? '儲存空間滿了：跨單元任務 Q4 第 3 次會帶你清理。' : rm.crash ? '背景 App 太多：單元三 G5 會學到怎麼處理。' : '儲存空間快滿了，留意一下！') + '</p>';
     }
     return '<section class="card mt3 cap ph-card" id="cap-hub" aria-label="上學期主線：' + esc(S.title) + '"><div class="ph-wrap">' + mini +
@@ -333,12 +367,28 @@
     }
     o.cs = id; lookSave(o); return { ok: true, bought: !x.own };
   }
-  /* 🏅 上學期主線徽章（hub.js 接在通用徽章後面） */
+  /* 🏅 主線徽章（劇本的 badges；hub.js 接在通用徽章後面）
+     兩學期都能用的 test（2026-12-10 加，下學期膠囊用）：
+       ['part', 'film']          這個零件（或加分收藏）到手
+       ['parts', ['film','net']] 這幾個零件都到手；['parts', 'all'] ＝ 五個零件都到手（封存）
+       ['count', 3]              至少幾個零件到手（不含加分收藏）
+       ['levels', 'media', ['W0','W1'], 1]  這幾關都拿到 ⭐（最後一個數字＝至少幾顆；工作站這種「完成」也算）
+     上學期手機版另外有：file／app／sticker／quest／tree／rep */
+  function badgeOk(t) {
+    var R = check();
+    if (t[0] === 'part') return !!(R.state[t[1]] && R.state[t[1]].ok);
+    if (t[0] === 'parts') return (t[1] === 'all' ? S.parts.map(function (p) { return p.id; }) : t[1]).every(function (id) { return !!(R.state[id] && R.state[id].ok); });
+    if (t[0] === 'count') return R.n >= t[1];
+    if (t[0] === 'levels') return t[2].every(function (id) { var r = STORE.level(t[1], id); return !!(r && ((r.stars || 0) >= (t[3] || 1) || (r.done && !t[3]))); });
+    return null;
+  }
   function badges() {
-    if (!PHONE) return [];
     return (S.badges || []).map(function (b) {
       return { id: b.id, ic: b.ic, t: b.t, need: b.need, ok: function () {
-        var D = phone(), t = b.test;
+        var t = b.test, g = badgeOk(t);
+        if (g !== null) return g;
+        if (!PHONE) return false;
+        var D = phone();
         if (t[0] === 'file') return D.files.every(function (x) { return x.ok; });
         if (t[0] === 'app') return D.apps.filter(function (x) { return x.p.mod === 'python'; }).every(function (x) { return x.ok; });
         if (t[0] === 'sticker') return D.stickers.every(function (x) { return x.ok; });
@@ -382,7 +432,7 @@
       (L.length > 3 ? '<p class="small mt1">還有 ' + (L.length - 3) + ' 件 → <a class="bold" href="' + esc(S.questPage || 'quest.html') + '">看全部任務</a></p>' : '') + '</section>';
   }
   /* 單元頁的主線橫幅（手機版）：這一章的台詞、這一章的收集品、和這個單元有關的任務、手機現在的狀態；拿到 ⭐ 就即時更新 */
-  var KIND_OF = { digital: 'file', python: 'app', platform: 'sticker', arduino: 'core' };
+  var KIND_OF = { digital: 'file', python: 'app', platform: 'sticker', arduino: 'core' };   // arduino：劇本沒有 core 收集品、也沒有 arduino 章時不畫橫幅
   function phoneBanner(sel, key, o) {
     var root = document.querySelector(sel), ch = S.chapters[key], base = o.base || '';
     if (!root || !ch) return;
@@ -394,12 +444,14 @@
       var Qs = D.quests.filter(function (x) { return x.live && !x.ok && (x.p.gate || []).some(function (g) { return g[0] === key; }); }).sort(function (a, b) { return (b.open - a.open) || a.p.w - b.p.w; }).slice(0, 2);   // 最多 2 件，橫幅不要把頁面擠下去
       var d = root.querySelector('details'); if (d) wasOpen = d.open;
       var open = D.R.fresh.length ? true : (wasOpen != null ? wasOpen : !seen('ph-' + key) && innerWidth > 640);   // 手機寬度第一次也先收起來（有新收集品才展開）
-      var st = D.storage;
+      var st = D.storage, A = arcs(), X = A && (A.cur || A.list[A.list.length - 1]);
       root.innerHTML = '<details class="card cap cap-banner ph-banner mt2"' + (open ? ' open' : '') + '>' +
-        '<summary><span class="kicker">📱 ' + esc(D.name) + ' · ' + esc(ch.no) + '</span><span class="cap-sum"><b>' + esc(ch.title) + '</b> ' +
+        '<summary><span class="kicker">📱 ' + esc(D.name) + ' · ' + esc(X ? '主線第 ' + X.a.n + ' 章' : ch.no) + '</span><span class="cap-sum"><b>' + esc(X ? X.a.ic + ' ' + X.a.t : ch.title) + '</b> ' +
         '<span class="chip cap-chip' + (done ? ' on' : '') + '">' + (K.icon || '') + ' ' + esc(K.t || '') + ' ' + got + '／' + ps.length + '</span>' +
         (Qs.some(function (x) { return x.open; }) ? ' <span class="chip cap-chip on">🧩 有任務可以做</span>' : '') + '</span></summary>' +
-        (o.lines === false ? '' : '<div class="' + STC + ' mt1">' + lines(done ? ch.outro : ch.intro) + '</div>') +
+        (X ? (o.lines === false ? '' : '<div class="' + STC + ' mt1">' + lines(X.done ? X.a.outro : X.a.intro) + '</div>') +
+          '<p class="small bold mt1">這一章要做（' + arcWeeks(X.a) + '，完成 ' + X.n + '／' + X.items.length + '）</p>' + arcList(X, base, key)
+          : (o.lines === false ? '' : '<div class="' + STC + ' mt1">' + lines(done ? ch.outro : ch.intro) + '</div>')) +
         (Qs.length ? '<p class="small bold mt1">🧩 和這個單元有關的任務</p><ul class="cap-late-list">' + Qs.map(function (x) { return questRow(x, base); }).join('') + '</ul>' : '') +
         '<p class="small mt1">💾 剩 ' + fmtMB(Math.max(0, st.free)) + ' · 🧠 RAM ' + (Math.round(D.ram.used / 1024 * 10) / 10) + '／' + S.phone.ramGB + ' GB · 故事第 ' + D.week + ' 週' +
         (st.full ? ' · <b>⚠️ 儲存空間已滿</b>' : st.low ? ' · ⚠️ 快滿了' : '') + '</p>' +
@@ -412,6 +464,6 @@
     window.addEventListener('store:change', function () { clearTimeout(timer); timer = setTimeout(draw, 200); });
   }
 
-  window.CAPSULE = { check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
+  window.CAPSULE = { arcs: PHONE ? arcs : null, nextStep: nextStep, itemLabel: itemLabel, check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
     href: href, levelName: levelName, starsOf: starsOf, lateCard: lateCard, looks: looks, skin: skin, setWallpaper: setWallpaper, useCase: useCase, badges: badges };
 })();

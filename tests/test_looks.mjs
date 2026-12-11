@@ -47,10 +47,10 @@ await page.goto(BASE + '/11601/quest.html?q=Q2&n=1'); await page.waitForSelector
 ok(!!(await page.$('.q-phone.wp-bits.cs-ocean')) && last && last.cos === 50, '任務頁的手機也換了外觀；開局時把買殼花掉的 50 點送給伺服器', last && last.cos);
 gas.ctx.SV_ACTIONS.qs = orig;
 const rc = (mod, lv, stars) => { const r = gas.ctx.svReceipt({ term: '11601', who: WHO, mod, lv }, stars); return { mod, lv, stars, rc: r.rc, ts: r.ts }; };
-const wallet = [rc('quest', 'Q1-2', 1)].concat(['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'].map(id => rc('python', id, 3)), ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8'].map(id => rc('platform', id, 3)));   // 550 點
+const wallet = [rc('quest', 'Q1-2', 1)].concat(['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'].map(id => rc('python', id, 3)), ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8'].map(id => rc('platform', id, 3)), [rc('digital', 'x1', 3), rc('digital', 'u1', 2)]);   // 600 點
 const up = cos => { const r = gas.ctx.SV_ACTIONS.qs({ t: '11601', q: 'Q1', n: 3, who: WHO, wallet, cos }); return r.steps.find(x => x.type === 'decide'); };
 const d0 = up(0), d1 = up(100);
-ok(d0.points === 550 && d0.canUp && d1.points === 450 && !d1.canUp, '伺服器：550 點可以換 256 GB（500 點）；買殼花了 100 點 → 剩 450，換不了', d0.points, d1.points);
+ok(d0.points === 600 && d0.canUp && d1.points === 500 && !d1.canUp, '伺服器：600 點可以換 256 GB（2026-12-10 晚起 600 點）；買殼花了 100 點 → 剩 500，換不了', d0.points, d1.points);
 
 /* 徽章：Q2 三次都完成、越挫越勇 */
 await page.evaluate(() => { ['Q2-1', 'Q2-2', 'Q2-3'].forEach(id => STORE.saveLevel('quest', id, { stars: 1, extra: id === 'Q2-1' ? { rep: 1 } : {} })); });

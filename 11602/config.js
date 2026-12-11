@@ -20,15 +20,15 @@ window.CONFIG = {
   /* 📚 108 課綱對照（代碼條文在 shared/k12.js）：關卡 id → 學習內容、學習表現代碼
      概念小卡上會顯示；docs/06_課綱對照.md 是整理好的總表。 */
   CURRICULUM: {
-    M1: ['資D-IV-1', '運t-IV-1'], M2: ['資D-IV-1', '資D-IV-3'], M3: ['資T-IV-2', '運c-IV-3'], M4: ['資H-IV-2', '資H-IV-5', '運a-IV-2'],
-    A1: ['資H-IV-6', '運t-IV-1'], A2: ['資D-IV-3', '資H-IV-4', '運a-IV-2'], A3: ['資A-IV-1', '運t-IV-4'], A4: ['資H-IV-4', '資H-IV-6'],
+    M1: ['資D-IV-1', '運t-IV-1'], M2: ['資D-IV-1', '資D-IV-3', '運t-IV-1'], M3: ['資T-IV-2', '運c-IV-3'], M4: ['資H-IV-2', '資H-IV-5', '運a-IV-2'],
+    A1: ['資H-IV-6', '運t-IV-1'], A2: ['資D-IV-3', '資H-IV-4', '運a-IV-2'], A3: ['資A-IV-1', '運t-IV-4'], A4: ['資H-IV-4', '資H-IV-6', '運t-IV-1'],
     A5: ['資H-IV-4', '運p-IV-1', '運a-IV-1'], A6: ['資H-IV-1', '資H-IV-5', '運a-IV-2'],
-    W0: ['資H-IV-1', '資H-IV-5', '運a-IV-2'], W1: ['資T-IV-2', '運p-IV-1'], W2: ['資T-IV-2', '運p-IV-1'], W3: ['資T-IV-2', '運c-IV-3'], W4: ['資T-IV-2', '資H-IV-2'], W5: ['資T-IV-2', '資H-IV-2', '運c-IV-3'],
-    N1: ['資S-IV-3', '運t-IV-1'], N2: ['資S-IV-3'], N3: ['資S-IV-3', '運t-IV-1'], N4: ['資S-IV-3', '資D-IV-2'], N5: ['資S-IV-3', '資D-IV-2'],
-    N6: ['資S-IV-4'], N7: ['資S-IV-4', '運p-IV-2'], N8: ['資S-IV-3'], N9: ['資S-IV-3', '運t-IV-4'], N10: ['資D-IV-2', '資H-IV-6'],
-    D1: ['資D-IV-3', '資T-IV-1'], D2: ['資D-IV-3', '運t-IV-4'], D3: ['資D-IV-3'], D4: ['資H-IV-3', '資A-IV-1'],
-    T1: ['資T-IV-1', '運p-IV-3'], T2: ['資T-IV-1'], T3: ['資T-IV-1', '運t-IV-4'], T4: ['資D-IV-3', '資T-IV-1'], T5: ['資T-IV-1', '運p-IV-1'],
-    K1: ['資D-IV-2', '運t-IV-4'], K2: ['資A-IV-1', '運t-IV-4'], K3: ['資H-IV-3', '資A-IV-1'], K4: ['資H-IV-3', '資A-IV-1'], K5: ['資H-IV-3', '資A-IV-1'], K6: ['資T-IV-1', '資D-IV-3'],
+    W0: ['資H-IV-1', '資H-IV-5', '運a-IV-2'], W1: ['資T-IV-2', '運p-IV-1'], W2: ['資T-IV-2', '運p-IV-1'], W3: ['資T-IV-2', '運c-IV-3'], W4: ['資T-IV-2', '資H-IV-2', '運a-IV-2'], W5: ['資T-IV-2', '資H-IV-2', '運c-IV-3'],
+    N1: ['資S-IV-3', '運t-IV-1'], N2: ['資S-IV-3', '運t-IV-1'], N3: ['資S-IV-3', '運t-IV-1'], N4: ['資S-IV-3', '資D-IV-2', '運t-IV-1'], N5: ['資S-IV-3', '資D-IV-2', '運t-IV-4'],
+    N6: ['資S-IV-4', '運a-IV-1'], N7: ['資S-IV-4', '運p-IV-2'], N8: ['資S-IV-3', '運t-IV-1'], N9: ['資S-IV-3', '運t-IV-4'], N10: ['資D-IV-2', '資H-IV-6', '運t-IV-1'],
+    D1: ['資D-IV-3', '資T-IV-1', '運a-IV-2'], D2: ['資D-IV-3', '運t-IV-4'], D3: ['資D-IV-3', '運p-IV-3'], D4: ['資H-IV-3', '資A-IV-1', '運t-IV-4'],
+    T1: ['資T-IV-1', '運p-IV-3'], T2: ['資T-IV-1', '運c-IV-1'], T3: ['資T-IV-1', '運t-IV-4'], T4: ['資D-IV-3', '資T-IV-1', '運p-IV-3'], T5: ['資T-IV-1', '運p-IV-1'],
+    K1: ['資D-IV-2', '運t-IV-4'], K2: ['資A-IV-1', '運t-IV-4'], K3: ['資H-IV-3', '資A-IV-1', '運t-IV-4'], K4: ['資H-IV-3', '資A-IV-1', '運t-IV-4'], K5: ['資H-IV-3', '資A-IV-1', '運t-IV-4'], K6: ['資T-IV-1', '資D-IV-3', '運p-IV-1'],
     S1: ['資S-IV-3', '資T-IV-2'], S2: ['資S-IV-3', '資T-IV-2'], S3: ['資S-IV-3', '資T-IV-2'], S4: ['資H-IV-3', '資T-IV-2'], S5: ['資T-IV-2', '運c-IV-2']
   },
 
@@ -44,13 +44,14 @@ window.CONFIG = {
     { w: 7, t: '廣告工作站 第 3 節：配樂', levels: ['W4'], href: 'media.html#W4' },
     { w: 8, t: '廣告工作站 第 4 節：剪輯、試看、說明卡', levels: ['W5'], href: 'media.html#W5' },
     { w: 9, t: '單元五 網路世界：範圍與設備、線材、封包', levels: ['N1', 'N2', 'N3'], href: 'network.html' },
-    { w: 10, t: '網路世界：IP、IPv6、網址與 DNS', levels: ['N4', 'N5', 'N6'], href: 'network.html' },
+    { w: 10, t: '網路世界：IP 位址、網址與 DNS（N5 IPv6 選修）', levels: ['N4', 'N6'], href: 'network.html' },
     { w: 11, t: '網路世界：電子郵件、無線網路、網速', levels: ['N7', 'N8', 'N9'], href: 'network.html' },
     { w: 12, t: '網路世界收尾＋資料偵探開始', levels: ['N10', 'D1', 'D2'], href: 'network.html' },
-    { w: 13, t: '資料偵探＋試算表實作', levels: ['D3', 'D4', 'T1', 'T2'], href: 'unit6.html' },
-    { w: 14, t: '試算表實作：COUNTIF、清理、統計', levels: ['T3', 'T4', 'T5'], href: 'sheet.html' },
-    { w: 15, t: '密碼特務（上）＋5016B 守護站 2.0', levels: ['K1', 'K2', 'K3', 'S1', 'S2'], href: 'cipher.html' },
-    { w: 16, t: '密碼特務（下）＋5016B 守護站 2.0', levels: ['K4', 'K5', 'K6', 'S3', 'S4', 'S5'], href: 'cipher.html' }
+    { w: 13, t: '資料偵探＋試算表實作開始', levels: ['D3', 'D4', 'T1'], href: 'unit6.html' },
+    { w: 14, t: '試算表實作：公式、COUNTIF、清理', levels: ['T2', 'T3', 'T4'], href: 'sheet.html' },
+    { w: 15, t: '試算表統計＋密碼特務（上）：編號、繞圈圈', levels: ['T5', 'K1', 'K2'], href: 'cipher.html' },
+    { w: 16, t: '密碼特務（下）：加密、攔截密文、維吉尼亞（K6 答題統計選修）', levels: ['K3', 'K4', 'K5'], href: 'cipher.html' }
+    /* 5016B 守護站 2.0：2026-12-10 老師決定先移出下學期主線（不排週次、不計星），頁面保留當延伸挑戰 */
   ],
 
   /* 學校指定的 AI 工具（廣告工作站「和 AI 討論」用）
@@ -74,37 +75,44 @@ window.CONFIG = {
     { id: 'media', no: '四', title: '多媒體專題：30 秒廣告', sub: '4 個概念關卡＋6 個 AI 素養關卡＋好好用 AI 廣告工作站', icon: '🎬', color: 'u1',
       href: 'media.html', maxStars: 30, levels: ['M1', 'M2', 'M3', 'M4', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'W0', 'W1', 'W2', 'W3', 'W4', 'W5'],
       desc: '學會「好好用 AI」：和 AI 一起發想主角、寫三句文案、規劃鏡頭和配樂，最後自己實拍剪輯一支 30 秒廣告，讓平凡物品變主角。', chapter: '第 1 章' },
-    { id: 'network', no: '五', title: '網路世界', sub: '☁️ 科技修仙篇・10 重 · 三星三階🎲', icon: '🌐', color: 'u2',
-      href: 'network.html', maxStars: 30, levels: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10'],
+    /* 2026-12-10 減少份量（學年盤點 4-1，老師選「週數不變，延伸關卡改選修」）：N5 IPv6（📎 課本延伸）、K6 答題統計改選修 ——
+       不排週次、不計星、不算零件條件；頁面上照樣能玩。parts 帶 mod，闖關地圖只加列出的關卡（選修的星不會算進總星數）。
+       要恢復：levels、parts 加回 N5／K6，maxStars 改回 30／45（cipher 18），WEEKS 加回 */
+    { id: 'network', no: '五', title: '網路世界', sub: '☁️ 科技修仙篇・9 重＋1 重選修 · 三星三階🎲', icon: '🌐', color: 'u2',
+      href: 'network.html', maxStars: 27, levels: ['N1', 'N2', 'N3', 'N4', 'N6', 'N7', 'N8', 'N9', 'N10'],
+      parts: [{ id: 'network', mod: 'network', maxStars: 27, levels: ['N1', 'N2', 'N3', 'N4', 'N6', 'N7', 'N8', 'N9', 'N10'] }], optional: ['N5'],
       desc: '網路線材、封包快遞、IP 與 IPv6、網址拆解、無線網路、網速計算，還有結帳時「嗶」的祕密。', chapter: '第 2 章' },
     /* 單元六：三個部分包成一張課程小卡（parts）。單元首頁 unit6.html 再分成三張小卡；
        各部分的進度仍存在自己的 id（data／sheet／cipher），闖關地圖把它們加起來。 */
     { id: 'unit6', no: '六', title: '進階資料處理', sub: '資料偵探 → 試算表實作 → 密碼特務', icon: '🗂️', color: 'u3',
-      href: 'unit6.html', maxStars: 45, chapter: '第 3 章',
-      levels: ['D1', 'D2', 'D3', 'D4', 'T1', 'T2', 'T3', 'T4', 'T5', 'K1', 'K2', 'K3', 'K4', 'K5', 'K6'],
+      href: 'unit6.html', maxStars: 42, chapter: '第 3 章', optional: ['K6'],
+      levels: ['D1', 'D2', 'D3', 'D4', 'T1', 'T2', 'T3', 'T4', 'T5', 'K1', 'K2', 'K3', 'K4', 'K5'],
       desc: '看懂 → 動手 → 挑戰：先認識大數據與資料清理，再用小試算表寫公式統計，最後當密碼特務（🎲 每次隨機出題）。',
       parts: [
         { id: 'data', icon: '🕵️', title: '資料偵探', ds: '大數據 5V、資料清理、檔案轉換、凱薩與維吉尼亞入門', href: 'data.html',
           maxStars: 12, levels: ['D1', 'D2', 'D3', 'D4'] },
         { id: 'sheet', icon: '📊', title: '試算表實作', ds: '在網頁裡寫 SUM、AVERAGE、COUNTIF，清理資料再統計', href: 'sheet.html',
           maxStars: 15, levels: ['T1', 'T2', 'T3', 'T4', 'T5'] },
-        { id: 'cipher', icon: '🔐', title: '密碼特務', ds: '不寫程式：加密、解密、暴力破解、答題統計，🎲 每次隨機', href: 'cipher.html',
-          maxStars: 18, levels: ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'], sequential: true }
+        { id: 'cipher', icon: '🔐', title: '密碼特務', ds: '不寫程式：加密、解密、暴力破解（答題統計選修），🎲 每次隨機', href: 'cipher.html',
+          mod: 'cipher', maxStars: 15, levels: ['K1', 'K2', 'K3', 'K4', 'K5'], sequential: true }
       ] },
-    { id: 'arduino', no: '＋', title: '5016B 專題：守護站 2.0 連上網路', sub: '五節 · 每節 3⭐（預測錯越少星越多）', icon: '💡', color: 'u4',
-      href: '5016b.html', maxStars: 15, levels: ['S1', 'S2', 'S3', 'S4', 'S5'],
+    /* 2026-12-10：先移出下學期主線 —— maxStars: 0＝不算進稱號、總星數、教師端的總星數；卡片和頁面保留（延伸挑戰，紀錄照存）。
+       要恢復：maxStars 改回 15、WEEKS 第 15、16 週加回 S1～S5、RANKS 改回 15／33／55／75／92 */
+    { id: 'arduino', no: '＋', title: '5016B 專題：守護站 2.0 連上網路', sub: '五節 · 延伸挑戰（另外計分）', icon: '💡', color: 'u4',
+      href: '5016b.html', maxStars: 0, levels: ['S1', 'S2', 'S3', 'S4', 'S5'],
       desc: '幫上學期的智慧教室守護站選無線技術、分配 IP、傳封包、加密上傳，做出連網小幫手。', chapter: '跨章專題' }
   ],
 
   /* 稱號（依「平均完成度」%）── 遊戲化：學生看得到自己「升級」
-     平均完成度＝每個計星單元各自的完成百分比，再取平均（2026-09-28 起 5016B 也算，每節 3⭐、共 15⭐）。
+     平均完成度＝每個計星單元各自的完成百分比，再取平均（2026-12-10 起 5016B 移出主線、不算；剩單元四、五、六）。
+     門檻對齊週次（tests/test_semester2.mjs 核對）：準時生第 2 週 🤖、第 10 週 📡、第 12 週 🕵️（開始資料偵探）、第 15 週 🔐（開始密碼特務）、第 16 週 🎓；全 2⭐ 是 🕵️。
      這樣每個單元份量一樣：不會因為某個單元星星特別多，只玩它就能升級。 */
   RANKS: [
     [0, '🎒 畢業倒數中'],
     [15, '🤖 AI 見習生'],
-    [33, '📡 網路探險家'],
-    [55, '🕵️ 資料偵探'],
-    [75, '🔐 密碼特務'],
-    [92, '🎓 畢業傳說']
+    [45, '📡 網路探險家'],
+    [66, '🕵️ 資料偵探'],
+    [88, '🔐 密碼特務'],
+    [96, '🎓 畢業傳說']
   ]
 };

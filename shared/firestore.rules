@@ -3,7 +3,7 @@ rules_version = '2';
 // =====================================================================
 //  Firestore 安全規則 — course_116（116 學年：上學期 11601＋下學期 11602）
 //  貼上位置：Firebase Console → Firestore Database → 規則 → 發布（整份覆蓋）
-//  規則本體最後更新：2026-12-10（進度多 att、now 兩欄；新增 {學期}-config）
+//  規則本體最後更新：2026-12-10 下午（進度多 att、now 兩欄；新增 {學期}-config、{學期}-grades）
 //  寫法參考 course_115 的 shared/firestore.rules（帳號格式、老師白名單、名冊、學期鎖）；
 //  116 用新的 Firebase 專案（2026-09-28 決定），所以從頭乾淨寫，沒有 115 的舊集合與匿名路徑。
 //  測試：tests/rules/（Firestore 模擬器；docs/02「Google 登入＋Firestore」）
@@ -16,6 +16,7 @@ rules_version = '2';
 //    /11601-progress/{學號}     上學期進度：{ sid, term, at, modules, drafts }（shared/cloud.js 寫）
 //    /11602-progress/{學號}     下學期進度（同上）；兩學期另有 att（出席）、now（現在在哪一頁）給教師端
 //    /11601-config/schedule     教師端的上課日設定（課表、停課、調課、補課；格式同 115 的 shared/schedule.js）；11602-config 同
+//    /11601-grades/{學號}       老師打的分數（5016B 另外計分：ard = { h 實機打勾, show 成果發表 }）；學生只能讀自己的，只有老師能寫；11602-grades 同
 //  防線：
 //    1. 寫別人的進度 → isOwner(sid) 擋掉
 //    2. 不在名冊的學校帳號 → inRoster(sid) 擋掉（⚠️ 開學前一定要先建名冊，否則全班 permission-denied）
@@ -94,6 +95,16 @@ service cloud.firestore {
     }
     match /11602-config/{doc} {
       allow read, write: if isTeacher();
+    }
+
+    // ---------- 老師打的分數（5016B 另外計分；docs/23）：學生讀自己的，只有老師寫 ----------
+    match /11601-grades/{sid} {
+      allow get: if isOwner(sid) || isTeacher();
+      allow list, write: if isTeacher();
+    }
+    match /11602-grades/{sid} {
+      allow get: if isOwner(sid) || isTeacher();
+      allow list, write: if isTeacher();
     }
 
     // 其他一律不開

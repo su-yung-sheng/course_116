@@ -49,6 +49,7 @@
 .blk.ctl{background:#b45309}.blk.act{background:#2563eb}
 .blk .input{margin:0;padding:.2rem .35rem;font-size:.8rem;width:auto;max-width:14rem;color:var(--ink)}
 .blk .em-n{width:4.5rem}
+.em-br{font-weight:900;opacity:.75}   /* 條件的尖括號（如果 < > 那麼，同 Scratch 與單元二） */
 .em-in{padding-left:1.2rem;border-left:.6rem solid #ffab19;margin-left:.3rem}
 .em-tests{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
 .em-t{font-size:.8rem;font-weight:900;padding:.2rem .5rem;border-radius:.5rem;border:2px solid}

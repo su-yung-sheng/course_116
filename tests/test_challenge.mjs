@@ -63,7 +63,7 @@ await page.goto(BASE + '/11602/hub.html?today=2028-01-20'); await page.waitForSe
 ok((await page.textContent('.wk')).includes('開學預告'), '📅 開學前 → 第 1 週預告');
 ok(!!(await page.$('a[href="challenge.html"]')), '闖關地圖有「🏁 課堂挑戰」連結');
 await page.goto(BASE + '/11601/hub.html?today=2027-11-10'); await page.waitForSelector('.wk');
-ok((await page.textContent('.wk')).includes('第 11 週') && (await page.textContent('.wk')).includes('P10'), '📅 上學期第 11 週：Python 魔王關');
+ok((await page.textContent('.wk')).includes('第 11 週') && (await page.textContent('.wk')).includes('G6') && (await page.textContent('.wk')).includes('P8') && !!(await page.$('.wk a.wk-i[href="platform.html#G6"]')), '📅 上學期第 11 週（八章主線第 6 章）：G6、P8，每一關各自連到自己的頁面');
 await page.screenshot({ path: SHOTS + 'hub-week.png', fullPage: true });
 
 console.log('errors', errors);

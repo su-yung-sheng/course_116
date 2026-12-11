@@ -14,6 +14,7 @@ window.CONFIG = {
   //   第 1 週的星期一（⚠️ 依 116 學年度行事曆確認後再改）
   TERM_START: '2027-08-30',
   HUB_PAGE: 'hub.html',
+  CHALLENGE_PAGE: 'challenge.html',   // 🏁 課堂挑戰（小組搶答，老師投影；2026-12-10）：闖關地圖最下面有連結；不計星、不存雲端
 
   /* 📚 108 課綱對照（代碼條文在 shared/k12.js）：關卡 id → 學習內容、學習表現代碼
      概念小卡上會顯示；docs/06_課綱對照.md 是整理好的總表。 */
@@ -37,24 +38,25 @@ window.CONFIG = {
 
   /* 📅 本週任務（闖關地圖最上面）：w＝從第幾週開始，levels＝這週要完成的關卡，href＝「前往」連結
      依 docs/01 的建議節次；段考週、放假週請自己把後面的 w 往後挪。 */
+  /* 2026-12-10 老師決定（docs/24）：系統平臺是整學期的主軸 —— 8 章「手機事件」，每章由單元三一關開頭 → 單元一內容 → Python 解決 → 任務收尾。
+     題目、星數都不變；一週會有不同單元的關卡，所以不寫 href（闖關地圖每一關各自連到自己的頁面）。ch＝第幾章（11601/mypc-story.js 的 arcs） */
   WEEKS: [
-    { w: 1, t: '系統說明、登入；單元一 1-1 二進位；🧩 Q2 第 1 次', levels: ['x1', 'u1', 'Q2-1'], href: 'digital/1.html' },
-    { w: 2, t: '單元一 1-2 文字數位化；🧩 Q3 第 1 次', levels: ['x2', 'u2', 'Q3-1'], href: 'digital/2.html' },
-    { w: 3, t: '單元一 1-3 聲音數位化；🧩 Q4 第 1 次', levels: ['x3', 'u3', 'Q4-1'], href: 'digital/3.html' },
-    { w: 4, t: '單元一 1-4 影像數位化；🧩 Q1 第 1 次', levels: ['x4', 'u4', 'Q1-1'], href: 'digital/4.html' },
-    { w: 5, t: '單元二 Python：print() 輸出、input() 與變數', levels: ['P1', 'P2'], href: 'python.html' },
-    { w: 6, t: 'Python：型態轉換與算術運算；🧩 Q3 第 2 次', levels: ['P3', 'Q3-2'], href: 'python.html' },
-    { w: 7, t: 'Python：BMI（float）、if／else；🧩 Q1 第 2 次', levels: ['P4', 'P5', 'Q1-2'], href: 'python.html' },
-    { w: 8, t: 'Python：if／elif／else 自動購票機；🧩 Q4 第 2 次', levels: ['P6', 'Q4-2'], href: 'python.html' },
-    { w: 9, t: 'Python：and／or、for 迴圈', levels: ['P7', 'P8'], href: 'python.html' },
-    { w: 10, t: 'Python：while 條件迴圈；🧩 Q2 第 2 次', levels: ['P9', 'Q2-2'], href: 'python.html' },
-    { w: 11, t: 'Python 魔王關：猜數字', levels: ['P10'], href: 'python.html' },
-    { w: 12, t: '單元三 系統平臺：四種平臺、五大單元；🧩 Q2 第 3 次', levels: ['G1', 'G2', 'Q2-3'], href: 'platform.html' },
-    { w: 13, t: '系統平臺：記憶體、硬碟與組電腦；🧩 Q1 第 3 次', levels: ['G3', 'G4', 'Q1-3'], href: 'platform.html' },
-    { w: 14, t: '系統平臺：作業系統、電腦急診室；🧩 Q4 第 3 次', levels: ['G5', 'G6', 'Q4-3'], href: 'platform.html' },
-    { w: 15, t: '系統平臺：雲端服務、嵌入式系統；🧩 Q3 第 3 次', levels: ['G7', 'G8', 'Q3-3'], href: 'platform.html' },
-    { w: 16, t: '5016B 專題', levels: ['S1', 'S2'], href: '5016b.html' },
-    { w: 18, t: '5016B 專題', levels: ['S3', 'S4', 'S5'], href: '5016b.html' }
+    { w: 1, ch: 1, t: '第 1 章 新手機開機：G1 四種系統平臺、1-1 二進位', levels: ['G1', 'x1', 'u1'] },
+    { w: 2, ch: 1, t: '第 1 章：P1 print 開機問候；🧩 Q2 第 1 次', levels: ['P1', 'Q2-1'] },
+    { w: 3, ch: 2, t: '第 2 章 資料怎麼進出手機：G2 五大單元、1-2 文字數位化', levels: ['G2', 'x2', 'u2'] },
+    { w: 4, ch: 2, t: '第 2 章：P2 input 與變數、P3 型態轉換與算術；🧩 Q3 第 1 次', levels: ['P2', 'P3', 'Q3-1'] },
+    { w: 5, ch: 3, t: '第 3 章 儲存空間快滿了：G3 記憶單元、1-3 聲音數位化', levels: ['G3', 'x3', 'u3'] },
+    { w: 6, ch: 3, t: '第 3 章：1-4 影像數位化；🧩 Q4 第 1 次', levels: ['x4', 'u4', 'Q4-1'] },
+    { w: 7, ch: 3, t: '第 3 章：P4 浮點數、P5 if／else；🧩 Q1 第 1 次', levels: ['P4', 'P5', 'Q1-1'] },
+    { w: 8, ch: 4, t: '第 4 章 照片存不下：G4 挑規格、P6 if／elif／else', levels: ['G4', 'P6'] },
+    { w: 9, ch: 4, t: '第 4 章：🧩 Q1 第 2 次、Q3 第 2 次', levels: ['Q1-2', 'Q3-2'] },
+    { w: 10, ch: 5, t: '第 5 章 手機變卡：G5 作業系統、P7 and／or；🧩 Q4 第 2 次', levels: ['G5', 'P7', 'Q4-2'] },
+    { w: 11, ch: 6, t: '第 6 章 跳廣告、要維護：G6 系統維護、P8 for 迴圈', levels: ['G6', 'P8'] },
+    { w: 12, ch: 6, t: '第 6 章：P9 while 迴圈；🧩 Q2 第 2 次', levels: ['P9', 'Q2-2'] },
+    { w: 13, ch: 7, t: '第 7 章 備份上雲端：G7 雲端服務、P10 猜數字；🧩 Q1 第 3 次', levels: ['G7', 'P10', 'Q1-3'] },
+    { w: 14, ch: 8, t: '第 8 章 畢業紀念機：G8 嵌入式系統；🧩 Q2、Q4 第 3 次', levels: ['G8', 'Q2-3', 'Q4-3'] },
+    { w: 15, ch: 8, t: '第 8 章：🧩 Q3 第 3 次、結局', levels: ['Q3-3'] }
+    /* 5016B：2026-12-10 老師決定移出上學期主線（和下學期一樣：不排週次、不計星），頁面保留當延伸挑戰 */
   ],
 
   /* Python 執行環境（Pyodide）
@@ -77,7 +79,7 @@ window.CONFIG = {
       parts: [
         { id: 'd1', mod: 'digital', levels: ['x1', 'u1'], maxStars: 6, color: '#2563eb', bg: '#eff6ff', icon: '🔢', title: '1-1 二進位原理', ds: '位元、權重，十進位與二進位互換', href: '1.html' },
         { id: 'd2', mod: 'digital', levels: ['x2', 'u2'], maxStars: 6, color: '#4f46e5', bg: '#eef2ff', icon: '🔤', title: '1-2 文字數位化', ds: '摩斯電碼、ASCII、Big-5、Unicode', href: '2.html' },
-        { id: 'd3', mod: 'digital', levels: ['x3', 'u3'], maxStars: 6, color: '#0d9488', bg: '#f0fdfa', icon: '🎵', title: '1-3 聲音數位化', ds: '聲波、取樣頻率、量化位元', href: '3.html' },
+        { id: 'd3', mod: 'digital', levels: ['x3', 'u3'], maxStars: 6, color: '#0d9488', bg: '#f0fdfa', icon: '🎵', title: '1-3 聲音數位化', ds: '聲波、取樣頻率、量化的位元數', href: '3.html' },
         { id: 'd4', mod: 'digital', levels: ['x4', 'u4'], maxStars: 6, color: '#e11d48', bg: '#fff1f2', icon: '🖼️', title: '1-4 影像數位化', ds: '像素、解析度、色彩與壓縮', href: '4.html' }
       ] },
     { id: 'python', no: '二', title: '進入 Python 的世界', sub: '畢旅籌備處・10 關 × 3 題', icon: '🐍', color: 'u2',
@@ -85,25 +87,41 @@ window.CONFIG = {
       desc: '在瀏覽器裡直接寫 Python，送出後用測資自動評分。拿到 2 星才開下一關。', chapter: '第 2 章' },
     { id: 'platform', no: '三', title: '系統平臺大冒險', sub: '🔧 手機怎麼了？・8 件事 · 三星三階🧪', icon: '🖥️', color: 'u3',
       href: 'platform.html', maxStars: 24, levels: ['G1','G2','G3','G4','G5','G6','G7','G8'],
-      desc: '幫手機解決八件事：分辨平臺、追蹤五大單元、挑規格、當作業系統管家、開電腦急診室、選雲端服務、做嵌入式控制板。', chapter: '第 3 章' },
+      desc: '整學期的主軸：每一章由手機的一件事開頭 —— 分辨平臺、追蹤五大單元、記憶單元、挑規格、作業系統管家、電腦急診室、雲端服務、嵌入式系統。', chapter: '第 3 章',
+      /* 2026-12-10 老師決定（docs/24 第五節）：跟著主線章節依序開放（做完前置就開、不看日期）；[模組, 關卡, 至少幾⭐, 名稱] */
+      gates: {
+        G2: { ch: '第 2 章', need: [['platform', 'G1', 1, 'G1']] },
+        G3: { ch: '第 3 章', need: [['platform', 'G2', 1, 'G2'], ['digital', 'u2', 1, '1-2 快速檢核']] },
+        G4: { ch: '第 4 章', need: [['platform', 'G3', 1, 'G3'], ['python', 'P5', 2, 'P5']] },
+        G5: { ch: '第 5 章', need: [['platform', 'G4', 1, 'G4'], ['python', 'P6', 2, 'P6']] },
+        G6: { ch: '第 6 章', need: [['platform', 'G5', 1, 'G5'], ['python', 'P7', 2, 'P7']] },
+        G7: { ch: '第 7 章', need: [['platform', 'G6', 1, 'G6'], ['python', 'P9', 2, 'P9']] },
+        G8: { ch: '第 8 章', need: [['platform', 'G7', 1, 'G7']] }
+      } },
     /* 🧩 跨單元任務（方案 B，2026-12-09 起計星）：4 條 × 3 次來回，每次 1⭐；判斷在 server/56_quest.js，開放規則見 docs/18 */
     { id: 'quest', no: '🧩', title: '跨單元任務', sub: '4 條任務 × 3 次來回 · 每次 1⭐', icon: '🧩', color: 'u4',
       href: 'quest.html', maxStars: 12, levels: ['Q1-1', 'Q1-2', 'Q1-3', 'Q2-1', 'Q2-2', 'Q2-3', 'Q3-1', 'Q3-2', 'Q3-3', 'Q4-1', 'Q4-2', 'Q4-3'],
       desc: '手算 → 寫成 App → 碰到手機的限制、做決定：把三個單元學的串起來。做完前面的就開，不看日期。', chapter: '跨章' },
-    { id: 'arduino', no: '＋', title: '5016B 專題：AIoT 智慧教室守護站', sub: '五節 · 每節 3⭐（預測錯越少星越多）', icon: '💡', color: 'u4',
-      href: '5016b.html', maxStars: 15, levels: ['S1','S2','S3','S4','S5'],
+    /* 2026-12-10：移出上學期主線（和下學期一樣）—— maxStars: 0＝不算進稱號、總星數、教師端的總星數；也不在「我的手機」主線裡（mypc-story.js）。
+       卡片和頁面保留（延伸挑戰，紀錄照存）。要恢復：maxStars 改回 15、WEEKS 第 16、18 週加回 S1～S5、mypc-story.js 加回守護站核心
+       💡 另外計分（2026-12-10 老師決定，兩學期一樣）：網站檢核＋實機實作（老師打勾）＋成果發表（老師給分），教師端「💡 5016B 評分」；
+       配分預設 30／30／40（shared/labkit.js 的 LABKIT.score），要改就在下面 CONFIG 加 ARDUINO_SCORE: { online: 30, hands: 30, show: 40 } */
+    { id: 'arduino', no: '＋', title: '5016B 專題：AIoT 智慧教室守護站', sub: '五節 · 延伸挑戰（另外計分）', icon: '💡', color: 'u4',
+      href: '5016b.html', maxStars: 0, levels: ['S1','S2','S3','S4','S5'],
       desc: '感測器取樣、條件判斷、主迴圈、資料上雲端，最後做出自己的教室小幫手。', chapter: '跨章專題' }
   ],
 
   /* 稱號（依「平均完成度」%）── 遊戲化：學生看得到自己「升級」
-     平均完成度＝每個計星單元各自的完成百分比，再取平均（2026-09-28 起 5016B 也算，每節 3⭐、共 15⭐）。
+     平均完成度＝每個計星單元各自的完成百分比，再取平均（2026-12-10 起 5016B 移出主線、不算；剩單元一、二、三和跨單元任務）。
      這樣每個單元份量一樣：不會因為某個單元星星特別多，只玩它就能升級。 */
-  RANKS: [   // 2026-12-09 換成手機版（門檻不變；116-2 的稱號在 11602/config.js，不受影響）
+  /* 2026-12-10 晚 配合八章主線（docs/24 第八節）重訂門檻：準時全滿星的學生第 3 週 💾、第 6 週 📦、第 8 週 🛠️、第 12 週 🧠、第 15 週 🎓（結局）；
+     全部 2⭐ 最後是 🛠️（75%）、全部 1⭐ 是 📦（50%）。之前是 15／33／55／75／92 → 20／40／70／80／92（tests/test_semester.mjs 核對週次） */
+  RANKS: [   // 2026-12-09 換成手機版（116-2 的稱號在 11602/config.js，不受影響）
     [0, '📱 手機新主人'],
-    [15, '💾 回憶收藏家'],
-    [33, '📦 App 小工匠'],
-    [55, '🛠️ 系統調校師'],
-    [75, '🧠 運算思維高手'],
-    [92, '🎓 畢業回憶守護者']
+    [20, '💾 回憶收藏家'],
+    [40, '📦 App 小工匠'],
+    [60, '🛠️ 系統調校師'],
+    [80, '🧠 運算思維高手'],
+    [98, '🎓 畢業回憶守護者']
   ]
 };

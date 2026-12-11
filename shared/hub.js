@@ -15,7 +15,7 @@
   function modStars(m) { return m.parts ? m.parts.reduce(function (a, p) { return a + STORE.partStars(p); }, 0) : STORE.moduleStars(m.id); }
   function modDone(m) { return m.parts ? m.parts.reduce(function (a, p) { return a + STORE.partDone(p); }, 0) : STORE.moduleDone(m.id); }
 
-  // 平均完成度：每個計星單元各自算完成 %，再平均（每個單元份量一樣；maxStars 是 0 的不算。5016B 從 2026-09-28 起計星，也算進來）
+  // 平均完成度：每個計星單元各自算完成 %，再平均（每個單元份量一樣；maxStars 是 0 的不算。5016B 2026-12-10 起兩學期都移出主線、maxStars 0）
   function pctOf(m) { return m.maxStars ? Math.min(1, modStars(m) / m.maxStars) : 0; }
   function avgPct(mods) {
     var S = mods.filter(function (m) { return m.maxStars && !m.soon; });
@@ -52,6 +52,13 @@
     if (before) cur = W[0];
     return { n: n, cur: cur, before: before, after: after, todo: cur.levels.filter(function (id) { return !passed(id); }) };
   }
+  function levelLink(id) {   // 本週任務沒有共用連結時：這一關在哪一個模組、連到哪裡（手機主線有更好的名稱）
+    var m = (C.MODULES || []).filter(function (x) { return (x.levels || []).indexOf(id) >= 0 || (x.parts || []).some(function (q) { return q.levels.indexOf(id) >= 0; }); })[0];
+    if (!m) return null;
+    var mod = m.parts ? (m.parts.filter(function (q) { return q.levels.indexOf(id) >= 0; })[0].mod || m.id) : m.id;
+    if (window.CAPSULE && CAPSULE.href && CAPSULE.itemLabel) return { t: CAPSULE.itemLabel(mod, id), href: CAPSULE.href(mod, id, '') };
+    return { t: id, href: m.href };
+  }
   function weekCard() {
     var w = weekInfo(); if (!w) return '';
     var cur = w.cur;
@@ -65,8 +72,9 @@
       '<span class="chip">' + (w.todo.length ? '完成 ' + doneN + ' / ' + cur.levels.length : '✅ 本週完成！') + '</span></div>' +
       '<p class="small bold mt1">' + esc(cur.t) + '</p>' +
       '<div class="wk-list mt1">' + cur.levels.map(function (id) {
-        var r = recOf(id), ok = passed(id);
-        return '<span class="wk-i' + (ok ? ' ok' : '') + '">' + (ok ? '✅' : '⬜') + ' ' + esc(id) + (r && r.stars ? ' <small>' + '⭐'.repeat(r.stars) + '</small>' : '') + '</span>';
+        var r = recOf(id), ok = passed(id), lk = cur.href ? null : levelLink(id);   // 一週有不同單元的關卡（上學期八章主線）→ 每一關各自連到自己的頁面
+        var inner = (ok ? '✅' : '⬜') + ' ' + esc(lk ? lk.t : id) + (r && r.stars ? ' <small>' + '⭐'.repeat(r.stars) + '</small>' : '');
+        return lk && !ok ? '<a class="wk-i" href="' + esc(lk.href) + '">' + inner + '</a>' : '<span class="wk-i' + (ok ? ' ok' : '') + '">' + inner + '</span>';
       }).join('') + '</div>' +
       '<div class="bar mt1"><i style="width:' + pct + '%"></i></div>' +
       '<p class="tiny soft mt1">每關拿到 ⭐ 就算完成本週任務；⭐⭐、⭐⭐⭐ 是進階挑戰，有時間再往上拚。</p>' +
@@ -83,12 +91,13 @@
     });
     return out;
   }
+  // 星星類徽章只看計星單元（x.star）：5016B 2026-12-10 起另外計分，伺服器回傳的星數不算
   var BADGES = [
-    { id: 'first', ic: '🌱', t: '起步', need: '拿到第一顆星', ok: function (R) { return R.some(function (x) { return (x.r.stars || 0) >= 1; }); } },
-    { id: 'three', ic: '⭐', t: '三星初體驗', need: '任一關拿到 3⭐', ok: function (R) { return R.some(function (x) { return x.r.stars >= 3; }); } },
+    { id: 'first', ic: '🌱', t: '起步', need: '拿到第一顆星', ok: function (R) { return R.some(function (x) { return x.star && (x.r.stars || 0) >= 1; }); } },
+    { id: 'three', ic: '⭐', t: '三星初體驗', need: '任一關拿到 3⭐', ok: function (R) { return R.some(function (x) { return x.star && x.r.stars >= 3; }); } },
     { id: 'combo', ic: '🔥', t: '手感發燙', need: '一次挑戰連對 8 題', ok: function (R) { return R.some(function (x) { return x.r.extra && x.r.extra.maxCombo >= 8; }); } },
-    { id: 'lab', ic: '🧪', t: '實驗家', need: '10 關達到 2⭐（過了操作階）', ok: function (R) { return R.filter(function (x) { return x.r.stars >= 2; }).length >= 10; } },
-    { id: 'hard', ic: '🏆', t: '挑戰王', need: '10 關拿到 3⭐', ok: function (R) { return R.filter(function (x) { return x.r.stars >= 3; }).length >= 10; } },
+    { id: 'lab', ic: '🧪', t: '實驗家', need: '10 關達到 2⭐（過了操作階）', ok: function (R) { return R.filter(function (x) { return x.star && x.r.stars >= 2; }).length >= 10; } },
+    { id: 'hard', ic: '🏆', t: '挑戰王', need: '10 關拿到 3⭐', ok: function (R) { return R.filter(function (x) { return x.star && x.r.stars >= 3; }).length >= 10; } },
     { id: 'week', ic: '📅', t: '準時完成', need: '把本週任務全部完成', ok: function () { var w = weekInfo(); return !!(w && !w.before && !w.after && !w.todo.length); } },
     { id: 'unit', ic: '🏅', t: '單元制霸', need: '任一單元拿滿星星', ok: function () { return C.MODULES.some(function (m) { return m.maxStars && modStars(m) >= m.maxStars; }); } },
     { id: 'maker', ic: '🛠️', t: '動手做', need: '完成一個實作步驟（廣告工作站、5016B 專題）', ok: function (R) { return R.some(function (x) { return x.r.done; }); } },
@@ -122,10 +131,11 @@
     var p = STORE.me();
     var mods = C.MODULES;
     var total = 0, max = 0;
-    mods.forEach(function (m) { total += modStars(m); max += m.maxStars; });
+    mods.forEach(function (m) { if (m.maxStars) total += modStars(m); max += m.maxStars || 0; });   // 不計星的單元（例如 5016B 延伸挑戰）不算進總星數
     var avg = avgPct(mods), rk = rankOf(avg);
     var toNext = rk.next ? (rk.next[0] - avg) : 0;
     var nextMod = mods.filter(function (m) { return !m.soon && modDone(m) < m.levels.length; })[0];
+    var nextStep = window.CAPSULE && CAPSULE.nextStep ? CAPSULE.nextStep() : null;   // 上學期八章主線：照章節建議下一步（2026-12-10 晚）
 
     var head =
       '<section class="card pop" style="padding:1.5rem"><div class="tape"></div>' +
@@ -140,7 +150,8 @@
       '<div class="tiny soft mt1">⭐ 總星數 ' + total + ' / ' + max + ' · ' + (rk.next ? '平均再 ' + toNext + '% 升級為 ' + esc(rk.next[1]) : '已達最高稱號！') + '</div>' +
       '<div class="tiny faint">每個單元各算完成 %，再取平均</div>' +
       '</div></div>' +
-      (nextMod ? '<div class="note mt2 small"><b>下一步建議：</b>單元' + esc(nextMod.no) + '「' + esc(nextMod.title) + '」—— <a href="' + esc(nextMod.href) + '" class="bold">前往 →</a></div>' : '<div class="note ok mt2 small"><b>全部完成！</b>去 5016B 做一個自己的專題吧。</div>') +
+      (nextStep ? '<div class="note mt2 small"><b>下一步建議：</b>' + esc(nextStep.t) + ' —— <a href="' + esc(nextStep.href) + '" class="bold">前往 →</a></div>'
+        : nextMod ? '<div class="note mt2 small"><b>下一步建議：</b>單元' + esc(nextMod.no) + '「' + esc(nextMod.title) + '」—— <a href="' + esc(nextMod.href) + '" class="bold">前往 →</a></div>' : '<div class="note ok mt2 small"><b>全部完成！</b>去 5016B 做一個自己的專題吧。</div>') +
       openAllBanner() + backupNote(total) +
       '</section>';
 
@@ -156,7 +167,7 @@
         '<div><h2 style="font-size:1.25rem" class="black">' + esc(m.title) + '</h2><p class="small soft bold">' + esc(m.sub) + '</p></div></div>' +
         '<p class="small mt1">' + esc(m.desc) + '</p>' +
         '<div class="mt2 row between small bold">' +
-        (m.maxStars ? '<span>⭐ ' + s + ' / ' + m.maxStars + ' · <span class="upct">' + pct + '%</span></span>' : '<span>不計星 · 記錄完成</span>') +
+        (m.maxStars ? '<span>⭐ ' + s + ' / ' + m.maxStars + ' · <span class="upct">' + pct + '%</span></span>' : '<span>' + (m.id === 'arduino' ? '不計星 · 另外計分' : '不計星 · 記錄完成') + '</span>') +
         '<span class="soft">' + d + ' / ' + n + (m.id === 'arduino' ? ' 節' : ' 關') + '</span></div>' +
         '<div class="bar mt1"><i style="width:' + pct + '%;' + (m.maxStars ? '' : 'background:var(--u4)') + '"></i></div>' +
         '</' + tag + '>';

@@ -83,14 +83,25 @@ for (let w = 1; w <= LAST; w++) {
 }
 console.log('  逐週：\n  | 週 | 本週任務 | 零件 | 裝上的零件 | 稱號 | 平均完成度 |\n  |---|---|---|---|---|---|\n' +
   rows.map(x => `  | ${x.w} | ${levelsOfWeek(x.w).join('、')} | ${x.parts}/5 | ${x.on.join('、')} | ${x.rank} | ${x.pct}% |`).join('\n'));
-ok(partWeek['影像晶片'] === 8 && partWeek['天網通訊符'] === 12 && partWeek['資料索引卡'] === 13 && partWeek['全班統計表'] === 14 && partWeek['膠囊密碼鎖'] === 16,
-  '零件時間點：影像晶片第 8 週（W5 剪輯完成）、天網通訊符第 12 週、資料索引卡第 13 週、全班統計表第 14 週、膠囊密碼鎖第 16 週', JSON.stringify(partWeek));
+ok(partWeek['影像晶片'] === 8 && partWeek['天網通訊符'] === 12 && partWeek['資料索引卡'] === 13 && partWeek['全班統計表'] === 15 && partWeek['膠囊密碼鎖'] === 16,
+  '零件時間點：影像晶片第 8 週（W5 剪輯完成）、天網通訊符第 12 週、資料索引卡第 13 週、全班統計表第 15 週（T5）、膠囊密碼鎖第 16 週（N5、K6 選修不用做）', JSON.stringify(partWeek));
 const order = C.RANKS.map(r => r[1]), rk = rows.map(r => r.rank);
 ok(rk.every((r, i) => i === 0 || order.indexOf(r) >= order.indexOf(rk[i - 1])) && rk[LAST - 1] === order[order.length - 1], '稱號一路往上升，第 ' + LAST + ' 週是「' + order[order.length - 1] + '」',
   [...new Set(rk)].map(r => r + '（第 ' + (rk.indexOf(r) + 1) + ' 週）').join(' → '));
 ok(firstBadge['起步'] === 1 && firstBadge['三星初體驗'] === 1 && firstBadge['準時完成'] === 1 && firstBadge['實驗家'] === 4 && firstBadge['挑戰王'] === 4 && firstBadge['單元制霸'] === 4 && firstBadge['動手做'] === 4 && firstBadge['全部制霸'] === LAST,
   '徽章時間點：起步、三星初體驗、準時完成第 1 週；實驗家、挑戰王、單元制霸、動手做（W0）第 4 週；全部制霸第 ' + LAST + ' 週', JSON.stringify(firstBadge));
+/* 下學期主線徽章 9 個（capsule-story.js 的 badges；學年盤點 2-2） */
+{ const want = { '廣告上映': 8, 'AI 好夥伴': 4, '天網真人': 12, '雷劫全扛': 12, '資料偵探': 13, '統計高手': 15, '密碼特務': 16, '膠囊封存': 16 };
+  ok(Object.entries(want).every(([k, w]) => firstBadge[k] === w), '主線徽章時間點：AI 好夥伴第 4 週、廣告上映第 8 週、天網真人＋雷劫全扛第 12 週、資料偵探第 13 週、統計高手第 15 週、密碼特務＋膠囊封存第 16 週',
+    JSON.stringify(Object.fromEntries(Object.keys(want).map(k => [k, firstBadge[k]])))); }
 if (!firstBadge['手感發燙']) note('「🔥 手感發燙」（一次連對 8 題）要真的玩才拿得到，這裡用收據寫星星所以沒有；由 test_11602 等測試負責');
+/* 選修 N5、K6：不做也能封存；做了星星也不算進總星數 */
+{ await hub(page); const before = await page.$eval('#hub', e => (e.textContent.match(/總星數 (\d+) \/ (\d+)/) || []).slice(1).join('/'));
+  await seed(page, [recOf('N5', 3), recOf('K6', 3)]); await hub(page);
+  const after = await page.$eval('#hub', e => (e.textContent.match(/總星數 (\d+) \/ (\d+)/) || []).slice(1).join('/'));
+  ok(before === '99/99' && after === '99/99', '選修 N5、K6：沒做也拿滿 99 / 99；做了 3⭐ 也不會變成 105', before, after);
+  await page.goto(BASE + '/11602/unit6.html'); await page.waitForSelector('#ucards .ucard, #ucards a');
+  ok((await page.textContent('body')).includes('42 / 42'), '單元六首頁：42 / 42（K6 選修的星不算）'); }
 /* 封存典禮 */
 await hub(page);
 let h = await H(page);
@@ -103,7 +114,7 @@ await page.click('.modal [data-close]');
 /* 番外：總複習三關 → 封存封條（加分收藏） */
 await seed(page, ['R1', 'R2', 'R3'].map(id => recOf(id, 1)));
 await hub(page); h = await H(page);
-ok(h.on.includes('封存封條') && h.parts === 5, '總複習 R1～R3 拿到 ⭐ → 🏷️ 封存封條亮（加分槽，零件還是 5 / 5）');
+ok(h.on.includes('封存封條') && h.parts === 5 && h.badges.includes('封條收藏家') && h.badges.length === 17, '總複習 R1～R3 拿到 ⭐ → 🏷️ 封存封條亮（加分槽，零件還是 5 / 5）、徽章「封條收藏家」；徽章共 17／18（只差要真的玩的手感發燙）', h.badges.length);
 /* 學期尾聲 */
 await context.clock.setFixedTime(at(LAST + 1)); await hub(page); h = await H(page);
 ok(h.wkTitle.includes('第 ' + (LAST + 1) + ' 週') && levelsOfWeek(LAST).every(id => h.wkText.includes(id)) && h.wkChip.includes('本週完成'), '第 ' + (LAST + 1) + ' 週（最後一週的下一週）：沿用第 ' + LAST + ' 週的任務（緩衝週）', h.wkTitle);
@@ -124,7 +135,7 @@ for (let w = 1; w <= LAST; w++) {
 await hub(page); h = await H(page);
 const eB = expectRank(starsB);
 ok(h.parts === 5 && h.seal, '一般生：每關有 ⭐ 就能裝零件 → 第 ' + LAST + ' 週一樣能舉行封存典禮');
-ok(h.rank === eB.rank && h.pct === eB.pct && !h.badges.includes('三星初體驗') && !h.badges.includes('全部制霸'), `一般生：${h.rank}（${h.pct}%），沒有三星初體驗、全部制霸`, JSON.stringify(h.badges));
+ok(h.rank === eB.rank && h.pct === eB.pct && !h.badges.includes('三星初體驗') && !h.badges.includes('全部制霸') && h.badges.includes('膠囊封存') && !h.badges.includes('AI 好夥伴') && !h.badges.includes('雷劫全扛'), `一般生：${h.rank}（${h.pct}%），有膠囊封存；沒有三星初體驗、全部制霸、AI 好夥伴、雷劫全扛（要 3⭐）`, JSON.stringify(h.badges));
 
 console.log('🅲 落後生（本機版：一直晚 3 週）');
 WHO = { cls: '930', seat: '03', name: '落後生' };
@@ -135,7 +146,7 @@ for (let w = 1; w <= LAST + 2; w++) {
   if (w > 3 && w - 3 <= LAST) await seed(page, levelsOfWeek(w - 3).map(id => recOf(id, 2)));
   if (w === 10) {
     await hub(page); h = await H(page);
-    ok(h.wkTitle.includes('第 10 週') && h.wkChip.includes('完成 0 / 3'), '真實第 10 週（做到第 7 週）：本週任務卡顯示第 10 週 N4～N6、完成 0 / 3', h.wkTitle, h.wkChip);
+    ok(h.wkTitle.includes('第 10 週') && h.wkChip.includes('完成 0 / ' + levelsOfWeek(10).length), '真實第 10 週（做到第 7 週）：本週任務卡顯示第 10 週 ' + levelsOfWeek(10).join('、') + '、完成 0 / ' + levelsOfWeek(10).length, h.wkTitle, h.wkChip);
     ok(h.parts === 0 && h.capText.includes('下一個零件') && h.capText.includes('影像晶片') && h.capText.includes('15 / 16 關'), '膠囊：0 / 5，下一個零件影像晶片（15 / 16 關，還差 W5）');
     if (!h.late && !/W5|N1|N2|N3/.test(h.wkText)) note('落後生在闖關地圖上只看到「這週」的任務（N4～N6）；前面沒做完的 W5、N1～N3 沒有地方提醒（上學期有「⏪ 還沒完成」，下學期沒有）。膠囊卡的「下一個零件 15 / 16 關」是唯一線索');
     await page.screenshot({ path: SHOTS + 'semester2_late_w10.png', fullPage: true });

@@ -3,6 +3,8 @@ import { launch, login, BASE, SHOTS, priv, passCool, lastLab, gas } from './harn
 import { solvePfLab } from './pf_solver.mjs';
 import fs from 'fs'; fs.mkdirSync(SHOTS, { recursive: true });
 const { browser, context } = await launch({ viewport: { width: 1280, height: 900 } });
+// 2026-12-10 晚：單元三跟著主線八章依序開放（開放條件另外在 test_pfstory 測）；這支測八關的玩法 → 用備課模式全開（單元三頁沒有載入 hub.js）
+await context.addInitScript(() => { if (!window.HUB) window.HUB = { openAll: () => true }; });
 const page = await context.newPage();
 const errors = []; let bad = 0;
 page.on('pageerror', e => errors.push(e.message));

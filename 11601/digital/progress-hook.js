@@ -116,7 +116,7 @@
       { k: 'wave', t: '🎚️ 聲音三要素：調過響度和音調，並試過 3 種音色', mem: { t: {} },
         fn: { changeTimbre: function (m, a) { m.t[a[0]] = 1; return done3(m); } },
         input: { 'sound-loudness': function (m) { m.l = 1; return done3(m); }, 'sound-pitch': function (m) { m.p = 1; return done3(m); } } },
-      { k: 'digit', t: '📉 取樣與量化：取樣點、量化位元都拉到最少，再拉到最多，比較波形', mem: {},
+      { k: 'digit', t: '📉 取樣與量化：取樣點、量化的位元數都拉到最少，再拉到最多，比較波形', mem: {},
         input: { 'range-sampling': edge, 'range-quantize': edge } },
       { k: 'format', t: '💾 格式與容量：WAV、MP3、MIDI 三種都比較過，並用公式積木算出 2 題錄音容量', mem: { f: {} },
         fn: { setCompareFormat: function (m, a) { m.f[a[0]] = 1; return fxOk(m); }, fxDone: function (m) { return fxOk(m); } } }

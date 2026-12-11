@@ -27,7 +27,9 @@
 </main>
 <script>
 UI.topbar('#topbar', { title: '🖥️ 系統平臺大冒險', kicker: '單元三 · 3上 第 3 章 · 🔧 手機怎麼了？' });
-CARDGAME.mount({ app: '#app', levels: PF_LEVELS, mod: 'platform', story: window.PF_STORY, headline: '手機出了八件事：先讀概念小卡，再動手把它們解決' });
+/* 2026-12-10 晚（docs/24）：單元三是整學期的主軸，八關跟著主線八章依序開放（開放條件在 config.js 的 platform.gates） */
+CARDGAME.mount({ app: '#app', levels: PF_LEVELS, mod: 'platform', story: window.PF_STORY, headline: '手機出了八件事：先讀概念小卡，再動手把它們解決',
+  gates: (CONFIG.MODULES.filter(function (m) { return m.id === 'platform'; })[0] || {}).gates, gatesNote: '跟著主線八章依序開放（每一章開頭解決一件事）' });
 </script>
 <!-- 📖 課本導讀＋🌏 科技廣角（課本有、關卡沒教到的部分，練習不計星）：2026-12-08 新增 -->
 <script src="digital/xt-widgets.js"></script>

@@ -239,17 +239,18 @@
     draw();
   };
 
-  /* 🔌 嵌入式工程師（G8）：用積木寫出「如果 感測器 比較 數值 那麼 致動器 開 否則 關」，測試由伺服器跑 */
+  /* 🔌 嵌入式工程師（G8）：用積木寫出「重複無限次｜如果 < 感測器 比較 數值 > 那麼 打開 致動器 否則 關掉它」，測試由伺服器跑
+     積木用語和單元二、5016B 一致（docs/04：重複無限次、如果 < > 那麼 … 否則，2026-12-10） */
   var SENS = { light: '光感測器（亮度 0～100）', temp: '溫度感測器（°C）', dist: '超音波距離感測器（公分）', soil: '土壤濕度感測器（0～100）' };
   var ACT = { led: '💡 LED 燈', motor: '⚙️ 開門馬達', heat: '🔥 加熱器', pump: '💧 抽水馬達', fan: '🌀 風扇' };
   L.embedded = function (el, api) {
     var P = api.pub;
     el.dataset.lab = 'embedded'; el.dataset.say = P.say; el.dataset.t = P.t;
     el.innerHTML = '<div class="em"><p class="small">做一個 <b>' + esc(P.t) + '</b>：<b>' + esc(P.say) + '</b>。用積木拼出微控制器的程式，再按「▶ 測試」。</p>' +
-      (P.hard ? '<p class="tiny soft">⚠️ 積木只有「如果…那麼 打開…否則 關掉」，條件要怎麼寫才能讓每一個測試值都對？</p>' : '') +
+      (P.hard ? '<p class="tiny soft">⚠️ 積木只有「如果 &lt; &gt; 那麼 打開… 否則 關掉它」，條件要怎麼寫才能讓每一個測試值都對？</p>' : '') +
       tip(api, '感測器量什麼（亮度、距離、溫度、濕度）？致動器做什麼動作（開燈、開門、加熱…）？「低於」用 <、「高於」用 >。') +
-      '<div class="em-code"><div class="blk ctl">重複執行</div><div class="em-in"><div class="blk ctl">如果 <select class="input em-s" id="em-s" aria-label="感測器"><option value="">感測器</option>' + Object.keys(SENS).map(function (k) { return '<option value="' + k + '">' + SENS[k] + '</option>'; }).join('') +
-      '</select> <select class="input em-o" id="em-o" aria-label="比較"><option value="">比較</option><option>&lt;</option><option>&gt;</option><option>=</option></select> <input class="input em-n" id="em-n" inputmode="numeric" placeholder="數值" aria-label="數值"> 那麼</div>' +
+      '<div class="em-code"><div class="blk ctl">重複無限次</div><div class="em-in"><div class="blk ctl">如果 <span class="em-br" aria-hidden="true">&lt;</span> <select class="input em-s" id="em-s" aria-label="感測器"><option value="">感測器</option>' + Object.keys(SENS).map(function (k) { return '<option value="' + k + '">' + SENS[k] + '</option>'; }).join('') +
+      '</select> <select class="input em-o" id="em-o" aria-label="比較"><option value="">比較</option><option>&lt;</option><option>&gt;</option><option>=</option></select> <input class="input em-n" id="em-n" inputmode="numeric" placeholder="數值" aria-label="數值"> <span class="em-br" aria-hidden="true">&gt;</span> 那麼</div>' +
       '<div class="em-in"><div class="blk act">打開 <select class="input" id="em-a" aria-label="致動器"><option value="">致動器</option>' + Object.keys(ACT).map(function (k) { return '<option value="' + k + '">' + ACT[k] + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="blk ctl">否則</div><div class="em-in"><div class="blk act">關掉它</div></div></div></div>' +
       '<div class="row mt2"><button type="button" class="btn go" id="em-run">▶ 測試</button></div><div class="em-tests mt1" id="em-tests"></div></div>';

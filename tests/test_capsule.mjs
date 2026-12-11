@@ -66,6 +66,22 @@ await page.click('.modal [data-close]');
 ok(!!(await page.$('#cap-hub [data-cap="finale"]')), '之後可以重看封存典禮');
 await page.screenshot({ path: SHOTS + 'capsule_hub_sealed.png' });
 
+// 🏅 主線徽章能判斷零件（2026-12-10，shared/capsule.js 的 badgeOk；下學期劇本之後加 badges 就能用）
+const bdg = await page.evaluate(() => {
+  const keep = CAPSULE_STORY.badges;
+  CAPSULE_STORY.badges = [
+    { id: 't-film', ic: '🎞️', t: '影像晶片', need: '', test: ['part', 'film'] },
+    { id: 't-two', ic: '📡', t: '兩個零件', need: '', test: ['parts', ['film', 'net']] },
+    { id: 't-all', ic: '💊', t: '全部', need: '', test: ['parts', 'all'] },
+    { id: 't-cnt', ic: '🔢', t: '至少 3 個', need: '', test: ['count', 3] },
+    { id: 't-seal', ic: '🏷️', t: '封條', need: '', test: ['part', 'seal'] },
+    { id: 't-lv', ic: '🎬', t: 'W0', need: '', test: ['levels', 'media', ['W0']] }];
+  const r = CAPSULE.badges().map(b => b.id + ':' + b.ok());
+  CAPSULE_STORY.badges = keep;
+  return r.join(' ');
+});
+ok(bdg === 't-film:true t-two:true t-all:true t-cnt:true t-seal:false t-lv:true', '主線徽章可以判斷零件：單一零件、幾個零件、全部（封存）、至少幾個、加分收藏、指定關卡', bdg);
+
 // 學習卡：單元四印上零件
 await page.selectOption('#lc-mod', '0');
 await page.fill('#lc-a', '我學會用三句話規劃一支三十秒的廣告影片');

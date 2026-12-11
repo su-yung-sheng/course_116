@@ -26,4 +26,6 @@
 .ch-rank li{display:flex;align-items:center;gap:.8rem;border:3px solid var(--c);border-radius:1rem;padding:.6rem 1rem;background:#fff;font-size:1.3rem}
 .ch-rank .ch-medal{font-size:1.8rem;min-width:2.4rem}
 .ch-rank .ch-score{margin-left:auto;font-weight:900;color:var(--c)}
+/* 上學期 Python 題：程式碼（server/62_gen_11601.js 的 html；2026-12-10） */
+.ch-code{display:inline-block;text-align:left;background:#0f172a;color:#e2e8f0;font:700 clamp(1.05rem,2.6vw,1.6rem)/1.45 ui-monospace,Consolas,monospace;padding:.8rem 1.2rem;border-radius:.8rem;margin:.4rem 0 0;white-space:pre;overflow-x:auto;max-width:100%}
 @media (max-width:640px){.ch-grid{grid-template-columns:minmax(0,1fr)}}

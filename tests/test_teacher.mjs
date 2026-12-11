@@ -16,6 +16,7 @@ function allowed(op, path, email) {
   const [col, id] = path.split('/'), T = email === TEACHER;
   if (col === 'roster') return op === 'get' ? (T || owner(email, id)) : T;
   if (/^1160[12]-config$/.test(col)) return T;
+  if (/^1160[12]-grades$/.test(col)) return op === 'get' ? (T || owner(email, id)) : T;   // 老師打的分數：學生只能讀自己的
   if (!/^1160[12]-progress$/.test(col)) return false;
   if (op === 'get') return T || owner(email, id);
   if (op === 'list' || op === 'delete') return T;
@@ -48,13 +49,15 @@ const w1 = mon - 14 * DAY + DAY, w2 = mon - 7 * DAY + 2 * DAY, w3 = mon + DAY;  
 DB['11601-progress/1410101'] = { sid: '1410101', term: '11601', modules: {
   digital: { levels: { x1: rec('1410101', 'digital', 'x1', 3, { at: w1, sa: [w1, w1, w2] }), u1: rec('1410101', 'digital', 'u1', 2, { at: w3, sa: [w3, w3] }) } },
   python: { levels: { P1: rec('1410101', 'python', 'P1', 3, { at: w3, code: 'print("Hello")' }) } },
-  quest: { levels: { 'Q2-1': rec('1410101', 'quest', 'Q2-1', 1, { at: w1, extra: { hand: [[1, 2]], makeup: 1 } }) } } },
+  quest: { levels: { 'Q2-1': rec('1410101', 'quest', 'Q2-1', 1, { at: w1, extra: { hand: [[1, 2]], makeup: 1 } }) } },
+  arduino: { levels: { S1: rec('1410101', 'arduino', 'S1', 3, { at: w1 }), S5: rec('1410101', 'arduino', 'S5', 3, { at: w1, extra: { 'p-name': '專注守護燈', 'p-in': '超音波', 'p-s1': '上課時有人一直靠近門口' } }) } } },   // 5016B：另外計分，不算進 9⭐
   drafts: { 'phone-name': { v: '小橘', t: w1 }, 'quest-Q2-2-code': { v: 'n = int(input())', t: w3 } },
   att: { [key(w1)]: true, [key(w3)]: true }, now: { p: '11601/digital/1.html', l: '', h: '1-1 二進位原理', t: now - 60000 } };
 DB['11601-progress/1410102'] = { sid: '1410102', term: '11601', modules: {
   digital: { levels: { x1: rec('1410102', 'digital', 'x1', 3, { at: w2, rcStars: 1 }), u1: rec('1410102', 'digital', 'u1', 2, { at: w2, rc: false }) } } },   // x1：收據只證明 1 顆（被改過）；u1：沒有收據
   drafts: {}, att: { [key(w2)]: true } };
 // 1410103 從沒登入過；1410201（902）有一點進度
+DB['11602-progress/1410101'] = { sid: '1410101', term: '11602', modules: { media: { levels: { W1: { stars: 0, done: true, x: JSON.stringify({ stars: 0, done: true, at: now, da: now, extra: { obj: '陪我三年的水壺', feel: '安心', feats: ['很輕', '保溫一整天', ''], core: 1, ver: 30 } }) } } } }, drafts: {}, att: {} };
 
 /* ── 本機 Apps Script：老師密碼、過關紀錄試算表 ── */
 const P = gas.ctx.PropertiesService.getScriptProperties();
@@ -179,14 +182,78 @@ ok(true, 'Python P1：看到王小明的程式');
 const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#wk-dl')]);
 ok(fs.readFileSync(await dl2.path(), 'utf8').includes('===== 901-01 王小明'), '全部下載成 .txt');
 
+console.log('💡 5016B 評分（另外計分）');
+await page.click('[data-v="ard"]');
+await page.waitForSelector('#ard-body tr[data-sid="1410101"]');
+const ardRow = sid => page.$eval('#ard-body tr[data-sid="' + sid + '"]', r => [...r.children].map(c => c.textContent.trim()));
+let ar = await ardRow('1410101');
+ok(ar[1].includes('2／5 節') && ar[1].includes('12 分') && ar[8] === '12', '王小明：網站完成 S1、S5 → 2／5 節 12 分，合計 12（老師還沒評）', JSON.stringify(ar));
+ok(!(await page.textContent('#view')).includes('讀不到'), '讀得到 11601-grades（規則有開）');
+await page.check('#ard-body tr[data-sid="1410101"] [data-h="S1"]');
+await page.fill('#ard-body tr[data-sid="1410101"] [data-show]', '85'); await page.press('#ard-body tr[data-sid="1410101"] [data-show]', 'Tab');
+ar = await ardRow('1410101');
+ok(ar[8] === '52', '打勾 S1、成果發表 85 → 12＋6＋34＝52', ar[8]);
+await page.click('[data-all="S2"]');
+ok((await ardRow('1410103'))[8] === '6' && (await page.textContent('#ard-save')).includes('3 位有改'), 'S2 全勾：陳大文 6 分；儲存鈕顯示 3 位有改');
+await page.fill('#ard-body tr[data-sid="1410102"] [data-show]', '150'); await page.press('#ard-body tr[data-sid="1410102"] [data-show]', 'Tab');
+ok((await page.$eval('#ard-body tr[data-sid="1410102"] [data-show]', i => i.value)) === '100', '成果發表超過 100 → 改成 100');
+await page.click('#ard-save');
+await page.waitForFunction(() => /已儲存 3 位/.test(document.querySelector('#ard-msg').textContent), null, { timeout: 5000 });
+const G1 = (DB['11601-grades/1410101'] || {}).ard || {};
+ok(G1.h && G1.h.S1 && G1.h.S2 && !G1.h.S3 && G1.show === 85 && (DB['11601-grades/1410103'] || {}).ard.h.S2 === true, '存進 11601-grades/{學號} 的 ard（打勾、成果發表）', JSON.stringify(G1));
+ok(!DB['11601-progress/1410101'].modules.arduino.levels.S1.x.includes('show'), '學生的進度沒有被改');
+await page.click('#ard-body tr[data-sid="1410101"] [data-card]'); await page.waitForSelector('#ac-x');
+ok((await page.textContent('.modal')).includes('作品名稱') && (await page.textContent('.modal')).includes('專注守護燈'), '📄 看成果卡：作品名稱、三句話');
+await page.waitForTimeout(700); A = await axe(page); ok(!A.length, '♿ 成果卡 axe 0', A.join('\n'));
+await page.click('#ac-x');
+const [dl4] = await Promise.all([page.waitForEvent('download'), page.click('#ard-csv')]);
+const ardCsv = fs.readFileSync(await dl4.path(), 'utf8');
+ok(ardCsv.includes('網站檢核（節）') && ardCsv.includes('901,01,王小明,1410101,2,12,✔,✔,,,,12,85,34,58'), '匯出 CSV（王小明 58 分）', ardCsv.split('\n').slice(0, 2).join(' / '));
+A = await axe(page); ok(!A.length, '♿ 5016B 評分 axe 0', A.join('\n'));
+await page.screenshot({ path: SHOTS + 'teacher_ard.png', fullPage: true });
+await page.click('[data-v="grid"]');
+ok((await page.$eval('#grid .t-card[data-sid="1410101"]', c => c.textContent)).includes('9⭐'), '全班卡片：5016B 的伺服器星數不算進總星（還是 9⭐）');
+await page.click('#grid .t-card[data-sid="1410101"]'); await page.waitForSelector('#d-body');
+ok((await page.textContent('#d-body')).includes('另外計分 · 網站完成 2／5 節'), '學生明細：5016B 顯示「另外計分 · 網站完成 2／5 節」');
+await page.click('#d-x');
+
+console.log('🎒 學生在 5016B 頁看到自己的分數');
+{ const sp = await context.newPage(); sp.on('pageerror', e => errors.push('[學生頁] ' + e.message));
+  await sp.goto(BASE + '/11601/5016b.html?cloud=fake');
+  await sp.evaluate(() => { localStorage.removeItem('__fakeAuthUser'); sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringify({ email: 'qfm1410101@mail.qfm.kh.edu.tw' })); });
+  await sp.reload();
+  await sp.waitForSelector('#g-login:not([disabled])', { timeout: 10000 }); await sp.click('#g-login');
+  await sp.waitForFunction(() => /老師給 85 分/.test((document.querySelector('#lk-score') || {}).textContent || ''), null, { timeout: 10000 });
+  const sc = await sp.textContent('#lk-score');
+  ok(sc.includes('完成 2／5 節') && sc.includes('S1 ✅') && sc.includes('S3 ⬜') && sc.includes('58／100') && !sc.includes('老師評完才是最後成績'), '學生頁：網站 2／5 節、實機 S1 ✅ S2 ✅、成果發表 85、合計 58／100', sc.replace(/\s+/g, ' '));
+  ok(!(await sp.textContent('#tabs')).includes('⭐'), '學生頁：五節小卡不顯示星星');
+  await sp.waitForTimeout(900); A = await axe(sp); ok(!A.length, '♿ 學生 5016B 頁（雲端版成績表）axe 0', A.join('\n'));
+  await sp.screenshot({ path: SHOTS + 'student_ard_score.png', fullPage: true });
+  await sp.evaluate(() => localStorage.removeItem('__fakeAuthUser'));
+  await sp.close(); }
+await page.evaluate(() => localStorage.setItem('__fakeAuthUser', JSON.stringify({ uid: 'u-t', email: 'suyungsheng@mail.qfm.kh.edu.tw', emailVerified: true })));
+
 console.log('🔁 切換學期');
 await page.selectOption('#term', '11602');
 await page.waitForURL(/term=11602/);
 await page.waitForSelector('#app:not([hidden])', { timeout: 10000 });
-ok((await page.$eval('[data-v="works"]', b => b.getAttribute('aria-pressed'))) === 'true', '換學期後停在同一個功能（作品檢視）');
+ok((await page.$eval('[data-v="grid"]', b => b.getAttribute('aria-pressed'))) === 'true', '換學期後停在同一個功能（全班）');
 await page.click('[data-v="grid"]');
 await page.waitForSelector('#grid .t-card', { timeout: 10000 });
 ok((await page.evaluate(() => CONFIG.TERM)) === '11602' && (await page.$eval('#grid .t-card[data-sid="1410101"]', c => c.textContent)).includes('0⭐'), '11602：讀下學期設定、星數從 0 開始');
+
+console.log('🎬 工作站成果（下學期廣告工作站）');
+await page.click('[data-v="works"]');
+await page.selectOption('#wk-src', 'ex:media/W1');
+await page.click('#view details:first-of-type summary');
+let wtxt = await page.textContent('#view');
+ok(wtxt.includes('工作站成果') && wtxt.includes('主角') && wtxt.includes('陪我三年的水壺') && wtxt.includes('很輕、保溫一整天'), '作品檢視：W1 的主角、特色（工作站存在 extra 裡的內容）', wtxt.slice(0, 200));
+const [dl3] = await Promise.all([page.waitForEvent('download'), page.click('#wk-dl')]);
+ok(fs.readFileSync(await dl3.path(), 'utf8').includes('主角：陪我三年的水壺'), '工作站成果也能全部下載成 .txt');
+await page.click('[data-v="grid"]'); await page.click('#grid .t-card[data-sid="1410101"]'); await page.waitForSelector('#d-body'); await page.click('[data-t="code"]');
+ok((await page.textContent('#d-body')).includes('🎬 W1') && (await page.textContent('#d-body')).includes('想讓觀眾覺得'), '學生明細「程式與作品」：也看得到 W1');
+A = await axe(page); ok(!A.length, '♿ 工作站成果 axe 0', A.join('\n'));
+await page.click('#d-x');
 
 console.log('errors', errors); await browser.close();
 if (bad || errors.length) process.exit(1);

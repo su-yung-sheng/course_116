@@ -53,6 +53,7 @@
   .mp-tbl{width:100%;border-collapse:collapse;font-size:.92rem}
   .mp-tbl th,.mp-tbl td{border-bottom:1px solid var(--line);padding:.45rem .4rem;text-align:left;vertical-align:top}
   .mp-tbl td.n{text-align:right;white-space:nowrap;font-weight:800}
+  .mp-tbl tr.now td{background:#fffbeb}
   .mp-stack{display:flex;height:1.1rem;border-radius:999px;overflow:hidden;background:#e2e8f0}
   .mp-stack i{display:block;height:100%}
   .mp-legend{display:flex;flex-wrap:wrap;gap:.3rem .8rem;font-size:.8rem;margin-top:.4rem}
@@ -132,16 +133,21 @@
   var VIEW = {
     home: function (D) {
       var next = S.parts.filter(function (p) { return live(p) && !D.R.state[p.id].ok; }).sort(function (a, b) { return a.w - b.w; })[0];
-      var ch = [['digital', 'file', '💾 回憶檔案'], ['python', 'app', '📦 App'], ['platform', 'sticker', '📱 手機殼貼紙'], ['arduino', 'core', '🛡️ 守護站核心']];
+      var ch = [['digital', 'file', '💾 回憶檔案'], ['python', 'app', '📦 App'], ['platform', 'sticker', '📱 手機殼貼紙']];   // 5016B 2026-12-10 移出主線
+      var A = CAPSULE.arcs ? CAPSULE.arcs() : null;
+      function arcUl(x) { return '<ul class="ph-arc-list">' + x.items.map(function (it) { return '<li class="' + (it.ok ? 'ok' : '') + '">' + (it.ok ? '' : '<a href="' + esc(CAPSULE.href(it.mod, it.id, '')) + '">') + esc(CAPSULE.itemLabel(it.mod, it.id)) + (it.ok ? ' ✅' : '</a>') + '</li>'; }).join('') + '</ul>'; }
       return '<h2 class="black" style="font-size:1.2rem">🖱️ 游標：「' + esc(D.name) + '現在的樣子」</h2>' +
         '<div class="mp-grid mt2"><div class="mp-item"><p class="tiny soft bold">📅 故事進度</p><p class="t">故事第 ' + D.week + ' 週</p><p class="tiny soft">看你完成到哪裡，不看今天幾號</p></div>' +
         '<div class="mp-item"><p class="tiny soft bold">🪙 升級點數</p><p class="t">' + D.points + ' 點</p><p class="tiny soft">每顆 ⭐ ＋' + S.phone.pointsPerStar + ' 點（現在 ' + D.stars + ' 顆）' + (D.spent ? '，換手機花了 ' + D.spent + ' 點' : '') + '</p></div>' +
         '<div class="mp-item"><p class="tiny soft bold">💾 儲存空間</p><p class="t">剩 ' + mb(Math.max(0, D.storage.free)) + '</p><p class="tiny soft">共 ' + D.storageGB + ' GB</p></div>' +
         '<div class="mp-item"><p class="tiny soft bold">🧠 RAM</p><p class="t">' + gb(D.ram.used) + ' / ' + S.phone.ramGB + ' GB</p><p class="tiny soft">' + (D.ram.crash ? '⚠️ 記憶體不足' : '執行中的程式') + '</p></div></div>' +
-        (next ? '<div class="note mt2 small"><b>下一個：</b>' + S.kinds[next.kind].icon + ' ' + esc(next.name || next.id) + ' —— ' + esc(next.need) + '</div>' : '') +
-        '<h3 class="black mt3" style="font-size:1rem">四段主線</h3><table class="mp-tbl mt1"><tr><th>章</th><th>收集品</th><th>進度</th></tr>' +
-        ch.map(function (c) { var k = S.chapters[c[0]]; return '<tr><td><b>' + esc(k.no) + '</b> ' + esc(k.title) + '</td><td>' + esc(c[2]) + '</td><td class="n">' + kindCount(D, c[1]) + '</td></tr>'; }).join('') +
-        '<tr><td><b>跨單元</b> 🧩 四條任務</td><td>每條來回 3 次</td><td class="n">' + kindCount(D, 'quest') + '</td></tr></table>' +
+        (A && A.cur ? '<div class="note mt2 small"><b>現在：第 ' + A.cur.a.n + ' 章 ' + esc(A.cur.a.ic + ' ' + A.cur.a.t) + '</b>' + arcUl(A.cur) + '</div>'
+          : next ? '<div class="note mt2 small"><b>下一個：</b>' + S.kinds[next.kind].icon + ' ' + esc(next.name || next.id) + ' —— ' + esc(next.need) + '</div>' : '') +
+        /* 📖 八章主線（2026-12-10 晚，docs/24）：每章由手機的一件事開頭 → 內容 → Python → 任務 */
+        '<h3 class="black mt3" style="font-size:1rem">主線進度：八章</h3><table class="mp-tbl mt1"><tr><th>章</th><th>建議週次</th><th>這一章要做</th><th>進度</th></tr>' +
+        (A ? A.list.map(function (x) { return '<tr' + (A.cur === x ? ' class="now"' : '') + '><td><b>第 ' + x.a.n + ' 章</b> ' + esc(x.a.ic + ' ' + x.a.t) + '</td><td>' + (x.a.w[0] === x.a.w[1] ? x.a.w[0] : x.a.w[0] + '～' + x.a.w[1]) + '</td><td class="small">' +
+          x.items.map(function (it) { return (it.ok ? '✅' : '') + esc(CAPSULE.itemLabel(it.mod, it.id)); }).join('、') + '</td><td class="n">' + (x.done ? '✅' : x.n + ' / ' + x.items.length) + '</td></tr>'; }).join('') : '') + '</table>' +
+        '<p class="tiny soft mt1">收集品：' + ch.map(function (c) { return esc(c[2]) + ' ' + kindCount(D, c[1]); }).join('　') + '　🧩 任務 ' + kindCount(D, 'quest') + '</p>' +
         '<details class="mt2"><summary class="bold small" style="cursor:pointer">📜 重看序章</summary><div class="cap-story ph-story mt1">' + S.prologue.map(function (s) { return '<p>' + s + '</p>'; }).join('') + '</div></details>';
     },
     set: function (D) {
@@ -231,7 +237,7 @@
         var on = x.c.id === K.cs;
         return '<button type="button" class="mp-look' + (on ? ' on' : '') + '" data-cs="' + x.c.id + '" aria-pressed="' + on + '"><span class="mp-sw cs-' + x.c.id + '" aria-hidden="true"></span><b>' + esc(x.c.t) + '</b><small>' + (on ? '使用中' : x.own ? '換這個' : '買：' + x.c.price + ' 點') + '</small></button>';
       }).join('') + '</div>' +
-      '<p class="tiny soft mt1">💡 點數是共用的：Q1 第 3 次換 256 GB 的手機要 500 點。先買殼還是先存起來？想清楚再按 —— 不換手機也一定有辦法過關。</p>';
+      '<p class="tiny soft mt1">💡 點數是共用的：Q1 第 3 次換 256 GB 的手機要 600 點。先買殼還是先存起來？想清楚再按 —— 不換手機也一定有辦法過關。</p>';
   }
   function bindLooks() {
     root.querySelectorAll('[data-wp]').forEach(function (b) { b.onclick = function () { if (CAPSULE.setWallpaper(b.dataset.wp)) { UI.toast('🖼️ 桌布換好了'); render(); } }; });

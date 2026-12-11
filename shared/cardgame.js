@@ -16,6 +16,7 @@
      gen    🎲 伺服器隨機出題（每位學生、每一次都不一樣）；題型 it.kind：input／choice／order／slots／bits
      lab    🧪 視覺化實驗站（CARDGAME.labs[名稱](el, api)）：伺服器產生情境、判斷結果
    opts.sequential：上一關 ≥ 2⭐ 才開下一關（HUB.openAll() 備課模式可暫時全開）
+   opts.gates：{ 關卡 id: { ch: '第 N 章', need: [[模組, 關卡, 至少幾⭐, 名稱], …] } } —— 做完前置才開（可以跨單元；上學期單元三跟著八章主線，docs/24）
    opts.story：故事外框（例如 11601/platform-story.js 的 PF_STORY）── 只換外框，題目、判斷、計星都不變
      開場序章、關卡變成「章」、每章開場對話（可收起）、每階委託與過關台詞、愛心用完的提醒、
      三階全過 →「🔙 回到現實」＋技能卡，集滿全部技能卡 → 稱號；終章三階全過 → 尾聲
@@ -42,7 +43,18 @@ CARDGAME.mount = function (opts) {
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function range(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); return o; }
   function best(id) { var r = STORE.level(MOD, id); return r ? (r.stars || 0) : 0; }
-  function open(i) { return !opts.sequential || i === 0 || best(L[i - 1].id) >= 2 || !!(window.HUB && HUB.openAll && HUB.openAll()); }
+  function starsAt(mod, id) { var r = STORE.level(mod, id); return r ? (r.stars || 0) : 0; }
+  function missing(i) { var g = opts.gates && opts.gates[L[i].id]; return g ? g.need.filter(function (n) { return starsAt(n[0], n[1]) < n[2]; }) : []; }
+  function open(i) {
+    if (window.HUB && HUB.openAll && HUB.openAll()) return true;
+    if (opts.gates) return !missing(i).length;
+    return !opts.sequential || i === 0 || best(L[i - 1].id) >= 2;
+  }
+  function lockNote(i) {   // 還沒開的關卡：要先做什麼
+    if (!opts.gates) return '上一關拿到 2 顆星就會開放';
+    var g = opts.gates[L[i].id] || {};
+    return (g.ch ? g.ch + '：' : '') + '先完成 ' + missing(i).map(function (n) { return n[3] + '（' + starsAt(n[0], n[1]) + '／' + n[2] + '⭐）'; }).join('、');
+  }
   /* ── 📖 故事外框（opts.story） ── */
   var SY = opts.story || null;
   var RPG = !!SY && SY.rpg !== false;   // story.rpg:false（例如單元三「手機怎麼了？」）→ 不要 RPG 操作：對話一次顯示、不攔方向鍵；不寫 foe 就沒有戰鬥
@@ -152,13 +164,13 @@ CARDGAME.mount = function (opts) {
         (best(L[L.length - 1].id) >= 3 ? '<details class="mt2"><summary class="bold small" style="cursor:pointer">' + esc(T('epi')) + '（重看）</summary><div class="story-lines mt1">' + SY.epilogue.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></details>' : '') +
         '</section>' : '') +
       '<section class="card pop' + (SY ? ' mt2' : '') + '"><div class="tape"></div><div class="row between"><div>' +
-      '<p class="kicker">' + L.length + ' 個互動體驗關卡 · ' + (opts.sequential ? '依序開放（上一關 2⭐ 開下一關）' : '自由挑戰順序') + '</p><h2 class="black" style="font-size:1.35rem">' + esc(opts.headline || '先讀「概念小卡」，再用遊戲證明你懂了') + '</h2>' +
+      '<p class="kicker">' + L.length + ' 個互動體驗關卡 · ' + (opts.gates ? (opts.gatesNote || '跟著主線依序開放') : opts.sequential ? '依序開放（上一關 2⭐ 開下一關）' : '自由挑戰順序') + '</p><h2 class="black" style="font-size:1.35rem">' + esc(opts.headline || '先讀「概念小卡」，再用遊戲證明你懂了') + '</h2>' +
       '<p class="small soft mt1">' + (L.some(function (lv) { return lv.stages; }) ? '每關三階：📘 基礎 ⭐ → 🛠️ 操作 ⭐⭐ → 🏆 挑戰 ⭐⭐⭐。過了第幾階就拿幾顆星；🎲 題目每次都不一樣。' : '每關 3 顆 ❤️，答錯扣一顆；過關時剩幾顆 ❤️ 就拿幾顆 ⭐。可以一直重玩刷新紀錄。') + '</p></div>' +
       '<div class="center"><div class="black" style="font-size:1.8rem;color:var(--star-ink)">' + total + ' / ' + (L.length * 3) + '</div><div class="tiny soft bold">⭐ 總星數</div></div></div></section>' +
       '<div id="net-state"></div>' +
       '<section class="grid ' + UI.gridCols(L.length) + ' mt3">' + L.map(function (lv, i) {
         if (!open(i)) return '<button class="card lvcard locked" data-i="' + i + '" disabled aria-disabled="true">' + (chap(lv) ? '<p class="tiny bold story-ch">' + T('locked') + ' ' + esc(chap(lv).ch) + '・？？？</p>' : '') + '<div class="row between"><span style="font-size:2rem">🔒</span>' + UI.stars(0) + '</div>' +
-          '<h3 class="black mt1">第 ' + (i + 1) + ' 關　' + esc(lv.title) + '</h3><p class="tiny soft bold mt1">上一關拿到 2 顆星就會開放</p></button>';
+          '<h3 class="black mt1">第 ' + (i + 1) + ' 關　' + esc(lv.title) + '</h3><p class="tiny soft bold mt1">' + esc(lockNote(i)) + '</p></button>';
         var c = chap(lv);
         return '<button class="card lvcard pop" data-i="' + i + '"' + (c ? ' data-ch="' + lv.id + '"' : '') + ' style="animation-delay:' + (i * 40) + 'ms">' +
           (c ? '<p class="tiny bold story-ch">' + c.bg + ' ' + esc(c.ch + '・' + c.place) + (i === here ? '<span class="rpg-here">' + esc(T('here')) + '</span>' : '') + '</p>' : '') +
@@ -784,7 +796,7 @@ CARDGAME.mount = function (opts) {
     var N = L[i + 1];
     UI.pager('#end-pager', { id: 'menu', lbl: '← 回到', title: '關卡選單', go: menu },
       !N ? null : open(i + 1) ? { id: 'next', lbl: '下一關 →', title: N.icon + ' ' + N.title, go: function () { learn(i + 1); } }
-        : { id: 'next', locked: true, lbl: '🔒 下一關', title: '這一關拿到 2⭐ 才開放', go: function () { UI.toast('這一關拿到 2 顆星，下一關才會開放'); } });
+        : { id: 'next', locked: true, lbl: '🔒 下一關', title: opts.gates ? lockNote(i + 1) : '這一關拿到 2⭐ 才開放', go: function () { UI.toast(opts.gates ? lockNote(i + 1) : '這一關拿到 2 顆星，下一關才會開放'); } });
   }
 
   /* 三星三階：過了這一階 → 星數＝第幾階 */

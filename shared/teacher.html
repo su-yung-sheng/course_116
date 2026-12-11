@@ -13,7 +13,7 @@
    · 只有老師帳號（suyungsheng@mail.qfm.kh.edu.tw）進得去：Firestore 規則只讓老師列出全班
    · ?term=11601／11602 決定看哪個學期（預設照 shared/semester.js 的日期）；上方切換＝換網址重新載入
    · 讀：/roster、{學期}-progress（星星、收據、sa＝每顆星的時間、att＝出席、now＝現在在哪一頁）、{學期}-config/schedule
-   · 寫：只有「上課日設定」寫 {學期}-config/schedule；學生的星星一律不改
+   · 寫：「上課日設定」寫 {學期}-config/schedule；「💡 5016B 評分」寫 {學期}-grades/{學號}（老師打的分數，學生只能讀自己的）；學生的星星一律不改
    · 可疑紀錄、任務卡住與題目分析要問 Apps Script（vrc、tst），要老師密碼（server/57_teacher.js）
    ===================================================================== -->
 <script src="semester.js"></script>
@@ -30,6 +30,7 @@
 <script src="ui.js"></script>
 <script src="api.js"></script>
 <script src="schedule.js"></script>
+<script src="labkit.js"></script><!-- 只用 LABKIT.score（5016B 另外計分，和學生頁同一支算法） -->
 <style>
   body{background:var(--paper-bg)}
   .tw{max-width:1280px;margin:0 auto;padding:1rem}
@@ -57,11 +58,17 @@
   table.t td.off{background:var(--soft);color:var(--ink-faint)}
   .t-heat td{text-align:center;min-width:3.2rem;cursor:pointer}
   .t-heat td.h0{background:#fff}.t-heat td.h1{background:#fef3c7}.t-heat td.h2{background:#fde68a}.t-heat td.h3{background:#fbbf24}.t-heat td.h4{background:#f59e0b;color:#fff}
+  .t-ex{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .8rem;margin:0;font-size:.9rem}.t-ex dt{font-weight:800;color:var(--ink-soft)}.t-ex dd{margin:0}.t-exw{padding:.6rem .8rem}
   pre.t-code{background:#0f172a;color:#e2e8f0;padding:.6rem .8rem;border-radius:.6rem;overflow:auto;max-height:22rem;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
   .t-tabs{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:.6rem}
   .t-tabs button{border:0;background:none;padding:.4rem .7rem;font:inherit;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;color:var(--ink-soft)}
   .t-tabs button[aria-selected="true"]{border-color:var(--ink);color:var(--ink)}
   .t-sched td{text-align:center;padding:.25rem}
+  .t-ard td,.t-ard th{text-align:center;vertical-align:middle}.t-ard td.l,.t-ard th.l{text-align:left}
+  .t-ard input[type=checkbox]{width:1.15rem;height:1.15rem;cursor:pointer}
+  .t-ard input[type=number]{width:4.4rem;text-align:center;padding:.25rem;border:1px solid var(--line);border-radius:.4rem;font:inherit}
+  .t-ard tr.chg td{background:#fffbeb}
+  .t-ard .on{letter-spacing:-.1em}
   .t-sched input{width:4.2rem;text-align:center;padding:.25rem;border:1px solid var(--line);border-radius:.4rem;font:inherit}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .lv-s{color:var(--star-ink);font-weight:800}
@@ -91,6 +98,7 @@
       <button class="btn sm" data-v="audit">🔍 可疑紀錄</button>
       <button class="btn sm" data-v="stats">🧩 任務卡住與題目分析</button>
       <button class="btn sm" data-v="works">📦 作品檢視</button>
+      <button class="btn sm" data-v="ard">💡 5016B 評分</button>
       <button class="btn sm" data-v="sched">🗓️ 上課日設定</button>
       <a class="btn sm" href="roster.html">📋 名冊</a>
       <label class="f" style="margin-left:auto"><span class="sr-only">搜尋</span><input id="q" type="search" placeholder="🔍 搜尋學號或姓名" aria-label="搜尋學號或姓名"></label>
@@ -103,7 +111,7 @@
 const C = window.CONFIG || {}, S = window.STORE, esc = UI.esc, $ = s => document.querySelector(s);
 const TERM = window.__TERM, COL = TERM + '-progress', TEACHER = 'suyungsheng@mail.qfm.kh.edu.tw', CDN = 'https://www.gstatic.com/firebasejs/11.6.1/';
 const MODE = S.cloudMode(), DAY = 864e5, WEEK = 7 * DAY;
-let sdk, auth, db, roster = [], prog = {}, sched = {}, pick = '', view = 'grid', vrc = null, tstData = null, liveOff = null;
+let sdk, auth, db, roster = [], prog = {}, sched = {}, grades = {}, gradesErr = '', pick = '', view = 'grid', vrc = null, tstData = null, liveOff = null;
 const KEY_K = 'c116-teacher-key';
 function msg(html, kind) { $('#msg').innerHTML = html ? '<div class="note ' + (kind || '') + ' small">' + html + '</div>' : ''; }
 $('#term').value = TERM;
@@ -114,15 +122,16 @@ const MODS = (C.MODULES || []).filter(m => !m.soon);
 function lv(d, mod, id) { const m = d && d.modules && d.modules[mod]; return (m && m.levels && m.levels[id]) || null; }
 function levelsOf(m) { return m.parts ? m.parts.flatMap(p => p.levels.map(id => [p.mod || p.id, id, p])) : m.levels.map(id => [m.id, id, null]); }
 function modStars(d, m) { return levelsOf(m).reduce((a, [mod, id]) => a + ((lv(d, mod, id) || {}).stars || 0), 0); }
-function total(d) { return MODS.reduce((a, m) => a + modStars(d, m), 0); }
+const SCORED = MODS.filter(m => m.maxStars);   // 計星的單元（5016B 這種 maxStars 0 的延伸挑戰不算總星數、每週評分）
+function total(d) { return SCORED.reduce((a, m) => a + modStars(d, m), 0); }
 const MAX = MODS.reduce((a, m) => a + (m.maxStars || 0), 0);
 function avgPct(d) { const L = MODS.filter(m => m.maxStars); return L.length ? Math.floor(L.reduce((a, m) => a + Math.min(1, modStars(d, m) / m.maxStars), 0) / L.length * 100) : 0; }
 function rankOf(p) { let r = (C.RANKS || [[0, '']])[0]; (C.RANKS || []).forEach(x => { if (p >= x[0]) r = x; }); return r[1]; }
-function allRecs(d) { const out = []; MODS.forEach(m => levelsOf(m).forEach(([mod, id]) => { const r = lv(d, mod, id); if (r) out.push([mod, id, r, m]); })); return out; }
+function allRecs(d, only) { const out = []; (only || MODS).forEach(m => levelsOf(m).forEach(([mod, id]) => { const r = lv(d, mod, id); if (r) out.push([mod, id, r, m]); })); return out; }
 /* 某段時間內新增幾顆星：sa＝每顆星第一次拿到的時間（舊紀錄沒有 sa 就用 at） */
 function gained(d, from, to) {
   let n = 0;
-  allRecs(d).forEach(([, , r]) => {
+  allRecs(d, SCORED).forEach(([, , r]) => {
     const st = r.stars || 0; if (!st) return;
     const sa = Array.isArray(r.sa) ? r.sa : null;
     if (sa) { for (let k = 0; k < st; k++) if (sa[k] >= from && sa[k] < to) n++; }
@@ -202,6 +211,9 @@ async function refresh() {
     roster.sort((a, b) => (a.cls + a.seat).localeCompare(b.cls + b.seat));
     prog = {}; ps.forEach(d => { prog[d.id] = normDoc(d.data() || {}); });
     sched = sc && sc.exists() ? (sc.data() || {}) : {};
+    grades = {}; gradesErr = '';
+    try { (await sdk.getDocs(sdk.collection(db, TERM + '-grades'))).forEach(d => { grades[d.id] = d.data() || {}; }); }
+    catch (e) { gradesErr = e.code || e.message || String(e); }
     try { vrc = JSON.parse(sessionStorage.getItem('c116-vrc-' + TERM) || 'null'); } catch (e) { vrc = null; }
     drawCls();
   } catch (e) { msg('讀不到資料（' + esc(e.code || e.message) + '）：安全規則發布了嗎？', 'bad'); }
@@ -279,9 +291,9 @@ function detail(sid) {
 }
 function vrcMark(sid, mod, id) { const v = vrc && vrc[sid] && vrc[sid].lv && vrc[sid].lv[mod + '/' + id]; return v == null ? '' : v === 'ok' ? '✅' : '<span title="' + esc(v) + '">⚠️</span>'; }
 const DETAIL = {
-  lv: (s, d) => MODS.map(m => '<h3 class="bold mt2">' + esc(m.icon || '') + ' ' + esc(m.title) + ' <span class="chip">' + modStars(d, m) + '／' + (m.maxStars || 0) + '⭐</span></h3>' +
+  lv: (s, d) => MODS.map(m => '<h3 class="bold mt2">' + esc(m.icon || '') + ' ' + esc(m.title) + ' <span class="chip">' + (m.maxStars ? modStars(d, m) + '／' + m.maxStars + '⭐' : '另外計分 · 網站完成 ' + levelsOf(m).filter(([mod, id]) => { const r = lv(d, mod, id); return r && (r.done || r.stars); }).length + '／' + m.levels.length + ' 節（分數看 💡 5016B 評分）') + '</span></h3>' +
     '<div class="t-scroll"><table class="t small"><thead><tr><th>關卡</th><th class="c">星</th><th>拿到時間</th><th class="c">試了幾次</th><th class="c">收據</th></tr></thead><tbody>' +
-    levelsOf(m).map(([mod, id]) => { const r = lv(d, mod, id); return '<tr><td>' + esc(id) + '</td><td class="c lv-s">' + (r ? (r.stars ? '⭐'.repeat(r.stars) : r.done ? '✔ 完成' : '0') : '<span class="z">—</span>') + '</td><td>' + (r ? dt(r.at || r.da) : '') + '</td><td class="c">' + (r ? r.tries || '' : '') + '</td><td class="c">' + (r && (r.stars || r.done) ? (r.rc ? vrcMark(s.sid, mod, id) || '🧾' : '<span title="沒有伺服器收據">❔</span>') : '') + '</td></tr>'; }).join('') +
+    levelsOf(m).map(([mod, id]) => { const r = lv(d, mod, id); return '<tr><td>' + esc(id) + '</td><td class="c lv-s">' + (r ? (r.stars && m.maxStars ? '⭐'.repeat(r.stars) : r.done || r.stars ? '✔ 完成' : '0') : '<span class="z">—</span>') + '</td><td>' + (r ? dt(r.at || r.da) : '') + '</td><td class="c">' + (r ? r.tries || '' : '') + '</td><td class="c">' + (r && (r.stars || r.done) ? (r.rc ? vrcMark(s.sid, mod, id) || '🧾' : '<span title="沒有伺服器收據">❔</span>') : '') + '</td></tr>'; }).join('') +
     '</tbody></table></div>').join('') + '<p class="tiny soft mt1">收據：🧾 有收據（還沒驗）、✅ 驗過、⚠️ 對不上、❔ 沒有收據。驗證在 🔍 可疑紀錄。</p>',
   q: (s, d) => {
     const st = tstData ? tstData.quest.filter(r => r[1] === s.cls && r[2] === s.seat) : null;
@@ -295,18 +307,39 @@ const DETAIL = {
   },
   code: (s, d) => {
     const L = [];
-    allRecs(d).forEach(([mod, id, r]) => { if (r.code) L.push(['🐍 ' + id + '（最後送出）', r.code]); });
-    Object.keys(d.drafts || {}).sort().forEach(k => { const v = (d.drafts[k] || {}).v; if (worksKey(k) && v) L.push(['📝 ' + k + '（草稿，' + dt(d.drafts[k].t) + '）', v]); });
-    return L.length ? L.map(x => '<h3 class="bold mt2 small">' + esc(x[0]) + '</h3><pre class="t-code">' + esc(x[1]) + '</pre>').join('') : '<p class="soft">還沒有程式或作品。</p>';
+    allRecs(d).forEach(([mod, id, r]) => { if (r.code) L.push(['🐍 ' + id + '（最後送出）', '<pre class="t-code">' + esc(r.code) + '</pre>']); });
+    workRecs(d).forEach(([mod, id, r]) => L.push(['🎬 ' + id + '（' + (r.done ? '完成' : '還沒完成') + '，' + dt(r.da || r.at) + '）', '<div class="card t-exw">' + exHTML(r.extra) + '</div>']));
+    Object.keys(d.drafts || {}).sort().forEach(k => { const v = (d.drafts[k] || {}).v; if (worksKey(k) && v) L.push(['📝 ' + k + '（草稿，' + dt(d.drafts[k].t) + '）', '<pre class="t-code">' + esc(v) + '</pre>']); });
+    return L.length ? L.map(x => '<h3 class="bold mt2 small">' + esc(x[0]) + '</h3>' + x[1]).join('') : '<p class="soft">還沒有程式或作品。</p>';
   },
   wk: (s, d) => {
     const P = weeklyParams(), rows = weekRow(s, d, P);
     return '<div class="t-scroll"><table class="t small"><thead><tr><th>週</th><th>上課日</th><th class="c">' + (P.mode === 'done' ? '本週完成' : '新增星') + '</th><th class="c">出席</th><th class="c">分數</th></tr></thead><tbody>' +
-      rows.map((w, k) => '<tr><td>第 ' + (k + 1) + ' 週</td><td>' + esc(w.days.join('、') || (w.noSched ? '（沒設課表）' : '沒課')) + '</td><td class="c">' + (P.mode === 'done' ? (w.full ? Math.min(w.got, w.full) + '／' + w.full : '—') : w.stars) + '</td><td class="c">' + (w.here ? '✔' : '<span class="z">—</span>') + '</td><td class="c bold">' + (w.score == null ? '—' : w.score) + '</td></tr>').join('') +
+      rows.map((w, k) => '<tr><td>第 ' + (k + 1) + ' 週</td><td>' + esc(w.days.join('、') || (w.noSched ? '（沒設課表）' : '沒課')) + '</td><td class="c">' + (P.mode === 'done' ? (w.full === -1 ? '提前做完' : w.full ? Math.min(w.got, w.full) + '／' + w.full : '—') : w.stars) + '</td><td class="c">' + (w.here ? '✔' : '<span class="z">—</span>') + '</td><td class="c bold">' + (w.score == null ? '—' : w.score) + '</td></tr>').join('') +
       '</tbody></table></div><p class="tiny soft">分數規則和 📅 每週評分一樣（' + (P.mode === 'done' ? '基本分 ' + P.base + '＋本週完成度' : '基本分 ' + P.base + '、每顆星 +' + P.per) + '）。</p>';
   }
 };
 function worksKey(k) { return !/^(cap-seen-|phone-|look|ph-|lastExport|seen-|wk-)/.test(k); }
+/* 🎬 工作站成果（下學期廣告工作站 W0～W5 這類「完成」的步驟，內容存在關卡紀錄的 extra；2026-12-10 加） */
+const EX_LAB = { name: '名字', rules: '規則', where: '放在哪裡', a: '回答', j: '判斷', hist: '修改紀錄', v: '版本', obj: '主角', feel: '想讓觀眾覺得', feats: '特色', core: '核心特色（第幾個）', photo: '照片', ver: '影片長度（秒）', spark: '靈感', contrast: '對比', lines: '文案', shots: '分鏡頭', checks: '檢核', listOk: '清單完成', aiText: 'AI 協助說明', ftypes: '鏡頭類型', src: '音樂來源', beat: '節拍', by: '評審', vid: '影片有沒有給助教看', end: '評審結論', len: '秒數', ratio: '畫面比例', note: '備註', text: '內容', t: '內容',
+  'p-name': '作品名稱', 'p-in': '輸入', 'p-mode': '模式', 'p-cloud': '資料上雲端', 'p-op': '規則的比較', 'p-num': '規則的數字', 'p-led': '燈條', 'p-motor': '馬達', 'p-s1': '解決什麼問題', 'p-s2': '怎麼做到', 'p-s3': '想怎麼改良' };
+const exLab = k => EX_LAB[k] || k;
+function hasText(x) { return typeof x === 'string' ? x.trim().length > 1 : Array.isArray(x) ? x.some(hasText) : x && typeof x === 'object' ? Object.values(x).some(hasText) : false; }
+function exHTML(x) {
+  if (x == null || x === '') return '<span class="z">—</span>';
+  if (typeof x === 'string') return /^data:image\//.test(x) ? '<img src="' + esc(x) + '" alt="學生上傳的照片" style="max-width:12rem;border-radius:.4rem">' : '<span style="white-space:pre-wrap">' + esc(x) + '</span>';
+  if (typeof x !== 'object') return esc(String(x === true ? '✔' : x === false ? '✘' : x));
+  if (Array.isArray(x)) return x.every(v => v == null || typeof v !== 'object') ? x.map(v => v === true ? '✔' : v === false ? '✘' : esc(v == null ? '' : String(v))).join('、') : '<ol class="small" style="margin:.2rem 0 .2rem 1.2rem">' + x.map(v => '<li>' + exHTML(v) + '</li>').join('') + '</ol>';
+  return '<dl class="t-ex">' + Object.keys(x).filter(k => x[k] != null && x[k] !== '').map(k => '<dt>' + esc(exLab(k)) + '</dt><dd>' + exHTML(x[k]) + '</dd>').join('') + '</dl>';
+}
+function exText(x, ind = '') {
+  if (x == null) return '';
+  if (typeof x === 'string') return /^data:image\//.test(x) ? '（照片）' : x;
+  if (typeof x !== 'object') return String(x);
+  if (Array.isArray(x)) return x.every(v => v == null || typeof v !== 'object') ? x.join('、') : x.map((v, i) => '\n' + ind + '  ' + (i + 1) + '. ' + exText(v, ind + '  ')).join('');
+  return Object.keys(x).filter(k => x[k] != null && x[k] !== '').map(k => '\n' + ind + exLab(k) + '：' + exText(x[k], ind + '  ')).join('');
+}
+const workRecs = d => allRecs(d).filter(([mod, , r]) => mod !== 'quest' && r.extra && hasText(r.extra));
 
 /* ── 📅 每週評分（照 115：基本分＋當週新增星數 × 每顆星加分，最高 100；有上線 0 星＝基本分，缺席＝0）── */
 function weeklyParams() {
@@ -318,8 +351,16 @@ function weeklyParams() {
 }
 /* 本週完成度：本週任務（config.js 的 WEEKS，w 剛好是這一週的那一筆）每關滿分 3；拿到的分＝這週新增的星（補做前面的也算）＋這週完成的工作站步驟 × 3 */
 function planOf(n) { const x = (C.WEEKS || []).find(x => x.w === n); return x ? x.levels : null; }
-function stepsDone(d, from, to) { return allRecs(d).filter(([, , r]) => r.done && !(r.stars > 0) && (r.da || r.at) >= from && (r.da || r.at) < to).length; }
+const MOD_OF = {}; MODS.forEach(m => levelsOf(m).forEach(([mod, id]) => { MOD_OF[id] = mod; }));
+/* 這一關在某個時間點以前已經拿到幾分（星數；工作站「完成」＝3）：提前做完的關卡，那一週的滿分要扣掉（2026-12-10 修：不然提前做的人反而只拿基本分） */
+function scoreBefore(d, id, t) {
+  const r = lv(d, MOD_OF[id], id); if (!r) return 0;
+  if ((r.stars || 0) > 0) { const sa = Array.isArray(r.sa) ? r.sa : null; let n = 0; for (let k = 0; k < r.stars; k++) if ((sa ? sa[k] : r.at) < t) n++; return Math.min(3, n); }
+  return r.done && (r.da || r.at) < t ? 3 : 0;
+}
+function stepsDone(d, from, to) { return allRecs(d, SCORED).filter(([, , r]) => r.done && !(r.stars > 0) && (r.da || r.at) >= from && (r.da || r.at) < to).length; }
 function doneScore(got, full, here, base) {
+  if (full === -1) return (here || got > 0) ? 100 : 0;   // 這週的任務之前就全部做完了（提前做完）：有上線或有進度＝100
   if (!full) return (here || got > 0) ? base : 0;   // 沒排任務的週（總複習、課堂挑戰）：只看出席
   if (got <= 0) return here ? base : 0;
   return Math.min(100, Math.round(base + (100 - base) * Math.min(1, got / full)));
@@ -333,7 +374,8 @@ function weekRow(s, d, P) {
     if (hasSched()) days = SCHEDULE.classDatesOfWeek(sched, s.cls, new Date(m));
     else { noSched = true; days = []; for (let i = 0; i < 5; i++) days.push(SCHEDULE.key(new Date(m + i * DAY))); }
     const here = days.some(x => att[x]);
-    const plan = planOf(k + 1), full = plan ? plan.length * 3 : 0, got = stars + 3 * stepsDone(d, m, m + WEEK);
+    const plan = planOf(k + 1), left = plan ? plan.reduce((a, id) => a + 3 - scoreBefore(d, id, m), 0) : 0;
+    const full = plan ? (left > 0 ? left : -1) : 0, got = stars + 3 * stepsDone(d, m, m + WEEK);   // full：這週還沒拿到的分（提前做完的關卡不算）；-1＝早就全做完
     const score = hasSched() && !days.length ? null : P.mode === 'done' ? doneScore(got, full, here, P.base) : SCHEDULE.weekScore(stars, here, P.base, P.per);
     out.push({ stars, got, full, here, score, days: noSched ? [] : days, noSched });
   }
@@ -351,12 +393,12 @@ VIEWS.weekly = () => {
     '<label class="f">顯示週數<input type="number" id="w-weeks" min="1" max="25" value="' + P.weeks + '"></label>' +
     '<button class="btn primary sm" id="w-go">計算</button><button class="btn sm" id="w-csv">⬇ 匯出 CSV</button></div>' +
     (P.mode === 'done'
-      ? '<p class="small soft mt1">分數＝<b>基本分＋（100－基本分）× 本週完成度</b>（最高 100）。本週滿分＝本週任務每關 3 分（工作站完成一步也算 3）；拿到的分＝這週新增的星（補做前面的關卡也算）＋這週完成的工作站步數 × 3。那週有上線但沒進度＝基本分，缺席＝0 分；沒排任務的週（總複習、課堂挑戰）只看出席。作品（30 秒廣告）請另外打分。'
+      ? '<p class="small soft mt1">分數＝<b>基本分＋（100－基本分）× 本週完成度</b>（最高 100）。本週滿分＝本週任務每關 3 分（工作站完成一步也算 3），<b>之前就拿到的分不算</b>（提前做完的關卡扣掉；這週的任務全都提前做完＝100）；拿到的分＝這週新增的星（補做前面的關卡也算）＋這週完成的工作站步數 × 3。那週有上線但沒進度＝基本分，缺席＝0 分；沒排任務的週（總複習、課堂挑戰）只看出席。作品（30 秒廣告）請另外打分。'
       : '<p class="small soft mt1">分數＝<b>基本分＋該週新增星數 × 每顆星加分</b>（最高 100）；那週有上線但 0 星＝基本分，缺席＝0 分（同 115）。重做沒進步不重複計分。') +
     (hasSched() ? '出席看 🗓️ 上課日設定的上課日有沒有登入；沒課的週顯示 —。' : '<b>還沒設上課日</b>：每週都當成有課，那週星期一到五有登入就算出席（設了 🗓️ 上課日之後會更準）。') + '</p></div>' +
     '<div class="t-scroll mt2"><table class="t small" id="w-tab"><thead><tr><th>座號</th><th>姓名</th>' + head + '<th class="c">平均</th></tr></thead><tbody>' +
     rows.map(({ s, w }) => { const sc = w.filter(x => x.score != null); const avg = sc.length ? Math.round(sc.reduce((a, x) => a + x.score, 0) / sc.length) : '';
-      return '<tr><td>' + esc(s.cls + '-' + s.seat) + '</td><td>' + esc(s.name) + '</td>' + w.map(x => x.score == null ? '<td class="c off">—</td>' : '<td class="c' + (x.score ? '' : ' z') + '" title="' + (P.mode === 'done' ? '本週 ' + x.got + '／' + x.full + ' 分' : '新增 ' + x.stars + ' 星') + (x.here ? '' : '，那週沒登入') + '">' + x.score + (x.here ? '' : '<span style="color:var(--bad)">·</span>') + '</td>').join('') + '<td class="c bold">' + avg + '</td></tr>'; }).join('') +
+      return '<tr><td>' + esc(s.cls + '-' + s.seat) + '</td><td>' + esc(s.name) + '</td>' + w.map(x => x.score == null ? '<td class="c off">—</td>' : '<td class="c' + (x.score ? '' : ' z') + '" title="' + (P.mode === 'done' ? (x.full === -1 ? '這週的任務之前就做完了' : '本週 ' + x.got + '／' + x.full + ' 分') : '新增 ' + x.stars + ' 星') + (x.here ? '' : '，那週沒登入') + '">' + x.score + (x.here ? '' : '<span style="color:var(--bad)">·</span>') + '</td>').join('') + '<td class="c bold">' + avg + '</td></tr>'; }).join('') +
     '</tbody></table></div><p class="tiny soft">紅點＝那週上課日沒登入。滑鼠移到分數上看' + (P.mode === 'done' ? '本週拿到幾分／滿分。' : '新增幾顆星。') + '</p>';
   const save = () => { const set = (k, v) => { try { localStorage.setItem('c116-wky-' + k, v); } catch (e) {} }; set('start-' + TERM, $('#w-start').value); set('mode-' + TERM, $('#w-mode').value); set('base-' + TERM, $('#w-base').value); if ($('#w-per')) set('per', $('#w-per').value); set('weeks-' + TERM, $('#w-weeks').value); };
   $('#w-go').onclick = () => { save(); VIEWS.weekly(); };
@@ -454,16 +496,94 @@ VIEWS.works = () => {
   const L = students(), src = {};
   L.forEach(s => { const d = prog[s.sid] || {};
     allRecs(d).forEach(([mod, id, r]) => { if (r.code) { const k = 'lv:' + mod + '/' + id; src[k] = (src[k] || 0) + 1; } });
+    workRecs(d).forEach(([mod, id]) => { const k = 'ex:' + mod + '/' + id; src[k] = (src[k] || 0) + 1; });
     Object.keys(d.drafts || {}).forEach(k => { if (worksKey(k) && (d.drafts[k] || {}).v) src['dr:' + k] = (src['dr:' + k] || 0) + 1; }); });
   const keys = Object.keys(src).sort();
   const cur = $('#wk-src') ? $('#wk-src').value : keys[0];
-  const val = (s, k) => { const d = prog[s.sid] || {}; if (!k) return ''; if (k.startsWith('lv:')) { const [mod, id] = k.slice(3).split('/'); return (lv(d, mod, id) || {}).code || ''; } return ((d.drafts || {})[k.slice(3)] || {}).v || ''; };
-  const lab = k => k.startsWith('lv:') ? '🐍 ' + k.slice(3) + '（最後送出的程式）' : '📝 ' + k.slice(3) + '（草稿）';
+  const exOf = (s, k) => { const [mod, id] = k.slice(3).split('/'), r = lv(prog[s.sid] || {}, mod, id); return r && r.extra && hasText(r.extra) ? r.extra : null; };
+  const val = (s, k) => { const d = prog[s.sid] || {}; if (!k) return ''; if (k.startsWith('ex:')) { const x = exOf(s, k); return x ? exText(x).trim() : ''; } if (k.startsWith('lv:')) { const [mod, id] = k.slice(3).split('/'); return (lv(d, mod, id) || {}).code || ''; } return ((d.drafts || {})[k.slice(3)] || {}).v || ''; };
+  const lab = k => k.startsWith('lv:') ? '🐍 ' + k.slice(3) + '（最後送出的程式）' : k.startsWith('ex:') ? '🎬 ' + k.slice(3) + '（工作站成果）' : '📝 ' + k.slice(3) + '（草稿）';
+  const body = (s, k) => { if (k.startsWith('ex:')) { const x = exOf(s, k); return x ? '<div class="t-exw mt1">' + exHTML(x) + '</div>' : ''; } const v = val(s, k); return v ? '<pre class="t-code">' + esc(v) + '</pre>' : ''; };
   const k = keys.includes(cur) ? cur : keys[0];
   $('#view').innerHTML = '<div class="card t-bar"><label class="f">作品<select id="wk-src">' + keys.map(x => '<option value="' + esc(x) + '"' + (x === k ? ' selected' : '') + '>' + esc(lab(x)) + '（' + src[x] + ' 人）</option>').join('') + '</select></label><button class="btn sm" id="wk-dl"' + (k ? '' : ' disabled') + '>⬇ 全部下載（.txt）</button></div>' +
-    (k ? L.map(s => { const v = val(s, k); return '<details class="card mt1"' + (v ? '' : '') + '><summary><b>' + esc(s.cls + '-' + s.seat + ' ' + s.name) + '</b> <span class="small soft">' + (v ? v.split('\n').length + ' 行' : '沒有') + '</span></summary>' + (v ? '<pre class="t-code">' + esc(v) + '</pre>' : '') + '</details>'; }).join('') : '<p class="soft mt2">這些學生還沒有程式或作品。</p>');
+    (k ? L.map(s => { const v = val(s, k); return '<details class="card mt1"><summary><b>' + esc(s.cls + '-' + s.seat + ' ' + s.name) + '</b> <span class="small soft">' + (v ? (k.startsWith('ex:') ? '有內容' : v.split('\n').length + ' 行') : '沒有') + '</span></summary>' + body(s, k) + '</details>'; }).join('') : '<p class="soft mt2">這些學生還沒有程式或作品。</p>');
   $('#wk-src').onchange = () => VIEWS.works();
   $('#wk-dl').onclick = () => { const t = L.map(s => '===== ' + s.cls + '-' + s.seat + ' ' + s.name + ' (' + s.sid + ') =====\n' + (val(s, k) || '（沒有）')).join('\n\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/plain' })); a.download = '作品_' + TERM + '_' + (pick || '全部') + '_' + k.slice(3).replace(/[^\w\-]+/g, '_') + '.txt'; document.body.appendChild(a); a.click(); a.remove(); };
+};
+
+/* ── 💡 5016B 評分（2026-12-10 老師決定：另外計分、不計星；兩學期都一樣）──
+   總分＝🖥️ 網站檢核（學生在 5016B 頁完成幾節，自動）＋🔧 實機實作（老師打勾）＋🎤 成果發表（老師給 0～100 分）
+   配分照 shared/labkit.js 的 LABKIT.score（預設 30／30／40；config.js 的 ARDUINO_SCORE 可以改）——學生在 5016B 頁看到的分數也是它算的
+   存在 Firestore {學期}-grades/{學號} 的 ard：{ h: { S1: true… }, show: 0～100 或 null, at } */
+const ARD = MODS.find(m => m.id === 'arduino');
+const ardEdit = {};
+window.addEventListener('beforeunload', e => { if (Object.keys(ardEdit).length) { e.preventDefault(); e.returnValue = ''; } });   // 5016B 評分改了還沒存
+VIEWS.ard = () => {
+  if (!ARD) { $('#view').innerHTML = '<p class="soft">這個學期沒有 5016B。</p>'; return; }
+  const ids = ARD.levels, W = LABKIT.W();
+  const doneOf = sid => id => { const r = lv(prog[sid] || {}, 'arduino', id); return !!(r && (r.done || r.stars)); };
+  const gOf = sid => ardEdit[sid] || (grades[sid] && grades[sid].ard) || null;
+  const scOf = sid => LABKIT.score(ids, doneOf(sid), gOf(sid));
+  const L = students(), nChg = () => Object.keys(ardEdit).length;
+  const row = s => {
+    const sc = scOf(s.sid), g = gOf(s.sid) || {}, h = g.h || {}, nm = esc(s.cls + '-' + s.seat + ' ' + s.name);
+    const hasCard = !!((lv(prog[s.sid] || {}, 'arduino', 'S5') || {}).extra);
+    return '<tr data-sid="' + esc(s.sid) + '"' + (ardEdit[s.sid] ? ' class="chg"' : '') + '><td class="l"><b>' + nm + '</b></td>' +
+      '<td><span class="on" title="' + esc(ids.map(id => id + (doneOf(s.sid)(id) ? ' 完成' : ' 還沒')).join('、')) + '">' + ids.map(id => doneOf(s.sid)(id) ? '✅' : '⬜').join('') + '</span><br><small>' + sc.on + '／' + sc.n + ' 節 · ' + sc.pts.online + ' 分</small></td>' +
+      ids.map(id => '<td><input type="checkbox" data-h="' + esc(id) + '"' + (h[id] ? ' checked' : '') + ' aria-label="' + nm + ' ' + esc(id) + ' 實機完成"></td>').join('') +
+      '<td><input type="number" min="0" max="100" step="1" data-show value="' + (typeof g.show === 'number' ? g.show : '') + '" aria-label="' + nm + ' 成果發表分數（0～100）"></td>' +
+      '<td class="bold" data-tot>' + sc.total + '</td>' +
+      '<td>' + (hasCard ? '<button class="btn sm" data-card>📄 看</button>' : '<span class="z small">還沒交</span>') + '</td></tr>';
+  };
+  $('#view').innerHTML = '<div class="card"><div class="row between"><div><b>💡 5016B 評分</b> <span class="small soft">另外計分，不算星星、不算稱號。</span></div>' +
+    '<div class="row"><button class="btn go sm" id="ard-save"' + (nChg() ? '' : ' disabled') + '>💾 儲存' + (nChg() ? '（' + nChg() + ' 位有改）' : '') + '</button><button class="btn sm" id="ard-csv">⬇ 匯出 CSV</button></div></div>' +
+    '<p class="small soft mt1">配分：🖥️ 網站檢核 ' + W.online + ' 分（學生在網站上完成幾節，自動算）＋🔧 實機實作 ' + W.hands + ' 分（你檢查實機後打勾，每節 ' + Math.round(W.hands / ids.length * 10) / 10 + ' 分）＋🎤 成果發表 ' + W.show + ' 分（給 0～100 分，自動換算）＝' + (W.online + W.hands + W.show) + ' 分。學生在 5016B 頁上面看得到自己的分數。</p>' +
+    (gradesErr ? '<div class="note warn small mt1">讀不到 <code>' + esc(TERM) + '-grades</code>（' + esc(gradesErr) + '）：Firestore 安全規則要重新發布（2026-12-10 下午版），不然存不進去、學生也看不到。</div>' : '') +
+    '<p id="ard-msg" class="small mt1" aria-live="polite"></p>' +
+    '<div class="t-scroll mt1"><table class="t t-ard small"><thead><tr><th class="l" scope="col">學生</th><th scope="col">🖥️ 網站檢核</th>' +
+    ids.map(id => '<th scope="col">🔧 ' + esc(id) + '<br><button class="btn sm" data-all="' + esc(id) + '" title="這一頁的學生 ' + esc(id) + ' 全部打勾">全勾</button></th>').join('') +
+    '<th scope="col">🎤 成果發表<br><small>0～100</small></th><th scope="col">合計</th><th scope="col">成果卡</th></tr></thead><tbody id="ard-body">' +
+    (L.map(row).join('') || '<tr><td colspan="' + (ids.length + 5) + '" class="soft">名冊是空的。</td></tr>') + '</tbody></table></div></div>';
+  const body = $('#ard-body');
+  const touch = (sid, f) => {
+    const cur = gOf(sid) || {}, nx = { h: Object.assign({}, cur.h || {}), show: typeof cur.show === 'number' ? cur.show : null };
+    f(nx); ardEdit[sid] = nx;
+    const tr = body.querySelector('tr[data-sid="' + CSS.escape(sid) + '"]'); if (tr) { tr.classList.add('chg'); tr.querySelector('[data-tot]').textContent = scOf(sid).total; }
+    $('#ard-save').disabled = false; $('#ard-save').textContent = '💾 儲存（' + nChg() + ' 位有改）'; $('#ard-msg').textContent = '';
+  };
+  body.addEventListener('change', e => {
+    const tr = e.target.closest('tr[data-sid]'); if (!tr) return;
+    if (e.target.dataset.h) touch(tr.dataset.sid, g => { g.h[e.target.dataset.h] = e.target.checked; });
+    if (e.target.hasAttribute('data-show')) {
+      const v = e.target.value.trim(), n = v === '' ? null : Math.max(0, Math.min(100, Math.round(+v)));
+      if (v !== '' && isNaN(+v)) { e.target.value = ''; return; }
+      if (n != null) e.target.value = n;
+      touch(tr.dataset.sid, g => { g.show = n; });
+    }
+  });
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-card]'); if (!b) return;
+    const sid = b.closest('tr').dataset.sid, s = roster.find(x => x.sid === sid), r = lv(prog[sid] || {}, 'arduino', 'S5') || {};
+    const dlg = UI.modal('<div class="row between"><h2 class="title" style="font-size:1.2rem">📄 ' + esc(s.cls + '-' + s.seat + ' ' + s.name) + ' 的成果卡</h2><button class="btn sm" id="ac-x">關閉</button></div><p class="small soft">' + dt(r.da || r.at) + ' 送出</p><div class="card t-exw mt1">' + exHTML(r.extra) + '</div>', { label: '成果卡' });
+    dlg.el.querySelector('#ac-x').onclick = () => dlg.close();
+  });
+  document.querySelectorAll('[data-all]').forEach(b => b.onclick = () => {
+    const id = b.dataset.all;
+    L.forEach(s => { touch(s.sid, g => { g.h[id] = true; }); const c = body.querySelector('tr[data-sid="' + CSS.escape(s.sid) + '"] [data-h="' + CSS.escape(id) + '"]'); if (c) c.checked = true; });
+  });
+  $('#ard-save').onclick = async () => {
+    const sids = Object.keys(ardEdit); let okN = 0, err = '';
+    $('#ard-save').disabled = true; $('#ard-msg').textContent = '⏳ 儲存中…';
+    for (const sid of sids) {
+      const ard = Object.assign({}, ardEdit[sid], { at: Date.now() });
+      try { await sdk.setDoc(sdk.doc(db, TERM + '-grades', sid), { ard, at: sdk.serverTimestamp() }, { merge: true }); grades[sid] = Object.assign({}, grades[sid], { ard }); delete ardEdit[sid]; okN++; }
+      catch (e) { err = e.code || e.message || String(e); }
+    }
+    VIEWS.ard();
+    $('#ard-msg').textContent = err ? '⚠️ 存好 ' + okN + ' 位，' + Object.keys(ardEdit).length + ' 位沒存進去（' + err + '）：安全規則發布了嗎？' : '✅ 已儲存 ' + okN + ' 位';
+  };
+  $('#ard-csv').onclick = () => csv('5016B評分_' + TERM + '_' + (pick || '全部') + '.csv', [['班級', '座號', '姓名', '學號', '網站檢核（節）', '網站檢核分（' + W.online + '）', ...ids.map(id => '實機 ' + id), '實機分（' + W.hands + '）', '成果發表（0～100）', '成果發表分（' + W.show + '）', '合計']]
+    .concat(L.map(s => { const sc = scOf(s.sid); return [s.cls, s.seat, s.name, s.sid, sc.on, sc.pts.online, ...ids.map(id => sc.h[id] ? '✔' : ''), sc.pts.hands, sc.sv == null ? '' : sc.sv, sc.pts.show, sc.total]; })));
 };
 
 /* ── 🗓️ 上課日設定（格式同 115 的 shared/schedule.js：base 課表、off 停課、extra 補課；調課＝停課＋補課）── */

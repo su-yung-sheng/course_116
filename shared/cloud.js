@@ -14,6 +14,7 @@
    文件形狀（{學期}-progress/{學號}）：
      { sid, term, at, modules: { 單元: { levels: { 關卡: { stars, done, at, rc, ts, x } } } }, drafts: { 鍵: { v, t } },
        att: { 'YYYY-MM-DD': true }（出席）, now: { p 頁面, l 關卡, h 標題, t 時間 }（教師端即時看板） }
+     老師打的分數另外放 {學期}-grades/{學號}（STORE.cloudGrade() 讀，學生只能讀、不能寫）
      x 是整筆紀錄的 JSON（extra 裡有陣列套陣列，Firestore 不收）；stars／done／rc 另外放一份給教師端直接讀
    ⚠️ 真正的把關在 shared/firestore.rules（只能寫自己的、要在名冊上、學期鎖）；這裡的檢查只是早點給學生看得懂的訊息。
    ===================================================================== */
@@ -25,7 +26,7 @@ const TERM = C.TERM || '11601', COL = TERM + '-progress';
 const V = '11.6.1', CDN = 'https://www.gstatic.com/firebasejs/' + V + '/';
 const DRAFT_MAX = 20000;   // 超過的草稿只留在這台電腦（文件上限 1 MB）
 
-const api = { state: 'loading', error: '', signIn, signOut, schedule, flush };
+const api = { state: 'loading', error: '', signIn, signOut, schedule, flush, grade };
 let sdk = null, auth = null, db = null, adopting = null, timer = null, lvTimer = null, warned = false;
 
 function setState(st, err) {
@@ -199,6 +200,13 @@ async function flush() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else presence(S.me(), false); });
 window.addEventListener('pagehide', () => { flush(); });
+
+/* ── 老師打的分數（{學期}-grades/{學號}，只有老師能寫、學生只能讀自己的；例如 5016B 的 ard，shared/labkit.js 顯示）── */
+async function grade() {
+  const me = S.me(); if (!me || !db || api.state !== 'in') return null;
+  const snap = await sdk.getDoc(sdk.doc(db, TERM + '-grades', me.sid));
+  return snap.exists() ? snap.data() : null;
+}
 
 /* ── 啟動 ── */
 (async function start() {

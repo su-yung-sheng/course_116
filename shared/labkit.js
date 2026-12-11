@@ -8,10 +8,13 @@
      sim(el, api) → { set(setup) }       ← 模擬器；set 讓檢核「動手驗證」時把情境設好，回傳看到的結果
      blocks [[class, 文字]] python        ← 積木 ↔ Python 對照（python 為 null 表示在模擬器裡即時顯示）
      checks [{ q, options, setup }]      ← 正確選項與解說在 private/{學期}/lab.js，只放在驗證伺服器
-   ⭐ 計星（2026-09-28 起，和其他單元一樣算進平均完成度）：每一節最多 3⭐，由伺服器判斷
-     · 有檢核的節：一節一局（lks → lk → lkf）；每一題都說對了才結算：一次都沒錯 3⭐、錯 1 次 2⭐、錯 2 次以上 1⭐
-     · 專題節（checks 是空的，例如 S5）：模擬器呼叫 api.done({ extra: 成果卡欄位 }) → 伺服器檢查填完整（lkp）→ 3⭐
-     星星只會變多：想拿更多星可以「🔁 再挑戰一次」。
+   ✅ 完成判斷（伺服器）：
+     · 有檢核的節：一節一局（lks → lk → lkf）；每一題都說對了才結算＝這一節完成
+     · 專題節（checks 是空的，例如 S5）：模擬器呼叫 api.done({ extra: 成果卡欄位 }) → 伺服器檢查填完整（lkp）＝完成
+     伺服器回傳的星數照樣存著（收據要用），但畫面不顯示星星。
+   💡 另外計分（2026-12-10 老師決定，兩學期都一樣；不計星、不算進稱號）：LABKIT.score()
+     🖥️ 網站檢核（完成幾節）＋🔧 實機實作（老師在教師端打勾）＋🎤 成果發表（老師給 0～100 分，換算）
+     老師的評分存在 Firestore {學期}-grades/{學號} 的 ard（shared/teacher.html 寫；學生只能讀自己的）
    ===================================================================== */
 window.LABKIT = {
   mount: function (opts) {
@@ -31,7 +34,7 @@ window.LABKIT = {
         return '<button class="ucard tab' + (i === cur ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === cur) + '">' +
           '<span class="no">' + (i + 1) + '</span><span class="here">目前在這裡 👇</span>' +
           '<span class="ic">' + s.icon + '</span><span class="tt">' + esc(s.title.split('：')[0]) + '</span><span class="ds">' + esc(s.badge) + ' · ' + esc(s.link) + '</span>' +
-          '<span class="pg"><span>' + (rec(s.id).stars ? '⭐'.repeat(rec(s.id).stars) : d ? '✅ 完成' : '尚未完成') + '</span></span><span class="bar"><i style="width:' + Math.round((rec(s.id).stars || 0) / 3 * 100) + '%"></i></span></button>';
+          '<span class="pg"><span>' + (d ? '✅ 完成' : '尚未完成') + '</span></span><span class="bar"><i style="width:' + (d ? 100 : 0) + '%"></i></span></button>';
       }).join('');
       document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { show(+b.dataset.i); UI.scrollToNav(nav); }; });
       UI.stickyNav(nav);   // 捲動時精簡版固定在上方
@@ -45,7 +48,7 @@ window.LABKIT = {
       box.innerHTML =
         '<article class="card pop" style="border-top:6px solid var(--unit)"><div class="row between"><div class="row"><span style="font-size:2.2rem">' + s.icon + '</span><div>' +
         '<p class="kicker">' + esc(s.badge) + ' · 連結 ' + esc(s.link) + '</p><h2 class="black" style="font-size:1.4rem">' + esc(s.title) + '</h2></div></div>' +
-        (rec(s.id).stars ? '<span class="chip" style="background:var(--ok-bg);color:var(--ok)">最佳 ' + UI.stars(rec(s.id).stars) + '</span>' : '') + '</div>' +
+        (isDone(s.id) ? '<span class="chip" style="background:var(--ok-bg);color:var(--ok)">✅ 這一節完成了</span>' : '') + '</div>' +
         '<p class="mt2">' + esc(s.desc) + '</p>' +
         '<div class="grid g3 mt2 mini">' +
         '<div class="card soft-bg" style="padding:.8rem"><h3 style="font-size:1rem">🏠 生活應用</h3><ul>' + s.apps.map(li).join('') + '</ul></div>' +
@@ -55,7 +58,7 @@ window.LABKIT = {
         (s.blocks ? '<article class="card"><h3 class="bold">🧩 積木 ↔ 🐍 Python</h3><div class="grid g2 mt1"><div class="blocks">' +
           s.blocks.map(function (b) { return '<span class="blk ' + b[0] + '">' + esc(b[1]) + '</span>'; }).join('') + '</div>' +
           (s.python ? '<div class="code">' + esc(s.python) + '</div>' : '<p class="small soft">Python 版本就在上面模擬器裡，黃色框是「正在執行」的那兩行。</p>') + '</div></article>' : '') +
-        (s.checks.length ? '<article class="card"><h3 class="bold">✅ 檢核：先預測，再驗證</h3><p class="small soft">⭐ 每一題都說對就過關：一次都沒猜錯 3⭐、錯 1 次 2⭐、錯 2 次以上 1⭐。先動手玩模擬器、想清楚再預測！</p>' +
+        (s.checks.length ? '<article class="card"><h3 class="bold">✅ 檢核：先預測，再驗證</h3><p class="small soft">每一題都說對，這一節就完成了（猜錯沒關係，看模擬器的結果再預測一次）。先動手玩模擬器、想清楚再預測！</p>' +
           '<div id="checks" class="stack mt1"></div><div id="lk-end" class="mt2" aria-live="polite"></div></article>' : '') +
         '<nav id="lab-pager" aria-label="上一節／下一節"></nav>';
       var api = { done: function (r) { project(s, r || {}); } };
@@ -70,19 +73,20 @@ window.LABKIT = {
     }
     function li(t) { return '<li>' + esc(t) + '</li>'; }
 
-    /* 記星＋提示（伺服器結算的結果） */
+    /* 記錄完成＋提示（伺服器結算的結果；星數照存給收據用，畫面不顯示） */
     function award(s, res, extra) {
+      var was = isDone(s.id);
       var saved = STORE.saveLevel(MOD, s.id, { done: true, stars: res.stars, rc: res.rc, ts: res.ts, extra: extra });
-      tabs();
-      UI.toast('⭐ ' + s.badge + '：' + '★'.repeat(res.stars) + (saved.improved ? '（新紀錄！）' : ''), 3500);
+      tabs(); drawScore();
+      UI.toast('✅ ' + s.badge + ' 完成！' + (was ? '' : '（網站檢核多 1 節）'), 3500);
       return saved;
     }
-    /* 專題節：成果卡的欄位送到伺服器檢查，填完整就 3⭐ */
+    /* 專題節：成果卡的欄位送到伺服器檢查，填完整就完成 */
     function project(s, r) {
       API.call('lkp', { sid: s.id, who: STORE.me(), v: r.extra || {} }).then(function (res) {
         if (!res.ok) return UI.toast('還差：' + (res.miss || []).join('、'), 3500);
         award(s, res, r.extra);
-      }, function (e) { UI.toast('📴 ' + API.msg(e) + '（成果卡已產生，連上網路再按一次就會記星）', 4500); });
+      }, function (e) { UI.toast('📴 ' + API.msg(e) + '（成果卡已產生，連上網路再按一次就會記錄）', 4500); });
     }
 
     /* 每一題：選預測 → 按「動手驗證」（模擬器自動設定情境）→ 伺服器判斷；錯了看說明、重新預測（錯幾次會影響星數） */
@@ -96,11 +100,8 @@ window.LABKIT = {
       }
       function finish() {
         API.call('lkf', { run: run }).then(function (res) {
-          var saved = award(s, res);
-          end.innerHTML = '<div class="note ok pop"><b>🎉 ' + esc(s.badge) + ' 過關！</b> ' + UI.stars(res.stars) + '　' + (res.wrong ? '預測錯了 ' + res.wrong + ' 次' : '一次都沒猜錯！') +
-            (saved.improved ? '　⭐ 新紀錄已儲存' : '　（最佳紀錄 ' + (rec(s.id).stars || res.stars) + ' 星，星星只會變多）') + '</div>' +
-            (res.stars < 3 ? '<button class="btn sm mt1" id="lk-again">🔁 再挑戰一次（想拿 3⭐）</button>' : '');
-          var ag = document.getElementById('lk-again'); if (ag) ag.onclick = function () { runChecks(s, sim, api); };
+          award(s, res);
+          end.innerHTML = '<div class="note ok pop"><b>🎉 ' + esc(s.badge) + ' 完成！</b>　' + (res.wrong ? '中間猜錯 ' + res.wrong + ' 次，最後都想通了。' : '一次都沒猜錯！') + '　✅ 已記錄</div>';
         }, function (e) { end.innerHTML = '<div class="note warn small">📴 ' + esc(API.msg(e)) + '</div>'; });
       }
       s.checks.forEach(function (c, qi) {
@@ -125,7 +126,7 @@ window.LABKIT = {
               wrong = r.wrong || 0;
               if (mine) mine.classList.add(ok ? 'right' : 'wrong');
               d.querySelector('[data-fb]').innerHTML = '<div class="note ' + (ok ? 'ok' : 'bad') + ' pop small"><b>🔬 ' + esc(seen) + '</b><br>' +
-                (ok ? '✅ 你的預測正確！ ' + esc(r.why) : '❌ 和你的預測不一樣。看看模擬器的結果，想一想為什麼，再預測一次。（這一節已經錯 ' + wrong + ' 次）') + '</div>' +
+                (ok ? '✅ 你的預測正確！ ' + esc(r.why) : '❌ 和你的預測不一樣。看看模擬器的結果，想一想為什麼，再預測一次。') + '</div>' +
                 (ok ? '' : '<button class="btn sm mt1" data-again>重新預測</button>');
               if (ok) { passed[qi] = true; if (Object.keys(passed).length === s.checks.length) finish(); }
               else d.querySelector('[data-again]').onclick = render;
@@ -139,12 +140,50 @@ window.LABKIT = {
       });
     }
 
+    /* 📋 我的 5016B 成績（另外計分）：放在五節小卡上面 */
+    var grade = null, gState = STORE.cloudMode && STORE.cloudMode() ? 'loading' : 'local', scoreBox = null;
+    function drawScore() {
+      if (!scoreBox) return;
+      var ids = SECTIONS.map(function (s) { return s.id; }), sc = LABKIT.score(ids, isDone, grade), W = sc.W;
+      var wait = gState === 'local' ? '老師的評分要用雲端版登入才看得到' : gState === 'loading' ? '讀取中…' : gState === 'err' ? '讀不到老師的評分（網路？等一下重新整理）' : '';
+      function row(lab, st, pts, w) { return w ? '<tr><th scope="row">' + lab + '</th><td>' + st + '</td><td style="text-align:center;white-space:nowrap">' + (pts == null ? '—' : pts) + '／' + w + '</td></tr>' : ''; }
+      scoreBox.innerHTML = '<h2 class="bold" style="font-size:1.05rem">📋 我的 5016B 成績 <span class="tiny soft">另外計分，不算星星</span></h2>' +
+        '<div style="overflow-x:auto"><table class="t small mt1"><thead><tr><th scope="col">項目</th><th scope="col">狀況</th><th scope="col" style="text-align:center">分數</th></tr></thead><tbody>' +
+        row('🖥️ 網站檢核', '先預測再驗證、成果卡：完成 ' + sc.on + '／' + sc.n + ' 節', sc.pts.online, W.online) +
+        row('🔧 實機實作', wait ? '<span class="soft">' + wait + '</span>' : ids.map(function (id) { return esc(id) + (sc.h[id] ? ' ✅' : ' ⬜'); }).join('　') + '<span class="tiny soft">（老師檢查你的實機後打勾）</span>', wait ? null : sc.pts.hands, W.hands) +
+        row('🎤 成果發表', wait ? '<span class="soft">' + wait + '</span>' : sc.sv == null ? '<span class="soft">老師還沒評</span>' : '老師給 ' + sc.sv + ' 分', wait || sc.sv == null ? null : sc.pts.show, W.show) +
+        '</tbody><tfoot><tr><th scope="row">合計</th><td class="tiny soft">' + (grade ? '' : '老師評完才是最後成績') + '</td><td style="text-align:center" class="bold">' + sc.total + '／' + (W.online + W.hands + W.show) + '</td></tr></tfoot></table></div>';
+    }
+    window.addEventListener('store:change', drawScore);
+
     UI.requireLogin(function () {
+      var nav = document.getElementById('tabs');
+      scoreBox = document.createElement('section'); scoreBox.className = 'card'; scoreBox.id = 'lk-score'; scoreBox.setAttribute('aria-live', 'polite');
+      nav.parentNode.insertBefore(scoreBox, nav);
+      drawScore();
+      if (gState === 'loading') STORE.cloudGrade().then(function (d) { grade = (d && d.ard) || null; gState = 'ok'; drawScore(); }, function () { gState = 'err'; drawScore(); });
       var want = (location.hash || '').slice(1);
       var i = SECTIONS.findIndex(function (s) { return s.id === want; });
       show(i >= 0 ? i : 0);
     });
     return { show: show };
+  },
+
+  /* 💡 5016B 另外計分（2026-12-10 老師決定；不計星，兩學期共用；學生頁和教師端都用這一支，算出來一樣）
+     總分＝🖥️ 網站檢核（完成幾節）＋🔧 實機實作（老師打勾幾節）＋🎤 成果發表（老師給 0～100 分，照配分換算）
+     配分預設 30／30／40（合計 100）；{學期}/config.js 可以加 ARDUINO_SCORE: { online, hands, show } 改
+     ids：節的代號；isDone(id)：這一節網站上完成了沒；g：老師的評分 { h: { S1: true… }, show: 0～100 或 null }（沒有評＝null） */
+  W: function () {
+    var w = (window.CONFIG || {}).ARDUINO_SCORE || {}, v = function (x, d) { return x == null || isNaN(+x) ? d : +x; };
+    return { online: v(w.online, 30), hands: v(w.hands, 30), show: v(w.show, 40) };
+  },
+  score: function (ids, isDone, g) {
+    var W = LABKIT.W(), n = ids.length || 1, h = (g && g.h) || {};
+    var on = ids.filter(function (id) { return isDone(id); }).length, hd = ids.filter(function (id) { return !!h[id]; }).length;
+    var sv = g && typeof g.show === 'number' && !isNaN(g.show) ? Math.max(0, Math.min(100, g.show)) : null;
+    var r1 = function (x) { return Math.round(x * 10) / 10; };
+    var pts = { online: r1(W.online * on / n), hands: r1(W.hands * hd / n), show: sv == null ? 0 : r1(W.show * sv / 100) };
+    return { W: W, n: ids.length, on: on, hd: hd, sv: sv, h: h, pts: pts, total: Math.round(pts.online + pts.hands + pts.show), max: W.online + W.hands + W.show };
   },
 
   /**

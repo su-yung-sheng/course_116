@@ -84,7 +84,4 @@
 .xt-in:focus-visible{outline:3px solid var(--unit-line);outline-offset:1px}
 
 /* 📎 補充（2026-12-08）：課本沒有的內容掛這個標籤；不列入快速檢核與 🔐 認證（docs/15 第八節） */
-.supp{display:inline-flex;align-items:center;gap:.2rem;font-size:.72rem;font-weight:800;line-height:1.2;padding:.12rem .5rem;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;vertical-align:middle;white-space:nowrap}
-.supp-box{border:1px dashed #fbbf24;background:#fffbeb;border-radius:1rem;padding:.7rem 1rem}
-.supp-box>summary{cursor:pointer;font-weight:800;color:#92400e;font-size:.9rem}
-.supp-box[open]>summary{margin-bottom:.5rem}
+/* 📎 .supp、.supp-box 搬到 shared/theme.css（2026-12-10） */

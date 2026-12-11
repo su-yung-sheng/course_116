@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    原型：老師用 Gemini Canvas 做的「聲音取樣量化對照實驗」，改寫成不用 Chart.js／Tailwind CDN 的單檔版本。
    · 兩個面板共用同一段不規則聲波（3～5 個非整數頻率的正弦波疊加，不是規律的正弦波）
-   · 各自選「取樣頻率」（每秒幾次）與「量化位元」（幾個間距），按「開始挑戰」後紅線一格一格前進，
+   · 各自選「取樣頻率」（每秒幾次）與「量化的位元數」（幾個間距），按「開始挑戰」後紅線一格一格前進，
      學生自己點紅點最接近的刻度（動手量化），做完畫出綠色的數位波形
    · 兩邊都做完 → 先猜哪一邊比較接近原始聲波，再「量一量」：平均誤差、資料量（取樣點數 × 位元）
    · 滑鼠、觸控、鍵盤（↑↓ 選刻度、Enter 確認）都能操作
@@ -59,7 +59,7 @@
   function panelHTML(k, rate, bits) {
     return '<div class="aq-p ' + k + '" id="aq-' + k + '"><span class="aq-tag">面板 ' + k + '</span>' +
       '<div class="aq-ctl"><label>取樣頻率（每秒幾次，x 軸）<select class="aq-rate" aria-label="面板 ' + k + ' 取樣頻率">' + RATES.map(function (r) { return '<option value="' + r + '"' + (r === rate ? ' selected' : '') + '>' + r + ' Hz（' + (r + 1) + ' 個點）</option>'; }).join('') + '</select></label>' +
-      '<label>量化位元（幾個間距，y 軸）<select class="aq-bits" aria-label="面板 ' + k + ' 量化位元">' + BITS.map(function (b) { return '<option value="' + b + '"' + (b === bits ? ' selected' : '') + '>' + b + ' bits（' + Math.pow(2, b) + ' 個間距）</option>'; }).join('') + '</select></label>' +
+      '<label>量化的位元數（幾個間距，y 軸）<select class="aq-bits" aria-label="面板 ' + k + ' 量化的位元數">' + BITS.map(function (b) { return '<option value="' + b + '"' + (b === bits ? ' selected' : '') + '>' + b + ' bits（' + Math.pow(2, b) + ' 個間距）</option>'; }).join('') + '</select></label>' +
       '<button type="button" class="aq-btn aq-go">▶ 開始挑戰</button><button type="button" class="aq-btn stop aq-stop" disabled>■ 停止／重來</button></div>' +
       '<div class="aq-st" aria-live="polite"><span class="aq-msg">設定好之後按「開始挑戰」</span><span>進度 <span class="aq-prog">0 / 0</span>　量化錯誤 <span class="aq-err bad">0</span></span></div>' +
       '<div class="aq-body"><div class="aq-cv"><canvas tabindex="0" aria-label="面板 ' + k + ' 波形圖：用滑鼠點、手指點，或用上下鍵選間距線再按 Enter"></canvas><div class="aq-toast" role="status"></div></div>' +
@@ -67,7 +67,7 @@
       '<div class="row3" style="margin-top:.5rem;display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="aq-btn ghost aq-ff aq-hide">⚡ 剩下的點自動量化</button></div></div>';
   }
   root.innerHTML = '<section class="aq" aria-labelledby="aq-title"><h3 id="aq-title">🔬 進階挑戰：雙面板「取樣與量化」對照</h3>' +
-    '<p class="aq-sub">兩個面板是<b>同一段聲波</b>。各自選不同的取樣頻率與量化位元，按「開始挑戰」：紅線每停一次（取樣），就點紅點<b>最接近的那一條間距線</b>（量化）。兩邊都做完，比比看哪一個數位波形比較接近原始聲波。</p>' +
+    '<p class="aq-sub">兩個面板是<b>同一段聲波</b>。各自選不同的取樣頻率與量化的位元數，按「開始挑戰」：紅線每停一次（取樣），就點紅點<b>最接近的那一條間距線</b>（量化）。兩邊都做完，比比看哪一個數位波形比較接近原始聲波。</p>' +
     '<div class="aq-top"><button type="button" class="aq-btn alt" id="aq-new">🔀 產生新聲波</button><span class="aq-sub" style="margin:0">💡 間距線旁的 <b>00、01、10、11</b> 就是存進電腦的二進位編碼</span></div>' +
     '<div class="aq-grid">' + panelHTML('A', 10, 2) + panelHTML('B', 20, 3) + '</div>' +
     '<div class="aq-res aq-hide" id="aq-res" aria-live="polite"></div></section>';
@@ -254,10 +254,10 @@
     var ea = A.meanError(), eb = B.meanError(), close = Math.abs(ea - eb) < 0.1 * Math.max(ea, eb), better = close ? '=' : (ea < eb ? 'A' : 'B');
     var sa = A.n * A.bits, sb = B.n * B.bits, name = { A: '面板 A', B: '面板 B', '=': '差不多' };
     res.innerHTML = '<h4>📏 量一量：誰比較接近原始聲波？</h4>' +
-      '<table><tr><th></th><th>取樣頻率</th><th>量化位元</th><th>取樣點數</th><th>資料量</th><th>平均誤差</th></tr>' +
+      '<table><tr><th></th><th>取樣頻率</th><th>量化的位元數</th><th>取樣點數</th><th>資料量</th><th>平均誤差</th></tr>' +
       [[A, ea, sa], [B, eb, sb]].map(function (r) { return '<tr><th>面板 ' + r[0].k + '</th><td>' + r[0].rate + ' Hz</td><td>' + r[0].bits + ' bits（' + r[0].levels.length + ' 個間距）</td><td>' + r[0].n + '</td><td>' + r[0].n + ' × ' + r[0].bits + ' = <b>' + r[2] + '</b> bits</td><td><b>' + r[1].toFixed(3) + '</b></td></tr>'; }).join('') + '</table>' +
       '<p>你選的是「' + name[guessed] + '」，量出來' + (better === '=' ? '兩邊差不多' : '<b>' + name[better] + '</b> 比較接近') + '。' + (guessed === better ? '✅ 你的眼睛很準！' : '🤔 和你想的不一樣？把兩張圖再對照看看。') + '</p>' +
-      '<p>💡 <b>取樣頻率越高</b>（點越密）、<b>量化位元越多</b>（間距越細），數位聲音就越接近原音 —— 但要存的 0 與 1 也越多' +
+      '<p>💡 <b>取樣頻率越高</b>（點越密）、<b>量化的位元數越多</b>（間距越細），數位聲音就越接近原音 —— 但要存的 0 與 1 也越多' +
       (sa !== sb ? '（這裡 ' + (sa > sb ? '面板 A' : '面板 B') + ' 的資料量是另一邊的 ' + (Math.max(sa, sb) / Math.min(sa, sb)).toFixed(1) + ' 倍）' : '') + '。這就是 WAV 檔比較大、音質也比較好的原因。</p>' +
       '<div class="row3"><button type="button" class="aq-btn ghost" id="aq-again">換一組設定再比一次</button></div>';
     document.getElementById('aq-again').onclick = function () { A.reset(); B.reset(); onPanelChange(); document.getElementById('aq-A').scrollIntoView({ behavior: 'smooth', block: 'start' }); };

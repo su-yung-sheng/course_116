@@ -1,6 +1,7 @@
 import { launch, login, BASE, SHOTS } from './harness.mjs';
 import fs from 'fs'; fs.mkdirSync(SHOTS, { recursive: true });
 const { browser, context } = await launch({ viewport: { width: 390, height: 844 } });
+await context.addInitScript(() => { if (!window.HUB) window.HUB = { openAll: () => true }; });   // 單元三跟著主線依序開放（2026-12-10 晚）：這支只看版面 → 全開
 const page = await context.newPage();
 await page.goto(BASE + '/11601/hub.html'); await login(page);
 await page.evaluate(() => localStorage.setItem('aia-profile', localStorage.getItem('c116-profile')));   // 🤖 aiassistant 自己的登入（和闖關網站分開存）

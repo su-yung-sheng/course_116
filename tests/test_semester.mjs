@@ -65,23 +65,25 @@ console.log('  逐週：\n  | 週 | 故事週 | 💾 剩下 MB | 🧠 RAM GB | �
   rows.map(x => `  | ${x.w} | ${x.week} | ${x.free} | ${(x.ram / 1024).toFixed(1)} | ${x.points} | ${x.files}/${x.apps}/${x.stk}/${x.qOk.length} | ${x.rank} |`).join('\n'));
 /* docs/13 第六節的 20 週表 */
 ok(near(R(1).free, 1014, 15) && R(1).ram === 6656, '第 1 週：約 1,014 MB、RAM 6.5 GB（docs/13）', R(1).free, R(1).ram);
-ok(near(R(4).free, 864, 5), '第 4 週：約 864 MB', R(4).free);
-ok(near(R(7).free, 714, 5) && near(R(11).ram / 1024, 7.4, 0.06), '第 7 週：約 714 MB；第 11 週 RAM 約 7.4 GB（14 個 App）', R(7).free, R(11).ram);
+ok(near(R(6).free, 764, 5), '第 6 週：單元一四課都存進來 → 約 764 MB（2026-12-10 晚八章主線）', R(6).free);
+ok(near(R(9).free, 614, 5) && near(R(10).ram / 1024, 6.8, 0.06) && !R(10).crash, '第 9 週（Q1 第 2 次）：約 614 MB；第 10 週開相機，G5 同一週學會關遊戲 → RAM 約 6.8 GB、沒有閃退', R(9).free, R(10).ram);
 ok(near(R(12).free, 464, 5), '第 12 週：約 464 MB', R(12).free);
 ok(near(R(13).free, 236, 5) && near(R(13).photos - R(12).photos, 178, 1), '第 13 週：Q1 存 1080p 壓縮照片 178 MB → 約 236 MB', R(13).free, (R(13).photos - R(12).photos).toFixed(1));
 ok(R(14).gb === 128 && near(R(14).rec, 28.1 + 6.7, 0.2) && R(14).free > 2900 && near(R(14).ram / 1024, 7.1, 0.06) && !R(14).crash, '第 14 週：Q4 清除快取 3 GB、存 MP3 28.1 MB（錄音機另有 1-3 的校歌 6.7 MB）；RAM 約 7.1 GB、沒有閃退', R(14).free, R(14).rec, R(14).ram);
-ok(near(R(13).points, 750, 80), '第 13 週點數（全部滿星）約 750（docs/13）', R(13).points);
+ok(near(R(13).points, 840, 30), '第 13 週點數（全部滿星）約 840', R(13).points);
 ok(R(15).free === R(14).free, '第 14 週關掉自動下載 → 第 15 週起儲存空間不再減少', R(14).free, R(15).free);
-ok(R(18).sealed && R(20).qOk.length === 12 && R(20).tree.every(n => n === 4), '第 18 週：全部收集到（畢業紀念機）；12 次任務、技能樹五枝都 4 節');
+ok(!R(14).sealed && R(15).sealed && R(20).qOk.length === 12 && R(20).tree.every(n => n === 4), '第 15 週：全部收集到（畢業紀念機；5016B 2026-12-10 移出主線，不用等第 16～20 週）；12 次任務、技能樹五枝都 4 節');
 /* 稱號、徽章、桌布 */
 const order = ['📱 手機新主人', '💾 回憶收藏家', '📦 App 小工匠', '🛠️ 系統調校師', '🧠 運算思維高手', '🎓 畢業回憶守護者'];
+{ const first = r => ranks.indexOf(r) + 1, want = { '💾 回憶收藏家': 3, '📦 App 小工匠': 6, '🛠️ 系統調校師': 8, '🧠 運算思維高手': 12, '🎓 畢業回憶守護者': 15 };
+  ok(Object.entries(want).every(([r, w]) => first(r) === w), '稱號門檻對齊八章（2026-12-10 晚，docs/24）：💾 第 3 週、📦 第 6 週、🛠️ 第 8 週、🧠 第 12 週、🎓 第 15 週', Object.keys(want).map(r => r + ' ' + first(r)).join('、')); }
 ok(ranks.every((r, i) => i === 0 || order.indexOf(r) >= order.indexOf(ranks[i - 1])) && ranks[19] === '🎓 畢業回憶守護者', '稱號一路往上升，第 20 週是「🎓 畢業回憶守護者」', [...new Set(ranks)].map(r => r + '（第 ' + (ranks.indexOf(r) + 1) + ' 週）').join(' → '));
-ok(firstWp.bits === 2 && firstWp.sunset === 3 && firstWp.code === 7 && firstWp.circuit === 13 && firstWp.guard === 18, '桌布解鎖：0 與 1 第 2 週、畢旅夕陽第 3 週、程式碼第 7 週、電路板第 13 週、教室守護站第 18 週', JSON.stringify(firstWp));
+ok(firstWp.bits === 3 && firstWp.sunset === 6 && firstWp.code === 7 && firstWp.circuit === 8 && firstWp.guard === 15, '桌布解鎖：0 與 1 第 3 週、畢旅夕陽第 6 週、程式碼第 7 週、電路板第 8 週、畢業紀念機第 15 週（四條任務做完）', JSON.stringify(firstWp));
 const main = ['回憶全收', 'App 滿格', '手機維修師', '照片管家', '倒數工程師', '留言牆版主', '錄音師', '技能樹開花'];
 ok(main.every(x => firstBadge[x]) && !firstBadge['越挫越勇'], '主線徽章：8 個都拿到（準時生沒進過修復站，所以沒有「越挫越勇」）', JSON.stringify(firstBadge));
-ok(firstBadge['回憶全收'] === 4 && firstBadge['倒數工程師'] === 12 && firstBadge['照片管家'] === 13 && firstBadge['錄音師'] === 14 && firstBadge['留言牆版主'] === 15 && firstBadge['技能樹開花'] === 15, '徽章時間點：回憶全收第 4 週、倒數工程師第 12 週、照片管家第 13 週、錄音師第 14 週、留言牆版主和技能樹開花第 15 週');
-await hub(18);
-ok(!!(await page.$('[data-cap="seal"]')), '第 18 週：闖關地圖出現「🎓 看結局」');
+ok(firstBadge['回憶全收'] === 6 && firstBadge['照片管家'] === 13 && firstBadge['倒數工程師'] === 14 && firstBadge['錄音師'] === 14 && firstBadge['留言牆版主'] === 15 && firstBadge['技能樹開花'] === 15, '徽章時間點：回憶全收第 6 週、照片管家第 13 週、倒數工程師和錄音師第 14 週、留言牆版主和技能樹開花第 15 週');
+await hub(15);
+ok(!!(await page.$('[data-cap="seal"]')), '第 15 週：闖關地圖出現「🎓 看結局」');
 await page.click('[data-cap="seal"]'); await page.waitForSelector('.modal');
 ok((await page.textContent('.modal')).includes('畢業紀念機') && (await page.textContent('.modal')).includes('小橘'), '結局彈窗：畢業紀念機（用學生取的手機名字）');
 await page.screenshot({ path: SHOTS + 'semester_a_end.png', fullPage: true });
@@ -101,10 +103,10 @@ for (let w = 1; w <= 12; w++) {
 await seed(['G3', 'G4'].map(id => ['platform', id, rc('platform', id, 2)]));
 serverWeek(13); await hub(13);
 const b13 = await D();
-ok(b13.points === 480, '第 13 週：一般生 53⭐ ＝ 530 點，買殼花 50 → 剩 480 點（docs/13：一般約 520）', b13.points);
+ok(b13.points === 490, '第 13 週：一般生 54⭐ ＝ 540 點，買殼花 50 → 剩 490 點', b13.points);
 await page.goto(BASE + `/11601/quest.html?q=Q1&n=3&today=${dayOf(13)}`);
 await page.waitForSelector('#q-plan', { timeout: 20000 });
-ok(!(await page.$('#q-up')) && (await page.textContent('#q-body')).includes('你有 480 點'), 'Q1 第 3 次：點數不夠換 256 GB 手機（要 500），按鈕上鎖並說明');
+ok(!(await page.$('#q-up')) && (await page.textContent('#q-body')).includes('你有 490 點'), 'Q1 第 3 次：點數不夠換 256 GB 手機（要 600），按鈕上鎖並說明');
 await page.goto(BASE + `/11601/quest.html?q=Q1&n=3&today=${dayOf(13)}`);
 await solveVisit(page, QS, 'Q1', 3, { decide: 'keep' });
 const b13b = await D();
@@ -113,14 +115,14 @@ ok(b13b.qOk.includes('Q1-3') && b13b.gb === 128 && near(b13b.photos - b13.photos
 /* ═════════════ 🅲 落後生 ═════════════ */
 console.log('🅲 落後生（一直晚 3 週）');
 await as({ cls: '920', seat: '03', name: '落後生' });
-for (let w = 1; w <= 2; w++) await seed(week(w).levels.map(id => MOD(id) === 'quest' ? ['quest', id, rc('quest', id, 1, { tree: TREE1 })] : [MOD(id), id, rc(MOD(id), id, 2)]));
-serverWeek(5); await hub(5);
+for (let w = 1; w <= 3; w++) await seed(week(w).levels.map(id => MOD(id) === 'quest' ? ['quest', id, rc('quest', id, 1, { tree: TREE1 })] : [MOD(id), id, rc(MOD(id), id, 2)]));
+serverWeek(8); await hub(8);
 let c = await D();
 const late = await page.$$eval('.cap-late-list li', l => l.map(x => x.textContent));
-ok(c.week === 2 && c.rw === 5, '真實第 5 週、故事第 2 週（故事週跟著進度，不看日期）', c.week, c.rw);
-ok(late.length === 2 && late[0].includes('Q4') && late[0].includes('⏪ 補做') && late[0].includes('1-3 快速檢核') && late[1].includes('Q1') && !late[1].includes('⏪ 補做'), '⏪ 還沒完成：Q4 第 1 次（晚 2 週 → 補做、先完成 1-3）、Q1 第 1 次（晚 1 週）', JSON.stringify(late));
+ok(c.week === 3 && c.rw === 8, '真實第 8 週、故事第 3 週（故事週跟著進度，不看日期）', c.week, c.rw);
+ok(late.length === 3 && late[0].includes('Q3') && late[0].includes('⏪ 補做') && late[1].includes('Q4') && late[1].includes('⏪ 補做') && late[1].includes('1-3 快速檢核') && late[2].includes('Q1') && !late[2].includes('⏪ 補做'), '⏪ 還沒完成：Q3 第 1 次（晚 4 週 → 補做）、Q4 第 1 次（晚 2 週 → 補做、先完成 1-3）、Q1 第 1 次（晚 1 週）', JSON.stringify(late));
 await seed(['x3', 'u3'].map(id => ['digital', id, rc('digital', id, 2)]));
-await page.goto(BASE + `/11601/quest.html?q=Q4&n=1&today=${dayOf(5)}`);
+await page.goto(BASE + `/11601/quest.html?q=Q4&n=1&today=${dayOf(8)}`);
 await page.waitForSelector('.q-slot', { timeout: 20000 });
 ok((await page.textContent('#q-main')).includes('補做模式'), '補完 1-3 去做 Q4 第 1 次 → 補做模式');
 await solveVisit(page, QS, 'Q4', 1);
@@ -130,11 +132,11 @@ for (let w = 4; w <= 9; w++) { const E = week(w); await seed(E.levels.map(id => 
 serverWeek(12); await hub(12);
 c = await D();
 const late12 = await page.$$eval('.cap-late-list li', l => l.map(x => x.textContent));
-ok(c.week === 9 && c.rw === 12 && c.late.join() === 'Q2-2' && late12.length === 1 && late12[0].includes('⏪ 補做') && c.open.includes('Q2-3') === false, '真實第 12 週、故事第 9 週：⏪ 還沒完成只有 Q2 第 2 次（晚 2 週 → 補做）；Q2 第 3 次是這週的、還要先做第 2 次', JSON.stringify(c.late));
+ok(c.week === 9 && c.rw === 12 && c.late.join() === 'Q4-2' && late12.length === 1 && late12[0].includes('⏪ 補做') && c.open.includes('Q2-3') === false, '真實第 12 週、故事第 9 週：⏪ 還沒完成只有 Q4 第 2 次（晚 2 週 → 補做）；Q2 第 3 次還要先做第 2 次', JSON.stringify(c.late));
 serverWeek(15); await hub(15);
 c = await D();
 const more = await page.$eval('.cap-late', s => s.textContent).catch(() => '');
-ok(c.week === 9 && c.late.length === 4 && (await page.$$('.cap-late-list li')).length === 3 && more.includes('還有 1 件'), '真實第 15 週還停在第 9 週：晚了 4 件 → 只列 3 件，另外顯示「還有 1 件 → 看全部任務」', JSON.stringify(c.late));
+ok(c.week === 9 && c.late.length === 5 && (await page.$$('.cap-late-list li')).length === 3 && more.includes('還有 2 件'), '真實第 15 週還停在第 9 週：晚了 5 件 → 只列 3 件，另外顯示「還有 2 件 → 看全部任務」', JSON.stringify(c.late));
 
 console.log('errors', errors); await browser.close();
 if (bad || errors.length) process.exit(1);

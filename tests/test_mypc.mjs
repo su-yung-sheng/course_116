@@ -26,31 +26,32 @@ await page.waitForFunction(() => !document.querySelector('#ph-name'));
 ok((await card()).includes('小藍的手機123') && !(await card()).includes('小藍的手機1234'), '取名字 → 卡片換成新名字（8 個字以內）');
 ok(await page.evaluate(() => STORE.draft('phone-name')) === '小藍的手機123', '名字存在這位學生的暫存區（不是共用的 localStorage）');
 
-/* ── 第 4 週：單元一四個回憶檔案 ── */
+/* ── 2026-12-10 晚：八章主線（docs/24）—— 故事週照新的 WEEKS 算 ── */
+/* ── 第 6 週：單元一四個回憶檔案（第 1～3 章） ── */
 await seed('digital', ['u1', 'u2', 'u3', 'u4']);
 await page.reload(); await page.waitForSelector('#cap-hub');
 d = await D();
-ok(d.week === 4 && d.free === 864, '第 4 週：四個回憶檔案（約 10 MB）＋聊天 App 自動下載 3 週 → 剩約 864 MB（docs/13）', JSON.stringify(d));
-ok((await card()).includes('💾 4') && (await card()).includes('剩 864 MB'), '手機卡：回憶檔案 4、剩 864 MB');
+ok(d.week === 6 && d.free === 764, '第 6 週：四個回憶檔案（約 10 MB）＋聊天 App 自動下載 5 週 → 剩約 764 MB', JSON.stringify(d));
+ok((await card()).includes('💾 4') && (await card()).includes('剩 764 MB'), '手機卡：回憶檔案 4、剩 764 MB');
+ok((await card()).includes('第 1 章') && (await card()).includes('G1 手機算是電腦嗎？') && (await card()).includes('P1 開機問候'), '手機卡：現在第 1 章（G1、P1 還沒做），列出這一章要做的三條線');
 
-/* ── 第 11 週：Python 十關 2⭐ → 10 個 App ── */
-await seed('python', L('P', 1, 10), { stars: 2, code: 'print("hi")' });
-await page.reload(); await page.waitForSelector('#cap-hub');
-d = await D();
-ok(d.week === 11 && d.free === 514 && d.ram === 7156, '第 11 週：10 個 App 在背景 → RAM 約 7.0 GB；剩約 514 MB', JSON.stringify(d));
-ok((await card()).includes('📦 10'), '手機卡：App 10');
-
-/* ── 第 14 週：G5 還沒 2⭐ → 記憶體不足；拿到 2⭐ → 關掉遊戲 ── */
+/* ── 第 10 週（第 5 章 手機變卡）：P1～P7、G1～G4，G5 還沒 2⭐ → 開相機記憶體不足 ── */
+await seed('python', L('P', 1, 7), { stars: 2, code: 'print("hi")' });
 await seed('platform', L('G', 1, 4), { stars: 3 }); await seed('platform', ['G5'], { stars: 1 });
 await page.reload(); await page.waitForSelector('#cap-hub');
 d = await D();
-ok(d.week === 14 && d.crash && d.free === 194, '第 14 週：彩排 4K 影片 170 MB、開相機 → 記憶體不足', JSON.stringify(d));
+ok(d.week === 10 && d.crash && d.free === 564 && d.ram === 6656 + 7 * 50 + 1229, '第 10 週：7 個 App 在背景＋開相機 → 記憶體不足；剩約 564 MB', JSON.stringify(d));
 ok((await card()).includes('記憶體不足') && (await card()).includes('G5'), '手機卡：警告＋告訴學生哪一關會教');
 await seed('platform', ['G5'], { stars: 2 });
 d = await D();
-ok(!d.crash && d.ram === 7156 - 1536 + 1229, 'G5 拿到 2⭐：關掉遊戲 → 不再閃退', JSON.stringify(d));
+ok(!d.crash && d.ram === 6656 + 7 * 50 + 1229 - 1536, 'G5 拿到 2⭐：關掉遊戲 → 不再閃退', JSON.stringify(d));
+
+/* ── 第 14 週：Python 十關都 2⭐、G8 開始（彩排 4K 影片 170 MB） ── */
+await seed('python', L('P', 8, 10), { stars: 2, code: 'print("hi")' }); await seed('platform', ['G8'], { stars: 1 });
 await page.reload(); await page.waitForSelector('#cap-hub');
-ok((await card()).includes('📱 4'), '手機卡：手機殼貼紙 4（G1～G4 三階全過）');
+d = await D();
+ok(d.week === 14 && d.free === 194 && d.ram === 6656 - 1536 + 10 * 50 + 1229, '第 14 週：10 個 App、彩排 4K 影片 → 剩約 194 MB', JSON.stringify(d));
+ok((await card()).includes('📦 10') && (await card()).includes('📱 4'), '手機卡：App 10、手機殼貼紙 4（G1～G4 三階全過）');
 await page.screenshot({ path: SHOTS + 'mypc_hub_card.png' });
 
 /* ── 我的手機頁 ── */

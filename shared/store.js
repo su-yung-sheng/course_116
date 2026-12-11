@@ -234,6 +234,8 @@
     cloudState: function () { return !CLOUD_MODE ? 'off' : CLOUD ? CLOUD.state : 'loading'; },
     cloudError: function () { return CLOUD ? CLOUD.error || '' : ''; },
     cloudSignIn: function () { return CLOUD ? CLOUD.signIn() : Promise.reject(new Error('系統還在載入，請稍等一下再按')); },
+    /* 老師在教師端打的分數（{學期}-grades/{學號}；例如 5016B 的 ard）；本機版、還沒登入 → null */
+    cloudGrade: function () { return CLOUD && CLOUD.grade ? CLOUD.grade() : Promise.resolve(null); },
     _cloud: {
       firebase: FIREBASE,
       attach: function (api) { CLOUD = api; },

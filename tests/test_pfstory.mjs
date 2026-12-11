@@ -26,7 +26,9 @@ ok(await page.$eval('.story-head .story-talk', d => d.open) && head.includes('�
 ok(!(await page.$('.rpg-wait')) && !(await page.$('.rpg-next')), '對話一次全部顯示（沒有「▶ 繼續」）');
 ok(!(await page.$eval('body', b => b.classList.contains('isekai'))) && !(await page.$('link[href*="isekai"]')), '沒有載入異世界篇的頁面風格');
 ok((await page.$$('.story-card')).length === 8 && (await page.$$('.story-card.on')).length === 0 && head.includes('📱 手機殼貼紙 0 / 8'), '📱 手機殼貼紙 0 / 8');
-ok((await page.textContent('.lvcard[data-i="0"]')).includes('事件 1・手機算是電腦嗎？') && (await page.textContent('.lvcard[data-i="0"]')).includes('第 1 關　平臺分類局'), '關卡卡片：事件＋原本的關卡名稱');
+ok((await page.textContent('.lvcard[data-i="0"]')).includes('第 1 章・手機算是電腦嗎？') && (await page.textContent('.lvcard[data-i="0"]')).includes('第 1 關　平臺分類局'), '關卡卡片：主線第 N 章＋原本的關卡名稱');
+/* 2026-12-10 晚（docs/24）：單元三跟著主線八章依序開放 */
+ok(await page.$eval('.lvcard[data-i="1"]', b => b.disabled) && (await page.textContent('.lvcard[data-i="1"]')).includes('第 2 章：先完成 G1（0／1⭐）') && (await page.textContent('.lvcard[data-i="2"]')).includes('1-2 快速檢核'), '依序開放：G2 要先完成 G1；G3 要 G2＋1-2 快速檢核（跨單元的前置）');
 await page.screenshot({ path: SHOTS + 'pf-phone-menu.png', fullPage: true });
 await page.click('.lvcard[data-i="0"]'); await page.waitForSelector('.stage');
 const learn = await page.textContent('#app');
@@ -59,6 +61,7 @@ ok(!(await page.$('.story-head')) && !(await page.$('.story-ch')), '資料偵探
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(BASE + '/11601/platform.html'); await page.reload(); await page.waitForSelector('.story-head');
 ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '📱 手機寬度：選單沒有橫向捲動');
+await page.evaluate(() => STORE.saveLevel('digital', 'u2', { stars: 1 }));   // G3 的前置（G2＋1-2 快速檢核）
 await page.goto(BASE + '/11601/platform.html#G3'); await page.reload(); await page.waitForSelector('.stage');
 await page.click('.stage[data-s="0"]'); await page.waitForSelector('.hud'); await page.waitForTimeout(400);
 ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '📱 手機寬度：作答畫面沒有橫向捲動');
