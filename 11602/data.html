@@ -30,10 +30,10 @@
   <nav id="pager" aria-label="上一課／下一課"></nav>
 </main>
 <script>
-UI.topbar('#topbar', { title: '🕵️ 資料偵探', kicker: '單元六 · 3下 第 3 章', hub: 'unit6.html', backLabel: '← 單元六' });
+UI.topbar('#topbar', { title: '🕵️ 資料偵探', kicker: '單元六 · 3下 第 3 章', hub: 'hub.html', backLabel: '← 闖關地圖' });
 CAPSULE.banner('#capsule', 'data');   // 💊 主線橫幅（雲端時光膠囊）
-UNIT.cards('#ucards', 'unit6', 'data');   // 單元六的三張課程小卡（登入後自動更新進度）
-UNIT.pager('#pager', 'unit6', 'data', 'unit6.html');   // 結尾：← 上一課／下一課 →
+// 2026-12-12 老師：照膠囊上傳之旅的章節走，不放單元六的三張課程小卡（舊的單元路線）
+UNIT.mainPager('#pager', '', 'hub.html', 'unit6', 'data', 'hub.html');   // 結尾：← 闖關地圖／▶ 下一步建議（2026-12-12）
 /* 📡 八章主線（2026-12-11，docs/25）：跟著膠囊上傳之旅依序開放（gates 在 config.js），每關上方寫「膠囊的問題」 */
 CARDGAME.mount({ app: '#app', levels: DATA_LEVELS, mod: 'data', headline: '看懂資料、清理資料、保護資料',
   gates: UNIT.find('unit6').parts.filter(function (p) { return p.id === 'data'; })[0].gates, gatesNote: '跟著📡膠囊上傳之旅依序開放', note: function (lv) { return CAPSULE.levelNote ? CAPSULE.levelNote(lv.id) : ''; } });

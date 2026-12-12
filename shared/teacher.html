@@ -237,7 +237,7 @@
 const C = window.CONFIG || {}, S = window.STORE, esc = UI.esc, $ = s => document.querySelector(s);
 const TERM = window.__TERM, COL = TERM + '-progress', TEACHER = 'suyungsheng@mail.qfm.kh.edu.tw', CDN = 'https://www.gstatic.com/firebasejs/11.6.1/';
 const MODE = S.cloudMode(), DAY = 864e5, WEEK = 7 * DAY;
-let loadedAt = 0, sdk, auth, db, roster = [], prog = {}, sched = {}, grades = {}, gradesErr = '', pick = '', view = 'grid', vrc = null, tstData = null, liveOff = null;
+let openCfg = {}, loadedAt = 0, sdk, auth, db, roster = [], prog = {}, sched = {}, grades = {}, gradesErr = '', pick = '', view = 'grid', vrc = null, tstData = null, liveOff = null;
 const KEY_K = 'c116-teacher-key';
 function msg(html, kind) { $('#msg').innerHTML = html ? '<div class="note ' + (kind || '') + ' small">' + html + '</div>' : ''; }
 $('#term').value = TERM;
@@ -349,6 +349,7 @@ async function refresh() {
     roster.sort((a, b) => (a.cls + a.seat).localeCompare(b.cls + b.seat));
     prog = {}; ps.forEach(d => { prog[d.id] = normDoc(d.data() || {}); });
     sched = sc && sc.exists() ? (sc.data() || {}) : {};
+    try { const oc = await sdk.getDoc(sdk.doc(db, TERM + '-config', 'open')); openCfg = oc && oc.exists() ? (oc.data() || {}) : {}; } catch (e) { openCfg = {}; }   // 學生入口的開放時間（2026-12-12）
     grades = {}; gradesErr = '';
     try { (await sdk.getDocs(sdk.collection(db, TERM + '-grades'))).forEach(d => { grades[d.id] = d.data() || {}; }); }
     catch (e) { gradesErr = e.code || e.message || String(e); }
@@ -709,12 +710,23 @@ VIEWS.ard = () => {
   $('#view').innerHTML = '<div class="card"><div class="row between"><div><b>💡 5016B 評分</b> <span class="small soft">另外計分，不算星星、不算稱號。</span></div>' +
     '<div class="row"><button class="btn go sm" id="ard-save"' + (nChg() ? '' : ' disabled') + '>💾 儲存' + (nChg() ? '（' + nChg() + ' 位有改）' : '') + '</button><button class="btn sm" id="ard-csv">⬇ 匯出 CSV</button></div></div>' +
     '<p class="small soft mt1">配分：🖥️ 網站檢核 ' + W.online + ' 分（學生在網站上完成幾節，自動算）＋🔧 實機實作 ' + W.hands + ' 分（你檢查實機後打勾，每節 ' + Math.round(W.hands / ids.length * 10) / 10 + ' 分）＋🎤 成果發表 ' + W.show + ' 分（給 0～100 分，自動換算）＝' + (W.online + W.hands + W.show) + ' 分。學生在 5016B 頁上面看得到自己的分數。</p>' +
+    '<div class="card mt2 ard-openset" style="background:#f5f3ff"><b>🔓 學生入口</b> <span class="small soft">5016B 平常不出現在學生的闖關地圖；設定開放日期後，這段期間學生的闖關地圖會多一張「💡 延伸挑戰開放中」卡。結束日空白＝一直開放；兩格都空白＝不開放。</span>' +
+      '<div class="t-bar mt1"><label class="f">開始日<input type="date" id="ao-from" value="' + esc(((openCfg.ard || {}).from) || '') + '"></label><label class="f">結束日<input type="date" id="ao-to" value="' + esc(((openCfg.ard || {}).to) || '') + '"></label>' +
+      '<button class="btn primary sm" id="ao-save">儲存開放時間</button><span id="ao-msg" class="small" aria-live="polite">' + (openCfg.ard && openCfg.ard.from ? '目前：' + esc(openCfg.ard.from) + ' 起' + (openCfg.ard.to ? '到 ' + esc(openCfg.ard.to) : '（沒有結束日）') : '目前：不開放（學生看不到）') + '</span></div></div>' +
     (gradesErr ? '<div class="note warn small mt1">讀不到 <code>' + esc(TERM) + '-grades</code>（' + esc(gradesErr) + '）：Firestore 安全規則要重新發布（2026-12-10 下午版），不然存不進去、學生也看不到。</div>' : '') +
     '<p id="ard-msg" class="small mt1" aria-live="polite"></p>' +
     '<div class="t-scroll mt1"><table class="t t-ard small"><thead><tr><th class="l" scope="col">學生</th><th scope="col">🖥️ 網站檢核</th>' +
     ids.map(id => '<th scope="col">🔧 ' + esc(id) + '<br><button class="btn sm" data-all="' + esc(id) + '" title="這一頁的學生 ' + esc(id) + ' 全部打勾">全勾</button></th>').join('') +
     '<th scope="col">🎤 成果發表<br><small>0～100</small></th><th scope="col">合計</th><th scope="col">成果卡</th></tr></thead><tbody id="ard-body">' +
     (L.map(row).join('') || '<tr><td colspan="' + (ids.length + 5) + '" class="soft">名冊是空的。</td></tr>') + '</tbody></table></div></div>';
+  $('#ao-save').onclick = async () => {
+    const from = $('#ao-from').value, to = $('#ao-to').value;
+    if (to && !from) { $('#ao-msg').textContent = '⚠️ 要先填開始日'; return; }
+    if (from && to && to < from) { $('#ao-msg').textContent = '⚠️ 結束日要在開始日之後'; return; }
+    try { await sdk.setDoc(sdk.doc(db, TERM + '-config', 'open'), { ard: { from, to }, at: sdk.serverTimestamp() }, { merge: true }); openCfg.ard = { from, to };
+      $('#ao-msg').textContent = '✅ 已儲存：' + (from ? from + ' 起' + (to ? '到 ' + to : '（沒有結束日）') : '不開放'); }
+    catch (e) { $('#ao-msg').textContent = '❌ 存不進去（' + (e.code || e.message) + '）：Firestore 規則要重新發布（2026-12-12 版）'; }
+  };
   const body = $('#ard-body');
   const touch = (sid, f) => {
     const cur = gOf(sid) || {}, nx = { h: Object.assign({}, cur.h || {}), show: typeof cur.show === 'number' ? cur.show : null };

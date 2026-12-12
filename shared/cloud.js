@@ -26,7 +26,7 @@ const TERM = C.TERM || '11601', COL = TERM + '-progress';
 const V = '11.6.1', CDN = 'https://www.gstatic.com/firebasejs/' + V + '/';
 const DRAFT_MAX = 20000;   // 超過的草稿只留在這台電腦（文件上限 1 MB）
 
-const api = { state: 'loading', error: '', signIn, signOut, schedule, flush, grade };
+const api = { state: 'loading', error: '', signIn, signOut, schedule, flush, grade, openCfg };
 let sdk = null, auth = null, db = null, adopting = null, timer = null, lvTimer = null, warned = false;
 
 function setState(st, err) {
@@ -206,6 +206,12 @@ async function grade() {
   const me = S.me(); if (!me || !db || api.state !== 'in') return null;
   const snap = await sdk.getDoc(sdk.doc(db, TERM + '-grades', me.sid));
   return snap.exists() ? snap.data() : null;
+}
+
+/* ── 老師設定的開放時間（{學期}-config/open；例如 5016B 的 ard: { from, to }；2026-12-12）── */
+async function openCfg() {
+  if (!db || api.state !== 'in') return null;
+  try { const snap = await sdk.getDoc(sdk.doc(db, TERM + '-config', 'open')); return snap.exists() ? snap.data() : null; } catch (e) { return null; }
 }
 
 /* ── 啟動 ── */

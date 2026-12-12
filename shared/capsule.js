@@ -245,6 +245,17 @@
     var it = A.cur.items.filter(function (x) { return !x.ok; })[0];
     return { t: '第 ' + A.cur.a.n + ' 章「' + A.cur.a.t + '」：' + LINE[it.mod] + ' ' + itemLabel(it.mod, it.id), href: href(it.mod, it.id, base || '') };
   }
+  /* ▶ 下一步建議按鈕（2026-12-12 老師：避免學生照舊的單元路線走）：關卡做完、每一課結尾都用這個，
+     照主線章節指到下一個還沒做的；八章都做完（或還沒開始）回 null，各頁再用原本的「下一關」 */
+  function nextLink(base) {
+    var n = nextStep(base); if (!n) return null;
+    return { id: 'next', lbl: '▶ 下一步建議', title: n.t, href: n.href, go: function (e) { goHref(n.href, e); } };
+  }
+  function goHref(h, e) {   // 同一頁的另一關（例如 platform.html#G2）：改 # 之後重新載入，才會打開那一關
+    var a = document.createElement('a'); a.href = h;
+    if (a.pathname === location.pathname) { if (e) e.preventDefault(); location.hash = a.hash; location.reload(); }
+    else if (!e) location.href = a.href;
+  }
   function bytesOf(s) { try { return new Blob([s || '']).size; } catch (e) { return String(s || '').length; } }
   /* 全部數值：儲存空間、RAM、點數、收集品、任務開放狀態（docs/13 第五節） */
   function phone() {
@@ -511,6 +522,6 @@
     return '<div class="note mt2 small cap-note"><b>📡 膠囊的問題' + (a ? '（第 ' + a.n + ' 章 ' + a.ic + ' ' + esc(a.t) + '）' : '') + '：</b>' + esc(N.q) + '</div>';
   }
 
-  window.CAPSULE = { chapterMap: chapterMap, arcMods: arcMods, arcs: (PHONE || S.arcs) ? arcs : null, levelNote: levelNote, nextStep: nextStep, itemLabel: itemLabel, check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
+  window.CAPSULE = { nextLink: nextLink, goHref: goHref, chapterMap: chapterMap, arcMods: arcMods, arcs: (PHONE || S.arcs) ? arcs : null, levelNote: levelNote, nextStep: nextStep, itemLabel: itemLabel, check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
     href: href, levelName: levelName, starsOf: starsOf, lateCard: lateCard, looks: looks, skin: skin, setWallpaper: setWallpaper, useCase: useCase, badges: badges };
 })();

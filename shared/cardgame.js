@@ -797,7 +797,8 @@ CARDGAME.mount = function (opts) {
     if (r.improved) UI.toast('⭐ ' + lv.title + '：' + '★'.repeat(stars));
   }
   function endPager(i) {   // 結尾：← 關卡選單／下一關 →（和全站的「上一課／下一課」同一組樣式）
-    var N = L[i + 1];
+    var N = L[i + 1], ns = window.CAPSULE && CAPSULE.nextLink ? CAPSULE.nextLink('') : null;   // 有主線：照章節的下一步（2026-12-12，不照單元往下一關）
+    if (ns) return UI.pager('#end-pager', { id: 'menu', lbl: '← 回到', title: '關卡選單', go: menu }, ns);
     UI.pager('#end-pager', { id: 'menu', lbl: '← 回到', title: '關卡選單', go: menu },
       !N ? null : open(i + 1) ? { id: 'next', lbl: '下一關 →', title: N.icon + ' ' + N.title, go: function () { learn(i + 1); } }
         : { id: 'next', locked: true, lbl: '🔒 下一關', title: opts.gates ? lockNote(i + 1) : '這一關拿到 2⭐ 才開放', go: function () { UI.toast(opts.gates ? lockNote(i + 1) : '這一關拿到 2 顆星，下一關才會開放'); } });

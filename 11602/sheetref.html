@@ -275,8 +275,8 @@ window.SREF_CATS = [
   var esc = UI.esc, CATS = window.SREF_CATS, REF = window.SREF, COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   var LV = { T1: '畢旅零用錢', T2: 'COUNTIF 數字條件', T3: 'COUNTIF 文字與儲存格', T4: '資料清潔隊', T5: '模擬考答題統計' };
   var EMBED = document.documentElement.classList.contains('embed');
-  UI.topbar('#topbar', { title: '📊 試算表函式小抄', kicker: '單元六 · 3下 第 3 章 · 試算表實作', hub: 'unit6.html', backLabel: '← 單元六', unit: 'u3' });
-  UI.pager('#pager', { lbl: '← 回到', title: '📊 試算表實作', href: 'sheet.html' }, { lbl: '回到', title: '🗂️ 單元六', href: 'unit6.html' });
+  UI.topbar('#topbar', { title: '📊 試算表函式小抄', kicker: '單元六 · 3下 第 3 章 · 試算表實作', hub: 'hub.html', backLabel: '← 闖關地圖', unit: 'u3' });
+  UI.pager('#pager', { lbl: '← 回到', title: '📊 試算表實作', href: 'sheet.html' }, { lbl: '回到', title: '🗺️ 闖關地圖', href: 'hub.html' });   // 2026-12-12：不連回單元六首頁（舊路線）
 
   /* ── 小表格：資料 + 公式放進去一起算（結果由 sheet.js 的試算引擎算，和關卡一樣） ── */
   function gridOf(ex) {

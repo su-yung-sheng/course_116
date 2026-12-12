@@ -351,7 +351,7 @@ window.PYAPP = { mount: function (opts) {
         '<p class="bold">🎉 第 ' + (s + 1) + ' 題完成！' + (saved.improved ? '⭐ 新紀錄已儲存。' : '') + '</p></div></div>' +
         (openedNext ? '<p class="note ok small mt1">🔓 下一關「' + esc(L[idx + 1].icon + ' ' + L[idx + 1].title) + '」已開放！也可以繼續做這一關的下一題。</p>' : '') +
         '<div class="row mt2" style="gap:.5rem"><button class="btn go" id="btn-nextq" type="button">下一題：' + esc(STG[s + 1][0] + ' ' + STG[s + 1][1]) + ' →</button>' +
-        (openedNext ? '<button class="btn sm" id="btn-nextlv" type="button">下一關 →</button>' : '') + '</div>';
+        (openedNext && !(window.CAPSULE && CAPSULE.nextLink && CAPSULE.nextLink('')) ? '<button class="btn sm" id="btn-nextlv" type="button">下一關 →</button>' : '') + '</div>';   // 有主線時不放「下一關」（照章節走，2026-12-12）
       document.getElementById('btn-nextq').onclick = function () { open(idx, s + 1); };
       var nl = document.getElementById('btn-nextlv'); if (nl) nl.onclick = function () { open(idx + 1); };
       res.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -416,7 +416,8 @@ window.PYAPP = { mount: function (opts) {
         ((three ? g.stars === 3 : g.stars >= 2) && idx === L.length - 1 ? '<div class="note ok mt2"><b>🏆 你打倒魔王了！</b> ' + esc(opts.finale || '全部完成，回闖關地圖看看你的稱號吧。') + '</div>' : '') +
         '<nav id="res-pager"></nav>';
       // 結尾：← 上一關／下一關 →（全站同一組樣式；下一關要這一關 2⭐ 才開）
-      var P = L[idx - 1], N = L[idx + 1];
+      var P = L[idx - 1], N = L[idx + 1], NS = window.CAPSULE && CAPSULE.nextLink ? CAPSULE.nextLink('') : null;   // 有主線：右邊換成照章節的「▶ 下一步建議」（2026-12-12）
+      if (NS) UI.pager('#res-pager', { lbl: '← 回到', title: '闖關地圖', href: 'hub.html' }, NS); else
       UI.pager('#res-pager', P ? { lbl: '← 上一關', title: P.icon + ' ' + P.title, go: function () { open(idx - 1); } } : null,
         !N ? null : (openedNext || g.stars >= 2 || unlocked(idx + 1)) ? { id: 'btn-next', lbl: openedNext ? '🔓 下一關已開放 →' : '下一關 →', title: N.icon + ' ' + N.title, go: function () { open(idx + 1); } }
           : { id: 'btn-next', locked: true, lbl: '🔒 下一關', title: '這一關拿到 2⭐ 才開放', go: function () { UI.toast('這一關拿到 2 顆星，下一關才會開放'); } });

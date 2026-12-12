@@ -131,6 +131,23 @@
     return { cur: cur, next: next };
   }
 
+  /* 💡 5016B 延伸挑戰（2026-12-12 老師：先隱藏路線，在教師端設定開放時間）：
+     雲端版讀 {學期}-config/open 的 ard: { from, to }；本機版讀 config.js 的 ARDUINO_OPEN。開放期間才在本週任務下面出現一張卡 */
+  function ardOpen(root, mods) {
+    var m = mods.filter(function (x) { return x.id === 'arduino'; })[0]; if (!m) return;
+    function show(cfg) {
+      var o = cfg && cfg.ard, D = today(), t = D.getFullYear() + '-' + String(D.getMonth() + 1).padStart(2, '0') + '-' + String(D.getDate()).padStart(2, '0');
+      if (!o || !o.from || t < o.from || (o.to && t > o.to) || root.querySelector('#ard-open')) return;
+      var d = modDone(m), n = m.levels.length;
+      var html = '<section class="card mt3 ard-open" id="ard-open" aria-label="延伸挑戰：5016B 專題"><div class="row between"><h2 class="black" style="font-size:1.1rem">💡 延伸挑戰開放中：' + esc(m.title) + '</h2><span class="chip">' + d + ' / ' + n + ' 節</span></div>' +
+        '<p class="small mt1">' + esc(m.desc || '') + '<span class="soft">（另外計分，不算星星' + (o.to ? '；開放到 ' + esc(o.to.slice(5).replace('-', '/')) : '') + '）</span></p>' +
+        '<p class="mt2"><a class="btn go" href="' + esc(m.href) + '">前往 5016B →</a></p></section>';
+      var wk = root.querySelector('#wk-card') || root.querySelector('#cap-hub');
+      if (wk) wk.insertAdjacentHTML('afterend', html);
+    }
+    if (C.ARDUINO_OPEN) show({ ard: C.ARDUINO_OPEN });
+    else if (STORE.cloudOpen) STORE.cloudOpen().then(show).catch(function () {});
+  }
   function PHONE_NAV() { return window.CAPSULE && CAPSULE.phone ? '我的手機' : '時光膠囊'; }
   function render() {
     var root = document.getElementById('hub');
@@ -180,7 +197,6 @@
     /* 闖關地圖只放「目前要完成的任務」（2026-12-12 老師）：主線八章、全部單元（含 5016B 延伸挑戰）、徽章、學習卡
        都改成路線列上的按鈕，按了跳出浮動視窗 */
     var chMap = window.CAPSULE && CAPSULE.chapterMap ? CAPSULE.chapterMap('') : '';
-    var unitsHTML = '<section class="card hub-units"><h2 class="black" style="font-size:1.25rem">全部單元</h2><p class="small soft">照課本單元排的入口：複習、補做、延伸挑戰（5016B）都從這裡進去。</p><div class="grid g2 mt2">' + cardList.join('') + '</div></section>';
 
     var cloud = STORE.cloudMode && STORE.cloudMode();   // ☁️ 雲端版：進度自動存雲端，不用下載／匯入
     var foot =
@@ -197,7 +213,7 @@
        「▶ 下一步建議」直接到下一關；本週任務、我的手機跳到頁面上那一塊；主線八章、全部單元、徽章、學習卡是浮動視窗 */
     var go = nextStep || (nextMod ? { t: '單元' + nextMod.no + '「' + nextMod.title + '」', href: nextMod.href } : null);
     var jump = [['#wk-card', '本週任務', weekInfo()], ['#cap-hub', PHONE_NAV(), !!window.CAPSULE]].filter(function (x) { return x[2]; });
-    var pops = [['ch', '主線八章', chMap], ['units', '全部單元', 1], ['badges', '徽章', 1], ['lc', '學習卡', !!window.LEARNCARD]].filter(function (x) { return x[2]; });
+    var pops = [['ch', '主線八章', chMap], ['badges', '徽章', 1], ['lc', '學習卡', !!window.LEARNCARD]]   // 「全部單元」2026-12-12 拿掉（舊的單元路線）.filter(function (x) { return x[2]; });
     var nav = '<nav class="hub-nav" id="hub-nav" aria-label="闖關地圖：選路線">' +
       (go ? '<a class="hub-go" href="' + esc(go.href) + '" title="' + esc(go.t) + '"><span aria-hidden="true">▶</span> 下一步建議：<span class="hub-go-t">' + esc(go.t) + '</span></a>' : '') +
       '<span class="hub-jump">' + jump.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') +
@@ -207,7 +223,7 @@
     root.querySelector('#hub-nav').addEventListener('click', function (e) {
       var b = e.target.closest('[data-pop]'); if (!b) return;
       var k = b.getAttribute('data-pop');
-      var body = k === 'ch' ? chMap : k === 'units' ? unitsHTML : k === 'badges' ? badgeCard(B) : '<div id="lc-pop"></div>';
+      var body = k === 'ch' ? chMap : k === 'badges' ? badgeCard(B) : '<div id="lc-pop"></div>';
       var dlg = UI.modal('<div class="pop-x"><button type="button" class="btn sm" data-close>✕ 關閉</button></div>' + body, { label: b.textContent.trim() });
       dlg.el.classList.add('hub-pop'); dlg.el.setAttribute('data-pop', k);
       if (k === 'lc' && window.LEARNCARD) LEARNCARD.mount('#lc-pop');
@@ -216,6 +232,7 @@
       var keyEsc = function (ev) { if (ev.key === 'Escape') { dlg.close(); document.removeEventListener('keydown', keyEsc); b.focus(); } };
       document.addEventListener('keydown', keyEsc);
     });
+    ardOpen(root, mods);
     if (window.CAPSULE) CAPSULE.bindHub(root);   // 💊 學期主線（只有載入 capsule.js 的學期才有）
     B.fresh.forEach(function (b, k) { setTimeout(function () { UI.toast('🏅 獲得徽章：' + b.ic + ' ' + b.t + '！'); }, 400 + k * 1800); });
 

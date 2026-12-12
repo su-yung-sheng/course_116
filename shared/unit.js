@@ -29,6 +29,16 @@ window.UNIT = {
     window.addEventListener('store:change', draw);
     if (UI.stickyNav) UI.stickyNav(el);
   },
+  /* 每一課的結尾（2026-12-12 起）：「← 闖關地圖」＋「▶ 下一步建議」（照主線章節，不照單元的上一課／下一課）
+     base：這一頁到學期資料夾的相對路徑（11601/digital/ → '../'）；hub：闖關地圖的網址；主線還沒開始或都做完了 → 只有「← 闖關地圖」 */
+  mainPager: function (el, base, hub, unitId, current, home) {
+    function draw() {
+      var n = window.CAPSULE && CAPSULE.nextLink ? CAPSULE.nextLink(base) : null;
+      UI.pager(el, { lbl: '← 回到', title: '闖關地圖', href: hub }, n);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else setTimeout(draw, 0);
+    window.addEventListener('store:change', function () { setTimeout(draw, 0); });
+  },
   /* 每一部分的結尾：「← 上一課／下一課 →」。第一課的上一個、最後一課的下一個都回單元首頁（home：從這一頁連回單元首頁的網址） */
   pager: function (el, unitId, current, home) {
     var u = UNIT.find(unitId); if (!u) return;

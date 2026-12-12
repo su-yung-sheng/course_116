@@ -111,6 +111,9 @@ await page.click('[data-v="weekly"]'); await page.waitForTimeout(400);
 ok2(!(await page.textContent('#view')).includes('測試帳號'), '每週評分不列測試帳號');
 await page.click('[data-v="ard"]'); await page.waitForTimeout(400);
 ok2(!(await page.textContent('#view')).includes('測試帳號'), '5016B 評分不列測試帳號');
+// 🔓 5016B 學生入口的開放時間（2026-12-12）：教師端存 {學期}-config/open
+await page.fill('#ao-from', '2027-12-01'); await page.fill('#ao-to', '2027-12-31'); await page.click('#ao-save'); await page.waitForTimeout(400);
+ok2((DB['11601-config/open'] || {}).ard && DB['11601-config/open'].ard.from === '2027-12-01' && DB['11601-config/open'].ard.to === '2027-12-31' && (await page.textContent('#ao-msg')).includes('已儲存'), '5016B 開放時間存進 11601-config/open', JSON.stringify(DB['11601-config/open'] || null));
 // 名冊接受座號 0，顯示補成 00
 await page.goto(BASE + '/shared/roster.html?cloud=fake'); await page.waitForSelector('#btn-in:not([disabled])');
 if (await page.isVisible('#btn-in')) { await page.evaluate(e => sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringify({ email: e })), TEACHER); await page.click('#btn-in'); }

@@ -15,6 +15,7 @@ rules_version = '2';
 //    /roster/{學號}             名冊（跨學期共用）：{ cls, seat, name }。學生只能讀自己那一筆；老師管理（shared/roster.html）
 //    /11601-progress/{學號}     上學期進度：{ sid, term, at, modules, drafts }（shared/cloud.js 寫）
 //    /11602-progress/{學號}     下學期進度（同上）；兩學期另有 att（出席）、now（現在在哪一頁）給教師端
+//    /11601-config/open         老師設定的開放時間：{ ard: { from, to } }＝5016B 學生入口（2026-12-12；學生可以讀、老師寫）
 //    /11601-config/schedule     教師端的上課日設定（課表、停課、調課、補課；格式同 115 的 shared/schedule.js）；11602-config 同
 //    /11601-grades/{學號}       老師打的分數（5016B 另外計分：ard = { h 實機打勾, show 成果發表 }）；學生只能讀自己的，只有老師能寫；11602-grades 同
 //  防線：
@@ -92,9 +93,11 @@ service cloud.firestore {
     // ---------- 教師端設定（上課日、課表；docs/23）：只有老師讀寫 ----------
     match /11601-config/{doc} {
       allow read, write: if isTeacher();
+      allow get: if doc == 'open' && googleVerified();   // 2026-12-12：老師設定的開放時間（5016B 等），學生讀得到
     }
     match /11602-config/{doc} {
       allow read, write: if isTeacher();
+      allow get: if doc == 'open' && googleVerified();
     }
 
     // ---------- 老師打的分數（5016B 另外計分；docs/23）：學生讀自己的，只有老師寫 ----------

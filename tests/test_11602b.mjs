@@ -263,22 +263,22 @@ ok(await page.evaluate(() => STORE.moduleDone('arduino')) === 5, '5016B 五節�
 await page.goto(BASE + '/11602/hub.html');
 await page.waitForTimeout(1200);
 await page.screenshot({ path: SHOTS + 'hub-11602.png', fullPage: true });
-await page.click('#hub-nav [data-pop="units"]'); await page.waitForSelector('.modal .hub-units a.card');   // 2026-12-12 起單元卡在「全部單元」浮動視窗
-const cards = await page.$$eval('.modal .hub-units a.card', as => as.map(a => a.getAttribute('href')));
-await page.keyboard.press('Escape');
+// 2026-12-12 起闖關地圖不放單元卡（舊的單元路線）：改檢查 config.js 各單元的網址都在
+ok(!(await page.$('#hub a.card')) && !(await page.$('#hub-nav [data-pop="units"]')), '闖關地圖沒有單元卡、沒有「全部單元」');
+const cards = await page.evaluate(() => CONFIG.MODULES.map(m => m.href));
 console.log('  hub cards:', cards.join(', '));
 for (const href of cards) {
   const r = await page.request.get(BASE + '/11602/' + href);
   ok(r.ok(), 'link', href);
 }
 // 單元六：闖關地圖只有一張卡，進去後是三張課程小卡；各部分頁面上方也有同一組小卡
-ok(cards.includes('unit6.html') && !cards.includes('data.html') && !cards.includes('sheet.html') && !cards.includes('cipher.html'), '闖關地圖：單元六包成一張課程小卡');
+ok(cards.includes('unit6.html') && !cards.includes('data.html') && !cards.includes('sheet.html') && !cards.includes('cipher.html'), 'config：單元六包成一個模組（unit6.html，備課用）');
 await page.goto(BASE + '/11602/unit6.html'); await page.waitForSelector('#ucards .ucard');
 const parts = await page.$$eval('#ucards .ucard', as => as.map(a => a.getAttribute('href')));
 ok(parts.join() === 'data.html,sheet.html,cipher.html', '單元六首頁：三張課程小卡', parts.join());
 await page.screenshot({ path: SHOTS + 'unit6.png', fullPage: true });
-await page.click('#ucards .ucard[data-part="sheet"]'); await page.waitForSelector('#ucards .ucard.on');
-ok((await page.getAttribute('#ucards .ucard.on', 'data-part')) === 'sheet' && (await page.getAttribute('#topbar .back', 'href')) === 'unit6.html', '試算表頁：小卡標示目前位置、返回單元六');
+await page.goto(BASE + '/11602/sheet.html'); await page.waitForSelector('#topbar .back');
+ok(!(await page.$('#ucards .ucard')) && (await page.getAttribute('#topbar .back', 'href')) === 'hub.html', '試算表頁：不放單元六小卡、返回闖關地圖（2026-12-12 照章節走）');
 console.log('errors', errors);
 ok(errors.length === 0, '沒有頁面錯誤');
 await browser.close();

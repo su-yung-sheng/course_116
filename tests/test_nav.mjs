@@ -1,4 +1,4 @@
-// 全站導覽一致性：課程小卡（含捲動時固定在上方）、每一課／每一部分結尾的「← 上一課／下一課 →」
+// 全站導覽一致性：課程小卡（含捲動時固定在上方）、每一課結尾（2026-12-12 起：← 闖關地圖／▶ 下一步建議）
 import { launch, login, BASE, SHOTS } from './harness.mjs';
 const { browser, context } = await launch();
 const page = await context.newPage();
@@ -16,18 +16,13 @@ async function stuckAfterScroll(sel) {
 
 await page.goto(BASE + '/11601/hub.html'); await login(page);
 
-/* ── 單元一：每一課結尾的上一課／下一課；1-4 四個小步驟是小卡 ── */
-for (const [u, want] of [['1', ['P:index.html', 'N:2.html']], ['2', ['P:1.html', 'N:3.html']], ['4', ['P:3.html', 'N:index.html']]]) {
-  await page.goto(BASE + `/11601/digital/${u}.html`); await page.waitForSelector('#pager .pg-btn');
-  const p = await page.$$eval('#pager .pg-btn', bs => bs.map(b => (b.classList.contains('prev') ? 'P:' : 'N:') + b.getAttribute('href')));
-  ok(JSON.stringify(p) === JSON.stringify(want), `1-${u} 結尾的上一課／下一課`, p.join(' '));
-  ok(!(await page.textContent('body')).includes('回到課程地圖'), `1-${u} 回顧區改成「回到單元首頁」`);
+/* ── 單元一：每一課結尾是「← 闖關地圖／▶ 下一步建議」（2026-12-12 起照主線章節走，不放四課小卡、不連上一課／下一課）；1-4 四個小步驟是小卡 ── */
+for (const u of ['1', '2', '4']) {
+  await page.goto(BASE + `/11601/digital/${u}.html`); await page.waitForSelector('#pager .pg-btn.next');
+  const p = await page.$$eval('#pager .pg-btn', bs => bs.map(b => (b.classList.contains('prev') ? 'P:' : 'N:') + b.getAttribute('href') + '|' + b.textContent));
+  ok(p.length === 2 && p[0].startsWith('P:../hub.html') && p[1].startsWith('N:../platform.html#G1') && p[1].includes('下一步建議'), `1-${u} 結尾：← 闖關地圖／▶ 下一步建議（第 1 章 G1）`, p.join(' '));
+  ok(!(await page.textContent('body')).includes('回到單元首頁') && (await page.textContent('body')).includes('回到闖關地圖') && !(await page.$('#ucards .ucard')) && (await page.getAttribute('#topbar .back', 'href')) === '../hub.html', `1-${u}：沒有四課小卡、回顧區和頁首都回闖關地圖`);
 }
-{ const s = await stuckAfterScroll('#ucards');
-  ok(!s.before && s.stuck && s.pos === 'fixed' && s.top >= 0 && s.top < 20, '捲動後課程小卡固定在上方', JSON.stringify(s)); }
-await page.screenshot({ path: SHOTS + 'nav-sticky.png' });
-await page.click('#ucards .ucard[data-part="d2"]'); await page.waitForURL(/2\.html/);
-ok(true, '固定的小卡可以直接切到別一課');
 
 await page.goto(BASE + '/11601/digital/4.html'); await page.waitForSelector('#image-steps .ucard');
 ok((await page.$$('#image-steps .ucard')).length === 4 && await page.$eval('#sub-image-intro', b => b.classList.contains('on')), '1-4 四個小步驟是課程小卡（第 1 張亮）');
@@ -40,12 +35,12 @@ sp = await page.$$eval('#image-step-pager .pg-btn', bs => bs.map(b => b.textCont
 ok(sp[0].includes('3. 🎨') && sp[1].includes('快速檢核'), '第 4 步：上一步＝第 3 步、下一步＝快速檢核', sp.join(' / '));
 await page.screenshot({ path: SHOTS + 'nav-digital4.png', fullPage: false });
 
-/* ── 116-2 單元六：三個部分的上一課／下一課 ── */
+/* ── 116-2 單元六：三個部分（2026-12-12 起不放三張小卡；單元四做完前結尾只有「← 闖關地圖」，之後是「▶ 下一步建議」） ── */
 await page.goto(BASE + '/11602/hub.html'); await login(page);
-for (const [f, want] of [['data', ['P:unit6.html', 'N:sheet.html']], ['sheet', ['P:data.html', 'N:cipher.html']], ['cipher', ['P:sheet.html', 'N:unit6.html']]]) {
+for (const f of ['data', 'sheet', 'cipher']) {
   await page.goto(BASE + `/11602/${f}.html`); await page.waitForSelector('#pager .pg-btn');
   const p = await page.$$eval('#pager .pg-btn', bs => bs.map(b => (b.classList.contains('prev') ? 'P:' : 'N:') + b.getAttribute('href')));
-  ok(JSON.stringify(p) === JSON.stringify(want), `單元六 ${f} 結尾的上一課／下一課`, p.join(' '));
+  ok(JSON.stringify(p) === JSON.stringify(['P:hub.html']) && !(await page.$('#ucards .ucard')) && (await page.getAttribute('#topbar .back', 'href')) === 'hub.html', `單元六 ${f}：沒有單元六小卡，結尾和頁首都回闖關地圖`, p.join(' '));
 }
 
 /* ── 單元四（媒體）：四個部分的上一部分／下一部分、工作站 W0～W5 小卡、固定小卡 ── */
@@ -74,7 +69,7 @@ ok(await page.$eval('#tabs .ucard[data-i="1"]', b => b.classList.contains('on'))
 /* ── 手機寬度：固定小卡不造成橫向捲動 ── */
 const m = await context.newPage(); await m.setViewportSize({ width: 375, height: 740 });
 for (const u of ['/11601/digital/4.html', '/11602/media.html', '/11602/cipher.html']) {
-  await m.goto(BASE + u); await m.waitForSelector('.ucard');
+  await m.goto(BASE + u); await m.waitForSelector('.ucard, #pager .pg-btn');
   await m.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await m.waitForTimeout(150);
   const w = await m.evaluate(() => document.documentElement.scrollWidth);
   ok(w <= 375, '手機 ' + u + ' 捲到底沒有橫向捲動', w);

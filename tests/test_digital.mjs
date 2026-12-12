@@ -9,7 +9,7 @@ await page.goto(BASE + '/11601/hub.html');
 await login(page);
 for (const u of ['1', '2']) {
   await page.goto(BASE + `/11601/digital/${u}.html`);
-  await page.waitForSelector('#ucards .ucard.on');
+  await page.waitForSelector('#pager .pg-btn');   // 2026-12-12 起課程頁不放單元一的四課小卡
   // 對錯封存在 data-k，測試改從 private/11601/digital/review.json 讀；u=1 先按一個錯的
   const rv = REVIEW[u];
   const btns = await page.$$('button[onclick*="answerReview"]');

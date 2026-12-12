@@ -52,9 +52,11 @@ const sc = await page.textContent('#lk-score');
 ok(sc.includes('另外計分') && sc.includes('完成 5／5 節') && sc.includes('30／30') && sc.includes('雲端版登入才看得到') && sc.includes('30／100'), '📋 我的 5016B 成績：網站檢核 5／5 節 30 分；本機版看不到老師的評分；合計 30／100', sc.replace(/\s+/g, ' '));
 await page.goto(BASE + '/11601/hub.html'); await page.waitForSelector('#hub .card');
 const hubTop = await page.textContent('#hub');
-await page.click('#hub-nav [data-pop="units"]'); await page.waitForSelector('.modal .hub-units');   // 2026-12-12 起 5016B 卡在「全部單元」浮動視窗
-const hub = await page.textContent('.modal .hub-units'); await page.keyboard.press('Escape');
-ok(!hubTop.includes('5016B 專題') && hub.includes('不計星 · 另外計分') && hub.includes('5 / 5 節') && hubTop.includes('總星數 0 /'), '闖關地圖本身沒有 5016B 卡；「全部單元」視窗裡是「不計星 · 另外計分 · 5 / 5 節」，總星數還是 0', hubTop.match(/總星數[^·]*/) + '');
+const hasCard = await page.$('#ard-open');
+await page.evaluate(() => { CONFIG.ARDUINO_OPEN = { from: '2000-01-01', to: '' }; HUB.render(); }); await page.waitForSelector('#ard-open');
+const hub = await page.textContent('#ard-open');
+ok(!hasCard && !hubTop.includes('5016B 專題') && hub.includes('延伸挑戰開放中') && hub.includes('5 / 5 節') && hubTop.includes('總星數 0 /'), '闖關地圖平常沒有 5016B；開放期間（教師端設定／本機 ARDUINO_OPEN）才出現「💡 延伸挑戰開放中」卡，總星數還是 0', hubTop.match(/總星數[^·]*/) + '');
+await page.evaluate(() => { delete CONFIG.ARDUINO_OPEN; });
 const B = await page.evaluate(() => (STORE.draft('badges') || ''));
 ok(!/first|three/.test(B) && /maker/.test(B), '徽章：5016B 不會拿到「起步」「三星初體驗」（星星類），會拿到「動手做」', B);
 console.log('errors', errors);

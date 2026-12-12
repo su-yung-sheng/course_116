@@ -236,6 +236,8 @@
     cloudSignIn: function () { return CLOUD ? CLOUD.signIn() : Promise.reject(new Error('系統還在載入，請稍等一下再按')); },
     /* 老師在教師端打的分數（{學期}-grades/{學號}；例如 5016B 的 ard）；本機版、還沒登入 → null */
     cloudGrade: function () { return CLOUD && CLOUD.grade ? CLOUD.grade() : Promise.resolve(null); },
+    /* 老師在教師端設定的開放時間（{學期}-config/open；例如 5016B）；本機版 → null（改用 config.js 的 ARDUINO_OPEN） */
+    cloudOpen: function () { return CLOUD && CLOUD.openCfg ? CLOUD.openCfg() : Promise.resolve(null); },
     _cloud: {
       firebase: FIREBASE,
       attach: function (api) { CLOUD = api; },
