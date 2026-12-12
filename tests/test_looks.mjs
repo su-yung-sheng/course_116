@@ -15,7 +15,7 @@ const toast = async re => page.waitForFunction(r => new RegExp(r).test(document.
 
 await page.goto(BASE + '/11601/hub.html');
 await page.evaluate(w => localStorage.setItem('c116-profile', JSON.stringify(w)), WHO);
-await page.reload(); await page.waitForSelector('.bdg-list');
+await page.reload(); await page.waitForSelector('#hub-nav [data-pop="badges"]'); await page.click('#hub-nav [data-pop="badges"]'); await page.waitForSelector('.modal .bdg-list');   // 2026-12-12 起徽章在浮動視窗
 ok((await page.textContent('#hub')).includes('📱 手機新主人'), '稱號換成手機版：📱 手機新主人');
 ok((await page.textContent('.bdg-list')).includes('越挫越勇') && (await page.textContent('section[aria-label="成就徽章"] .chip')).includes('/ 18'), '成就徽章：9 個通用＋9 個上學期主線 ＝ 18');
 
@@ -54,7 +54,7 @@ ok(d0.points === 600 && d0.canUp && d1.points === 500 && !d1.canUp, '伺服器�
 
 /* 徽章：Q2 三次都完成、越挫越勇 */
 await page.evaluate(() => { ['Q2-1', 'Q2-2', 'Q2-3'].forEach(id => STORE.saveLevel('quest', id, { stars: 1, extra: id === 'Q2-1' ? { rep: 1 } : {} })); });
-await page.goto(BASE + '/11601/hub.html'); await page.waitForSelector('.bdg-list');
+await page.goto(BASE + '/11601/hub.html'); await page.waitForSelector('#hub-nav [data-pop="badges"]'); await page.click('#hub-nav [data-pop="badges"]'); await page.waitForSelector('.modal .bdg-list');   // 2026-12-12 起徽章在浮動視窗
 const on = await page.$$eval('.bdg.on b', b => b.map(x => x.textContent));
 ok(on.includes('倒數工程師') && on.includes('越挫越勇') && !on.includes('照片管家'), '徽章：Q2 三次都完成 →「倒數工程師」；進過修復站還做完 →「越挫越勇」', JSON.stringify(on));
 ok(await toast(/獲得徽章：🔢 倒數工程師/), '拿到新徽章跳提示');

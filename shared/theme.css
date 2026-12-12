@@ -283,6 +283,8 @@ a.wk-i:hover,a.wk-i:focus-visible{transform:translateY(-2px);border-color:var(--
 .ph-card{--cap:#4338ca;--cap-bg:#eef2ff;--cap-line:#c7d2fe}
 .ph-wrap{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1.1rem;align-items:start}
 @media (max-width:640px){.ph-wrap{grid-template-columns:minmax(0,1fr)}.ph-mini{max-width:15rem;margin:0 auto}}
+/* 2026-12-12 頁面拉寬後，闖關地圖的手機跟著放大（寬螢幕 1.25 倍；整支手機一起放大，字也變大） */
+@media (min-width:1200px){.ph-wrap{grid-template-columns:16.25rem minmax(0,1fr)}.ph-wrap>.ph-mini{zoom:1.25}}
 .ph-mini,.phone{display:block;background:#0f172a;color:#e2e8f0;border-radius:1.6rem;border:7px solid #1e293b;box-shadow:0 0 0 2px #475569;padding:.9rem .8rem .8rem;text-decoration:none}
 .ph-mini:hover{box-shadow:0 0 0 2px #818cf8,0 10px 24px rgba(15,23,42,.25)}
 .ph-mini:focus-visible{outline:3px solid #818cf8;outline-offset:3px}
@@ -367,3 +369,12 @@ details.by-unit>summary{cursor:pointer;list-style:revert}
 @media (max-width:640px){.hub-nav{flex-wrap:nowrap;overflow-x:auto;gap:.5rem}.hub-jump{flex-wrap:nowrap}.hub-go .hub-go-t{max-width:11rem}}
 .ch-more{margin-top:.4rem}.ch-more>summary{cursor:pointer;color:var(--ink-soft)}
 html{scroll-behavior:smooth}
+/* 闖關地圖的浮動視窗（主線八章、全部單元、徽章、學習卡；2026-12-12） */
+.hub-jump button{font:inherit;font-size:.95rem;font-weight:800;color:var(--ink);padding:.4rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:#fff;white-space:nowrap;cursor:pointer}
+.hub-jump button:hover{border-color:var(--brand);color:var(--brand)}
+.hub-pop-ic{font-size:.8rem;color:var(--ink-soft)}
+.modal.hub-pop>.card{width:min(72rem,96vw);max-height:90vh;overflow:auto;padding:1rem 1.25rem 1.5rem}
+.modal.hub-pop[data-pop="lc"]>.card,.modal.hub-pop[data-pop="badges"]>.card{width:min(56rem,96vw)}
+.modal.hub-pop .pop-x{position:sticky;top:-1rem;z-index:2;display:flex;justify-content:flex-end;margin:-1rem -1.25rem 0;padding:.6rem .75rem;background:rgba(255,255,255,.95)}
+.modal.hub-pop section.card,.modal.hub-pop .ch-map{margin-top:0;border:0;box-shadow:none;padding:0;background:transparent}
+.modal.hub-pop .ch-map .ch-card{border:2px solid var(--line);border-top-width:6px}

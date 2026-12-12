@@ -93,18 +93,17 @@
     var next = S.parts.filter(function (p) { return !R.state[p.id].ok; })[0];
     var body;
     if (!seen('prologue')) {
-      body = '<div class="' + STC + ' mt2">' + lines(S.prologue) + '</div><div class="row mt1"><button type="button" class="btn go" data-cap="go">出發！ →</button></div>';
+      body = '<p class="mt2 bold">💊 全班的數位時光膠囊要出發了！<span class="tiny soft">（故事在「📜 序章」）</span></p><div class="row mt1"><button type="button" class="btn go" data-cap="go">出發！ →</button></div>';
     } else if (R.sealed && !seen('finale')) {
       body = '<div class="note ok mt2 small"><b>五個零件都裝好了！</b>可以舉行封存典禮了。</div><div class="row mt1"><button type="button" class="btn go" data-cap="seal">🎓 舉行封存典禮</button></div>';
     } else if (R.sealed) {
       body = '<p class="small mt2">🎓 膠囊已封存，' + esc(S.openYear) + ' 年打開。</p>';
     } else {
       body = '<p class="small mt2"><b>下一個零件：</b>' + next.icon + ' ' + esc(next.name) + '（' + esc(next.ch) + '）—— ' + esc(next.need) + '</p>';
-      var A = arcOn() ? arcs() : null;   // 📡 八章（docs/25）：主線卡也寫現在第幾章
-      if (A && A.cur) body += '<p class="small bold mt1">📡 膠囊上傳之旅 · 第 ' + A.cur.a.n + ' 章 ' + A.cur.a.ic + ' ' + esc(A.cur.a.t) + '（' + arcWeeks(A.cur.a) + '，完成 ' + A.cur.n + '／' + A.cur.items.length + '）</p>' + arcList(A.cur, '');
+      // 2026-12-12：八章改在路線列的「主線八章」浮動視窗，膠囊卡只留零件
     }
     return '<section class="card mt3 cap' + (R.sealed ? ' sealed' : '') + '" id="cap-hub" aria-label="下學期主線：' + esc(S.title) + '">' +
-      '<div class="row between"><h2 class="black" style="font-size:1.1rem">' + esc(S.title) + ' <span class="tiny soft">下學期主線</span></h2>' +
+      '<div class="row between"><h2 class="black" style="font-size:1.1rem">' + esc(S.title) + '</h2>' +
       '<span class="chip">零件 ' + R.n + ' / ' + S.parts.length + '</span></div>' +
       '<ol class="cap-slots mt2">' + all().map(function (p) { return slot(p, R.state[p.id]); }).join('') + '</ol>' +
       '<div class="bar mt1"><i style="width:' + Math.round(R.n / S.parts.length * 100) + '%"></i></div>' + body +
@@ -233,7 +232,7 @@
         '<h3 class="black ch-t"><span aria-hidden="true">' + x.a.ic + '</span> ' + (now ? '<span class="hl">' + esc(x.a.t) + '</span>' : esc(x.a.t)) + '</h3>' +   // 目前這章：螢光筆
         '<p class="tiny soft bold">' + arcWeeks(x.a) + ' · 完成 ' + x.n + '／' + x.items.length + '</p>' +
         '<div class="bar mt1"><i style="width:' + Math.round(x.n / x.items.length * 100) + '%"></i></div>' +
-        (now || !on && x.a.n === 1 ? arcList(x, base || '') : '<details class="ch-more"><summary class="small bold">' + (x.done ? '看這一章做過的 ' : '看這一章的 ') + x.items.length + ' 關</summary>' + arcList(x, base || '') + '</details>') + '</article>';   // 只有目前這章展開，其他收起來（頁面才不會太長）
+        (now || !on && x.a.n === 1 ? arcList(x, base || '') : '<details class="ch-more"><summary class="small bold">' + (x.done ? '看這一章做過的 ' : '看這一章的 ') + x.items.length + ' 關</summary>' + arcList(x, base || '') + '</details>') + '</article>';   // 只有目前這章展開，其他收起來
     }).join('');
     return '<section class="mt3 ch-map" id="ch-map" aria-label="' + esc(title) + '">' +
       '<div class="row between"><h2 class="black" style="font-size:1.25rem">' + title + ' <span class="tiny soft">八章</span></h2><span class="chip">完成 ' + k + ' / ' + A.list.length + ' 章</span></div>' +
@@ -324,7 +323,7 @@
       (S.kinds.core ? '<li><b>' + (D.core && D.core.ok ? '🛡️ ✅' : '🛡️ —') + '</b><small>' + esc(S.kinds.core.t) + '</small></li>' : '');   // 劇本有 core 才顯示（上學期 2026-12-10 拿掉了）
     var body;
     if (!seen('prologue')) {
-      body = '<div class="' + STC + ' mt2">' + lines(S.prologue) + '</div>' +
+      body = '<p class="mt2 bold">👋 新手機到手！先幫它取個名字。<span class="tiny soft">（故事在「📜 序章」）</span></p>' +   // 2026-12-12：闖關地圖只放小卡，劇情改在序章視窗
         '<form class="row mt1 ph-name" data-cap="name-form"><label class="small bold" for="ph-name">⚙️ 設定 → 關於本機 → 名稱</label>' +
         '<input class="input" id="ph-name" maxlength="8" placeholder="8 個字以內" autocomplete="off"><button type="submit" class="btn go">取好了 →</button>' +
         '<button type="button" class="btn sm" data-cap="skip">先叫「我的手機」</button></form>' +
@@ -335,7 +334,7 @@
       body = '<p class="small mt2">🎓 ' + name + '已經是<b>畢業紀念機</b>了。</p>';
     } else {
       var A = arcs();
-      if (A && A.cur) body = '<div class="ph-arc mt2"><p class="small"><b>' + esc(arcHead(A.cur)) + '</b> <span class="tiny soft">建議' + arcWeeks(A.cur.a) + ' · 完成 ' + A.cur.n + '／' + A.cur.items.length + '</span></p>' + arcList(A.cur, '') + '</div>';
+      if (A && A.cur) body = '';   // 2026-12-12：主線八章改在路線列的「主線八章」浮動視窗；小卡不列章節
       else {
         var next = S.parts.filter(function (p) { return live(p) && !D.R.state[p.id].ok; }).sort(function (a, b) { return a.w - b.w; })[0];
         body = next ? '<p class="small mt2"><b>下一個：</b>' + (S.kinds[next.kind] || {}).icon + ' ' + esc(partName(next)) + ' —— ' + esc(next.need) + '</p>' : '';
@@ -343,7 +342,7 @@
       if (alert) body += '<p class="small mt1 ph-warn">' + (st.full ? '儲存空間滿了：跨單元任務 Q4 第 3 次會帶你清理。' : rm.crash ? '背景 App 太多：單元三 G5 會學到怎麼處理。' : '儲存空間快滿了，留意一下！') + '</p>';
     }
     return '<section class="card mt3 cap ph-card" id="cap-hub" aria-label="上學期主線：' + esc(S.title) + '"><div class="ph-wrap">' + mini +
-      '<div class="ph-side"><div class="row between"><h2 class="black" style="font-size:1.1rem">' + esc(S.title) + ' <span class="tiny soft">上學期主線 · 故事第 ' + D.week + ' 週</span></h2>' +
+      '<div class="ph-side"><div class="row between"><h2 class="black" style="font-size:1.1rem">' + esc(S.title) + '</h2>' +
       '<span class="chip">🪙 ' + D.points + ' 點</span></div><ul class="ph-count mt1">' + chips + '</ul>' + body +
       '<div class="row mt1 small" style="gap:.4rem"><a class="btn sm primary" href="' + esc(S.page) + '">📱 打開我的手機 →</a><button type="button" class="btn sm" data-cap="prologue">📜 序章</button>' +
       (D.sealed && seen('finale') ? '<button type="button" class="btn sm" data-cap="finale">🎓 重看結局</button>' : '') + '</div></div></div></section>';

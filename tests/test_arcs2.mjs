@@ -46,8 +46,12 @@ ok((await page.textContent('#hub')).includes('下一步建議：單元四') && !
 console.log('三、單元四做完 → 第 1 章');
 await seed('media', [...L('M', 1, 4), ...L('A', 1, 6)], { stars: 3 }); await seed('media', L('W', 0, 5), { done: true });
 await page.goto(BASE + '/11602/hub.html?today=2028-04-12'); await page.waitForSelector('#cap-hub');   // 第 9 週
-let card = await page.textContent('#cap-hub');
-ok(card.includes('膠囊上傳之旅 · 第 1 章') && card.includes('膠囊出發') && card.includes('N1 網路的範圍與設備') && card.includes('D1 大數據與資訊'), '主線卡：📡 膠囊上傳之旅 · 第 1 章 膠囊出發（N1、N2、D1）');
+// 2026-12-12 起八章在路線列的「主線八章」浮動視窗（闖關地圖只放目前要完成的任務）
+await page.click('[data-pop="ch"]'); await page.waitForSelector('.modal .ch-card.now');
+let card = await page.textContent('.modal .ch-map');
+const nowCh = await page.textContent('.modal .ch-card.now');
+await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+ok(card.includes('膠囊上傳之旅') && nowCh.includes('第 1 章') && nowCh.includes('膠囊出發') && nowCh.includes('N1 網路的範圍與設備') && nowCh.includes('D1 大數據與資訊'), '主線八章視窗：📡 膠囊上傳之旅，目前第 1 章 膠囊出發（N1、N2、D1）');
 const hubTxt = await page.textContent('#hub');
 ok(hubTxt.includes('下一步建議：第 1 章「膠囊出發」：📡 N1'), '下一步建議照章節：第 1 章的 N1', (hubTxt.match(/下一步建議：[^—]*/) || [''])[0]);
 const wk = await page.$$eval('.wk a.wk-i', a => a.map(x => x.getAttribute('href') + ' ' + x.textContent.trim()));

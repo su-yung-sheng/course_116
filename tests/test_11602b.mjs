@@ -263,7 +263,9 @@ ok(await page.evaluate(() => STORE.moduleDone('arduino')) === 5, '5016B 五節�
 await page.goto(BASE + '/11602/hub.html');
 await page.waitForTimeout(1200);
 await page.screenshot({ path: SHOTS + 'hub-11602.png', fullPage: true });
-const cards = await page.$$eval('#hub a.card', as => as.map(a => a.getAttribute('href')));
+await page.click('#hub-nav [data-pop="units"]'); await page.waitForSelector('.modal .hub-units a.card');   // 2026-12-12 起單元卡在「全部單元」浮動視窗
+const cards = await page.$$eval('.modal .hub-units a.card', as => as.map(a => a.getAttribute('href')));
+await page.keyboard.press('Escape');
 console.log('  hub cards:', cards.join(', '));
 for (const href of cards) {
   const r = await page.request.get(BASE + '/11602/' + href);

@@ -68,7 +68,7 @@ await page.goto(BASE + '/11601/python.html'); await page.waitForSelector('.k12')
 ok((await page.textContent('.k12')).includes('資P-IV-1'), '📚 Python 任務卡有課綱代碼');
 
 /* 🧾 單元學習卡 */
-await page.goto(BASE + '/11602/hub.html'); await page.waitForSelector('#lc-mod');
+await page.goto(BASE + '/11602/hub.html'); await page.waitForSelector('#hub-nav [data-pop="lc"]'); await page.click('#hub-nav [data-pop="lc"]'); await page.waitForSelector('.modal #lc-mod');   // 2026-12-12 起學習卡在浮動視窗
 await page.selectOption('#lc-mod', '0'); await page.fill('#lc-a', '太短'); await page.fill('#lc-b', '太短');
 await page.click('#lc-make'); ok((await page.textContent('#lc-msg')).includes('還沒有闖過'), '🧾 單元四還沒闖關 → 不能做學習卡');
 await page.evaluate(() => STORE.saveLevel('media', 'M1', { stars: 3 }));
@@ -78,10 +78,11 @@ ok((await page.textContent('#lc-msg')).includes('15 個字'), '🧾 反思太短
 await page.fill('#lc-a', '我學會解析度越高像素越多，檔案也會變大很多'); await page.fill('#lc-b', '我想知道為什麼電影通常用每秒二十四格來拍攝');
 await page.click('#lc-make'); await page.waitForSelector('#lc-dl');
 ok((await page.getAttribute('#lc-dl', 'download')).startsWith('學習卡-單元四-903_12_複習生') && (await page.getAttribute('#lc-dl', 'href')).startsWith('data:image/png'), '🧾 產生 PNG 學習卡，檔名有單元、班級座號姓名');
-await page.reload(); await page.waitForSelector('#lc-a');
+await page.reload(); await page.click('#hub-nav [data-pop="lc"]'); await page.waitForSelector('.modal #lc-a');
 ok((await page.inputValue('#lc-a')).startsWith('我學會解析度'), '🧾 反思草稿會保留');
 await page.click('#lc-make'); await page.waitForSelector('#lc-canvas');
 await (await page.$('#lc-canvas')).screenshot({ path: SHOTS + 'learncard.png' });
+await page.keyboard.press('Escape');
 ok(!!(await page.$('a[href="review.html"]')), '闖關地圖有「🎓 會考前總複習」連結');
 /* 💾 進度下載提醒 */
 ok(!!(await page.$('#backup-note')) && (await page.textContent('#backup-note')).includes('還沒下載過'), '💾 有進度、還沒下載過 → 提醒下載');

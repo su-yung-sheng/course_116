@@ -15,8 +15,8 @@ const D = () => page.evaluate(() => { const d = CAPSULE.phone(); return { week: 
 /* ── 闖關地圖：手機卡 ── */
 await page.goto(BASE + '/11601/hub.html'); await login(page, '905', '8', '手機生'); await page.reload();
 await page.waitForSelector('#cap-hub');
-ok(await page.$('#cap-hub .ph-mini') && (await card()).includes('我的手機') && (await card()).includes('上學期主線'), '闖關地圖最上面有手機卡（迷你手機＋主線）');
-ok((await card()).includes('儲存空間幾乎已滿') && await page.$('#ph-name') && !(await page.$('.modal')), '第一次來：序章直接展開在卡片裡、可以取名字（不跳對話框）');
+ok(await page.$('#cap-hub .ph-mini') && (await card()).includes('我的手機') && !(await card()).includes('上學期主線'), '闖關地圖有手機小卡（迷你手機＋數量；2026-12-12 起不放主線劇情）');
+ok((await card()).includes('先幫它取個名字') && await page.$('#ph-name') && !(await page.$('.modal')), '第一次來：小卡上可以取名字（故事在「📜 序章」視窗，不自動跳出）');
 let d = await D();
 ok(d.week === 1 && d.free === 1024 && d.ram === 6656 && d.points === 0, '開學：剩 1,024 MB、RAM 6.5 GB、0 點', JSON.stringify(d));
 await page.screenshot({ path: SHOTS + 'mypc_hub_prologue.png' });
@@ -33,7 +33,8 @@ await page.reload(); await page.waitForSelector('#cap-hub');
 d = await D();
 ok(d.week === 6 && d.free === 764, '第 6 週：四個回憶檔案（約 10 MB）＋聊天 App 自動下載 5 週 → 剩約 764 MB', JSON.stringify(d));
 ok((await card()).includes('💾 4') && (await card()).includes('剩 764 MB'), '手機卡：回憶檔案 4、剩 764 MB');
-ok((await card()).includes('第 1 章') && (await card()).includes('G1 手機算是電腦嗎？') && (await card()).includes('P1 開機問候'), '手機卡：現在第 1 章（G1、P1 還沒做），列出這一章要做的三條線');
+await page.click('#hub-nav [data-pop="ch"]'); await page.waitForSelector('.modal .ch-card.now'); const nowCh = await page.textContent('.modal .ch-card.now'); await page.keyboard.press('Escape');
+ok(!(await card()).includes('第 1 章') && nowCh.includes('第 1 章') && nowCh.includes('G1 手機算是電腦嗎？') && nowCh.includes('P1 開機問候'), '手機小卡不列章節；「主線八章」視窗：現在第 1 章（G1、P1 還沒做），列出這一章要做的三條線');
 
 /* ── 第 10 週（第 5 章 手機變卡）：P1～P7、G1～G4，G5 還沒 2⭐ → 開相機記憶體不足 ── */
 await seed('python', L('P', 1, 7), { stars: 2, code: 'print("hi")' });

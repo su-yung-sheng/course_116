@@ -51,8 +51,10 @@ ok(!tabs.includes('⭐') && (tabs.match(/✅ 完成/g) || []).length === 5, '五
 const sc = await page.textContent('#lk-score');
 ok(sc.includes('另外計分') && sc.includes('完成 5／5 節') && sc.includes('30／30') && sc.includes('雲端版登入才看得到') && sc.includes('30／100'), '📋 我的 5016B 成績：網站檢核 5／5 節 30 分；本機版看不到老師的評分；合計 30／100', sc.replace(/\s+/g, ' '));
 await page.goto(BASE + '/11601/hub.html'); await page.waitForSelector('#hub .card');
-const hub = await page.textContent('#hub');
-ok(hub.includes('不計星 · 另外計分') && hub.includes('5 / 5 節') && hub.includes('總星數 0 /'), '闖關地圖：5016B 卡片「不計星 · 另外計分 · 5 / 5 節」，總星數還是 0', hub.match(/總星數[^·]*/) + '');
+const hubTop = await page.textContent('#hub');
+await page.click('#hub-nav [data-pop="units"]'); await page.waitForSelector('.modal .hub-units');   // 2026-12-12 起 5016B 卡在「全部單元」浮動視窗
+const hub = await page.textContent('.modal .hub-units'); await page.keyboard.press('Escape');
+ok(!hubTop.includes('5016B 專題') && hub.includes('不計星 · 另外計分') && hub.includes('5 / 5 節') && hubTop.includes('總星數 0 /'), '闖關地圖本身沒有 5016B 卡；「全部單元」視窗裡是「不計星 · 另外計分 · 5 / 5 節」，總星數還是 0', hubTop.match(/總星數[^·]*/) + '');
 const B = await page.evaluate(() => (STORE.draft('badges') || ''));
 ok(!/first|three/.test(B) && /maker/.test(B), '徽章：5016B 不會拿到「起步」「三星初體驗」（星星類），會拿到「動手做」', B);
 console.log('errors', errors);

@@ -15,14 +15,14 @@ await page.goto(BASE + '/11602/hub.html'); await login(page, '904', '7', '膠囊
 await page.waitForSelector('#cap-hub');
 ok(await page.$eval('#cap-hub', e => e.textContent.includes('雲端時光膠囊')), '闖關地圖有主線卡');
 ok((await page.$$('#cap-hub .cap-slot')).length === 6, '五個零件槽＋一個加分槽');
-ok(await page.$eval('#cap-hub', e => e.textContent.includes('隨身碟')), '第一次來：序章直接展開在卡片裡（不跳對話框）');
+ok(await page.$eval('#cap-hub', e => e.textContent.includes('出發') && e.textContent.includes('序章') && !e.textContent.includes('隨身碟')), '第一次來：卡片只放一句＋「出發！」，故事在「📜 序章」視窗（2026-12-12 闖關地圖只放小卡）');
 ok(!(await page.$('.modal')), '沒有自動跳出對話框');
-ok(await page.$eval('#cap-hub', e => e.textContent.includes('是游標 🖱️') && e.textContent.includes('時時，接下來交給你了') && !e.textContent.includes('{name}')), '序章有上學期游標交棒（全班同一句，docs/21）');
 await page.screenshot({ path: SHOTS + 'capsule_hub_prologue.png', fullPage: false });
 await page.click('#cap-hub [data-cap="go"]');
 ok(await page.$eval('#cap-hub', e => e.textContent.includes('下一個零件') && e.textContent.includes('影像晶片')), '按「出發」後顯示下一個零件');
 await page.click('#cap-hub [data-cap="prologue"]');
 ok(await page.$eval('.modal', e => e.textContent.includes('五個零件槽')), '📜 序章可以重看（對話框）');
+ok(await page.$eval('.modal', e => e.textContent.includes('是游標 🖱️') && e.textContent.includes('時時，接下來交給你了') && !e.textContent.includes('{name}')), '序章有上學期游標交棒（全班同一句，docs/21）');
 await page.click('.modal [data-close]');
 
 // 單元四：只做一部分 → 橫幅顯示進度；全部完成 → 零件到手
@@ -83,7 +83,8 @@ const bdg = await page.evaluate(() => {
 });
 ok(bdg === 't-film:true t-two:true t-all:true t-cnt:true t-seal:false t-lv:true', '主線徽章可以判斷零件：單一零件、幾個零件、全部（封存）、至少幾個、加分收藏、指定關卡', bdg);
 
-// 學習卡：單元四印上零件
+// 學習卡：單元四印上零件（2026-12-12 起學習卡在路線列的浮動視窗）
+await page.click('[data-pop="lc"]'); await page.waitForSelector('.modal #lc-mod');
 await page.selectOption('#lc-mod', '0');
 await page.fill('#lc-a', '我學會用三句話規劃一支三十秒的廣告影片');
 await page.fill('#lc-b', '我還想知道專業剪輯師怎麼決定每一鏡的長度');

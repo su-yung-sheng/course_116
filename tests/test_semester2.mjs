@@ -49,7 +49,7 @@ const H = p => p.evaluate(() => {
   return { wkTitle: wk ? wk.querySelector('h2').textContent : '', wkChip: wk && wk.querySelector('.chip') ? wk.querySelector('.chip').textContent : '', wkText: wk ? wk.textContent : '',
     parts: (cap.querySelector('.chip').textContent.match(/(\d+) \/ 5/) || [])[1] | 0, on: [...cap.querySelectorAll('.cap-slot.on b')].map(b => b.textContent),
     capText: cap.textContent, rank: pct.closest('.center').firstElementChild.textContent, pct: parseInt(pct.textContent, 10),
-    badges: [...document.querySelectorAll('.bdg.on b')].map(b => b.textContent), late: !!document.querySelector('.cap-late'), seal: !!cap.querySelector('[data-cap="seal"]') };
+    badges: HUB.badgesOn(),   /* 徽章 2026-12-12 起在浮動視窗 */ late: !!document.querySelector('.cap-late'), seal: !!cap.querySelector('[data-cap="seal"]') };
 });
 /* 主線橫幅（2026-12-11 單元五六整合，docs/25）：第 1～8 週單元四＝「第一部」；第 9～16 週照八章 —— 剛做完第 N 章，橫幅就換到第 N+1 章（最後停在第 8 章） */
 const PAGE = { media: 'media.html', network: 'network.html', data: 'data.html', sheet: 'sheet.html', cipher: 'cipher.html' };
@@ -66,7 +66,8 @@ for (let w = 1; w <= LAST; w++) {
   await hub(page);
   if (w === 1) {
     const h0 = await H(page);
-    ok(h0.capText.includes('隨身碟') && h0.capText.includes('是游標'), '第 1 週：闖關地圖序章（含游標交棒）');
+    const pro = await page.evaluate(() => CAPSULE.story.prologue.join(''));
+    ok(h0.capText.includes('序章') && h0.capText.includes('出發') && pro.includes('隨身碟') && pro.includes('是游標'), '第 1 週：闖關地圖的膠囊小卡有「出發」和「📜 序章」，序章含游標交棒（2026-12-12 起劇情在序章視窗）');
     ok(h0.wkTitle.includes('第 1 週') && h0.wkChip.includes('完成 0 / 4'), '第 1 週：本週任務卡「第 1 週」、完成 0 / 4', h0.wkTitle, h0.wkChip);
     await page.click('#cap-hub [data-cap="go"]');
   }

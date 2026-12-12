@@ -17,8 +17,11 @@ await page.evaluate(() => { STORE.draft('cap-seen-prologue', '1'); STORE.draft('
 
 /* ── 第 1 章 ── */
 await page.goto(BASE + '/11601/hub.html?today=2027-08-31'); await page.waitForSelector('#cap-hub');
-let card = await page.textContent('#cap-hub');
-ok(card.includes('第 1 章') && card.includes('新手機開機') && card.includes('G1 手機算是電腦嗎？') && card.includes('1-1 快速檢核') && card.includes('P1 開機問候') && card.includes('Q2 畢業倒數小工具'), '手機卡：第 1 章「新手機開機」的三條線（單元三、單元一、Python）＋任務', card.replace(/\s+/g, ' ').slice(0, 200));
+// 2026-12-12 起闖關地圖只放目前要完成的任務：主線八章、全部單元（含 5016B）在路線列的浮動視窗
+const chNow = async () => { await page.click('[data-pop="ch"]'); await page.waitForSelector('.modal .ch-card.now'); const t = await page.textContent('.modal .ch-card.now'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); return t; };
+ok(!(await page.$('#hub > #ch-map')) && !(await page.$('#hub a.card[href="5016b.html"]')) && !(await page.$eval('#cap-hub', e => e.textContent)).includes('第 1 章'), '闖關地圖本身沒有主線八章、5016B 卡；手機小卡不列章節');
+let card = await chNow();
+ok(card.includes('第 1 章') && card.includes('新手機開機') && card.includes('G1 手機算是電腦嗎？') && card.includes('1-1 快速檢核') && card.includes('P1 開機問候') && card.includes('Q2 畢業倒數小工具'), '主線八章視窗：目前第 1 章「新手機開機」的三條線（單元三、單元一、Python）＋任務', card.replace(/\s+/g, ' ').slice(0, 200));
 const wk = await page.$$eval('.wk a.wk-i', a => a.map(x => x.getAttribute('href') + ' ' + x.textContent.trim()));
 ok(wk.some(x => x.startsWith('platform.html#G1')) && wk.some(x => x.startsWith('digital/1.html')), '📅 第 1 週：每一關各自連到自己的頁面（G1 → 單元三、1-1 → 單元一）', JSON.stringify(wk));
 ok((await page.textContent('#hub')).includes('下一步建議：第 1 章「新手機開機」：📱 G1'), '下一步建議照章節（不是照單元）');
@@ -28,8 +31,8 @@ await page.screenshot({ path: SHOTS + 'arcs_hub_ch1.png', fullPage: true });
 /* ── 做完第 1 章 → 第 2 章 ── */
 await seed('platform', ['G1'], 1); await seed('digital', ['x1', 'u1'], 1); await seed('python', ['P1'], 2); await seed('quest', ['Q2-1'], 1);
 await page.reload(); await page.waitForSelector('#cap-hub');
-card = await page.textContent('#cap-hub');
-ok(card.includes('第 2 章') && card.includes('資料怎麼進出手機') && card.includes('G2 跟著資料走一趟') && card.includes('P2') && card.includes('P3'), '第 1 章都做完 → 手機卡換成第 2 章', card.replace(/\s+/g, ' ').slice(0, 200));
+card = await chNow();
+ok(card.includes('第 2 章') && card.includes('資料怎麼進出手機') && card.includes('G2 跟著資料走一趟') && card.includes('P2') && card.includes('P3'), '第 1 章都做完 → 主線八章視窗的「目前在這裡」換成第 2 章', card.replace(/\s+/g, ' ').slice(0, 200));
 
 /* ── Python：手機的問題 ── */
 await page.goto(BASE + '/11601/python.html#P1'); await page.waitForSelector('.py-phone', { timeout: 20000 });

@@ -356,9 +356,8 @@ async function refresh() {
 }
 function drawCls() {
   const C2 = [...new Set(roster.map(s => s.cls))].sort();
-  if (!pick && C2.length) pick = C2[0];
-  $('#cls').innerHTML = C2.map(c => '<button data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '" aria-label="' + esc(c) + ' 班">' + esc(c) + '</button>').join('') +
-    '<button data-c="" aria-pressed="' + (pick === '') + '">全部</button>';
+  if (C2.length && C2.indexOf(pick) < 0) pick = C2[0];   // 2026-12-12 老師：只分班，不要「全部」（一次載入全年級資料量太大）
+  $('#cls').innerHTML = C2.map(c => '<button data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '" aria-label="' + esc(c) + ' 班">' + esc(c) + '</button>').join('');
 }
 $('#cls').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pick = b.dataset.c; drawCls(); render(); };
 $('#q').oninput = () => render();

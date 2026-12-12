@@ -103,6 +103,7 @@ ok2(page.url().includes('roster.html'), '（上一頁再按一次就回到進教
 await page.goto(BASE + '/shared/teacher.html?term=11601&cloud=fake'); await page.waitForSelector('#btn-in:not([disabled])');
 if (await page.isVisible('#btn-in')) { await page.evaluate(e => sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringify({ email: e })), TEACHER); await page.click('#btn-in'); }
 await page.waitForSelector('#grid .t-card'); await page.waitForTimeout(300);
+ok2(!(await page.$('#cls [data-c=""]')) && (await page.$$('#cls [data-c]')).length >= 1, '班級分頁只有各班，沒有「全部」（2026-12-12）');
 ok2((await page.textContent('#count')).includes('另有測試帳號 1 個') && !(await page.textContent('#count')).startsWith('共 4'), '人數不算測試帳號：' + await page.textContent('#count'));
 ok2(await page.$eval('#grid .t-card[data-sid="1410700"]', c => c.classList.contains('test') && c.textContent.includes('測試帳號・不計入統計')), '測試帳號卡片照樣顯示、標 🧪');
 ok2((await page.textContent('#status')).includes('還沒登入過1'), '狀態列「還沒登入過」不算測試帳號：' + await page.textContent('#status'));

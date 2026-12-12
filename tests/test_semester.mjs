@@ -33,7 +33,7 @@ const D = () => page.evaluate(() => {
 });
 async function hub(w) { await page.goto(BASE + '/11601/hub.html?today=' + dayOf(w)); await page.waitForSelector('#cap-hub', { timeout: 15000 }); await page.waitForTimeout(300); }
 const rank = () => page.$eval('#hub', h => (h.textContent.match(/(📱 手機新主人|💾 回憶收藏家|📦 App 小工匠|🛠️ 系統調校師|🧠 運算思維高手|🎓 畢業回憶守護者)/) || [])[1] || '');
-const badgesOn = () => page.$$eval('.bdg.on b', b => b.map(x => x.textContent));
+const badgesOn = () => page.evaluate(() => HUB.badgesOn());   // 徽章 2026-12-12 起在浮動視窗
 const week = w => C.WEEKS.find(x => x.w === w);
 
 /* ═════════════ 🅰 準時生 ═════════════ */
