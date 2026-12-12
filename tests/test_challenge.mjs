@@ -55,13 +55,13 @@ await page.goto(BASE + '/11602/hub.html'); await login(page, '902', '8', '週任
 await page.evaluate(() => ['M1', 'M2', 'M3', 'M4'].forEach(id => STORE.saveLevel('media', id, { stars: 3, extra: { maxCombo: 3 } })));
 await page.goto(BASE + '/11602/hub.html?today=2028-02-17'); await page.waitForSelector('.wk');
 ok((await page.textContent('.wk')).includes('第 1 週') && (await page.textContent('.wk')).includes('本週完成'), '📅 第 1 週：M1～M4 都完成 → 本週完成');
-ok((await page.$$eval('.bdg.on b', b => b.map(x => x.textContent))).includes('準時完成'), '🏅 本週任務完成 → 「準時完成」徽章');
+ok((await page.evaluate(() => HUB.badgesOn())).includes('準時完成'), '🏅 本週任務完成 → 「準時完成」徽章');   // 徽章 2026-12-12 起在浮動視窗
 await page.goto(BASE + '/11602/hub.html?today=2028-04-20'); await page.waitForSelector('.wk');
-ok((await page.textContent('.wk')).includes('第 10 週') && (await page.textContent('.wk')).includes('N4'), '📅 第 10 週：網路世界 N4～N6');
-ok((await page.$$eval('.bdg.on b', b => b.map(x => x.textContent))).includes('準時完成'), '🏅 徽章拿到就保留（換週也不會消失）');
+ok((await page.textContent('.wk')).includes('第 10 週') && (await page.textContent('.wk')).includes('N3'), '📅 第 10 週：八章第 2 章 N3、D3（docs/25）');
+ok((await page.evaluate(() => HUB.badgesOn())).includes('準時完成'), '🏅 徽章拿到就保留（換週也不會消失）');
 await page.goto(BASE + '/11602/hub.html?today=2028-01-20'); await page.waitForSelector('.wk');
 ok((await page.textContent('.wk')).includes('開學預告'), '📅 開學前 → 第 1 週預告');
-ok(!!(await page.$('a[href="challenge.html"]')), '闖關地圖有「🏁 課堂挑戰」連結');
+ok(!(await page.$('a[href="challenge.html"]')), '學生的闖關地圖沒有「🏁 課堂挑戰」（老師從教師端開，2026-12-12）');
 await page.goto(BASE + '/11601/hub.html?today=2027-11-10'); await page.waitForSelector('.wk');
 ok((await page.textContent('.wk')).includes('第 11 週') && (await page.textContent('.wk')).includes('G6') && (await page.textContent('.wk')).includes('P8') && !!(await page.$('.wk a.wk-i[href="platform.html#G6"]')), '📅 上學期第 11 週（八章主線第 6 章）：G6、P8，每一關各自連到自己的頁面');
 await page.screenshot({ path: SHOTS + 'hub-week.png', fullPage: true });

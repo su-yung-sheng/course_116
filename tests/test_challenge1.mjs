@@ -30,7 +30,7 @@ async function reply(team, right) {
 }
 
 await page.goto(BASE + '/11601/hub.html'); await login(page, '901', '5', '測試生'); await page.goto(BASE + '/11601/hub.html'); await page.waitForSelector('#hub .card');
-ok(!!(await page.$('a[href="challenge.html"]')), '上學期闖關地圖有「🏁 課堂挑戰」連結');
+ok(!(await page.$('a[href="challenge.html"]')) && !(await page.$('#btn-logout')), '學生的闖關地圖沒有「🏁 課堂挑戰」、沒有登出（2026-12-12）');
 await page.goto(BASE + '/11601/challenge.html'); await page.waitForSelector('#ch-start');
 const topics = await page.$$eval('.ch-topic', L => L.map(x => x.textContent.trim()));
 ok(topics.length === 4 && topics[0].includes('單元一') && topics[1].includes('Python') && topics[2].includes('系統平臺') && topics[3].includes('手機'), '四個題目範圍：單元一、Python、系統平臺、跨單元任務', topics.join('｜'));

@@ -127,8 +127,8 @@ await page.reload(); await page.waitForSelector('#hub'); await page.waitForTimeo
 ok((await page.evaluate(() => STORE.level('digital', 'x1').stars)) === 3 && DB['11601-progress/1410101'].modules.digital.levels.x1.stars === 3, '星星只會變多：雲端舊的 1⭐ 不會蓋掉 3⭐，還會被補回 3⭐');
 
 console.log('☁️ 登出、換人');
-page.once('dialog', d => d.accept());
-await page.click('#btn-logout');
+ok(!(await page.$('#btn-logout')), '學生端沒有登出按鈕（2026-12-12 老師）');
+await page.evaluate(() => { STORE.logout(); UI.requireLogin(() => HUB.render()); });   // 換人：直接呼叫（畫面上不提供）
 await page.waitForSelector('#g-login', { timeout: 10000 });
 ok(!(await page.evaluate(() => STORE.me())), '登出：身分清掉、回到登入畫面');
 await signIn('qfm1410102' + DOMAIN);
