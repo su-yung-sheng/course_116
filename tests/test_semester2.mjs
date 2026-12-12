@@ -85,7 +85,7 @@ for (let w = 1; w <= LAST; w++) {
   ok(bt.includes(bannerWant(w)), `第 ${w} 週：${page1} 的主線橫幅是「${bannerWant(w)}」`, bt.slice(0, 80));
   if (week(w).ch && week(w).ch < 8) {   // 闖關地圖「下一步建議」照章節：下一章的第一關
     await hub(page); const nx = week(w + 1).levels[0];
-    const ns = await page.$eval('#hub', e => (e.querySelector('.note b') && e.querySelector('.note b').parentElement.textContent) || '');
+    const ns = await page.$eval('#hub', e => (e.querySelector('#hub-nav .hub-go') || {}).textContent || '');   // 下一步建議 2026-12-12 起在路線列
     ok(ns.includes('第 ' + (week(w).ch + 1) + ' 章') && ns.includes(nx), `第 ${w} 週：下一步建議是第 ${week(w).ch + 1} 章的 ${nx}`, ns.slice(0, 90));
   }
 }
@@ -257,7 +257,7 @@ await T.p.evaluate(e => sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringif
 await T.p.waitForSelector('#btn-in:not([disabled])', { timeout: 10000 }); await T.p.click('#btn-in');
 await T.p.waitForSelector('#grid .t-card', { timeout: 10000 });
 const cards = await T.p.$$eval('#grid .t-card', L => L.map(c => c.textContent));
-ok(cards.length === 2 && cards.some(c => c.includes('雲端準時生') && c.includes(totalA + '⭐')) && cards.some(c => c.includes('雲端落後生') && c.includes(cnt(dC) + '⭐')), `全班卡片：準時生 ${totalA}⭐、落後生 ${cnt(dC)}⭐`, JSON.stringify(cards));
+ok(cards.length === 2 && cards.some(c => c.includes('雲端準時生') && c.includes(totalA + '/')) && cards.some(c => c.includes('雲端落後生') && c.includes(cnt(dC) + '/'))   /* 教師端卡片 2026-12-11 起照 115 寫「★ 星數/滿分」 */, `全班卡片：準時生 ${totalA}⭐、落後生 ${cnt(dC)}⭐`, JSON.stringify(cards));
 await T.p.screenshot({ path: SHOTS + 'semester2_teacher_grid.png', fullPage: true });
 await T.p.click('[data-v="weekly"]'); await T.p.waitForSelector('#w-tab');
 const wrows = await T.p.$$eval('#w-tab tbody tr', L => L.map(r => [...r.children].map(c => c.textContent.replace('·', ''))));

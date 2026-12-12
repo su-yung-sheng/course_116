@@ -217,6 +217,29 @@
   }
   function arcHead(x) { var a = x.a; return '📖 第 ' + a.n + ' 章 ' + a.ic + ' ' + a.t; }
   function arcWeeks(a) { return a.w[0] === a.w[1] ? '第 ' + a.w[0] + ' 週' : '第 ' + a.w[0] + '～' + a.w[1] + ' 週'; }
+  /* ── 闖關地圖的「主線八章」地圖（2026-12-12 老師：闖關地圖以八章為主，單元卡收起來）──
+     每章一張卡：第 N 章、標題、週次、完成幾樣、這一章要做的關卡（連到那一關）；目前這章框起來、做完打勾、還沒到的變淡。
+     116-2：八章是第二部（單元四做完才開始），之前全部先變淡。 */
+  function arcMods() { var o = {}; (S.arcs || []).forEach(function (a) { a.items.forEach(function (x) { o[x[0]] = 1; }); }); return o; }
+  function chapterMap(base) {
+    if (!S.arcs || !STORE.me()) return '';
+    var A = arcs(), on = arcOn(), k = A.list.filter(function (x) { return x.done; }).length;
+    var title = PHONE ? '📱 上學期主線：手機怎麼了？' : '📡 第二部：膠囊上傳之旅';
+    var cards = A.list.map(function (x) {
+      var now = on && A.cur === x, st = x.done ? 'done' : now ? 'now' : 'later';
+      var tag = x.done ? '✅ 完成' : now ? '目前在這裡 👇' : x.n > 0 ? '進行中' : '尚未開始';
+      return '<article class="card ch-card ' + st + '" aria-label="第 ' + x.a.n + ' 章 ' + esc(x.a.t) + '，' + tag.replace(' 👇', '') + '">' +
+        '<div class="row between"><span class="chip ch-n">第 ' + x.a.n + ' 章</span><span class="tiny bold ch-st">' + tag + '</span></div>' +
+        '<h3 class="black ch-t"><span aria-hidden="true">' + x.a.ic + '</span> ' + (now ? '<span class="hl">' + esc(x.a.t) + '</span>' : esc(x.a.t)) + '</h3>' +   // 目前這章：螢光筆
+        '<p class="tiny soft bold">' + arcWeeks(x.a) + ' · 完成 ' + x.n + '／' + x.items.length + '</p>' +
+        '<div class="bar mt1"><i style="width:' + Math.round(x.n / x.items.length * 100) + '%"></i></div>' +
+        (now || !on && x.a.n === 1 ? arcList(x, base || '') : '<details class="ch-more"><summary class="small bold">' + (x.done ? '看這一章做過的 ' : '看這一章的 ') + x.items.length + ' 關</summary>' + arcList(x, base || '') + '</details>') + '</article>';   // 只有目前這章展開，其他收起來（頁面才不會太長）
+    }).join('');
+    return '<section class="mt3 ch-map" id="ch-map" aria-label="' + esc(title) + '">' +
+      '<div class="row between"><h2 class="black" style="font-size:1.25rem">' + title + ' <span class="tiny soft">八章</span></h2><span class="chip">完成 ' + k + ' / ' + A.list.length + ' 章</span></div>' +
+      (on ? '' : '<p class="small soft mt1">先完成第一部（單元四 30 秒廣告），拿到 🎞️ 影像晶片後從第 1 章開始。</p>') +
+      '<div class="grid ch-grid mt2">' + cards + '</div></section>';
+  }
   /* 闖關地圖「下一步建議」用：這一章第一個還沒完成的 */
   function nextStep(base) {
     if (!STORE.me() || !arcOn()) return null; var A = arcs(); if (!A || !A.cur) return null;
@@ -489,6 +512,6 @@
     return '<div class="note mt2 small cap-note"><b>📡 膠囊的問題' + (a ? '（第 ' + a.n + ' 章 ' + a.ic + ' ' + esc(a.t) + '）' : '') + '：</b>' + esc(N.q) + '</div>';
   }
 
-  window.CAPSULE = { arcs: (PHONE || S.arcs) ? arcs : null, levelNote: levelNote, nextStep: nextStep, itemLabel: itemLabel, check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
+  window.CAPSULE = { chapterMap: chapterMap, arcMods: arcMods, arcs: (PHONE || S.arcs) ? arcs : null, levelNote: levelNote, nextStep: nextStep, itemLabel: itemLabel, check: check, hubCard: hubCard, bindHub: bindHub, banner: banner, forModule: forModule, story: S, phone: PHONE ? phone : null, phoneName: phoneName, setName: setName,
     href: href, levelName: levelName, starsOf: starsOf, lateCard: lateCard, looks: looks, skin: skin, setWallpaper: setWallpaper, useCase: useCase, badges: badges };
 })();

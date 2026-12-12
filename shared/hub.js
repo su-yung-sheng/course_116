@@ -56,25 +56,30 @@
     var m = (C.MODULES || []).filter(function (x) { return (x.levels || []).indexOf(id) >= 0 || (x.parts || []).some(function (q) { return q.levels.indexOf(id) >= 0; }); })[0];
     if (!m) return null;
     var mod = m.parts ? (m.parts.filter(function (q) { return q.levels.indexOf(id) >= 0; })[0].mod || m.id) : m.id;
-    if (window.CAPSULE && CAPSULE.href && CAPSULE.itemLabel) return { t: CAPSULE.itemLabel(mod, id), href: CAPSULE.href(mod, id, '') };
-    return { t: id, href: m.href };
+    var u = (/^[一二三四五六]$/.test(m.no) ? '單元' + m.no + ' · ' : '') + m.title;   // 這一關在哪個單元（本週任務按鈕的小字）
+    if (window.CAPSULE && CAPSULE.href && CAPSULE.itemLabel) return { t: CAPSULE.itemLabel(mod, id), href: CAPSULE.href(mod, id, ''), u: u };
+    return { t: id, href: m.href, u: u };
   }
   function weekCard() {
     var w = weekInfo(); if (!w) return '';
     var cur = w.cur;
     if (w.after) {   // 學期末：列出整學期還沒完成的
       var left = [].concat.apply([], (C.WEEKS || []).map(function (x) { return x.levels; })).filter(function (id) { return !passed(id); });
-      return '<section class="card mt3 wk" aria-label="本週任務"><h2 class="black" style="font-size:1.1rem">📅 學期尾聲</h2>' +
+      return '<section class="card mt3 wk" id="wk-card" aria-label="本週任務"><h2 class="black" style="font-size:1.1rem">📅 學期尾聲</h2>' +
         (left.length ? '<p class="small mt1">還沒完成：' + left.map(function (id) { return '<span class="chip">' + esc(id) + '</span>'; }).join(' ') + '</p>' : '<p class="small mt1">🎉 這學期的任務全部完成！</p>') + '</section>';
     }
     var doneN = cur.levels.length - w.todo.length, pct = Math.round(doneN / cur.levels.length * 100);
-    return '<section class="card mt3 wk" aria-label="本週任務"><div class="row between"><h2 class="black" style="font-size:1.1rem">📅 ' + (w.before ? '開學預告 · 第 1 週' : '第 ' + w.n + ' 週 · 本週任務') + '</h2>' +
+    return '<section class="card mt3 wk" id="wk-card" aria-label="本週任務"><div class="row between"><h2 class="black" style="font-size:1.1rem">📅 ' + (w.before ? '開學預告 · 第 1 週' : '第 ' + w.n + ' 週 · 本週任務') + '</h2>' +
       '<span class="chip">' + (w.todo.length ? '完成 ' + doneN + ' / ' + cur.levels.length : '✅ 本週完成！') + '</span></div>' +
-      '<p class="small bold mt1">' + esc(cur.t) + '</p>' +
-      '<div class="wk-list mt1">' + cur.levels.map(function (id) {
-        var r = recOf(id), ok = passed(id), lk = cur.href ? null : levelLink(id);   // 一週有不同單元的關卡（上學期八章主線）→ 每一關各自連到自己的頁面
-        var inner = (ok ? '✅' : '⬜') + ' ' + esc(lk ? lk.t : id) + (r && r.stars ? ' <small>' + '⭐'.repeat(r.stars) + '</small>' : '');
-        return lk && !ok ? '<a class="wk-i" href="' + esc(lk.href) + '">' + inner + '</a>' : '<span class="wk-i' + (ok ? ' ok' : '') + '">' + inner + '</span>';
+      '<p class="mt1 wk-t"><span class="hl">' + esc(cur.t) + '</span></p>' +
+      '<div class="wk-list mt2">' + cur.levels.map(function (id) {
+        /* 2026-12-12 老師：頁面拉寬後，本週任務要明顯一點 → 每一關一顆大按鈕（關卡名稱＋在哪個單元＋前往 →）；做完的也能點進去拚更多星 */
+        var r = recOf(id), ok = passed(id), lk = levelLink(id), st = r && r.stars ? r.stars : 0;
+        var sub = (lk ? esc(lk.u) : '') + (ok ? '　' + (st ? '⭐'.repeat(st) : '') + (st && st < 3 ? ' 還能拚更多星' : st >= 3 ? ' 滿星' : '') : '');
+        var inner = '<span class="wk-ck" aria-hidden="true">' + (ok ? '✅' : '⬜') + '</span>' +
+          '<span class="wk-tx"><b>' + esc(lk ? lk.t : id) + (ok ? '<span class="sr-only">（已完成）</span>' : '') + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
+          (lk ? '<span class="wk-go" aria-hidden="true">' + (ok ? '再挑戰' : '前往') + ' →</span>' : '');
+        return lk ? '<a class="wk-i' + (ok ? ' ok' : '') + '" href="' + esc(lk.href) + '">' + inner + '</a>' : '<span class="wk-i' + (ok ? ' ok' : '') + '">' + inner + '</span>';
       }).join('') + '</div>' +
       '<div class="bar mt1"><i style="width:' + pct + '%"></i></div>' +
       '<p class="tiny soft mt1">每關拿到 ⭐ 就算完成本週任務；⭐⭐、⭐⭐⭐ 是進階挑戰，有時間再往上拚。</p>' +
@@ -111,7 +116,7 @@
     return { got: got, fresh: fresh };
   }
   function badgeCard(B) {
-    return '<section class="card mt3" aria-label="成就徽章"><div class="row between"><h2 class="black" style="font-size:1.1rem">🏅 成就徽章</h2><span class="chip">' + B.got.length + ' / ' + allBadges().length + '</span></div>' +
+    return '<section class="card mt3" id="badges" aria-label="成就徽章"><div class="row between"><h2 class="black" style="font-size:1.1rem">🏅 成就徽章</h2><span class="chip">' + B.got.length + ' / ' + allBadges().length + '</span></div>' +
       '<div class="bdg-list mt1">' + allBadges().map(function (b) {
         var on = B.got.indexOf(b.id) >= 0;
         return '<div class="bdg' + (on ? ' on' : '') + '" title="' + esc(b.need) + '"><span class="bdg-ic" aria-hidden="true">' + (on ? b.ic : '🔒') + '</span><b>' + esc(b.t) + '</b><small>' + esc(b.need) + '</small></div>';
@@ -126,6 +131,7 @@
     return { cur: cur, next: next };
   }
 
+  function PHONE_NAV() { return window.CAPSULE && CAPSULE.phone ? '我的手機' : '時光膠囊'; }
   function render() {
     var root = document.getElementById('hub');
     var p = STORE.me();
@@ -150,12 +156,11 @@
       '<div class="tiny soft mt1">⭐ 總星數 ' + total + ' / ' + max + ' · ' + (rk.next ? '平均再 ' + toNext + '% 升級為 ' + esc(rk.next[1]) : '已達最高稱號！') + '</div>' +
       '<div class="tiny faint">每個單元各算完成 %，再取平均</div>' +
       '</div></div>' +
-      (nextStep ? '<div class="note mt2 small"><b>下一步建議：</b>' + esc(nextStep.t) + ' —— <a href="' + esc(nextStep.href) + '" class="bold">前往 →</a></div>'
-        : nextMod ? '<div class="note mt2 small"><b>下一步建議：</b>單元' + esc(nextMod.no) + '「' + esc(nextMod.title) + '」—— <a href="' + esc(nextMod.href) + '" class="bold">前往 →</a></div>' : '<div class="note ok mt2 small"><b>全部完成！</b>去 5016B 做一個自己的專題吧。</div>') +
+      (nextStep || nextMod ? '' : '<div class="note ok mt2 small"><b>全部完成！</b>去 5016B 做一個自己的專題吧。</div>') +   // 下一步建議改放在路線列（2026-12-12）
       openAllBanner() + backupNote(total) +
       '</section>';
 
-    var cards = mods.map(function (m, i) {
+    var cardList = mods.map(function (m, i) {
       var s = modStars(m), d = modDone(m), n = m.levels.length;
       var pct = m.maxStars ? Math.round(s / m.maxStars * 100) : Math.round(d / n * 100);
       var status = m.soon ? '🚧 規劃中' : (d >= n ? '✅ 完成' : (d > 0 ? '進行中' : '尚未開始'));
@@ -171,7 +176,19 @@
         '<span class="soft">' + d + ' / ' + n + (m.id === 'arduino' ? ' 節' : ' 關') + '</span></div>' +
         '<div class="bar mt1"><i style="width:' + pct + '%;' + (m.maxStars ? '' : 'background:var(--u4)') + '"></i></div>' +
         '</' + tag + '>';
-    }).join('');
+    });
+    /* 闖關地圖以主線八章為主（2026-12-12 老師）：被八章串起來的單元卡收進最下面「📚 依單元查看」；
+       沒有在八章裡的（116-2 第一部單元四、5016B 延伸挑戰）照舊顯示，排在八章前或後（照 MODULES 順序） */
+    var chMap = window.CAPSULE && CAPSULE.chapterMap ? CAPSULE.chapterMap('') : '';
+    var inArc = chMap ? CAPSULE.arcMods() : {};
+    function covered(m) { return (m.parts ? m.parts.map(function (q) { return q.mod || q.id; }) : [m.id]).some(function (x) { return inArc[x]; }); }
+    var firstCov = -1; mods.forEach(function (m, i) { if (firstCov < 0 && covered(m)) firstCov = i; });
+    var before = [], after = [], cov = [];
+    mods.forEach(function (m, i) { (covered(m) ? cov : (firstCov < 0 || i < firstCov) ? before : after).push(cardList[i]); });
+    var grid = function (L) { return L.length ? '<section class="grid g2 mt3">' + L.join('') + '</section>' : ''; };
+    var cards = chMap ? grid(before) + chMap + grid(after) +
+      (cov.length ? '<details class="card mt3 by-unit" id="by-unit"><summary class="bold">📚 依單元查看（複習用）<span class="tiny soft">　同樣的關卡照課本單元排，' + cov.length + ' 個單元</span></summary><section class="grid g2 mt2">' + cov.join('') + '</section></details>' : '')
+      : grid(cardList);
 
     var cloud = STORE.cloudMode && STORE.cloudMode();   // ☁️ 雲端版：進度自動存雲端，不用下載／匯入
     var foot =
@@ -184,9 +201,18 @@
       (cloud ? '<p class="tiny faint center mt2" id="cloud-note">☁️ 進度存在雲端（學校 Google 帳號）；換電腦登入一樣找得到。離開前記得按「登出」。</p>'
         : '<p class="tiny faint center mt2">目前為本機版：進度只存在這台電腦的瀏覽器。換電腦前請先「下載我的進度」。</p>');
 
+    /* 🧭 路線列（2026-12-12 老師：頁面資料量大的時候，會不好選擇路線）：捲動時固定在上面，
+       一顆「▶ 繼續」直接到下一步，其他按鈕跳到本週任務、八章、依單元、徽章、學習卡 */
+    var go = nextStep || (nextMod ? { t: '單元' + nextMod.no + '「' + nextMod.title + '」', href: nextMod.href } : null);
+    var jump = [['#wk-card', '本週任務', weekInfo()], ['#cap-hub', PHONE_NAV(), !!window.CAPSULE], ['#ch-map', '主線八章', chMap], ['#by-unit', '依單元查看', chMap && cov.length], ['#badges', '徽章', 1], ['#learncard', '學習卡', !!window.LEARNCARD]]
+      .filter(function (x) { return x[2]; });
+    var nav = '<nav class="hub-nav" id="hub-nav" aria-label="闖關地圖：選路線">' +
+      (go ? '<a class="hub-go" href="' + esc(go.href) + '" title="' + esc(go.t) + '"><span aria-hidden="true">▶</span> 下一步建議：<span class="hub-go-t">' + esc(go.t) + '</span></a>' : '') +
+      '<span class="hub-jump">' + jump.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</span></nav>';
     var B = badges();
-    root.innerHTML = head + (window.CAPSULE ? CAPSULE.hubCard() : '') + weekCard() + (window.CAPSULE && CAPSULE.lateCard ? CAPSULE.lateCard() : '') + '<section class="grid g2 mt3">' + cards + '</section>' + badgeCard(B) + '<div id="learncard"></div>' + foot;
+    root.innerHTML = head + nav + (window.CAPSULE ? CAPSULE.hubCard() : '') + weekCard() + (window.CAPSULE && CAPSULE.lateCard ? CAPSULE.lateCard() : '') + cards + badgeCard(B) + '<div id="learncard"></div>' + foot;
     if (window.LEARNCARD) LEARNCARD.mount('#learncard');
+    var bu = root.querySelector('.hub-nav a[href="#by-unit"]'); if (bu) bu.addEventListener('click', function () { var d = document.getElementById('by-unit'); if (d) d.open = true; });
     if (window.CAPSULE) CAPSULE.bindHub(root);   // 💊 學期主線（只有載入 capsule.js 的學期才有）
     B.fresh.forEach(function (b, k) { setTimeout(function () { UI.toast('🏅 獲得徽章：' + b.ic + ' ' + b.t + '！'); }, 400 + k * 1800); });
 

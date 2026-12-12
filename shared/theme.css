@@ -49,8 +49,9 @@ p{margin:0}
 img{max-width:100%}
 
 /* ── 版面 ───────────────────────────────────────────── */
-.wrap{max-width:64rem;margin:0 auto;padding:1.25rem 1rem 4rem;width:100%;min-width:0}
-.wrap-wide{max-width:80rem;margin:0 auto;padding:1.25rem 1rem 4rem;width:100%;min-width:0}
+/* 2026-12-12 老師：電腦版拉寬比較好操作 —— 一般頁 64rem → 90rem（1440px）、寬版頁 80rem → 100rem（1600px）；手機、平板不受影響（本來就滿版） */
+.wrap{max-width:90rem;margin:0 auto;padding:1.25rem 1.5rem 4rem;width:100%;min-width:0}
+.wrap-wide{max-width:100rem;margin:0 auto;padding:1.25rem 1.5rem 4rem;width:100%;min-width:0}
 .row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 .grid{display:grid;gap:1rem}
@@ -187,7 +188,7 @@ table.t th{background:var(--soft);font-weight:800}
 
 /* ── 捲動時固定在上方的精簡課程小卡（UI.stickyNav）────────────────── */
 .ucards-ph{display:flow-root}
-.wrap-wide .ucards-ph.stuck>.ucards{width:min(78rem,calc(100% - 1.5rem))}
+.wrap-wide .ucards-ph.stuck>.ucards{width:min(98rem,calc(100% - 1.5rem))}
 .ucards-ph.stuck>.ucards{position:fixed;top:.5rem;left:50%;transform:translateX(-50%);width:min(62rem,calc(100% - 1.5rem));z-index:900;margin:0;padding:.45rem;gap:.45rem;
   grid-template-columns:repeat(var(--n,4),minmax(0,1fr));background:rgba(231,229,228,.94);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:1rem;box-shadow:0 8px 24px rgba(15,23,42,.18);animation:dropin .2s ease-out}
 .ucards-ph.stuck .ucard{flex-direction:row;align-items:center;gap:.4rem;padding:.4rem .55rem;border-width:2px;border-top-width:4px;transform:none;box-shadow:none;min-width:0}
@@ -228,10 +229,18 @@ table.t th{background:var(--soft);font-weight:800}
 }
 /* 📅 本週任務、🏅 成就徽章（hub.js） */
 .wk{border-left:6px solid var(--star)}
-.wk-list{display:flex;flex-wrap:wrap;gap:.35rem}
-.wk-i{font-weight:800;font-size:.85rem;border:2px solid var(--line);border-radius:.6rem;padding:.25rem .55rem;background:#fff}
+/* 本週任務：每一關一顆大按鈕（2026-12-12 老師：頁面拉寬後要明顯一點） */
+.wk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.75rem}
+.wk-i{display:flex;align-items:center;gap:.75rem;padding:.85rem 1rem;border:2px solid var(--u1-line);border-radius:.9rem;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s,border-color .15s}
+a.wk-i:hover,a.wk-i:focus-visible{transform:translateY(-2px);border-color:var(--brand);box-shadow:0 8px 18px rgba(37,99,235,.16)}
+.wk-i .wk-ck{font-size:1.4rem;line-height:1}
+.wk-t{font-size:1.15rem;font-weight:900}
+.wk-i .wk-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.wk-i .wk-tx b{font-size:1rem;line-height:1.35}
+.wk-i .wk-tx small{font-size:.78rem;color:var(--ink-soft);font-weight:700}
+.wk-i .wk-go{font-size:.9rem;font-weight:900;color:var(--brand);white-space:nowrap}
 .wk-i.ok{border-color:#86efac;background:#f0fdf4}
-.wk-i small{font-size:.7rem}
+.wk-i.ok .wk-go{color:var(--ok)}
 .bdg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.45rem}
 .bdg{border:2px dashed var(--line);border-radius:.8rem;padding:.5rem .6rem;text-align:center;background:#fafaf9;color:var(--ink-soft)}
 .bdg b{display:block;font-size:.9rem}
@@ -292,7 +301,7 @@ table.t th{background:var(--soft);font-weight:800}
 .ph-count b{display:block;font-size:1rem}
 .ph-count small{font-size:.72rem;color:var(--ink-soft);font-weight:700}
 .ph-name{align-items:center;gap:.4rem;flex-wrap:wrap}
-.ph-name .input{width:auto;flex:1 1 9rem;margin-top:0}
+.ph-name .input{width:auto;flex:1 1 9rem;max-width:16rem;margin-top:0}   /* 名稱最多 8 個字，頁面拉寬後不要拉成一長條 */
 .ph-warn{color:#991b1b;font-weight:700}
 /* 📱 116-1 手機版：⏪ 還沒完成（闖關地圖）、單元頁橫幅的任務清單；手機名字、Byte 這類英文不要被 .kicker 轉成大寫 */
 .ph-banner .kicker,.ph-card .kicker{text-transform:none;letter-spacing:.08em}
@@ -332,3 +341,29 @@ table.t th{background:var(--soft);font-weight:800}
 .ph-arc-list li.ok{color:var(--ok,#15803d);background:var(--ok-bg,#f0fdf4)}
 .ph-arc-list li.hi{border-color:var(--ink);font-weight:800}
 .ph-arc-list a{font-weight:700}
+/* ── 闖關地圖的主線八章（2026-12-12，capsule.js 的 chapterMap）── */
+.ch-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))}
+.ch-card{display:flex;flex-direction:column;gap:.35rem;border-top:6px solid var(--line);padding:1rem 1.1rem}
+.ch-card .ch-t{font-size:1.1rem;margin:0}
+.ch-card .ch-n{font-weight:800}
+.ch-card .ph-arc-list{margin:.4rem 0 0}
+.ch-card.now{border-top-color:var(--u1,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.35),var(--shadow,0 4px 0 rgba(0,0,0,.08))}
+.ch-card.now .ch-st{color:#1d4ed8;font-size:.9rem}
+.ch-card.now .ch-t{font-size:1.3rem}
+.ch-card.done{border-top-color:var(--ok,#16a34a)}
+.ch-card.done .ch-st{color:var(--ok,#15803d)}
+.ch-card.later{background:#f8fafc;border-top-color:#cbd5e1}   /* 還沒到的章：灰底（不用透明度，字的對比照樣夠） */
+details.by-unit>summary{cursor:pointer;list-style:revert}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 🧭 闖關地圖的路線列（2026-12-12）：捲動時固定在上面 */
+.hub-nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:1rem 0 0;padding:.6rem .75rem;background:rgba(255,255,255,.96);border:2px solid var(--line);border-radius:1rem;box-shadow:0 6px 16px rgba(0,0,0,.06);backdrop-filter:blur(4px)}
+.hub-go{white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:.35rem;max-width:100%;padding:.55rem 1rem;border-radius:999px;background:var(--brand);color:#fff;font-weight:900;text-decoration:none;box-shadow:0 3px 0 rgba(29,78,216,.35)}
+.hub-go:hover{background:#1d4ed8}
+.hub-go .hub-go-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34rem}
+.hub-jump{display:flex;gap:.4rem;flex-wrap:wrap}
+.hub-jump a{font-size:.95rem;font-weight:800;color:var(--ink);text-decoration:none;padding:.4rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:#fff;white-space:nowrap}
+.hub-jump a:hover{border-color:var(--brand);color:var(--brand)}
+#wk-card,#cap-hub,#ch-map,#by-unit,#badges,#learncard{scroll-margin-top:5.5rem}
+@media (max-width:640px){.hub-nav{flex-wrap:nowrap;overflow-x:auto;gap:.5rem}.hub-jump{flex-wrap:nowrap}.hub-go .hub-go-t{max-width:11rem}}
+.ch-more{margin-top:.4rem}.ch-more>summary{cursor:pointer;color:var(--ink-soft)}
+html{scroll-behavior:smooth}
