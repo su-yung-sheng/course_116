@@ -72,7 +72,8 @@
     saveLevel: function (id, rec) {
       var m = this.me(); if (!m) return { record: null, improved: false };
       var d = this.load(), old = d.levels[id] || { tries: 0 }, next = Object.assign({}, old), improved = false;
-      next.tries = (old.tries || 0) + 1; next.lastAt = Date.now();
+      if (!rec.autosave) next.tries = (old.tries || 0) + 1;
+      next.lastAt = Date.now();
       if (rec.done && !old.done) { next.done = true; next.at = Date.now(); improved = true; }
       if (rec.extra) next.extra = Object.assign({}, old.extra || {}, rec.extra);
       d.levels[id] = next;
@@ -85,7 +86,8 @@
     draft: function (key, value) {
       var m = this.me(); if (!m) return null;
       if (value === undefined) return get(dKey(m.nick, key));
-      set(dKey(m.nick, key), value); return value;
+      if (!set(dKey(m.nick, key), value)) { fire('store:full'); return null; }
+      return value;
     },
 
     /** 匯出成 .json 的內容 */

@@ -17,8 +17,8 @@
     var x = c.getContext('2d'), F = '"Noto Sans TC", "Microsoft JhengHei", sans-serif', me = o.me || {};
     x.fillStyle = '#eff6ff'; x.fillRect(0, 0, 900, 560);
     x.fillStyle = '#1d4ed8'; x.fillRect(0, 0, 900, 90);
-    x.fillStyle = '#fff'; x.font = '900 34px ' + F; x.fillText('🎬 ' + (o.title || ''), 36, 58);
-    x.font = '700 16px ' + F; x.textAlign = 'right'; x.fillText(o.banner || '', 864, 56); x.textAlign = 'left';
+    x.fillStyle = '#fff'; x.font = '900 34px ' + F; x.fillText('🎬 ' + (o.title || ''), 36, 58, 540);
+    x.font = '700 16px ' + F; x.textAlign = 'right'; x.fillText(o.banner || '', 864, 56, 270); x.textAlign = 'left';
     (o.boxes || []).slice(0, 4).forEach(function (r, i) {
       x.fillStyle = '#2563eb'; x.fillRect(36 + i * 210, 114, 196, 60); x.fillStyle = '#fff';
       x.font = '700 14px ' + F; x.fillText(r[0], 48 + i * 210, 134);
@@ -66,15 +66,16 @@
     var n = STEPS.filter(function (s) { return done(s.id); }).length;
     box.innerHTML = '<section class="card pop"><div class="tape"></div><div class="row between"><div><p class="kicker">廣告工作站 · W0～W5 · 記錄完成</p>' +
       '<h2 class="black" style="font-size:1.35rem">拍一支 ' + V().short + '廣告：讓平凡物品變主角</h2>' +
-      '<p class="small soft mt1">建立我的廣告助教 → 決定主題 → 三句文案 → 拍攝重點 → 配樂 → 剪輯與評審。每一步都可以請助教當創作夥伴；影片自己實拍、在電腦上剪。</p></div>' +
+      '<p class="small soft mt1">影片賞析與助教 → 主題與反差 → 三句文案 → 視覺分鏡 → 配樂 → 剪輯與評審。影片自己實拍、在電腦上剪。</p>' +
+      (cur === 0 ? '<button class="btn primary sm mt1" id="to-review">▶ 看示範影片</button>' : '') + '</div>' +
       '<div class="center"><div class="black" style="font-size:1.8rem">' + n + ' / ' + STEPS.length + '</div><div class="tiny soft bold">步驟完成</div></div></div>' +
       '<nav class="ucards compact wsteps" style="--n:' + STEPS.length + '" aria-label="工作站 W0～W5 共 ' + STEPS.length + ' 個步驟">' + STEPS.map(function (s, i) {
         var d = done(s.id);
         return '<button class="ucard step' + (i === cur ? ' on' : '') + (d ? ' done' : '') + '" data-i="' + i + '"' + (i === cur ? ' aria-current="step"' : '') + '>' +
           '<span class="no">' + stepNo(i) + '</span><span class="here">目前在這裡 👇</span><span class="ic">' + s.icon + '</span><span class="tt">' + esc(s.title) + '</span>' +
           '<span class="pg"><span>' + (d ? '✅ 完成' : '尚未完成') + '</span></span><span class="bar"><i style="width:' + (d ? 100 : 0) + '%"></i></span></button>';
-      }).join('') + '</nav>' + verHTML() + aiHowHTML() + rulesHTML(window.innerWidth < 640) + '</section><section class="card mt2" id="panel"></section>';
-    box.querySelectorAll('.step').forEach(function (b) { b.onclick = function () { cur = +b.dataset.i; studio(); }; });
+      }).join('') + '</nav>' + verHTML() + aiHowHTML() + rulesHTML(true) + '</section><section class="card mt2" id="panel"></section>';
+    box.querySelectorAll('.step').forEach(function (b) { b.onclick = goW(+b.dataset.i); });
     box.querySelectorAll('[data-ver]').forEach(function (b) { b.onclick = function () { setVer(+b.dataset.ver); studio(); }; });
     var s = STEPS[cur], panel = document.getElementById('panel');
     panel.innerHTML = '<div class="row between"><h3 class="black" style="font-size:1.2rem">' + s.icon + ' ' + esc(s.title) + '</h3>' + (s.time ? '<span class="chip">⏰ ' + esc(s.time) + '</span>' : '') + '</div><p class="small soft mt1">' + esc(vtext(s.desc)) + '</p>' +
@@ -155,7 +156,8 @@
         { t: '18–25 秒', what: '最有情緒或趣味的畫面', aim: '加深印象', sec: 7, c: 3 },
         { t: '25–30 秒', what: '物品全景＋收尾標語', aim: '留下記憶', sec: 5, line: 'end', c: 4 }],
       shots: [8, 12], per: [2, 4], tot: [26, 34], len: [25, 35], allFeats: true, beat: 25,
-      start: [0, 1, 1, 2, 2, 2, 3, 4], angles: ['特寫', '特寫', '中景', '中景', '低角度', '遠景', '中景', '遠景'] },
+      start: [0, 1, 1, 2, 2, 2, 3, 3, 4, 4], durations: [3, 3, 2, 3, 4, 3, 3, 4, 2, 3],
+      angles: ['特寫', '特寫', '中景', '中景', '低角度', '遠景', '中景', '遠景', '特寫', '遠景'] },
     15: { sec: 15, name: '15 秒（精簡版）', short: '15 秒',
       at: { open: '0–3 秒', feat: '4–11 秒', end: '12–15 秒' },
       segs: [
@@ -163,7 +165,7 @@
         { t: '3–12 秒', what: '核心特色：人物使用或移動物品', aim: '呈現特色', sec: 9, line: 'feat', c: 2 },
         { t: '12–15 秒', what: '物品全景＋收尾標語', aim: '留下記憶', sec: 3, line: 'end', c: 4 }],
       shots: [5, 7], per: [2, 3], tot: [13, 17], len: [13, 17], allFeats: false, beat: 12,
-      start: [0, 1, 1, 1, 2], angles: ['特寫', '特寫', '中景', '低角度', '遠景'] }
+      start: [0, 1, 1, 1, 2], durations: [3, 3, 3, 3, 3], angles: ['特寫', '特寫', '中景', '低角度', '遠景'] }
   };
   function ver() { return extra('W1').ver === 15 ? 15 : 30; }
   function V() { return VERS[ver()]; }
@@ -174,7 +176,7 @@
     var m = SEG_MAP[old + '>' + v], fix = function (list) { return (list || []).map(function (x) { return Object.assign({}, x, { seg: m[+x.seg] != null ? m[+x.seg] : 0 }); }); };
     var d = null; try { d = JSON.parse(STORE.draft('shots') || 'null'); } catch (e) {}
     if (d) STORE.draft('shots', JSON.stringify(fix(d)));
-    if (extra('W3').shots) STORE.saveLevel('W3', { extra: { shots: fix(extra('W3').shots) } });
+    if (extra('W3').shots) STORE.saveLevel('W3', { extra: { shots: fix(extra('W3').shots), listOk: false } });
     STORE.saveLevel('W1', { extra: { ver: v } });
   }
   function vtext(t) { return String(t || '').replace(/30 秒/g, V().short).replace(/2～4 秒/g, V().per.join('～') + ' 秒').replace(/8～12 個/g, V().shots.join('～') + ' 個').replace(/五個時段/g, V().segs.length === 3 ? '三個時段' : '五個時段'); }
@@ -238,11 +240,15 @@
   ];
   var JUDGE = ['✅ 合格', '❌ 不合格'];
   function aideName() { var x = extra('W0'); return done('W0') && x.name ? x.name : ''; }
-  function cardHead(kind) { var n = aideName(); return n ? '【' + kind + '・給' + n + '】\n' : ''; }
+  function cardHead(kind, topic) {
+    var n = aideName(), direction = Creative.direction(topic || extra('W1'));
+    var head = n ? '【' + kind + '・給' + n + '】\n' : (kind === '評審卡' ? '【評審卡】\n' : '');
+    return head + (direction ? '創意方向：' + direction + '\n' : '');
+  }
   function aideNote() {
     var n = aideName();
     return n ? '<div class="note ok small mt1">📮 這一步的提示詞都是<b>送給「' + esc(n) + '」的卡片</b>：回到你存好的助教（或同一個對話）貼上。</div>'
-      : '<div class="note small mt1">💡 還沒有專屬助教？先做 <a href="#W0">0. 🤖 我的廣告助教</a>，之後每張提示詞卡片都送給它（沒做也可以照常用）。</div>';
+      : '<div class="note small mt1">💡 還沒有專屬助教？先做 <a href="#W0">0. 🤖 賞析與助教</a>，之後每張提示詞卡片都送給它（沒做也可以照常用）。</div>';
   }
   function aideIns(x) {
     var n = x.name || '＿＿', rules = (x.rules || []).filter(Boolean);
@@ -262,7 +268,7 @@
   function aideStep(body) {
     var ex = extra('W0'), R3 = ex.rules || ['', '', ''], A = ex.a || ['', ''], J = ex.j || [-1, -1], hist = ex.hist || [], v = ex.v || 1;
     function jr(i) { var r = document.querySelector('input[name="w0-j' + i + '"]:checked'); return r ? +r.value : -1; }
-    body.innerHTML = '<p class="bold">① 我的 AI 使用規則</p>' +
+    body.innerHTML = '<section id="review"></section><h3 class="mt3">我的廣告助教</h3><p class="bold mt1">① 我的 AI 使用規則</p>' +
       '<p class="tiny soft">寫 3 條<b>你自己</b>會遵守、也要助教幫你守住的規則。可以參考上面的五守則，用自己的話寫。</p><div class="grid g3 mt1">' +
       R3.map(function (r, i) { return '<label class="field">規則 ' + (i + 1) + '<input class="input" id="w0-r' + i + '" maxlength="30" value="' + esc(r) + '" placeholder="例：' + esc(RULE_EG[i]) + '"></label>'; }).join('') + '</div>' +
       '<p class="bold mt3">② 助教的名字和語氣</p><div class="grid g3 mt1">' +
@@ -285,6 +291,11 @@
         return '<li>第 ' + h.v + ' 版：' + h.j.map(function (x, i) { return TESTS[i].k + (x === 0 ? '✅' : x === 1 ? '❌' : '—'); }).join('、') + '</li>';
       }).join('') + '</ul></details>' : '') +
       '<div class="row mt2"><button class="btn go" id="w0-sv">💾 儲存</button></div><div id="w0-msg" class="mt1"></div>';
+    Creative.review(body.querySelector('#review'), ex.review);
+    document.getElementById('to-review').onclick = function () {
+      body.querySelector('#review').scrollIntoView({ block: 'start' });
+      body.querySelector('video').focus({ preventScroll: true });
+    };
     function cur0() {
       return { rules: [0, 1, 2].map(function (i) { return val('w0-r' + i); }), name: val('w0-name'), tone: val('w0-tone'), where: document.getElementById('w0-where').selectedIndex,
         hi: val('w0-hi'), a: [0, 1].map(function (i) { return val('w0-a' + i); }), j: [0, 1].map(jr), v: v, add: document.getElementById('w0-add') ? val('w0-add') : (ex.add || ''), hist: hist };
@@ -313,7 +324,7 @@
         }
       } else fb.innerHTML = '';
     }
-    body.querySelectorAll('input,select,textarea').forEach(function (e) { e.addEventListener('input', upd); e.addEventListener('change', upd); });
+    body.querySelectorAll('input,select,textarea:not(#review textarea)').forEach(function (e) { e.addEventListener('input', upd); e.addEventListener('change', upd); });
     upd(); wireCopy(body);
     document.getElementById('w0-sv').onclick = function () {
       var x = cur0(), miss = [];
@@ -335,6 +346,7 @@
     var r = new FileReader();
     r.onload = function () {
       var img = new Image();
+      img.onerror = function () { UI.toast('讀不到這張圖，請換成 JPG 或 PNG。'); };
       img.onload = function () {
         var k = Math.min(1, 360 / Math.max(img.width, img.height)), c = document.createElement('canvas');
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
@@ -343,12 +355,13 @@
       };
       img.src = r.result;
     };
+    r.onerror = function () { UI.toast('讀取照片失敗，請重新選取。'); };
     r.readAsDataURL(file);
   }
   function topicStep(body) {
     var ex = extra('W1'), f = ex.feats || ['', '', ''], photo = ex.photo || '', sp = ex.spark || [], ct = ex.contrast || ['', ''];
     body.innerHTML = '<details class="mb1"><summary class="small bold">💡 想不到要拍什麼？先請 AI 給點子</summary>' + promptBox('w1-idea', '先自己想 1 個，再把這段話給 AI：') + '</details>' +
-      '<details class="spark mb1" id="w1-spark"' + (ex.obj && (ex.feats || []).every(Boolean) ? '' : ' open') + '><summary class="small bold">🆘 完全沒想法？從手上的物品開始想（不用 AI 也可以）</summary>' +
+      '<details class="spark mb1" id="w1-spark"><summary class="small bold">🆘 完全沒想法？從手上的物品開始想（不用 AI 也可以）</summary>' +
       '<p class="tiny soft mt1">把物品拿在手上，一題一題回答。③～⑥ 的答案會變成「特色候選」，點一下就放進下面的特色。</p><div class="grid g2 mt1">' +
       SPARK.map(function (q, i) { return '<label class="field">' + q.q + '<input class="input" id="sp-' + i + '" maxlength="20" value="' + esc(sp[i] || '') + '" placeholder="' + esc(q.ph) + '"></label>'; }).join('') + '</div>' +
       '<div class="mt1" id="sp-cands"></div>' +
@@ -372,24 +385,39 @@
       '<label class="field">大家通常覺得它…<input class="input" id="w1-usual" maxlength="20" value="' + esc(ex.usual || '') + '" placeholder="例：很普通"></label>' +
       '<label class="field">👥 想給誰看？<input class="input" id="w1-who" maxlength="12" value="' + esc(ex.who || '') + '" placeholder="例：同學、爸媽"></label>' +
       '<label class="field">看完的感受（選一種）' + sel('w1-feel', FEEL, ex.feel || '驚喜') + '</label></div>' +
-      '<div class="note small mt2" id="w1-pre"></div>' +
+      Creative.design(ex) +
       '<div class="row mt2"><button class="btn go" id="w1-sv">💾 儲存</button></div><div id="w1-msg" class="mt1"></div>';
     function core() { var r = document.querySelector('input[name=w1-core]:checked'); return r ? +r.value : -1; }
-    document.getElementById('w1-idea').textContent = cardHead('點子卡') + '我是國中生，要用手機拍一支 ' + V().short + '廣告，主角是一樣在教室或家裡很容易拿到的普通物品。請給我 8 個主角點子，每個用一句話說明：大家通常覺得它怎樣、廣告可以讓人發現它什麼（要拍得出來、不要誇大）。';
-    function upd() {
-      document.getElementById('w1-prompt').textContent = cardHead('點子卡') + '（附上照片）這是我要拍 ' + V().short + '廣告的主角：' + (val('w1-obj') || '＿＿') +
-        '。請從外觀、材質、用法、使用情境，幫我找出 5 個「用手機就拍得出來」的特色，每個特色用一句話說明可以怎麼拍。請用國中生看得懂的話，不要誇大。';
-      var c = core(), cf = c >= 0 ? val('w1-f' + c) : '';
-      document.getElementById('w1-pre').innerHTML = '📝 主角是 <b>' + esc(val('w1-obj') || '＿＿') + '</b>；大家通常覺得它 <b>' + esc(val('w1-usual') || '＿＿') +
-        '</b>；我想讓 <b>' + esc(val('w1-who') || '＿＿') + '</b> 發現它 <b>' + esc(cf || '＿＿') + '</b>，看完覺得 <b>' + esc(val('w1-feel')) + '</b>。';
+    function topic() {
+      var style = body.querySelector('[data-style][aria-pressed="true"]');
+      return {
+        obj: val('w1-obj'), photo: photo, ai: val('w1-ai'),
+        feats: [val('w1-f0'), val('w1-f1'), val('w1-f2')], core: core(),
+        usual: val('w1-usual'), who: val('w1-who'), feel: val('w1-feel'), ver: ver(),
+        style: style ? style.dataset.style : '', role: val('w1-role'),
+        spark: SPARK.map(function (_, i) { return val('sp-' + i); }), contrast: [val('sp-a'), val('sp-b')]
+      };
     }
-    body.querySelectorAll('input:not([type=file]),select,textarea').forEach(function (e) { e.addEventListener('input', upd); e.addEventListener('change', upd); });
+    function upd() {
+      var current = topic();
+      var head = cardHead('點子卡', current);
+      document.getElementById('w1-idea').textContent = head + '我是國中生，要用手機拍一支 ' + V().short + '廣告。請給我 8 個容易取得的主角點子，每個說明平常印象和能拍出的反差。';
+      document.getElementById('w1-prompt').textContent = head + '我要拍 ' + V().short + '廣告，主角是' + (current.obj || '＿＿') +
+        '。請從外觀、材質、用法、使用情境找出 5 個用手機就拍得出來的特色，每個用一句話說明怎麼拍。請用國中生看得懂的話，不要誇大。';
+      document.getElementById('w1-pre').textContent = Creative.concept(current);
+    }
+    function updateTopic() {
+      upd();
+      STORE.saveLevel('W1', { extra: topic(), autosave: true });
+    }
+    Creative.wireDesign(body, updateTopic);
+    body.querySelectorAll('input:not([type=file]),select,textarea').forEach(function (e) { e.addEventListener('input', updateTopic); });
     document.getElementById('w1-photo').onchange = function () {
       var fl = this.files && this.files[0]; if (!fl) return;
-      thumb(fl, function (u) { photo = u; document.getElementById('w1-prev').innerHTML = '<img src="' + u + '" alt="主角照片" style="max-width:100%;max-height:220px;border-radius:.8rem">'; });
+      thumb(fl, function (u) { if (!body.isConnected) return; photo = u; updateTopic(); document.getElementById('w1-prev').innerHTML = '<img src="' + u + '" alt="主角照片" style="max-width:100%;max-height:220px;border-radius:.8rem">'; });
     };
     function firstEmptyFeat(t) {
-      for (var i = 0; i < 3; i++) { var e = document.getElementById('w1-f' + i); if (!e.value.trim()) { e.value = t; upd(); e.focus(); return true; } }
+      for (var i = 0; i < 3; i++) { var e = document.getElementById('w1-f' + i); if (!e.value.trim()) { e.value = t; updateTopic(); e.focus(); return true; } }
       return false;
     }
     function cands() {
@@ -401,13 +429,11 @@
     document.getElementById('sp-use').onclick = function () {
       if (val('sp-a')) { document.getElementById('w1-usual').value = val('sp-a'); }
       if (val('sp-b')) firstEmptyFeat(val('sp-b'));
-      upd();
+      updateTopic();
     };
     cands(); upd(); wireCopy(body);
     document.getElementById('w1-sv').onclick = function () {
-      var v = { obj: val('w1-obj'), photo: photo, ai: val('w1-ai'), feats: [val('w1-f0'), val('w1-f1'), val('w1-f2')], core: core(),
-        usual: val('w1-usual'), who: val('w1-who'), feel: val('w1-feel'), ver: ver(),
-        spark: SPARK.map(function (_, i) { return val('sp-' + i); }), contrast: [val('sp-a'), val('sp-b')] }, miss = [];
+      var v = topic(), miss = [];
       if (!v.obj) miss.push('主角');
       if (v.feats.some(function (x) { return len(x) < 2; })) miss.push('3 個特色');
       if (v.core < 0) miss.push('圈出核心特色');
@@ -430,7 +456,8 @@
   var HYPE = /最|第一|唯一|100%|百分之百|保證|永遠|全世界|世界級|無敵|神級|絕對/;
   function copyStep(body) {
     var ex = extra('W2'), w1 = extra('W1'), L = ex.lines || {};
-    body.innerHTML = (done('W1') ? '' : '<div class="note warn small">先完成步驟 1「決定主題」，這裡會自動帶入主角、特色和觀眾。</div>') +
+    body.innerHTML = (Creative.direction(w1) ? '<div class="note small mb1">' + esc(Creative.direction(w1)) + '</div>' : '') +
+      (done('W1') ? '' : '<div class="note warn small">先完成步驟 1「主題與反差」，這裡會自動帶入主角、特色和觀眾。</div>') +
       '<div class="note small">🎬 一支 ' + V().short + '廣告只要 <b>三句話</b>，各有任務：<br>' + LINES.map(function (l) { return '<b>' + l.name + '</b>（' + V().at[l.k] + '）' + esc(l.aim); }).join('<br>') + '</div>' +
       '<div class="note small mt1">🤖 AI 會說錯、會誇大（看上面的「好好用 AI：五個守則」）。AI 給的是<b>草稿</b>，最後由你決定。</div>' +
       '<p class="bold mt3">① 先自己想，再請 AI 發想</p>' +
@@ -444,6 +471,8 @@
         return '<label class="field">' + l.name + '（' + V().at[l.k] + '）<span class="cnt" id="w2-c-' + l.k + '"></span><input class="input" id="w2-' + l.k + '" maxlength="24" value="' + esc(L[l.k] || '') + '" placeholder="' + esc(l.ph) + '"></label>' +
           '<div class="tpl"><span class="tiny soft">句型：</span>' + TPL[l.k].map(function (t) { return '<button type="button" class="chip tpl-b" data-to="w2-' + l.k + '">' + esc(tplFill(t, w1)) + '</button>'; }).join('') + '</div>';
       }).join('') + '</div><div id="w2-hype" class="mt1"></div>' +
+      '<label class="field mt2">片尾品牌名（選填）<input class="input" id="w2-brand" maxlength="12" placeholder="例：AGAIN 再一次" value="' + esc(ex.brand || '') + '"></label>' +
+      '<p class="small soft mt1">把物品換掉，標語還說得通嗎？試著讓人一聽就想到這個主角。</p>' +
       promptBox('w2-pb', '提示詞 B：請 AI 幫你檢查（選好三句後再用）') +
       '<p class="bold mt3">③ 自己做最後決定</p>' +
       '<label class="field">我改了什麼？為什麼？<input class="input" id="w2-edit" maxlength="40" value="' + esc(ex.edit || '') + '" placeholder="例：AI 寫「全世界最輕」，太誇張，改成畫面拍得出的「單手一提」"></label>' +
@@ -457,7 +486,7 @@
         '。' + (val('w2-mine') ? '我自己想到的是「' + val('w2-mine') + '」，可以參考。' : '') + '請寫三種句子，每種 3 個選項：1. 開場句（讓人想看下去，可以用問句或反差）2. 特色句（說出核心特色，要拍得出來）3. 收尾標語（12 字以內，好記）。每句不超過 15 字，不要誇大，不要用「最」「第一」「保證」。';
       var o = lines();
       document.getElementById('w2-pb').textContent = cardHead('文案檢查卡') + '這是我選的三句：開場「' + (o.open || '＿＿') + '」、特色「' + (o.feat || '＿＿') + '」、收尾「' + (o.end || '＿＿') +
-        '」。主角是' + (w1.obj || '＿＿') + '，觀眾是' + (w1.who || '＿＿') + '。請幫我檢查：有沒有誇大或不實？三句連起來順不順？有沒有更口語、更像國中生會說的說法？請給建議，不要直接幫我全部改掉。';
+        '」。主角是' + (w1.obj || '＿＿') + '，觀眾是' + (w1.who || '＿＿') + '。' + (val('w2-brand') ? '片尾品牌是「' + val('w2-brand') + '」。' : '') + '請檢查標語能否讓人聯想到主角。換一個商品還成立嗎？有沒有誇大或不實？三句連起來順不順？有沒有更口語、更像國中生會說的說法？請給建議，不要直接幫我全部改掉。';
       var hy = [];
       LINES.forEach(function (l) {
         var n = len(o[l.k]), c = document.getElementById('w2-c-' + l.k);
@@ -475,7 +504,7 @@
     });
     upd(); wireCopy(body);
     document.getElementById('w2-sv').onclick = function () {
-      var v = { mine: val('w2-mine'), tone: val('w2-tone'), tool: val('w2-tool'), cands: val('w2-cands'), lines: lines(), edit: val('w2-edit'), mode: val('w2-mode') }, miss = [];
+      var v = { mine: val('w2-mine'), tone: val('w2-tone'), tool: val('w2-tool'), cands: val('w2-cands'), lines: lines(), edit: val('w2-edit'), mode: val('w2-mode'), brand: val('w2-brand') }, miss = [];
       if (len(v.mine) < 2) miss.push('自己先想的一句');
       if (/＿/.test(v.mine) || LINES.some(function (l) { return /＿/.test(v.lines[l.k]); })) miss.push('把句型裡的＿＿換成你自己的字');
       if (!v.tool) miss.push('用了哪個 AI 工具');
@@ -483,18 +512,17 @@
       if (len(v.edit) < 4) miss.push('我改了什麼');
       if (!done('W1')) miss.push('先完成步驟 1');
       save('W2', v, !miss.length);
-      msgBox(document.getElementById('w2-msg'), !miss.length, '✅ 三句文案完成！收尾標語：「' + esc(v.lines.end) + '」。下一步：依特色決定拍攝重點。', miss);
+      msgBox(document.getElementById('w2-msg'), !miss.length, '✅ 三句文案完成！收尾標語：「' + esc(v.lines.end) + '」。下一步：用分鏡安排每一個畫面。', miss);
       if (!miss.length) next();
     };
   }
 
   /* ── 步驟 3 依特色決定拍攝重點：鏡頭清單＋實拍檢核 ── */
-  var ANGLE = ['特寫', '中景', '遠景', '低角度', '俯拍', '跟拍'];
   function shots() {
     var d = null; try { d = JSON.parse(STORE.draft('shots') || 'null'); } catch (e) {}
     var fe = V().segs.map(function (g) { return g.line === 'feat'; });
     return d || extra('W3').shots || V().start.map(function (g, i) {
-      return { seg: g, what: '', angle: V().angles[i], sec: 3, feat: fe[g] ? 0 : 3 };
+      return { seg: g, what: '', angle: V().angles[i], sec: V().durations[i], feat: fe[g] ? 0 : 3 };
     });
   }
   /* 🍳 鏡頭食譜：依版本和特色類型排一份草稿（tpl 記下原文，沒改過的不算完成） */
@@ -503,17 +531,30 @@
     function fName(k) { return (w1.feats || [])[k] || '特色 ' + (k + 1); }
     function R(k, j) { var r = RECIPE[ftypes[k] != null ? ftypes[k] : guessType(fName(k))][j]; return [r[0].replace(/\{f\}/g, fName(k)), r[1]]; }
     function S(seg, wa, sec, feat) { return { seg: seg, what: wa[0], tpl: wa[0], angle: wa[1], sec: sec, feat: feat }; }
-    var open = [obj + '最特別的一個細節，鏡頭慢慢拉近', '特寫'], end = [obj + '全景＋收尾標語（標語停 2 秒以上）', '遠景'];
-    if (ver() === 15) return [S(0, open, 3, 3), S(1, R(core, 0), 3, core), S(1, R(core, 1), 3, core), S(1, R(oth[0], 0), 2, oth[0]), S(2, end, 3, 3)];
+    var style = Creative.styleOf(w1), brand = extra('W2').brand;
+    var open = [obj + '的細節。' + (style ? style[2] : '鏡頭慢慢推近。'), '特寫'];
+    var end = [obj + '全景＋' + (brand ? brand + '＋' : '') + '收尾標語（停 2 秒以上）', '遠景'];
+    if (ver() === 15) return [S(0, open, 3, 3), S(1, R(core, 0), 3, core), S(1, R(core, 1), 3, core), S(1, R(oth[0], 0), 3, oth[0]), S(2, end, 3, 3)];
     return [S(0, open, 3, 3), S(1, R(oth[0], 0), 3, oth[0]), S(1, [obj + '的整體外形，從側面慢慢繞一圈', '中景'], 2, 3),
       S(2, R(core, 0), 3, core), S(2, R(core, 1), 4, core), S(2, R(core, 2), 3, core),
-      S(3, R(oth[1], 0), 3, oth[1]), S(3, [RECIPE[4][0][0].replace('{f}', '平常用它的樣子'), '遠景'], 4, 3), S(4, end, 4, 3)];
+      S(3, R(oth[1], 0), 3, oth[1]), S(3, [RECIPE[4][0][0].replace('{f}', '平常用它的樣子'), '遠景'], 4, 3), S(4, [obj + '的細節呼應開場', '特寫'], 2, 3), S(4, end, 3, 3)];
   }
   function sumSec(sh) { return sh.reduce(function (a, x) { return a + (+x.sec || 0); }, 0); }
   function shotStep(body, s) {
     var VV = V(), SEGS = VV.segs, CHK = s.checks.map(vtext);
     var ftypes = (extra('W3').ftypes || []).slice();
-    var sh = shots(), w1 = extra('W1'), w2l = extra('W2').lines || {}, ex = extra('W3'), st = ex.checks || [], listOk = !!ex.listOk;
+    var w1 = extra('W1'), sh = shots(), w2l = extra('W2').lines || {}, ex = extra('W3'), st = ex.checks || [], listOk = !!ex.listOk;
+    if (STORE.draft('shots') && JSON.stringify(sh) !== JSON.stringify(ex.shots)) listOk = false;
+    ShotBoard.prepare(sh, VV, w1);
+    function changed(redraw, focus) {
+      listOk = false;
+      STORE.draft('shots', JSON.stringify(sh));
+      if (redraw) {
+        draw();
+        if (focus) body.querySelector(focus).focus({ preventScroll: true });
+      }
+      document.getElementById('msg').textContent = '請按「儲存鏡頭清單」檢查新版分鏡。';
+    }
     var feats = (w1.feats || ['特色 1', '特色 2', '特色 3']).map(function (x, i) { return (i === w1.core ? '⭐ ' : '') + (x || '特色 ' + (i + 1)); }).concat(['氣氛／情境']);
     function finish() {
       var ok = listOk && allChecked(CHK, st);
@@ -523,8 +564,10 @@
     function draw() {
       var tot = sumSec(sh), per = SEGS.map(function (_, g) { return sumSec(sh.filter(function (x) { return +x.seg === g; })); });
       var cl = checkList('shoot', CHK, st);
-      body.innerHTML = '<div id="print-area"><p class="bold">' + VV.short + '廣告 · 拍攝重點　<span class="small soft">主角：' + esc(w1.obj || '＿＿') + '　核心特色：' + esc(coreFeat(w1) || '＿＿') + '　' +
+      body.innerHTML = '<div id="print-area"><p class="bold">' + VV.short + '廣告 · 視覺分鏡　<span class="small soft">主角：' + esc(w1.obj || '＿＿') + '　核心特色：' + esc(coreFeat(w1) || '＿＿') + '　' +
         '創作者：' + esc((STORE.me() || {}).nick || '') + '</span></p>' +
+        (Creative.direction(w1) ? '<p class="note small mt1">' + esc(Creative.direction(w1)) + '</p>' : '') +
+        (extra('W2').brand ? '<p class="small mt1">片尾品牌 · ' + esc(extra('W2').brand) + '</p>' : '') +
         '<div class="tl mt1">' + SEGS.map(function (g, i) {
           return '<div class="s' + g.c + '" style="flex:' + g.sec + '">' + esc(g.t) + '<span class="n">' + esc(g.aim) + '・已排 ' + per[i] + ' 秒</span></div>';
         }).join('') + '</div>' +
@@ -537,38 +580,32 @@
           return '<label class="row small" style="flex-wrap:nowrap"><b style="min-width:9rem">' + esc(feats[k]) + '</b><select class="input" data-ft="' + k + '" style="max-width:9rem;margin:0">' +
             FT.map(function (t, j) { return '<option value="' + j + '"' + (ft === j ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>';
         }).join('') + '</div><div class="row mt1"><button type="button" class="btn" id="w3-recipe">🍳 產生鏡頭草稿</button><span class="tiny soft">動作型：拍手的動作；材質型：拍表面；變化型：拍前後對比；外觀型：拍顏色款式；情境型：拍用它的地方</span></div></details>' +
-        '<div class="stack mt2">' + sh.map(function (x, i) {
-          return '<div class="shotrow' + (x.tpl && x.what === x.tpl ? ' tplrow' : '') + '"><div class="no">#' + (i + 1) + '</div>' +
-            '<label class="tiny bold">時段<select class="input" data-k="seg" data-i="' + i + '">' + SEGS.map(function (g, k) { return '<option value="' + k + '"' + (+x.seg === k ? ' selected' : '') + '>' + g.t + '</option>'; }).join('') + '</select></label>' +
-            '<label class="tiny bold what">拍什麼<input class="input" data-k="what" data-i="' + i + '" value="' + esc(x.what) + '" placeholder="例：手指滑過椅面的紋路"></label>' +
-            '<label class="tiny bold">拍出哪個特色<select class="input" data-k="feat" data-i="' + i + '">' + feats.map(function (f, k) { return '<option value="' + k + '"' + (+x.feat === k ? ' selected' : '') + '>' + esc(f) + '</option>'; }).join('') + '</select></label>' +
-            '<label class="tiny bold">角度<select class="input" data-k="angle" data-i="' + i + '">' + ANGLE.map(function (a) { return '<option' + (a === x.angle ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label>' +
-            '<label class="tiny bold">秒數<input class="input" type="number" min="1" max="8" data-k="sec" data-i="' + i + '" value="' + esc(x.sec) + '"></label>' +
-            (sh.length > 1 ? '<button class="btn sm no-print" data-del="' + i + '" aria-label="刪除第 ' + (i + 1) + ' 個鏡頭">✕</button>' : '<span></span>') + '</div>';
-        }).join('') + '</div></div>' +
+        ShotBoard.render(sh, VV, feats) + '</div>' +
         '<div class="no-print">' + promptBox('w3-p', '🤖 請 AI 建議鏡頭（先自己想一兩個鏡頭再問）') + aiRec('w3', ex) + '</div>' +
         '<div class="row mt2 no-print">' + (sh.length < VV.shots[1] ? '<button class="btn" id="add">＋ 新增鏡頭</button>' : '') +
         '<span class="bold">共 ' + sh.length + ' 個鏡頭・總長 <span' + (tot < VV.tot[0] || tot > VV.tot[1] ? ' style="color:var(--bad)"' : '') + '>' + tot + ' 秒</span></span><span class="tiny soft">（' + VV.shots.join('～') + ' 個鏡頭、約 ' + VV.short + '）</span></div>' +
         '<div class="row mt2 no-print"><button class="btn go" id="sv">💾 儲存鏡頭清單</button><button class="btn" id="pr">🖨️ 列印／存成 PDF</button></div><div id="msg" class="mt1"></div>' +
         '<div class="no-print"><p class="bold mt3">🎥 實拍檢核（照鏡頭清單拍，拍完一項勾一項）</p><div class="mt1" id="shoot">' + cl.html + '</div><div id="cmsg" class="mt1"></div></div>';
-      body.querySelectorAll('[data-k]').forEach(function (el) {
-        var k = el.dataset.k;
-        el.oninput = function () { sh[+el.dataset.i][k] = (k === 'sec' || k === 'seg' || k === 'feat') ? (+el.value || 0) : el.value; STORE.draft('shots', JSON.stringify(sh)); };
-        if (k !== 'what') el.onchange = function () { el.oninput(); draw(); };   // 換選項才重畫（打字時不重畫，游標才不會跳掉）
-      });
-      body.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { sh.splice(+b.dataset.del, 1); STORE.draft('shots', JSON.stringify(sh)); draw(); }; });
+      ShotBoard.wire(body, sh, changed, thumb);
       body.querySelectorAll('[data-ft]').forEach(function (e) { e.onchange = function () { ftypes[+e.dataset.ft] = +e.value; }; });
       document.getElementById('w3-recipe').onclick = function () {
-        if (sh.some(function (x) { return len(x.what) >= 2 && x.what !== x.tpl; }) && !confirm('會用草稿蓋掉目前寫好的鏡頭，確定嗎？')) return;
+        if (sh.some(function (x) { return x.photo || (x.what && x.what !== x.tpl); }) && !confirm('會用草稿蓋掉目前寫好的鏡頭，確定嗎？')) return;
         [0, 1, 2].forEach(function (k) { if (ftypes[k] == null) ftypes[k] = +body.querySelector('[data-ft="' + k + '"]').value; });
-        sh = recipeShots(w1, ftypes); STORE.draft('shots', JSON.stringify(sh)); draw();
+        sh = ShotBoard.prepare(recipeShots(w1, ftypes), VV, w1);
+        changed(true);
         document.getElementById('msg').innerHTML = '<div class="note warn small">🍳 草稿排好了（黃色的是食譜原文）。一格一格改成你真的要拍的畫面，再按「儲存鏡頭清單」。</div>';
       };
-      var add = document.getElementById('add'); if (add) add.onclick = function () { sh.push({ seg: SEGS.map(function (g) { return g.line; }).indexOf('feat'), what: '', angle: '中景', sec: 3, feat: 3 }); STORE.draft('shots', JSON.stringify(sh)); draw(); };
+      var add = document.getElementById('add');
+      if (add) add.onclick = function () {
+        var i = sh.length;
+        sh.push(ShotBoard.normalize({ seg: sh[i - 1].seg, what: '', angle: '中景', sec: 3, feat: 3 }));
+        changed(true);
+        body.querySelector('[data-k="what"][data-i="' + i + '"]').focus();
+      };
       document.getElementById('pr').onclick = function () { window.print(); };
       document.getElementById('w3-p').textContent = cardHead('鏡頭卡') + '我要用手機拍 ' + VV.short + '廣告。主角：' + (w1.obj || '＿＿') + '；核心特色：' + (coreFeat(w1) || '＿＿') + '；其他特色：' +
         ((w1.feats || []).filter(function (x, k) { return k !== w1.core && x; }).join('、') || '＿＿') + '；三句話：開場「' + (w2l.open || '＿＿') + '」、特色「' + (w2l.feat || '＿＿') + '」、收尾「' + (w2l.end || '＿＿') +
-        '」。請依' + (SEGS.length === 3 ? '三' : '五') + '個時段（' + SEGS.map(function (g) { return g.t + g.aim; }).join('、') + '）建議 ' + VV.shots[0] + ' 個鏡頭，每個寫：拍什麼、角度（特寫／中景／遠景／低角度）、秒數（' + VV.per.join('～') + ' 秒）。只用手機就拍得到，不需要特效。';
+        '」。請依' + (SEGS.length === 3 ? '三' : '五') + '個時段（' + SEGS.map(function (g) { return g.t + g.aim; }).join('、') + '）建議 ' + VV.start.length + ' 個鏡頭，每個寫：拍什麼、景別（特寫／近景／中景／遠景）、角度（平視／俯拍／仰拍）、運鏡（固定／推近／拉遠／平移／跟拍）、秒數（' + VV.per.join('～') + ' 秒）。只用手機就拍得到，不需要特效。';
       wireCopy(body);
       body.querySelectorAll('#w3-ait,#w3-aiu').forEach(function (e) { e.oninput = function () { ex = Object.assign(ex, aiVals('w3')); }; });
       cl.wire(body, function () {
@@ -586,9 +623,11 @@
         if (raw) miss.push('還有 ' + raw + ' 個鏡頭是食譜原文（黃色），改成你真的要拍的畫面');
         if (VV.allFeats) [0, 1, 2].forEach(function (k) { if (!filled.some(function (x) { return +x.feat === k; })) miss.push('「' + ((w1.feats || [])[k] || '特色 ' + (k + 1)) + '」至少一個鏡頭'); });
         else if (!filled.some(function (x) { return +x.feat !== w1.core && +x.feat < 3; })) miss.push('另外兩個特色，至少拍到其中一個');
-        if (!sh.some(function (x) { return x.angle === '遠景'; })) miss.push('一個遠景');
-        if (!sh.some(function (x) { return x.angle === '特寫'; })) miss.push('一個特寫');
-        if (sh.some(function (x) { return x.sec < VV.per[0] || x.sec > VV.per[1]; })) miss.push('每個鏡頭 ' + VV.per.join('～') + ' 秒');
+        if (filled.length !== sh.length) miss.push('每一鏡都要填寫拍攝內容');
+        if (sh.some(function (x, i) { return i > 0 && +x.seg < +sh[i - 1].seg; })) miss.push('請依時段先後排列分鏡');
+        if (!sh.some(function (x) { return x.size === '遠景'; })) miss.push('一個遠景');
+        if (!sh.some(function (x) { return x.size === '特寫'; })) miss.push('一個特寫');
+        if (sh.some(function (x) { return !Number.isInteger(+x.sec) || x.sec < VV.per[0] || x.sec > VV.per[1]; })) miss.push('每個鏡頭 ' + VV.per.join('～') + ' 秒，請填整數');
         if (t < VV.tot[0] || t > VV.tot[1]) miss.push('總長約 ' + VV.short + '（' + VV.tot.join('～') + ' 秒，目前 ' + t + ' 秒）');
         aiMiss('w3', miss);
         listOk = !miss.length;
@@ -607,7 +646,8 @@
   var LIC = ['可免費使用（照網站規定）', '創用 CC：要標示作者', '自己創作', '不確定'];
   function musicStep(body, s) {
     var ex = extra('W4'), w1 = extra('W1'), st = ex.checks || [], CHK = s.checks.map(vtext), cl = checkList('music', CHK, st);
-    body.innerHTML = (done('W1') ? '<div class="note small">🎧 你的感受是「<b>' + esc(w1.feel) + '</b>」，可以找：' + esc(MOOD[w1.feel] || '') + '。</div>' : '<div class="note warn small">先完成步驟 1，這裡會依你想要的感受推薦音樂風格。</div>') +
+    body.innerHTML = (Creative.direction(w1) ? '<div class="note small mb1">' + esc(Creative.direction(w1)) + '</div>' : '') +
+      (done('W1') ? '<div class="note small">🎧 你的感受是「<b>' + esc(w1.feel) + '</b>」，可以找：' + esc(MOOD[w1.feel] || '') + '。</div>' : '<div class="note warn small">先完成步驟 1，這裡會依你想要的感受推薦音樂風格。</div>') +
       promptBox('w4-p', '🤖 請 AI 推薦音樂風格和搜尋關鍵字') + aiRec('w4', ex) +
       '<p class="bold mt3">① 選一首音樂（到合法的音樂庫找）</p><div class="grid g2 mt1">' +
       '<label class="field">曲名<input class="input" id="w4-name" maxlength="30" value="' + esc(ex.name || '') + '"></label>' +
@@ -616,6 +656,11 @@
       '<label class="field">授權' + sel('w4-lic', LIC, ex.lic || LIC[0]) + '</label></div><div id="w4-tip" class="mt1"></div>' +
       '<p class="bold mt3">② 音樂和畫面對拍</p>' +
       '<label class="field">音樂的轉折或重拍，對在第幾秒？（建議對準收尾標語出現的時候）<input class="input" type="number" min="0" max="35" id="w4-beat" value="' + esc(ex.beat != null ? ex.beat : '') + '" placeholder="例：' + V().beat + '"></label>' +
+      '<details class="spark mt2"><summary class="bold">聲音設計練習（選填）</summary>' +
+      '<p class="small">像示範片那樣，試著用聲音和畫面製造反差。</p><div class="grid g3 mt1">' +
+      '<label class="field">旁白語氣<input class="input" id="w4-voice" maxlength="36" placeholder="例：很認真地小聲說" value="' + esc(ex.voice || '') + '"></label>' +
+      '<label class="field">哪一鏡加音效？<input class="input" id="w4-sfx" maxlength="36" placeholder="例：第 5 鏡放大摩擦聲" value="' + esc(ex.sfx || '') + '"></label>' +
+      '<label class="field">哪裡留白？<input class="input" id="w4-pause" maxlength="36" placeholder="例：主角揭曉前停一拍" value="' + esc(ex.pause || '') + '"></label></div></details>' +
       '<p class="bold mt3">③ 配樂檢核</p><div class="mt1">' + cl.html + '</div>' +
       '<div class="row mt2"><button class="btn go" id="w4-sv">💾 儲存配樂</button></div><div id="w4-msg" class="mt1"></div>';
     function tip() {
@@ -633,7 +678,8 @@
     tip();
     cl.wire(body, function () {});
     document.getElementById('w4-sv').onclick = function () {
-      var b = val('w4-beat'), v = Object.assign({ name: val('w4-name'), src: val('w4-src'), credit: val('w4-credit'), lic: val('w4-lic'), beat: b === '' ? null : +b, checks: st }, aiVals('w4')), miss = [];
+      var b = val('w4-beat'), v = Object.assign({ name: val('w4-name'), src: val('w4-src'), credit: val('w4-credit'), lic: val('w4-lic'), beat: b === '' ? null : +b,
+        voice: val('w4-voice'), sfx: val('w4-sfx'), pause: val('w4-pause'), checks: st }, aiVals('w4')), miss = [];
       aiMiss('w4', miss);
       if (!v.name) miss.push('曲名');
       if (len(v.credit) < 2) miss.push('作者／網址（自己做的就寫自己）');
@@ -691,10 +737,14 @@
       '<div class="scroll-x"><table class="t rub mt1" id="w5-self"><tr><th>評分規準</th><th>我的自評</th></tr>' +
       R.map(function (r, i) { return '<tr><td>' + (i + 1) + '. ' + esc(r) + '</td><td class="mks">' + marks('sf', i, (ex.self || [])[i]) + '</td></tr>'; }).join('') + '</table></div>' +
       '<p class="bold mt3">③ 同儕試看：請一位同學看完回答</p>' +
-      '<label class="field">試看的同學（名字或暱稱）<input class="input" id="w5-peer" maxlength="12" value="' + esc(ex.peer || '') + '"></label>' +
+      '<label class="field">試看的同學（暱稱）<input class="input" id="w5-peer" maxlength="12" value="' + esc(ex.peer || '') + '"></label>' +
       '<div class="scroll-x"><table class="t rub mt1"><tr><th>問題</th>' + ANS.map(function (a) { return '<th>' + a + '</th>'; }).join('') + '</tr>' +
       PEER.map(function (q, i) { return '<tr><td>' + esc(q) + '</td>' + ANS.map(function (a, k) { return '<td><input type="radio" name="pq' + i + '" value="' + k + '"' + ((ex.pa || [])[i] === k ? ' checked' : '') + ' aria-label="' + esc(q) + ' ' + a + '"></td>'; }).join('') + '</tr>'; }).join('') +
       '</table></div>' +
+      '<details class="spark mt2"><summary class="bold">觀眾記住了什麼？（選填）</summary>' +
+      '<div class="grid g3 mt1">' + ['廣告在介紹什麼？', '印象最深的是哪一鏡？', '用一句話形容這支廣告。'].map(function (q, i) {
+        return '<label class="field">' + q + '<input class="input" id="w5-recall' + i + '" maxlength="60" value="' + esc((ex.recall || [])[i] || '') + '"></label>';
+      }).join('') + '</div><p class="small mt1">聽完回答再比對你的創意方向。' + esc(Creative.direction(w1)) + '</p></details>' +
       '<p class="bold mt3">④ 🤖 AI 評審助教：' + (AN ? '請「' + esc(AN) + '」' : '請 AI ') + '照同一份規準看你的作品</p>' +
       '<div class="note small mt1">' + (AN ? '你的助教「<b>' + esc(AN) + '</b>」建立時就學過評審卡怎麼評（只照規準、不打分數、不幫你重寫）。回到存好的助教（或同一個對話），貼上<b>評審卡</b>（你的作品資料和自評）；能上傳影片就一起附上。<br>'
         : '網站幫你寫好兩段：<b>助教的指令</b>（它只能照規準評、不能幫你重寫）和 <b>評審卡</b>（你的作品資料和自評）。到 ' + esc(aiTool().name || 'AI 工具') + ' 開新對話，先貼指令，再貼評審卡；能上傳影片就一起附上。<br>') +
@@ -702,7 +752,7 @@
       '<label class="field mt2">這次是誰評審' + sel('w5-by', ['AI 評審助教', '老師或同學代評（今天沒辦法用 AI）'], ex.by === 1 ? '老師或同學代評（今天沒辦法用 AI）' : 'AI 評審助教') + '</label>' +
       '<div id="w5-aibox">' + (AN ? '<details class="mt2" id="w5-ruled"><summary class="small bold">🧾 助教忘了規準、自己打起分數？展開備用指令：先貼這段，再貼評審卡</summary>' + promptBox('w5-rule', '🧾 評審規準指令（備用）') + '</details>'
         : promptBox('w5-rule', '🧾 助教的指令（新對話的第一則）')) +
-      '<label class="field mt2">影片有沒有給助教看' + sel('w5-vid', ['有，影片也上傳了（沒有人臉、名牌）', '沒有，只貼評審卡'], ex.vid === 1 ? '沒有，只貼評審卡' : '有，影片也上傳了（沒有人臉、名牌）') + '</label>' +
+      '<label class="field mt2">影片有沒有給助教看' + sel('w5-vid', ['有，影片也上傳了（沒有人臉、名牌）', '沒有，只貼評審卡'], ex.vid === 0 ? '有，影片也上傳了（沒有人臉、名牌）' : '沒有，只貼評審卡') + '</label>' +
       promptBox('w5-p', AN ? '🎬 評審卡（貼給「' + esc(AN) + '」）' : '🎬 評審卡（第二則）') + '</div>' +
       '<label class="field mt2" id="w5-revl">貼上助教的回覆<textarea class="input" id="w5-rev" rows="5" maxlength="2000" placeholder="R1：✓ — …（貼上之後，下面的表格會自動帶入）">' + esc(ex.rev || '') + '</textarea></label>' +
       '<p class="bold mt3">⑤ ⚖️ 三方比對：不一樣的地方，由我判斷</p>' +
@@ -721,13 +771,20 @@
     var aiV = (ex.aiV || []).slice(), mine = (ex.mine || []).slice(), why = (ex.why || []).slice();
     function byAI() { return document.getElementById('w5-by').selectedIndex === 0; }
     function parseRev() {   // 從助教的回覆抓出每一項的 ✓△✗？（抓不到的保留原本選的）
-      var t = val('w5-rev');
+      var t = val('w5-rev'), parsed = 0;
       R.forEach(function (_, i) {
         var m = t.match(new RegExp('R\\s*' + (i + 1) + '\\s*[：:]\\s*([✓✔△✗✘xX？?])'));
-        if (m) aiV[i] = /[✓✔]/.test(m[1]) ? 0 : m[1] === '△' ? 1 : /[✗✘xX]/.test(m[1]) ? 2 : 3;
+        if (!m) return;
+        parsed++;
+        aiV[i] = /[✓✔]/.test(m[1]) ? 0 : m[1] === '△' ? 1 : /[✗✘xX]/.test(m[1]) ? 2 : 3;
       });
       var e = t.match(/結論\s*[：:]\s*(通過|再修改)/), es = document.getElementById('w5-end');
-      if (e && es.selectedIndex === 0) es.selectedIndex = e[1] === '通過' ? 1 : 2;
+      var unknown = R.some(function (_, i) { return aiV[i] == null || aiV[i] < 0 || aiV[i] === 3; });
+      if (byAI() && (parsed !== R.length || !e || unknown || document.getElementById('w5-vid').selectedIndex === 1)) {
+        es.selectedIndex = 0;
+      } else if (e) {
+        es.selectedIndex = e[1] === '通過' && !aiV.includes(2) ? 1 : 2;
+      }
     }
     function differs(i) {
       var sv = selfV()[i], pv = peerFor(i), av = aiV[i];
@@ -735,6 +792,8 @@
       return av === 3 || vals.some(function (x) { return x !== vals[0]; });
     }
     function drawCmp() {
+      var pending = byAI() && (aiV.includes(3) || document.getElementById('w5-vid').selectedIndex === 1);
+      document.getElementById('w5-end').options[0].textContent = pending ? '待人工確認，請看完影片再選' : '（還沒選）';
       var who = byAI() ? '🤖 助教' : '🧑‍🏫 代評';
       document.getElementById('w5-cmp').innerHTML = '<tr><th>項目</th><th>我</th><th>同儕</th><th>' + who + '</th><th>⚖️ 我的判斷與理由</th></tr>' +
         R.map(function (r, i) {
@@ -743,7 +802,9 @@
             '<td class="mks">' + marks('av', i, aiV[i], true) + '</td>' +
             '<td>' + (d ? '<div class="mks">' + marks('mj', i, m) + '</div><input class="input mt1" id="w5-why' + i + '" maxlength="30" value="' + esc(why[i] || '') + '" placeholder="為什麼？（例：第 2 秒字太小，助教說得對）">' : '<span class="tiny soft">一致 ' + (sv >= 0 ? MARK[sv] : '') + '</span>') + '</td></tr>';
         }).join('');
-      document.querySelectorAll('#w5-cmp input[name^=av]').forEach(function (r) { r.onchange = function () { aiV[+r.name.slice(2)] = +r.value; keep(); drawCmp(); }; });
+      document.querySelectorAll('#w5-cmp input[name^=av]').forEach(function (r) { r.onchange = function () { aiV[+r.name.slice(2)] = +r.value;
+        document.getElementById('w5-end').selectedIndex = 0;
+        keep(); drawCmp(); }; });
       document.querySelectorAll('#w5-cmp input[name^=mj]').forEach(function (r) { r.onchange = function () { mine[+r.name.slice(2)] = +r.value; }; });
       document.querySelectorAll('#w5-cmp input[id^=w5-why]').forEach(function (inp) { inp.oninput = function () { why[+inp.id.slice(6)] = inp.value; }; });
     }
@@ -755,8 +816,10 @@
         '\n回覆格式：每一項一行「R1：✓ — 理由」，符號只用 ✓（做到了）、△（部分做到）、✗（還沒做到）；理由 20 字以內，盡量說出第幾秒。' +
         '\n如果你沒有看到影片、只拿到文字資料，看不出來的項目寫「？ — 看不到影片，請同學自己確認」，不要猜。' +
         '\n最後一行只寫「結論：通過」（沒有 ✗）或「結論：再修改」（有 ✗）。';
-      document.getElementById('w5-p').textContent = (cardHead('評審卡') || '【評審卡】') + VV.short + '廣告　主角：' + (w1.obj || '＿＿') + '　核心特色：' + (coreFeat(w1) || '＿＿') +
+      document.getElementById('w5-p').textContent = cardHead('評審卡') + VV.short + '廣告　主角：' + (w1.obj || '＿＿') + '　核心特色：' + (coreFeat(w1) || '＿＿') +
         '\n三句話：開場「' + (L2.open || '') + '」（' + VV.at.open + '）／特色「' + (L2.feat || '') + '」（' + VV.at.feat + '）／收尾「' + (L2.end || '') + '」（' + VV.at.end + '）' +
+        (w2.brand ? '\n片尾品牌：' + w2.brand : '') +
+        (w4.voice || w4.sfx || w4.pause ? '\n聲音規劃：' + [w4.voice, w4.sfx, w4.pause].filter(Boolean).join('、') : '') +
         '\n影片：' + (val('w5-len') || '＿') + ' 秒、' + val('w5-ratio') + '、' + (extra('W3').shots || []).length + ' 個鏡頭；配樂「' + (w4.name || '') + '」' + (w4.beat != null ? '，第 ' + w4.beat + ' 秒轉折' : '') +
         '\n' + (document.getElementById('w5-vid').selectedIndex === 0 ? '影片已經附上。' : '沒有附影片，只有文字資料。') +
         '\n我的自評：' + R.map(function (_, i) { return 'R' + (i + 1) + (sv[i] >= 0 ? MARK[sv[i]] : '？'); }).join(' ') +
@@ -769,9 +832,16 @@
       drawCmp();
     }
     body.querySelectorAll('input[name^=pq], input[name^=sf]').forEach(function (r) { r.addEventListener('change', function () { pw(); keep(); drawCmp(); }); });
-    ['w5-len', 'w5-ratio', 'w5-vid'].forEach(function (id) { document.getElementById(id).addEventListener('change', pw); });
+    document.getElementById('w5-vid').onchange = function () {
+      document.getElementById('w5-end').selectedIndex = 0;
+      keep(); drawCmp(); pw();
+    };
+    ['w5-len', 'w5-ratio'].forEach(function (id) { document.getElementById(id).addEventListener('change', pw); });
     document.getElementById('w5-rev').addEventListener('input', function () { keep(); parseRev(); drawCmp(); });
-    document.getElementById('w5-by').onchange = by;
+    document.getElementById('w5-by').onchange = function () {
+      document.getElementById('w5-end').selectedIndex = 0;
+      by();
+    };
     pw(); wireCopy(body); by();
     function picked(name) { return Array.from(document.querySelectorAll('input[name=' + name + ']:checked')).map(function (c) { return +c.value; }); }
     function aiWarn() {
@@ -788,6 +858,7 @@
       keep();
       var endI = document.getElementById('w5-end').selectedIndex;
       var v = { app: val('w5-app'), len: +val('w5-len') || 0, ratio: val('w5-ratio'), checks: st, peer: val('w5-peer'), pa: peerV(),
+        recall: [0, 1, 2].map(function (i) { return val('w5-recall' + i); }),
         self: selfV(), by: byAI() ? 0 : 1, vid: document.getElementById('w5-vid').selectedIndex, rev: val('w5-rev').slice(0, 2000), aiV: R.map(function (_, i) { return aiV[i] != null ? aiV[i] : -1; }),
         mine: R.map(function (_, i) { return differs(i) ? (mine[i] != null ? mine[i] : selfV()[i]) : selfV()[i]; }), why: R.map(function (_, i) { return differs(i) ? String(why[i] || '').trim() : ''; }),
         end: endI > 0 ? endI - 1 : null, fix: picked('w5-fix'), what: val('w5-what'), ai: picked('w5-ai'), ver: VV.sec }, miss = [];
@@ -799,6 +870,7 @@
       if (len(v.rev) < 12) miss.push(v.by === 0 ? '貼上 AI 評審助教的回覆' : '代評的人說了什麼');
       if (v.aiV.some(function (x) { return x < 0; })) miss.push((v.by === 0 ? '助教' : '代評') + '那一欄（6 項）');
       if (v.end == null) miss.push('評審結論');
+      if (v.end === 0 && v.mine.includes(2)) miss.push('你還有 ✗，請確認評審結論');
       var noWhy = v.why.filter(function (w, i) { return differs(i) && len(w) < 4; }).length;
       if (noWhy) miss.push('不一致的項目要寫理由（還有 ' + noWhy + ' 項）');
       if (len(v.what) < 4) miss.push('我改了什麼');
@@ -810,7 +882,7 @@
       var L = w2.lines || {}, ok = v.mine.filter(function (x) { return x === 0; }).length, dis = v.why.filter(Boolean).length, n = (extra('W3').shots || []).length;
       var decl = v.ai.indexOf(NO_AI) >= 0 ? '沒有使用 AI' : 'AI 協助：' + v.ai.map(function (i) { return AIUSE[i]; }).join('、') + '（文案經我修改）';
       showCard(document.getElementById('w5-out'), drawCard({
-        title: L.end, banner: VV.short + '廣告 · 主角：' + (w1.obj || ''), me: me,
+        title: (w2.brand ? w2.brand + ' · ' : '') + L.end, banner: VV.short + '廣告 · 主角：' + (w1.obj || ''), me: me,
         rule: v.app + ' · ' + v.len + ' 秒 · ' + n + ' 個鏡頭 · 評審 ✓ ' + ok + '/6（' + (v.by === 0 ? 'AI 助教' : '代評') + '，' + dis + ' 項由我判斷）',
         boxes: [['主角', w1.obj || ''], ['核心特色', coreFeat(w1)], ['配樂', w4.name || ''], ['長度', v.len + ' 秒']],
         lines: [('開場：' + (L.open || '')).slice(0, 34), ('特色：' + (L.feat || '')).slice(0, 34), decl.slice(0, 34)] }), me);

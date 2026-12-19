@@ -21,14 +21,9 @@
 .tpl{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:.25rem 0 .5rem}
 .tpl .chip,.sp-c{cursor:pointer;font:inherit;font-size:.78rem}
 .tpl .chip:hover,.sp-c:hover{border-color:var(--unit);background:var(--unit-soft)}
-.shotrow.tplrow{background:#fef9c3;border-color:#fbbf24}
 .verbar{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.5rem .7rem;border:2px dashed var(--unit-line);border-radius:.8rem;background:var(--unit-soft)}
 .verbar .btn.on{background:var(--unit);border-color:var(--unit);color:#fff}
 .s0{background:#fee2e2}.s1{background:#ffedd5}.s2{background:#dbeafe}.s3{background:#ede9fe}.s4{background:#dcfce7}
-.shotrow{display:grid;gap:.5rem;grid-template-columns:2.2rem minmax(0,1fr) minmax(0,1.8fr) minmax(0,1.3fr) minmax(0,.9fr) 4.2rem 2.4rem;align-items:end;padding:.5rem;border:1px solid var(--line);border-radius:.8rem;background:#fff}
-.shotrow .input{margin-top:.15rem;padding:.45rem .55rem}
-.shotrow .no{font-weight:900;text-align:center;padding-bottom:.55rem}
-@media (max-width:700px){.shotrow{grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr)}.shotrow .what{grid-column:2/4}}
 .rules{border:2px solid #c7d2fe;background:#eef2ff;border-radius:1rem;padding:.7rem .9rem}
 .rules summary{cursor:pointer}
 .rule{background:#fff;border-radius:.7rem;padding:.55rem .7rem}
@@ -38,12 +33,6 @@
 .aihelp b{display:block;font-size:.8rem;margin-bottom:.15rem}
 .mb1{margin-bottom:.5rem}
 #card-canvas{max-width:100%;border-radius:.8rem;box-shadow:var(--shadow)}
-@media print{
-  body *{visibility:hidden}
-  #print-area,#print-area *{visibility:visible}
-  #print-area{position:absolute;left:0;top:0;width:100%}
-  #print-area input,#print-area textarea,#print-area select{border:0;padding:0;resize:none}
-}
 /* W5 🧑‍⚖️ 自評／🤖 AI 評審助教／⚖️ 三方比對 */
 .rub .mks{white-space:nowrap}
 .rub .mk{display:inline-flex;align-items:center;gap:.15rem;margin:0 .25rem;cursor:pointer;font-weight:800}
@@ -56,3 +45,104 @@
 .files{word-break:break-word;max-height:22rem;overflow:auto}
 textarea.input{resize:vertical}
 @media (max-width:520px){.files{font-size:13px}.sp-row .input{max-width:none;flex:1 1 8rem}}
+
+/* W0 劇照、選段與觀察筆記 */
+#review { padding-bottom: 1.5rem; border-bottom: 2px solid var(--line); }
+.screening, .chapters, .tech-grid, .style-grid, .shot-board { display: grid; gap: .65rem; }
+.screening { grid-template-columns: minmax(0, 2.3fr) minmax(15rem, 1fr); }
+.cinema {
+  display: flex; flex-direction: column; justify-content: center;
+  background: #101b31; color: white; border-radius: .9rem; overflow: hidden;
+}
+.cinema video { width: 100%; aspect-ratio: 16/9; display: block; background: #101b31; }
+.cinema .row { padding: .6rem .8rem; gap: .4rem; }
+.chapters { gap: .35rem; }
+.chapters button, .tech-grid button, .style-grid button {
+  border-radius: .75rem; border: 2px solid var(--line); cursor: pointer;
+  background: white; color: var(--ink); text-align: left; padding: .35rem; line-height: 1.4;
+}
+.chapters button { display: flex; align-items: center; gap: .65rem; font-size: .87rem; }
+.chapters img { width: 34%; aspect-ratio: 16/9; object-fit: cover; border-radius: .4rem; }
+.chapters small, .style-grid small, .tech-grid small { display: block; color: var(--ink-soft); margin-top: .15rem; font-size: .76rem; }
+.answered { color: var(--ok); margin-left: auto; font-weight: 900; }
+.watch-task { padding: .9rem; background: var(--soft); border-radius: .75rem; }
+.watch-task details { flex: 1 1 12rem; }
+.watch-task summary { cursor: pointer; font-weight: 700; color: var(--unit); }
+.tech-grid, .style-grid { margin-top: .6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tech-grid button { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.tech-grid img { display: block; width: 100%; aspect-ratio: 16/8; object-fit: cover; }
+.tech-grid span { padding: .5rem .65rem; }
+.tech-grid small:first-of-type { display: inline; }
+.tech-grid button:disabled { cursor: default; opacity: .7; }
+.style-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.style-grid button { padding: .7rem; }
+.concept { background: var(--soft); padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; }
+.concept .note { background: white; overflow-wrap: anywhere; }
+#try-role[hidden] { display: none; }
+:is(.chapters, .style-grid, .tech-grid) button:is(:hover:not(:disabled), [aria-pressed="true"]) {
+  background: var(--unit-soft); border-color: var(--unit); color: var(--unit);
+}
+:is(.tech-grid, .style-grid) button[aria-pressed="true"] b::before { content: '✓ '; }
+@media (max-width: 760px) {
+  .screening { grid-template-columns: minmax(0,1fr); }
+  .chapters { display: flex; overflow-x: auto; padding-bottom: .3rem; }
+  .chapters button { flex: 0 0 9.2rem; display: block; position: relative; }
+  .chapters img { width: 100%; display: block; margin-bottom: .3rem; }
+  .answered { position: absolute; right: .4rem; bottom: .2rem; }
+  .style-grid, .tech-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; }
+  .concept { padding: .6rem; }
+  .tech-grid small:first-of-type { display: block; }
+}
+
+/* W3 每鏡一張圖，列印時以純文字完整顯示拍攝內容。 */
+.filmstrip { display: flex; gap: .35rem; overflow-x: auto; padding: .6rem 0; }
+.filmstrip button {
+  flex: 1 0 4.6rem; min-width: 0; max-width: 10rem; cursor: pointer;
+  font-size: .76rem; font-weight: 700; padding: 0 0 .3rem; color: var(--ink);
+  border: 0; border-radius: .55rem; overflow: hidden;
+}
+.filmstrip button:hover, .filmstrip button:focus-visible { outline: 2px solid var(--unit); outline-offset: -2px; }
+.filmstrip img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; margin-bottom: .25rem; }
+.shot-board { grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap: 1rem; margin-top: 1rem; }
+.shot-card { border: 2px solid var(--line); border-radius: .95rem; overflow: hidden; min-width: 0; }
+.shot-card.unfinished { border-color: #fbbf24; background: #fffbeb; }
+.shot-head, .frame-tools, .shot-tools { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.shot-head { padding: .5rem .8rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.shot-image { position: relative; background: #101b31; }
+.shot-image img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; }
+.shot-image span {
+  position: absolute; bottom: .45rem; left: .55rem; background: #0f172ad9;
+  color: white; border-radius: .35rem; padding: .2rem .5rem; font-size: .75rem;
+}
+.shot-form { display: grid; gap: .45rem; padding: .8rem; font-size: .8rem; font-weight: 700; }
+.shot-form .input { display: block; padding: .4rem .3rem; margin-top: .15rem; font-size: .9rem; min-width: 0; }
+.shot-form textarea.input { padding: .45rem; }
+.shot-form .soft { font-weight: 400; }
+.shot-fields { display: grid; gap: .4rem; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.shot-form label, .shot-form > * { min-width: 0; }
+.shot-fields:has([data-k="sec"]) { grid-template-columns: 1.2fr 1.6fr .6fr; }
+.frame-tools .upload { position: relative; flex-shrink: 0; white-space: nowrap; overflow: hidden; }
+.frame-tools .upload:focus-within { outline: 2px solid var(--unit); }
+.upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.shot-tools { margin-top: .25rem; justify-content: flex-start; flex-wrap: wrap; }
+.shot-tools [data-del] { margin-left: auto; color: var(--bad); }
+.shot-print { display: none; }
+@media (max-width: 440px) {
+  .shot-form { padding: .5rem; }
+  .shot-form .input { font-size: .83rem; }
+  .shot-head { font-size: .78rem; padding: .4rem; }
+  #w3-rc .row { flex-wrap: wrap !important; }
+  .tl > div { padding: .3rem .1rem; }
+}
+@media print {
+  body:has(#print-area) :is(#topbar, #studio > :first-child, #panel > :not(#body), #body > :not(#print-area), .foot) { display: none; }
+  body:has(#print-area) :is(.wrap, #panel) { margin: 0; padding: 0; border: 0; box-shadow: none; }
+  #print-area { font-size: 10pt; print-color-adjust: exact; }
+  #print-area :is(.small, .tl > div, .t td, .t th) { font-size: 9pt; padding: 2pt; }
+  #print-area .scroll-x { overflow: visible; }
+  .shot-board { display: block; font-size: 0; }
+  .shot-card { display: inline-block; vertical-align: top; width: 32%; margin: 0 1% 8pt 0; break-inside: avoid; font-size: 9pt; }
+  .shot-head, .shot-print { padding: 3pt; font-size: 9pt; }
+  .shot-image span { font-size: 7pt; padding: 1pt 3pt; }
+  .shot-print { display: block; overflow-wrap: anywhere; }
+}
