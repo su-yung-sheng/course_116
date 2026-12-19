@@ -1,6 +1,6 @@
 # 🎬 廣告工作站
 
-國中資訊科技：**六節課拍一支廣告。15 秒是預設的基本任務，30 秒是進階挑戰。**。兩個作品放在同一個 repo：
+國中資訊科技：**六節課拍一支廣告。15 秒是預設的基本任務，30 秒是進階挑戰。**兩個作品放在同一個 repo：
 
 🌐 線上試用：完整版 https://su-yung-sheng.github.io/course_116/ad_studio/ ・腳本過關站（教師端）https://su-yung-sheng.github.io/course_116/ad_studio/script_gate/teacher.html
 
