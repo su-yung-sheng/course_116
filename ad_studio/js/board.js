@@ -11,7 +11,7 @@ window.ShotBoard = (function () {
       const old = shot.angle;
       shot.size = sizes.includes(old) ? old : '中景';
       shot.angle = old === '低角度' ? '仰拍' : old === '俯拍' ? '俯拍' : '平視';
-      shot.move = old === '跟拍' ? '跟拍' : '固定';
+      shot.move = moves.includes(shot.move) ? shot.move : old === '跟拍' ? '跟拍' : '固定';
     }
     return shot;
   }
@@ -66,7 +66,7 @@ window.ShotBoard = (function () {
       <div class="shot-head s${seg.c}"><b>#${i + 1}　${seg.aim}</b><span>${time}</span></div>
       <div class="shot-image">
         <img alt="${own ? '我的試拍' : ref.name + '參考圖'}" src="${source}">
-        <span>${own ? '我的試拍' : '示範 · ' + ref.name}</span>
+        <span>${own ? '我的試拍' : '參考構圖 · ' + ref.name}</span>
       </div>
       <div class="shot-form no-print">
         <div class="frame-tools">
@@ -76,7 +76,7 @@ window.ShotBoard = (function () {
           <label class="btn sm upload">＋ 試拍照<input type="file" accept="image/*" data-upload="${i}" aria-label="${title}試拍照"></label>
         </div>
         ${own ? '' : `<p class="soft">${ref.tip}</p>`}
-        <label>拍什麼<textarea class="input" rows="2" maxlength="180" data-k="what" data-i="${i}" placeholder="在哪裡拍？手怎麼動？">${esc(shot.what)}</textarea></label>
+        <label>拍什麼（至少 2 字）<textarea class="input" rows="2" maxlength="180" data-k="what" data-i="${i}" placeholder="例：窗邊的桌上，手指輕按筆盒扣子。">${esc(shot.what)}</textarea></label>
         <div class="shot-fields">
           ${select('時段', 'seg', version.segs.map(s => s.t), +shot.seg)}
           ${select('拍出哪個特色', 'feat', features, +shot.feat)}
@@ -87,6 +87,7 @@ window.ShotBoard = (function () {
           ${select('角度', 'angle', angles, shot.angle)}
           ${select('運鏡', 'move', moves, shot.move)}
         </div>
+        <button type="button" class="btn sm" data-demo="${i}" aria-label="${title}看怎麼拍">▶ 看怎麼拍 · ${esc(shot.move)}</button>
         <div class="shot-tools">
           <button class="btn sm" data-shift="-1" data-index="${i}" aria-label="${title}往前移" ${i === 0 ? 'disabled' : ''}>← 前移</button>
           <button class="btn sm" data-shift="1" data-index="${i}" aria-label="${title}往後移" ${i === list.length - 1 ? 'disabled' : ''}>後移 →</button>
@@ -94,7 +95,7 @@ window.ShotBoard = (function () {
         </div>
       </div>
       <div class="shot-print"><b>${esc(shot.what || '＿＿')}</b>
-        <p>${esc([features[shot.feat], shot.size, shot.angle, shot.move, shot.sec + ' 秒'].join(' · '))}</p></div>
+        <p>${esc([features[shot.feat], shot.size, shot.angle, shot.move, shot.sec + ' 秒'].join(' · '))} · <span style="white-space:nowrap">實錄 ${Number(shot.sec) + 4} 秒</span></p></div>
     </article>`;
   }
   function render(list, version, features) {
@@ -106,14 +107,56 @@ window.ShotBoard = (function () {
     }).join('');
     return `<div class="row between mt2"><h4>視覺分鏡</h4><span class="small bold">${list.length} 鏡 · ${list.reduce((sum, s) => sum + Number(s.sec), 0)} 秒</span></div>
       <nav class="filmstrip no-print" aria-label="點縮圖編輯分鏡">${strip}</nav>
-      <p class="tiny soft no-print">選劇照會帶入建議景別與角度，還能自行調整。可換成自己的試拍照或手繪圖，避開人臉和個資。移動卡片後，記得核對時段。</p>
+      <p class="tiny soft no-print">按「看怎麼拍」比較機位與畫面。上圖是構圖參考，實拍以你選的設定為準。換劇照會帶入景別與角度。可換成自己的試拍照或手繪圖，避開人臉和個資。移動卡片後，記得核對時段。</p>
+      <div class="board-controls no-print">
+        <button class="btn sm" id="board-prev">← 上一鏡</button>
+        <b id="board-position" class="small" role="status"></b>
+        <button class="btn sm" id="board-next">下一鏡 →</button>
+        <button class="btn sm" id="board-all"></button>
+      </div>
       <div class="shot-board">${list.map((s, i) => card(s, i, list, version, features)).join('')}</div>`;
   }
-  function wire(root, list, changed, thumb) {
+  function wire(root, list, changed, thumb, version, view) {
+    const cards = Array.from(root.querySelectorAll('.shot-card'));
+    const strip = root.querySelector('.filmstrip');
+    const jumps = Array.from(strip.querySelectorAll('[data-jump]'));
+    const prev = root.querySelector('#board-prev'), next = root.querySelector('#board-next');
+    const toggle = root.querySelector('#board-all');
+    function position() {
+      const written = list.filter(s => Array.from((s.what || '').replace(/\s/g,'')).length >= 2 && s.what !== s.tpl).length;
+      root.querySelector('#board-position').textContent = (view.all ? '全部' : '第 ' + (view.i+1) + ' 鏡') + ' · 已寫 ' + written + '/' + list.length;
+    }
+    view.show = function (index, scroll) {
+      view.i = Math.max(0, Math.min(index, list.length-1));
+      const selected = jumps[view.i];
+      cards.forEach((card,i) => {
+        card.classList.toggle('off-camera', !view.all && i !== view.i);
+        jumps[i].setAttribute('aria-pressed', !view.all && i === view.i);
+      });
+      prev.disabled = view.i === 0;
+      next.disabled = view.i === list.length-1;
+      prev.hidden = next.hidden = view.all;
+      toggle.textContent = view.all ? '一次看一鏡' : '看全部';
+      position();
+      strip.scrollLeft += selected.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth-selected.offsetWidth)/2;
+      if (scroll) (view.all ? cards[view.i] : prev.parentElement).scrollIntoView({block:'start'});
+    };
+    prev.onclick = () => view.show(view.i-1, true);
+    next.onclick = () => view.show(view.i+1, true);
+    toggle.onclick = () => { view.all = !view.all; view.show(view.i, false); };
+    view.show(view.i, false);
+    root.querySelectorAll('[data-demo]').forEach(button => button.onclick = () => {
+      const i = Number(button.dataset.demo);
+      const shot = list[i];
+      const {ref} = preview(shot, version.segs[shot.seg]);
+      ShootDemo.open(root, shot, i + 1, ref, version.per, settings => {
+        if (Object.keys(settings).every(k => settings[k] === shot[k])) return;
+        Object.assign(shot, settings);
+        changed(true, '[data-demo="' + i + '"]');
+      });
+    });
     root.querySelectorAll('[data-jump]').forEach(button => button.onclick = () => {
-      const field = root.querySelector('[data-k="what"][data-i="' + button.dataset.jump + '"]');
-      field.focus({ preventScroll: true });
-      field.closest('.shot-card').scrollIntoView({ block: 'center' });
+      view.show(+button.dataset.jump, true);
     });
     root.querySelectorAll('[data-k]').forEach(el => {
       const key = el.dataset.k;
@@ -127,6 +170,7 @@ window.ShotBoard = (function () {
         }
         if (key === 'what') {
           const card = el.closest('.shot-card');
+          position();
           card.classList.toggle('unfinished', !!shot.tpl && shot.what === shot.tpl);
           card.querySelector('.shot-print b').textContent = el.value || '＿＿';
         }
@@ -141,6 +185,7 @@ window.ShotBoard = (function () {
       const i = +b.dataset.index;
       const dest = i + Number(b.dataset.shift);
       list.splice(dest, 0, list.splice(i, 1)[0]);
+      view.i = dest;
       changed(true, '[data-k="what"][data-i="' + dest + '"]');
     });
     root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {

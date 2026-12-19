@@ -11,7 +11,7 @@ window.Creative = (function () {
     { start: 65, end: 103, title: '認真製造笑點', image: 'frame',
       question: '哪個動作或哪句話讓你想笑？為什麼？', tip: '看他花了多久才坐下。觀察手指碰觸椅面、透過開孔取景的效果。' },
     { start: 103, end: 149, title: '留下品牌記憶', image: 'seat',
-      question: '你想用手機學哪一招？要怎麼拍？', tip: '「沒有靠背」怎麼變成一句關於依靠的話？留意最後幾秒的品牌和留白。' }
+      question: '你想用 iPad 學哪一招？要怎麼拍？', tip: '「沒有靠背」怎麼變成一句關於依靠的話？留意最後幾秒的品牌和留白。' }
   ];
   const techniques = [
     { id: 'texture', name: '極近特寫', time: '00:14', tip: '靠近拍清楚表面紋路。', size: '特寫' },
@@ -19,14 +19,14 @@ window.Creative = (function () {
     { id: 'corner', name: '側光勾邊', time: '00:04', tip: '靠窗拍，讓邊緣亮起來。', size: '特寫' },
     { id: 'plan', name: '俯拍排列', time: '00:22', tip: '由上往下拍桌面的排列。', size: '近景', angle: '俯拍' },
     { id: 'touch', name: '手部互動', time: '01:27', tip: '拍下手指接觸物品的瞬間。', size: '特寫' },
-    { id: 'low', name: '低角度仰拍', time: '01:30', tip: '手機放低，讓主角有氣勢。', size: '中景', angle: '仰拍' },
+    { id: 'low', name: '低角度仰拍', time: '01:30', tip: '把 iPad 放低，讓主角有氣勢。', size: '中景', angle: '仰拍' },
     { id: 'frame', name: '框中框', time: '01:36', tip: '透過孔洞拍另一樣東西。', size: '近景' },
-    { id: 'wide', name: '環境遠景', time: '00:46', tip: '退後幾步，讓場景也說故事。', size: '遠景' },
+    { id: 'wide', name: '環境遠景', time: '00:46', tip: '取景時把桌面和窗邊一起拍進去。', size: '遠景' },
     { id: 'end', name: '品牌定格', time: '02:27', tip: '在物品旁留空間放標語。', size: '中景' }
   ];
   const styles = [
     ['精品奢華', '限量發表的收藏品', '讓側光勾出邊緣，慢慢推近。', 'corner'],
-    ['未來科技', '剛發表的新發明', '俯拍零件，跟著手部動作揭曉功能。', 'plan'],
+    ['未來科技', '剛發表的新發明', '架穩 iPad，再伸手展示功能。', 'plan'],
     ['電影預告', '拯救危機的英雄', '由下往上拍，讓主角登場。', 'low'],
     ['運動熱血', '準備破紀錄的選手', '從起跑動作切到移動全景。', 'touch'],
     ['神祕懸疑', '破解謎題的關鍵線索', '先讓觀眾看局部，再揭曉全貌。', 'leg'],
@@ -48,7 +48,7 @@ window.Creative = (function () {
     let active = -1;
     root.innerHTML = `
       <div class="row between"><h3>廣告偵探 · 影片賞析</h3><span id="watch-count" class="small soft"></span></div>
-      <p class="small soft mb1">先看全片，或選一段重看。每段有一題，看完再寫下你的發現。</p>
+      <p class="small soft mb1">點「從頭看全片」或選一張劇照。每段看完寫一句發現，再按「下一題」。筆記和選招都可選填。</p>
       <div class="screening">
         <div class="cinema">
           <video controls playsinline preload="metadata" poster="media/cover.jpg" src="media/demo.mp4" aria-label="示範影片，如何拍一支地道的奢侈品大片"></video>
@@ -95,7 +95,7 @@ window.Creative = (function () {
       root.querySelector('#watch-question').textContent = (i + 1) + '. ' + chapters[i].question;
       root.querySelector('#watch-tip').textContent = chapters[i].tip;
       root.querySelector('details').open = false;
-      root.querySelector('#watch-next').textContent = i === chapters.length - 1 ? '回第一題' : '下一題 →';
+      root.querySelector('#watch-next').textContent = i === chapters.length - 1 ? '去挑拍法 ↓' : '下一題 →';
       input.value = answers[i];
       buttons.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
     }
@@ -128,7 +128,11 @@ window.Creative = (function () {
     root.querySelector('#watch-all').onclick = () => { select(0); play(-1); };
     root.querySelector('#watch-next').onclick = () => {
       video.pause();
-      select((question + 1) % chapters.length);
+      if (question === chapters.length - 1) {
+        root.querySelector('#pick-count').scrollIntoView({ block: 'start' });
+        return;
+      }
+      select(question + 1);
       play(question);
     };
     input.oninput = () => { answers[question] = input.value; save(); };
@@ -145,7 +149,7 @@ window.Creative = (function () {
   function styleOf(w1) { return styles.find(s => s[0] === w1.style); }
   function design(w1) {
     return `<section class="concept mt2">
-      <h4>設計反差 · 把它拍成什麼？</h4>
+      <h4>設計反差 · 把它拍成什麼？（選填）</h4>
       <p class="small soft">挑一種風格看拍法，再替主角想一個新身分。再按同一種風格可取消。</p>
       <div class="style-grid mt1">${styles.map(([name, role]) =>
         `<button type="button" data-style="${name}" aria-pressed="${name === w1.style}"><b>${name}</b><small>${role}</small></button>`).join('')}</div>

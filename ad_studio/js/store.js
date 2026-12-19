@@ -16,9 +16,17 @@
 (function () {
   var P = 'adstudio', APP = 'ad-studio';
 
-  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
-  function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  // 本機額度不足時，保留本頁最新輸入，讓學生仍能下載完整進度。
+  var temporary = new Map();
+  function get(k) {
+    if (temporary.has(k)) return temporary.get(k);
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function set(k, v) {
+    try { localStorage.setItem(k, v); temporary.delete(k); return true; }
+    catch (e) { if (k !== P + '-test') { temporary.set(k, v); fire('store:full'); } return false; }
+  }
+  function del(k) { temporary.delete(k); try { localStorage.removeItem(k); } catch (e) {} }
   function parse(s, fb) { try { return s ? JSON.parse(s) : fb; } catch (e) { return fb; } }
   function fire(name) { try { window.dispatchEvent(new CustomEvent(name)); } catch (e) {} }
   function clean(nick) { return String(nick || '').replace(/[\s<>"'`]/g, '').slice(0, 12); }
@@ -27,6 +35,7 @@
 
   var STORE = {
     /** 瀏覽器能不能存檔（無痕模式、被封鎖時會是 false） */
+    temporary: function () { return temporary.size > 0; },
     ok: function () { var k = P + '-test'; if (!set(k, '1')) return false; del(k); return true; },
 
     /** 目前是誰：{ nick } 或 null */
@@ -51,7 +60,7 @@
     /** 清掉某個暱稱在這台電腦的進度（包含草稿） */
     forget: function (nick) {
       var n = clean(nick); if (!n) return;
-      del(pKey(n));
+      del(pKey(n)); del(dKey(n, 'shots'));
       try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(P + '-d-' + n + '-') === 0) del(k); }); } catch (e) {}
       set(P + '-nicks', JSON.stringify(this.nicks().filter(function (x) { return x !== n; })));
       var m = this.me(); if (m && m.nick === n) del(P + '-me');
@@ -75,9 +84,10 @@
       if (!rec.autosave) next.tries = (old.tries || 0) + 1;
       next.lastAt = Date.now();
       if (rec.done && !old.done) { next.done = true; next.at = Date.now(); improved = true; }
+      if (rec.pending != null) next.pending = !!rec.pending;
       if (rec.extra) next.extra = Object.assign({}, old.extra || {}, rec.extra);
       d.levels[id] = next;
-      if (!set(pKey(m.nick), JSON.stringify(d))) fire('store:full');
+      set(pKey(m.nick), JSON.stringify(d));
       fire('store:change');
       return { record: next, improved: improved };
     },
@@ -86,7 +96,7 @@
     draft: function (key, value) {
       var m = this.me(); if (!m) return null;
       if (value === undefined) return get(dKey(m.nick, key));
-      if (!set(dKey(m.nick, key), value)) { fire('store:full'); return null; }
+      set(dKey(m.nick, key), value);
       return value;
     },
 
@@ -99,7 +109,7 @@
     readFile: function (text) {
       var o = parse(text, null);
       if (!o || o.app !== APP || !o.data || !o.data.levels) return { err: '這不是廣告工作站的進度檔' };
-      var n = clean(o.nick); if (!n) return { err: '進度檔裡沒有暱稱' };
+      var n = clean(o.nick); if (Array.from(n).length < 2) return { err: '進度檔裡的暱稱至少要有 2 個字' };
       return { nick: n, data: o.data, drafts: o.drafts || {}, at: o.at };
     },
     /** 把 readFile 讀到的進度寫進這台電腦，並切換成那個暱稱 */

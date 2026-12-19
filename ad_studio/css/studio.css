@@ -146,3 +146,119 @@ textarea.input{resize:vertical}
   .shot-image span { font-size: 7pt; padding: 1pt 3pt; }
   .shot-print { display: block; overflow-wrap: anywhere; }
 }
+
+/* W3 機位和取景練習 */
+.shoot-demo {
+  color: var(--ink); width: min(56rem,96vw); max-width: 96vw; max-height: 94vh;
+  border: 0; border-radius: 1rem; padding: 1rem; overscroll-behavior: contain;
+}
+.shoot-demo::backdrop { background: #09192dc9; }
+body:has(.shoot-demo[open]) { overflow: hidden; }
+.shoot-demo figure { margin: 0; background: #152d46; border-radius: .6rem; overflow: hidden; }
+.shoot-demo figcaption { padding: .4rem .7rem; color: white; font-weight: 700; font-size: .87rem; }
+.shoot-demo canvas, .shoot-demo video { width: 100%; display: block; aspect-ratio: 16/9; }
+.shoot-demo video { margin: .5rem auto 0; max-width: 34rem; }
+.shoot-demo video[hidden] { display:none; }
+.demo-fields, .demo-screens, .demo-timing, .demo-ref {
+  display: grid; gap: .65rem; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: .75rem;
+}
+.demo-fields .input { margin-top: .25rem; padding: .4rem; }
+.demo-screens { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.demo-timing { gap: .2rem; text-align: center; }
+.demo-timing span { background: #e9eef5; border-radius: .3rem; padding: .28rem 0; }
+.demo-timing span:nth-child(2) { background: #acedd6; color: #064532; }
+.demo-timing span.current { outline: 2px solid var(--unit); outline-offset: -2px; }
+#demo-time { margin: 0; width: 100%; height: 2rem; accent-color: var(--unit); }
+#demo-clock { font-variant-numeric: tabular-nums; }
+.demo-ref { grid-template-columns: minmax(8rem,23%) 1fr; align-items: center; border-top: 1px solid var(--line); padding-top: .75rem; }
+.demo-ref img { border-radius: .6rem; }
+.shot-form [data-demo] { background: var(--unit-soft); border-color: var(--unit-line); color: var(--unit); min-height: 44px; }
+@media (max-width:560px) {
+  .shoot-demo { padding: .65rem; }
+  .demo-screens { grid-template-columns: 1fr; }
+  .demo-fields, .demo-timing, .demo-screens { font-size: .73rem; gap: .3rem; }
+  .demo-screens figure:first-child canvas { max-width: 14rem; margin: auto; }
+  .shoot-demo figcaption { padding: .2rem .45rem; font-size: .75rem; }
+  .shoot-demo .row { gap: .3rem; }
+  .shoot-demo .btn { padding: .4rem .55rem; font-size: .8rem; }
+  .demo-ref { grid-template-columns: 32% 1fr; }
+}
+
+/* W3 筆盒試拍 */
+.practice { border: 1px solid var(--unit-line); border-radius: .9rem; padding: .9rem; margin-bottom: 1rem; background: var(--unit-soft); }
+.practice summary { cursor: pointer; color: var(--unit); }
+#practice-count { display: inline-block; font-size: .85rem; font-weight: 700; margin-left: .5rem; }
+.practice-tabs, .practice-pair, .practice-player { display: grid; gap: .6rem; align-items: center; margin: .75rem 0; }
+.practice-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); scroll-margin-top: .5rem; }
+.practice-tabs button { padding: .55rem .25rem; font-size: .9rem; min-height: 44px; }
+.practice-tabs [aria-pressed="true"] { background: var(--unit); color: white; border-color: var(--unit); }
+.practice-pair { grid-template-columns: 1fr 1.14fr; align-items: stretch; }
+.practice figure { background: #18314a; margin: 0; border-radius: .75rem; overflow: hidden; }
+.practice figcaption { color: white; padding: .4rem .65rem; font-size: .85rem; font-weight: 700; }
+.practice svg { display: block; width: 100%; }
+.practice svg text { font-size: 20px; font-weight: bold; text-anchor: middle; }
+.practice-player { grid-template-columns: auto minmax(0,1fr) auto; font-variant-numeric: tabular-nums; }
+.practice-player input { width: 100%; height: 2rem; accent-color: var(--unit); margin: 0; }
+.practice .demo-timing span { display: grid; align-items: center; }
+.practice .chk, .practice .btn { min-height: 44px; }
+#practice-compare { border-top: 1px solid var(--unit-line); padding-top: 1rem; }
+@media(max-width:600px) {
+  .practice { padding: .55rem; }
+  .practice-tabs, .practice-pair, .practice-player { gap: .35rem; }
+  .practice-tabs button { font-size: .76rem; white-space: normal; height: 100%; }
+  .practice figcaption { font-size: .75rem; padding: .28rem; }
+  .practice-pair { grid-template-columns: 1fr; }
+  .practice-pair figure:first-child svg { max-width: 13rem; margin: auto; }
+  .practice-player .btn { font-size: .76rem; padding: .35rem; }
+  .practice .demo-timing { font-size: .76rem; }
+}
+
+/* 新手導覽、分鏡逐鏡編輯 */
+.intro-title > :first-child { flex:1 1 17rem; }
+#panel { scroll-margin-top: 1rem; }
+.prompt-preview summary, .how-ai summary { cursor: pointer; color: var(--unit); font-size: .86rem; padding: .3rem 0; }
+.prompt-preview { margin-top: .35rem; }
+.board-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top: .6rem; scroll-margin-top:.6rem; }
+.board-controls .btn { min-height: 44px; }
+.board-controls [hidden] { display:none; }
+#board-all { margin-left:auto; }
+.filmstrip button[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--unit); }
+.filmstrip button[aria-pressed=true] img { padding: 3px; }
+#storage-warning { position:sticky;top:0;z-index:999;text-align:center; }
+@media screen {
+  .shot-card.off-camera { display:none; }
+  .shot-board:has(.off-camera) { display:block; }
+  .wsteps.ucards.compact .pg>span:first-child {display:block!important;font-size:.7rem}
+}
+@media screen and (min-width:680px) {
+  .shot-board:has(.off-camera) .shot-card { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr); }
+  .shot-board:has(.off-camera) .off-camera { display:none; }
+  .shot-board:has(.off-camera) .shot-head {grid-column:1/-1}
+  .shot-board:has(.off-camera) .shot-image { display:grid;align-items:center; }
+  .shot-board:has(.off-camera) .frame-tools { flex-wrap:wrap; }
+  .shot-board:has(.off-camera) .frame-tools select { width: auto; flex:1; }
+}
+@media (max-width:550px) {
+  .board-controls { gap:.3rem }
+  .board-controls .btn { padding:.35rem; font-size:.78rem; }
+  .board-controls b { font-size:.76rem; }
+  .wsteps.ucards.compact .ucard { padding:.6rem .35rem .4rem; }
+  .wsteps .tt { overflow-wrap:anywhere; }
+  .prompt-preview summary { min-height: 36px; }
+  #w5-cmp { min-width: 32rem; }
+}
+
+.w5-guide { margin: .75rem 0 1rem; gap:.4rem; }
+.w5-guide .btn { min-height: 42px; }
+#body > p.bold { scroll-margin-top: 1rem; }
+.note ul { margin:.3rem 0 0; padding-left:1.3rem; }
+@media print { .toast { display:none!important; } }
+
+/* 六節課共用原有的 W0～W5 步驟與進度檔。 */
+.lesson-plan summary { color:var(--unit); cursor:pointer; padding:.35rem 0; }
+.lesson-plan > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.45rem; }
+.lesson-plan button { justify-content:flex-start; text-align:left; min-height:44px; }
+.lesson-plan button b { color:var(--unit); margin-right:.35rem; white-space:nowrap; }
+.lesson-break { margin-top:1rem; padding:.75rem; background:var(--unit-soft); border-radius:.7rem; font-size:.87rem; }
+.lesson-break button { margin:.25rem; }
+#lesson-review, #lesson-shoot { scroll-margin-top:1rem; }

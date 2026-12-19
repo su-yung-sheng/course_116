@@ -74,7 +74,7 @@
   UI.exportProgress = function () {
     var m = STORE.me(); if (!m) return;
     UI.download('廣告工作站進度-' + UI.fileSafe(m.nick) + '-' + today() + '.json', STORE.exportJSON());
-    UI.toast('💾 進度檔下載好了，換電腦時用「📂 匯入進度」');
+    UI.toast('請到下載項目找 .json 進度檔，手動備份到雲端。換裝置時按「匯入進度」。', 4500);
   };
   UI.importProgress = function (after) {
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
@@ -85,9 +85,10 @@
         var x = STORE.readFile(String(r.result || ''));
         if (x.err) { UI.toast('⚠️ ' + x.err); return; }
         function go() { STORE.restore(x); UI.toast('📂 已匯入「' + x.nick + '」的進度'); after && after(); }
-        if (STORE.hasData(x.nick)) UI.confirm('這台電腦已經有「' + UI.esc(x.nick) + '」的進度。<br>要用檔案裡的進度（' + UI.esc(String(x.at || '').slice(0, 10)) + '）蓋掉嗎？', '用檔案蓋掉', go);
+        if (STORE.hasData(x.nick)) UI.confirm('這台裝置已經有「' + UI.esc(x.nick) + '」的進度。<br>要用檔案裡的進度（' + UI.esc(String(x.at || '').slice(0, 10)) + '）蓋掉嗎？', '用檔案蓋掉', go);
         else go();
       };
+      r.onerror = function () { UI.toast('讀不到檔案。請先下載到這台裝置，再選取 .json 進度檔。'); };
       r.readAsText(f);
     };
     inp.click();
@@ -98,24 +99,24 @@
     var list = STORE.nicks(), cur = (STORE.me() || {}).nick;
     var d = UI.modal(
       '<p class="kicker">開始之前</p><h2 class="title" style="font-size:1.4rem">🎬 取一個暱稱</h2>' +
-      '<p class="small soft mt1">進度存在<b>這台電腦的瀏覽器</b>裡，不會傳到網路上。請<b>不要用真實姓名</b>，用自己認得出來的暱稱就好。</p>' +
+      '<p class="small soft mt1">進度只存在<b>這台裝置的瀏覽器</b>。換裝置前請下載進度，自己存到雲端。請<b>不要用真實姓名</b>，用自己認得出來的暱稱就好。</p>' +
       (STORE.ok() ? '' : '<div class="note warn small mt1">⚠️ 這個瀏覽器不能存檔（可能是無痕模式）。可以用，但關掉就不見了，記得常按「💾 下載進度」。</div>') +
       '<form class="stack mt2" id="nick-form"><label class="field">暱稱（2～12 字）<input name="nick" maxlength="12" autocomplete="off" placeholder="例：阿拍、小剪"></label>' +
       '<p id="nick-err" class="small bold" style="color:var(--bad);min-height:1.2em" aria-live="polite"></p>' +
       '<button class="btn primary big" style="width:100%">開始 →</button></form>' +
-      (list.length ? '<p class="small bold mt2">這台電腦用過的暱稱（點一下繼續）</p><div class="row mt1">' + list.map(function (n) {
+      (list.length ? '<p class="small bold mt2">這台裝置用過的暱稱（點一下繼續）</p><div class="row mt1">' + list.map(function (n) {
         return '<button type="button" class="chip nick-pick' + (n === cur ? ' on' : '') + '" data-n="' + UI.esc(n) + '">' + UI.esc(n) + '</button>';
       }).join('') + '</div>' : '') +
       '<div class="row mt2 between"><button type="button" class="btn sm" id="nick-imp">📂 我有進度檔，匯入</button>' +
       (canClose ? '<button type="button" class="btn sm" data-close>取消</button>' : '') + '</div>' +
-      (canClose && cur ? '<details class="mt2"><summary class="tiny bold soft">🧹 共用電腦：用完要清掉「' + UI.esc(cur) + '」的進度</summary>' +
+      (canClose && cur ? '<details class="mt2"><summary class="tiny bold soft">🧹 共用裝置：用完要清掉「' + UI.esc(cur) + '」的進度</summary>' +
         '<p class="tiny soft mt1">清掉之前先按「💾 下載進度」存一份，下次才能匯入繼續。</p>' +
-        '<button type="button" class="btn sm mt1" id="nick-forget">🧹 清除「' + UI.esc(cur) + '」在這台電腦的進度</button></details>' : ''),
+        '<button type="button" class="btn sm mt1" id="nick-forget">🧹 清除「' + UI.esc(cur) + '」在這台裝置的進度</button></details>' : ''),
       { sticky: !canClose });
     var fg = d.el.querySelector('#nick-forget');
     if (fg) fg.onclick = function () {
       d.close();
-      UI.confirm('確定要清除「' + UI.esc(cur) + '」在這台電腦的所有進度嗎？<br><span class="small soft">清掉就救不回來了（除非你有下載進度檔）。</span>', '清除', function () {
+      UI.confirm('確定要清除「' + UI.esc(cur) + '」在這台裝置的所有進度嗎？<br><span class="small soft">清掉就救不回來了（除非你有下載進度檔）。</span>', '清除', function () {
         STORE.forget(cur); UI.toast('🧹 已清除'); UI.requireNick();
       });
     };
@@ -135,7 +136,7 @@
     var t = SETTINGS.aiTool(), P = (window.CONFIG && CONFIG.AI_PRESETS) || [];
     var d = UI.modal(
       '<p class="kicker">設定</p><h2 class="title" style="font-size:1.35rem">⚙️ 要用哪個 AI 工具？</h2>' +
-      '<p class="small soft mt1">網站<b>不會</b>連到 AI，只會在「↗ 開啟」按鈕打開這個網址，提示詞由學生自己複製貼上。設定只存在這台電腦。</p>' +
+      '<p class="small soft mt1">網站<b>不會</b>連到 AI，只會在「↗ 開啟」按鈕打開這個網址，提示詞由學生自己複製貼上。設定只存在這台裝置。</p>' +
       '<div class="row mt2">' + P.map(function (p, i) { return '<button type="button" class="chip ai-pre" data-i="' + i + '">' + UI.esc(p.name) + '</button>'; }).join('') + '</div>' +
       '<form class="stack mt2" id="ai-form">' +
       '<label class="field">名稱<input name="name" maxlength="24" value="' + UI.esc(t.name) + '"></label>' +
@@ -176,7 +177,7 @@
         '<button type="button" class="who" id="tb-who" title="換人">👤 ' + (m ? UI.esc(m.nick) : '還沒取暱稱') + '</button>' +
         '<button type="button" class="btn sm" id="tb-save" title="下載進度檔">💾 下載進度</button>' +
         '<button type="button" class="btn sm" id="tb-load" title="匯入進度檔">📂 匯入進度</button>' +
-        '<button type="button" class="btn sm" id="tb-ai" title="AI 工具設定">⚙️ ' + UI.esc(t.name) + '</button>' +
+        '<button type="button" class="btn sm" id="tb-ai" title="AI 工具設定">⚙️ 設定 · ' + UI.esc(t.name) + '</button>' +
         (opts.help ? '<a class="btn sm" href="' + UI.esc(opts.help) + '">📘 教師說明</a>' : '') + '</div>';
       el.querySelector('#tb-who').onclick = UI.switchNick;
       el.querySelector('#tb-save').onclick = function () { if (STORE.me()) UI.exportProgress(); else UI.switchNick(); };
@@ -205,7 +206,16 @@
     });
   };
 
-  window.addEventListener('store:full', function () { UI.toast('⚠️ 瀏覽器的空間滿了，存不進去。請先「💾 下載進度」，或換一張比較小的照片。', 5000); });
+  window.addEventListener('store:full', function () {
+    if (document.getElementById('storage-warning')) return;
+    var alert = document.createElement('div');
+    alert.id = 'storage-warning';
+    alert.className = 'note warn no-print';
+    alert.setAttribute('role','alert');
+    alert.innerHTML = '裝置無法儲存，最新修改只在本頁。關閉或重整前請先 <button class="btn sm">下載進度</button>';
+    alert.querySelector('button').onclick = UI.exportProgress;
+    document.body.prepend(alert);
+  });
 
   window.UI = UI;
 })();
