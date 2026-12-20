@@ -1,0 +1,83 @@
+/* W5 剪輯圖解與交件檢查 */
+#w5-how,#film-check,#ready-panel{border:1px solid var(--unit-line);background:var(--unit-soft);border-radius:1rem;padding:1rem;container-type:inline-size;overflow-wrap:anywhere}
+#w5-how a{text-decoration:underline}
+.cut-tabs{display:grid;gap:.4rem;grid-template-columns:repeat(6,1fr)}
+#w5-how .btn,#ready-panel .btn{min-height:2.6rem}
+.cut-tabs .btn[aria-pressed=true]{color:white;background:var(--unit);border-color:var(--unit)}
+.cut-layout{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:1rem;align-items:center}
+.cut-stage{background:#152135;color:white;padding:.75rem;border-radius:.7rem;display:grid;gap:.6rem;min-width:0}
+.cut-stage.pad{border:5px solid #30333e;background:#12151d;border-radius:1.2rem}
+.cut-toolbar,.cut-time,.cut-lane,.cut-rail,.cut-file,.cut-tiles{display:flex;gap:.28rem;align-items:center}
+.cut-toolbar,.cut-time{justify-content:space-between}
+.cut-toolbar{font-size:.82rem;color:#d6e6ff;min-height:2.6rem}
+.cut-toolbar b{position:relative;color:#172033;background:#fde047;padding:.38rem .8rem;border-radius:.4rem;animation:cut-point .48s ease-out}
+.cut-toolbar b:before{content:'➜';color:#fde047;position:absolute;right:105%;top:0;font-size:1.5rem}
+.cut-screen,.cut-file,.cut-tiles{min-height:8rem;border-radius:.42rem;overflow:hidden;background:#090e1a}
+.cut-screen{background:url(../media/color.jpg) center 28%/cover;position:relative}
+.cut-screen strong{position:absolute;left:8%;right:8%;text-align:center;background:#0e132bcc;color:white;padding:.16rem;border-radius:.3rem;font-size:1rem}
+.cut-screen .middle{top:38%}
+.cut-screen .lower{bottom:9%;animation:cut-slide .6s ease-out}
+.cut-file{justify-content:center;flex-direction:column;font-size:.9rem;background:#273450}
+.cut-file b{font-size:1.75rem;color:#93f4cd}
+.cut-tiles{padding:.45rem}
+.cut-tiles span{flex:1;height:6rem;background-position:center;background-size:cover;padding:.4rem;border-radius:.4rem;text-shadow:0 1px 4px black;font-weight:900;border:2px solid #8fc3ff}
+.cut-time{font-size:.69rem;color:#cdd9ea;margin:0 0 .25rem 2.2rem}
+.cut-lane{font-size:.77rem;margin-top:.16rem}
+.cut-lane>b{min-width:2rem}
+.cut-rail{position:relative;flex:1;min-width:0;min-height:2rem;background:#2d394d;border-radius:.28rem;gap:2px}
+.cut-empty{margin:auto;color:#c1cfe4}
+.cut-clip,.cut-trimming,.cut-sound{display:block;border-radius:.22rem;padding:.48rem 0;text-align:center;font-weight:bold}
+.cut-clip{background:#2753a6;flex:1}
+.clip-1{background:#365eb8;flex:2}
+.cut-clip.target{outline:2px solid #ffda3e;background:#6d46ab}
+.cut-head{position:absolute;width:2px;top:-.3rem;bottom:-.25rem;background:white;transform:translateX(-1px);box-shadow:0 0 3px #111}
+.cut-head:before{content:'';position:absolute;top:-.14rem;left:-.25rem;border:.3rem solid transparent;border-top-color:white}
+.cut-beat{position:absolute;color:#fde047;top:0;transform:translateX(-50%);font-size:1.4rem;text-shadow:0 1px 3px black}
+.cut-trimming{width:100%;background:linear-gradient(90deg,#64748b 20%,#315fae 20% 80%,#64748b 80%);border-inline:.42rem solid #ffdb44;white-space:nowrap}
+.cut-trimming.trim-1{margin-left:20%;width:80%;background:linear-gradient(90deg,#315fae 75%,#64748b 75%);animation:cut-trim .7s}
+.cut-trimming.trim-2{margin-left:20%;width:60%;background:#315fae;animation:cut-tail .7s}
+.cut-sound{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:repeating-linear-gradient(90deg,#047857 0 3px,#129876 3px 5px);text-shadow:0 1px 3px black}
+.cut-sound.quiet{padding:.05rem 0}
+.cut-sound.ending{clip-path:polygon(0 0,82% 0,100% 50%,82% 100%,0 100%)}
+.cut-action h4{font-size:1.2rem}
+#film-check [hidden]{display:none}
+#film-check video{display:block;width:min(100%,32rem);max-height:18rem;background:black;margin:.65rem auto;border-radius:.65rem}
+#ready-panel{margin-top:1.35rem}
+#ready .row,.gap-list{gap:.42rem;margin:.5rem 0}
+.gap-list{display:flex;flex-wrap:wrap}
+#ready .gap-list button{color:#914015;border-color:#f1c380;background:#fffaf0}
+#ready-jump{border-color:var(--unit);color:var(--unit)}
+.find-gap{outline:3px solid #ea9309;outline-offset:2px;animation:cut-found 2.5s forwards}
+@keyframes cut-point{from{transform:translateX(-1rem)}}
+@keyframes cut-slide{from{bottom:36%}}
+@keyframes cut-trim{from{margin-left:0;width:100%}}
+@keyframes cut-tail{from{width:80%}}
+@keyframes cut-found{70%{outline-color:#ea9309}100%{outline-color:transparent}}
+@container(max-width:680px){
+ .cut-layout{grid-template-columns:minmax(0,1fr)}
+ .cut-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cut-screen,.cut-file,.cut-tiles{min-height:7rem}
+ .cut-tabs .btn.sm{padding:.4rem .12rem}
+ .cut-side>.row{gap:.35rem}
+ .cut-stage{padding:.55rem}
+ .cut-toolbar b{max-width:65%}
+}
+@media(max-width:540px){#w5-how,#ready-panel,#film-check{padding:.65rem}}
+@media(prefers-reduced-motion:reduce){
+ #w5-how *,.find-gap{animation:none}
+}
+.cut-visual{position:relative}
+.cut-pop{position:absolute;inset:18% 6%;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.5rem;border-radius:.45rem;background:#0f172af2;color:#facc15;font-size:.95rem;font-weight:800;animation:cut-point .45s ease-out}
+.cut-level{min-width:30%;height:7px;background:#64748b;border-radius:5px;position:relative}
+.cut-level::before{position:absolute;content:'';inset:0 63% 0 0;background:#fde047;animation:cut-volume 1s}
+.cut-level::after{position:absolute;content:'';height:16px;width:16px;background:white;border-radius:50%;top:-5px;right:60%;animation:cut-volume 1s}
+@keyframes cut-volume{from{right:10%}}
+.cut-stage[data-step="3"][data-frame="2"] .cut-sound{animation:cut-music .7s ease-out}
+@keyframes cut-music{from{transform:translateY(-3rem);opacity:.25}}
+.cut-stage[data-step="1"][data-frame="1"] .cut-trimming:before{position:absolute;content:'→';left:21%;color:#fde047}
+.cut-stage[data-step="1"][data-frame="2"] .cut-trimming:after{position:absolute;content:'←';right:21%;color:#fde047}
+.cut-stage.pc .cut-trimming{border-color:#d0eaff}
+.cut-stage[data-step="4"][data-frame="1"] .cut-beat{animation:cut-align .85s ease-out}
+@keyframes cut-align{from{transform:translateX(-3rem)}}
+#cut-lines:empty{display:none}
+@media(prefers-reduced-motion:reduce){#w5-how *,#w5-how *:before,#w5-how *:after{animation:none!important}}

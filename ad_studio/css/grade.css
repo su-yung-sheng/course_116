@@ -1,0 +1,29 @@
+#grading{--unit:#1d4ed8;overflow-wrap:anywhere}
+#grading h1{font-size:1.65rem;margin:.2rem 0}
+#grading h2{font-size:1.2rem}
+#grading .student{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:.7rem}
+#grading [hidden]{display:none}
+#grading .samples{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.samples>*{width:min(100%,26rem);max-height:18rem;object-fit:contain;border-radius:.5rem;background:#111827}
+#total{font-size:1.27rem;color:var(--unit);font-variant-numeric:tabular-nums}
+.grade-line,.record{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:1rem;border-top:1px solid var(--line);padding:.85rem 0}
+.grade-line:first-child{border:none}
+.grade-line label{white-space:nowrap;font-weight:700}
+.grade-line .input{width:5rem;padding:.55rem}
+.grade-line [aria-invalid=true]{border-color:var(--bad);background:var(--warn-bg)}
+#grading .marks{gap:.3rem}
+#grading .marks .btn{min-height:2.65rem;padding:.45rem .6rem}
+.marks button[aria-pressed=true]{background:var(--unit);color:#fff}
+#feedback,#records-note,#play-note{color:var(--unit);font-weight:bold;margin:.45rem 0}
+.record{grid-template-columns:1fr auto auto auto}
+@media(max-width:880px){
+ .grade-line{grid-template-columns:1fr auto;gap:.45rem}
+ .grade-line>div:first-child{grid-column:1/-1}
+ #grading .student{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+ .grade-line{grid-template-columns:1fr}
+ .record{grid-template-columns:1fr auto auto;gap:.4rem}
+ .record span{grid-column:1/-1}
+ #grading .card{padding:.85rem}
+}

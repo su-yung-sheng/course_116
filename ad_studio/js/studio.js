@@ -46,11 +46,10 @@
   // 一般文字用 input，單選、勾選和選單等各自的 change 完成後再讀畫面。
   function watchDraft(body, id, read) {
     function capture(e) {
-      if (!body.isConnected || e.target.closest('#review, #music-lab')) return;
+      if (!body.isConnected || e.target.closest('#review, #music-lab, #film-file')) return;
       if (e.target.matches('select,[type=checkbox],[type=radio]') !== (e.type === 'change')) return;
       if (id === 'W5') {
         document.getElementById('w5-out').replaceChildren();
-        document.getElementById('w5-err').replaceChildren();
       }
       STORE.saveLevel(id, {extra:read(), autosave:true, pending:true});
     }
@@ -76,7 +75,7 @@
   /* ================================================================
      🎬 廣告工作站：（W0 我的廣告助教）→ 決定主題 → 三句文案 → 拍攝重點 → 配樂 → 剪輯與評審
      ================================================================ */
-  var pendingNext, musicLab;
+  var pendingNext, musicLab, closeFilm, stopGuide;
   var cur = -1;   // 第一次打開工作站：停在第一個還沒完成的步驟
   function stepNo(i) { return STEPS[i].id.replace(/^W/, ''); }   // 步驟編號照 id（W0～W5）
   function lessonHTML() {
@@ -86,6 +85,8 @@
       }).join('') + '</div></details>';
   }
   function studio() {
+    if (stopGuide) { stopGuide(); stopGuide = null; }
+    if (closeFilm) { closeFilm(); closeFilm = null; }
     if (musicLab) { musicLab.dispose(); musicLab = null; }
     clearTimeout(pendingNext);
     var box = document.getElementById('studio');
@@ -229,7 +230,7 @@
         { t: '8–18 秒', what: '人物使用或移動物品', aim: '呈現特色', sec: 10, line: 'feat', c: 2 },
         { t: '18–25 秒', what: '最有情緒或趣味的畫面', aim: '加深印象', sec: 7, c: 3 },
         { t: '25–30 秒', what: '物品全景＋收尾標語', aim: '留下記憶', sec: 5, line: 'end', c: 4 }],
-      shots: [8, 12], per: [2, 4], tot: [26, 34], len: [25, 35], allFeats: true, beat: 25,
+      shots: [8, 12], per: [2, 4], tot: [26, 34], len: AdRubric.lengths[30], allFeats: true, beat: 25,
       start: [0, 1, 1, 2, 2, 2, 3, 3, 4, 4], durations: [3, 3, 2, 3, 4, 3, 3, 4, 2, 3],
       angles: ['特寫', '特寫', '中景', '中景', '低角度', '遠景', '中景', '遠景', '特寫', '遠景'] },
     15: { sec: 15, name: '15 秒（基本任務）', short: '15 秒',
@@ -238,7 +239,7 @@
         { t: '0–3 秒', what: '物品特寫或有趣動作', aim: '抓住注意', sec: 3, line: 'open', c: 0 },
         { t: '3–12 秒', what: '核心特色：人物使用或移動物品', aim: '呈現特色', sec: 9, line: 'feat', c: 2 },
         { t: '12–15 秒', what: '物品全景＋收尾標語', aim: '留下記憶', sec: 3, line: 'end', c: 4 }],
-      shots: [5, 7], per: [2, 3], tot: [13, 17], len: [13, 17], allFeats: false, beat: 12,
+      shots: [5, 7], per: [2, 3], tot: [13, 17], len: AdRubric.lengths[15], allFeats: false, beat: 12,
       start: [0, 1, 1, 1, 2], durations: [3, 3, 3, 3, 3], angles: ['特寫', '特寫', '中景', '低角度', '遠景'] }
   };
   function ver() {
@@ -875,7 +876,7 @@
     }
     function musicPrompt() {
       document.getElementById('w4-rubric').innerHTML = rubric(V(), w1, { beat: val('w4-beat') || null })
-        .map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('');
+        .map(function (line,i) { return '<li>' + esc(line) + '（' + AdRubric.items[i].max + ' 分）</li>'; }).join('');
       var sound = ['voice', 'sfx', 'pause'].map(function (k) { return val('w4-' + k); }).filter(Boolean);
       document.getElementById('w4-p').textContent = cardHead('配樂卡') + '我要為「' + (w1.obj || '待定') + '」的 ' + V().short +
         '廣告配聲音，希望觀眾感到' + (w1.feel || '驚喜') + '。片尾標語「' + ((extra('W2').lines || {}).end || '待定') +
@@ -965,7 +966,7 @@
   var EVIDENCE = ['附上廣告影片', '只貼文字與分鏡', '附上開場、特色、收尾三張截圖'];
   var MARK = ['✓', '△', '✗', '？'], MARK_T = ['做到了', '部分做到', '還沒做到', '看不出來'];
   var PEER_R = [0, 1, 5];   // 同儕三題對應到哪一項規準（開場、特色、標語）
-  var RUB_SHORT = ['開場', '核心特色', '三句話的時段', '畫面品質', '配樂對拍', '收尾標語與長度'];
+  var RUB_SHORT = AdRubric.items.map(function (item) { return item.name; });
   function rubric(VV, w1, w4) {   // 評分規準：和剪輯檢核、三句文案的時段一致（15 秒版自動換）
     return [
       '開場（' + VV.at.open + '）：畫面或開場句抓得住注意',
@@ -992,19 +993,23 @@
     function marks(name, i, on, withQ) {
       return (withQ ? [0, 1, 2, 3] : [0, 1, 2]).map(function (k) { return '<label class="mk"><input type="radio" name="' + name + i + '" value="' + k + '"' + (on === k ? ' checked' : '') + ' aria-label="第 ' + (i + 1) + ' 項 ' + MARK_T[k] + '"><span>' + MARK[k] + '</span></label>'; }).join('');
     }
-    body.innerHTML = '<p class="bold">第 5 節 · ① 剪輯與字幕</p><div class="grid g3 mt1">' +
-      '<label class="field">剪輯軟體' + sel('w5-app', ['Shotcut', 'iMovie'].concat(['剪映', '其他'].includes(ex.app) ? [ex.app] : []), ex.app || 'Shotcut') + '</label>' +
-      '<label class="field">影片長度（秒）<input class="input" type="number" id="w5-len" min="1" max="120" value="' + esc(ex.len || '') + '" placeholder="' + VV.sec + '"></label>' +
-      '<label class="field">畫面比例' + sel('w5-ratio', ['16:9 橫式', '9:16 直式'], ex.ratio || '16:9 橫式') + '</label></div>' +
+    body.innerHTML = '<p class="bold">第 5 節 · ① 剪輯與字幕</p><div class="row mt1">' +
+      '<label class="field">我用哪套軟體剪片？' + sel('w5-app', ['Shotcut', 'iMovie'].concat(['剪映', '其他'].includes(ex.app) ? [ex.app] : []), ex.app || 'Shotcut') + '</label>' +
+      '<span class="small soft">用 iPad 選 iMovie，用電腦選 Shotcut。</span></div>' +
+      '<div id="w5-how" class="mt2"></div>' +
       '<div class="note small mt1">W4 規劃 · ' + esc(w2.mode || '字幕') + '　' + esc(CaptionLab.summary(VV, w4)) +
       '　<a href="#W4">回實驗室複製文案、對拍</a></div>' +
-      '<div class="note small mt1" id="w5-how" aria-live="polite"></div>' +
+      '<section id="film-check" class="mt2"><h4>檢查剪好的成片</h4><p class="small soft mt1">可開啟影片自動讀取秒數，或在下方自己填寫。影片不會上傳或寫進進度檔。</p>' +
+      '<div class="row mt1"><input hidden id="film-file" type="file" accept="video/*"><button type="button" class="btn sm" id="film-open">選擇成片</button><button class="btn sm" type="button" id="film-use" hidden></button><button id="film-clear" class="btn sm" type="button" hidden>移除影片</button></div>' +
+      '<video hidden playsinline controls preload="metadata"></video><p role="status" class="small mt1"></p><div class="grid g2">' +
+      '<label class="field">影片長度（秒）<input class="input" type="number" id="w5-len" min="1" step="any" max="120" value="' + esc(ex.len || '') + '" placeholder="' + VV.sec + '"></label>' +
+      '<label class="field">畫面比例' + sel('w5-ratio', ['16:9 橫式', '9:16 直式'], ex.ratio || '16:9 橫式') + '</label></div></section>' +
       '<div class="mt1">' + cl.html + '</div>' +
       '<div class="lesson-break"><b>第 5 節結束前</b>　備份剪輯專案和進度檔，確認成片能播放。<button class="btn sm" id="backup-edit">下載進度</button></div>' +
       '<h4 class="mt3" id="lesson-review">第 6 節 · 試看、評審、修正與交件</h4>' +
-      '<p class="bold mt1">② 🧑‍⚖️ 自評：照評分規準看自己的影片</p><p class="tiny soft">✓ 做到了　△ 部分做到　✗ 還沒做到。這 6 項也是老師評分、AI 評審助教用的同一份規準。</p>' +
+      '<p class="bold mt1">② 🧑‍⚖️ 自評：照評分規準看自己的影片</p><p class="tiny soft">✓ 做到了　△ 部分做到　✗ 還沒做到。你只要選記號。老師會看成片，按這 6 項給分，共 100 分。</p>' +
       '<div class="scroll-x"><table class="t rub mt1" id="w5-self"><tr><th>評分規準</th><th>我的自評</th></tr>' +
-      R.map(function (r, i) { return '<tr><td>' + (i + 1) + '. ' + esc(r) + '</td><td class="mks">' + marks('sf', i, (ex.self || [])[i]) + '</td></tr>'; }).join('') + '</table></div>' +
+      R.map(function (r, i) { return '<tr><td>' + (i + 1) + '. ' + esc(r) + ' <b>（' + AdRubric.items[i].max + ' 分）</b></td><td class="mks">' + marks('sf', i, (ex.self || [])[i]) + '</td></tr>'; }).join('') + '</table></div>' +
       '<p class="bold mt3">③ 同儕試看：請一位同學看完回答</p>' +
       '<label class="field">試看的同學（暱稱）<input class="input" id="w5-peer" maxlength="12" value="' + esc(ex.peer || '') + '"></label>' +
       '<div class="scroll-x"><table class="t rub mt1"><tr><th>問題</th>' + ANS.map(function (a) { return '<th>' + a + '</th>'; }).join('') + '</tr>' +
@@ -1030,7 +1035,8 @@
       '<p class="bold mt3">⑥ 依評審修正（不必靠複雜特效）</p><div class="stack mt1">' + checks('w5-fix', FIX, ex.fix) + '</div>' +
       '<label class="field mt2">我改了什麼？（至少 4 字，沒改就寫原因）<input class="input" id="w5-what" maxlength="40" value="' + esc(ex.what || '') + '"></label>' +
       '<p class="bold mt3">⑦ AI 使用聲明：這支廣告哪些地方用了 AI？</p><p class="tiny soft">已依你前面的紀錄先勾好，請確認。誠實標示是「好好用 AI」的最後一步。</p><div class="stack mt1">' + checks('w5-ai', AIUSE, ex.ai || usedAI()) + '</div><div id="w5-aiw" class="mt1"></div>' +
-      '<div class="row mt2"><button class="btn go" id="w5-make">🎨 產生作品說明卡</button></div><div id="w5-err" class="mt1"></div><div id="w5-out" class="center mt2"></div>';
+      '<section class="mt2" id="ready-panel"><h4>交件前 · 作品完成度檢查</h4><div id="ready"></div></section>' +
+      '<div class="row mt2"><button class="btn go" id="w5-make">🎨 產生作品說明卡</button></div><div id="w5-out" class="center mt2"></div>';
     document.getElementById('backup-edit').onclick = UI.exportProgress;
     var guide = document.createElement('nav');
     guide.className = 'row w5-guide';
@@ -1043,21 +1049,22 @@
       btn.onclick = function () { parts[i].scrollIntoView({block:'start'}); };
       guide.appendChild(btn);
     });
+    guide.insertAdjacentHTML('beforeend', '<button type="button" class="btn sm" id="ready-jump">完成度檢查 · <span id="ready-count"></span></button>');
     body.prepend(guide);
+    const guides = Object.assign({}, ex.guides || {});
     function editGuide() {
-      var app = val('w5-app');
-      var path = app === 'Shotcut' ?
-        '<b>電腦版 Shotcut</b><br>① 下載素材和配樂到電腦的「我的廣告」資料夾。把 .mlt 存在同一資料夾，匯入後保留檔名與位置。<br>' +
-        '② 把片段拖到時間軸，拖曳兩端剪掉等待的部分。輸出 1080p MP4（H.264）。<br>' +
-        '③ 下課前把含 .mlt、素材和配樂的整個資料夾壓成 ZIP，上傳到「剪輯」。換電腦先下載解壓，再開 .mlt。' :
-        app === 'iMovie' ?
-        '<b>iPad 版 iMovie</b><br>① 用「照片」裡的原片。若只剩雲端檔案，先下載到 iPad。新增「影片」計畫案，依鏡號加入片段。<br>' +
-        '② 點時間列上的片段，拖曳黃色邊框剪掉等待的部分。完成後用「分享影片」選 1080p，儲存影片。<br>' +
-        '③ 要接著剪，另選「輸出計畫案」→「儲存到檔案」，把計畫案上傳到「剪輯」。' :
-        '依分鏡剪去頭尾，匯出 1080p 影片，另存可再編輯的專案。';
-      document.getElementById('w5-how').innerHTML = path +
-        '<br><b>交件</b>　把可播放的影片上傳到學校 Google 雲端硬碟的「成片」，從頭到尾看一次。';
+      if (stopGuide) stopGuide();
+      const app = val('w5-app'), box = document.getElementById('w5-how');
+      if (!['iMovie','Shotcut'].includes(app)) {
+        box.textContent = '你之前選了其他軟體。切換為 iMovie 或 Shotcut 可看逐步示範。';
+        return;
+      }
+      stopGuide = CutGuide.mount(box, app, VV, w2, w4, guides[app], function (step) {
+        guides[app] = step;
+        STORE.saveLevel('W5', {extra:{guides:guides}, autosave:true});
+      });
     }
+    closeFilm = FilmCheck(document.getElementById('film-check'), VV);
     editGuide();
     document.getElementById('w5-app').onchange = function () {
       editGuide();
@@ -1193,54 +1200,89 @@
         mine: R.map(function (_, i) { return differs(i) ? (mine[i] >= 0 ? mine[i] : selfV()[i]) : selfV()[i]; }), why: R.map(function (_, i) { return differs(i) ? String(why[i] || '').trim() : ''; }),
         end: endI > 0 ? endI - 1 : null, fix: picked('w5-fix'), what: val('w5-what'), ai: picked('w5-ai'), ver: VV.sec };
     }
-    watchDraft(body, 'W5', editValues);
-    document.getElementById('w5-make').onclick = function () {
-      var v = editValues(), miss = [];
-      if (v.len < VV.len[0] || v.len > VV.len[1]) miss.push('影片長度約 ' + VV.short + '（' + VV.len.join('～') + ' 秒）');
-      if (!allChecked(CHK, st)) miss.push('剪輯檢核（還有 ' + left(CHK, st) + ' 項）');
-      if (v.self.some(function (x) { return x < 0; })) miss.push('6 項自評');
-      if (!v.peer) miss.push('試看同學的暱稱');
-      if (v.pa.some(function (x) { return x < 0; })) miss.push('三題試看都要回答');
-      if (len(v.rev) < 12) miss.push(v.by === 0 ? '貼上 AI 評審助教的回覆（至少 12 字）' : '代評的人說了什麼（至少 12 字）');
-      if (v.aiV.some(function (x) { return x < 0; })) miss.push((v.by === 0 ? '助教' : '代評') + '那一欄（6 項）');
-      if (v.end == null) miss.push('看完影片後，手動選擇評審結論');
-      if (v.end === 0 && v.mine.includes(2)) miss.push('你還有 ✗，請確認評審結論');
-      var noWhy = v.why.filter(function (w, i) { return differs(i) && len(w) < 4; }).length;
-      if (noWhy) miss.push('橘色列每項理由至少 4 字（還有 ' + noWhy + ' 項）');
-      if (len(v.what) < 4) miss.push('我改了什麼，至少 4 字');
-      if (!v.ai.length) miss.push('AI 使用聲明（沒用也要勾「沒有使用 AI」）');
-      if (!aiWarn()) miss.push('AI 使用聲明（看上面的提醒）');
-      if (!done('W2')) miss.push('先完成步驟 2 的三句文案');
-      var errors = document.getElementById('w5-err');
-      errors.replaceChildren();
-      if (miss.length) {
-        msgBox(errors, false, '', miss);
-        var missingPart = body.querySelector('#w5-len');
-        if (v.len >= VV.len[0] && v.len <= VV.len[1]) {
-          var selfIndex = v.self.indexOf(-1), peerIndex = v.pa.indexOf(-1);
-          var reviewIndex = v.aiV.indexOf(-1);
-          var reasonIndex = v.why.findIndex(function (w,i) { return differs(i) && len(w) < 4; });
-          missingPart = body.querySelector('[data-cl="edit"]:not(:checked)') ||
-            (selfIndex >= 0 && body.querySelector('[name=sf' + selfIndex + ']')) ||
-            (!v.peer && body.querySelector('#w5-peer')) ||
-            (peerIndex >= 0 && body.querySelector('[name=pq' + peerIndex + ']')) ||
-            (len(v.rev) < 12 && body.querySelector('#w5-rev')) ||
-            (reviewIndex >= 0 && body.querySelector('[name=av' + reviewIndex + ']')) ||
-            (reasonIndex >= 0 && body.querySelector('#w5-why' + reasonIndex)) ||
-            ((v.end == null || (v.end === 0 && v.mine.includes(2))) && body.querySelector('#w5-end')) ||
-            (len(v.what) < 4 && body.querySelector('#w5-what')) ||
-            (!done('W2') ? document.querySelector('.step[data-i="2"]') : body.querySelector('[name=w5-ai]'));
-        }
-        var jump = document.createElement('button');
-        jump.className = 'btn sm mt1';
-        jump.textContent = '帶我去補填';
-        jump.onclick = function () {
-          missingPart.scrollIntoView({block:'center',inline:'nearest'});
-          missingPart.focus({preventScroll:true});
-        };
-        errors.appendChild(jump);
+    // 即時檢查和產生說明卡共用同一份條件。看不到的成片內容仍由學生確認。
+    function gaps(v) {
+      const problems = [];
+      const add = (label, target) => problems.push({ label, target });
+      if (!done('W2')) add('回 W2 完成三句文案', 'W2');
+      if (!Number.isFinite(v.len) || v.len < VV.len[0] || v.len > VV.len[1])
+        add('成片長度要在 ' + VV.len.join('～') + ' 秒', '#w5-len');
+      const remaining = left(CHK, st);
+      if (remaining) add('剪輯檢核還有 ' + remaining + ' 項', '[data-cl="edit"]:not(:checked)');
+      const self = v.self.indexOf(-1), peer = v.pa.indexOf(-1), review = v.aiV.indexOf(-1);
+      if (self >= 0) add('自評還有 ' + v.self.filter(n=>n<0).length + ' 項', '[name=sf'+self+']');
+      if (!v.peer) add('填試看同學的暱稱', '#w5-peer');
+      if (peer >= 0) add('同學試看還有 ' + v.pa.filter(n=>n<0).length + ' 題', '[name=pq'+peer+']');
+      if (len(v.rev) < 12) add((v.by === 0 ? '貼上助教回覆' : '寫下代評意見') + '（至少 12 字）', '#w5-rev');
+      if (review >= 0) add('評審還缺 ' + v.aiV.filter(n=>n<0).length + ' 個記號', '[name=av'+review+']');
+      const why = v.why.findIndex((w,i) => differs(i) && len(w)<4);
+      if (why >= 0) add('第 ' + (why+1) + ' 項判斷理由至少 4 字', '#w5-why'+why);
+      if (v.end == null) add('看成片後選評審結論', '#w5-end');
+      else if (v.end === 0 && v.mine.includes(2)) add('仍有 ✗，請確認評審結論', '#w5-end');
+      if (len(v.what) < 4) add('寫下修改或保留的理由（至少 4 字）', '#w5-what');
+      if (!v.ai.length) add('勾選 AI 使用聲明，沒用也要勾', '[name=w5-ai]');
+      else if (!aiWarn()) add('依提醒修正 AI 使用聲明', '[name=w5-ai]');
+      return problems;
+    }
+    function goTo(target) {
+      if (/^W[0-4]$/.test(target)) {
+        document.querySelector('.step[data-i="'+target[1]+'"]').click();
+        return;
       }
-      if (miss.length) { save('W5', v, false); return; }
+      const el = body.querySelector(target);
+      if (!el) return;
+      const where = el.closest('tr, .chk, .field') || el;
+      where.scrollIntoView({block:'center',inline:'nearest'});
+      el.focus({preventScroll:true});
+      where.classList.remove('find-gap');
+      void where.offsetWidth;
+      where.classList.add('find-gap');
+    }
+    const ready = body.querySelector('#ready');
+    const prior = ['W0','W1','W3','W4'].filter(id=>!done(id));
+    function updateReady() {
+      const v = editValues(), problems = gaps(v);
+      const next = problems[0];
+      const title = next ? '還有 ' + problems.length + ' 類要補' : '可以產生作品說明卡';
+      const earlier = prior.map(id=>'<button type="button" class="btn sm" data-go="' + id + '">' +
+        id + ' ' + esc(STEPS[+id[1]].title) + (rec(id).pending?' · 待檢查':' · 未完成') + '</button>').join('');
+      const plan = next ? '<div class="gap-list">' + problems.map(p =>
+        '<button class="btn sm" type="button" data-go="' + esc(p.target) + '">' + esc(p.label) + ' →</button>').join('') + '</div>' : '';
+      const hold = v.end === 1 || v.mine.includes(2);
+      ready.innerHTML = '<div class="row between"><b>' + title + '</b><button type="button" class="btn sm primary" data-go="' +
+        esc(next ? next.target : '#w5-make') + '">' + (next?'帶我去補填':'前往產生說明卡') + '</button></div>' + plan +
+        (earlier ? '<div class="tiny soft mt1">其他步驟也請回頭確認，這些提醒不影響製作說明卡。</div><div class="row mt1">'+earlier+'</div>':'') +
+        (hold ? '<p class="note warn mt1">評審仍有待修改的地方。先修正、再匯出和檢查成片。</p>' : '') +
+        '<p class="tiny soft mt1">這裡檢查填寫進度。交件要有「成片」和「作品說明卡 PNG」，請親自打開雲端檔案確認。</p>';
+      body.querySelector('#ready-count').textContent = next ? '待補 ' + problems.length + ' 類' : '表單已齊';
+    }
+    ready.onclick = e => {
+      const btn = e.target.closest('[data-go]');
+      if (btn) goTo(btn.dataset.go);
+    };
+    body.querySelector('a[href="#W4"]').onclick = function (e) {
+      e.preventDefault();
+      goTo('W4');
+    };
+    body.querySelector('#ready-jump').onclick = () => {
+      updateReady();
+      ready.scrollIntoView({block:'center'});
+    };
+    watchDraft(body, 'W5', editValues);
+    function refreshReady(e) {
+      if (e.target.id !== 'film-file') updateReady();
+    }
+    body.addEventListener('input',refreshReady);
+    body.addEventListener('change',refreshReady);
+    updateReady();
+    document.getElementById('w5-make').onclick = function () {
+      const v = editValues(), issues = gaps(v);
+      if (issues.length) {
+        save('W5', v, false);
+        updateReady();
+        ready.scrollIntoView({block:'center'});
+        return;
+      }
       var L = w2.lines || {}, ok = v.mine.filter(function (x) { return x === 0; }).length, dis = v.why.filter(Boolean).length, n = (extra('W3').shots || []).length;
       var decl = v.ai.indexOf(NO_AI) >= 0 ? '沒有使用 AI' : 'AI 協助：' + v.ai.map(function (i) { return AIUSE[i]; }).join('、');
       showCard(document.getElementById('w5-out'), drawCard({
@@ -1251,7 +1293,7 @@
         lines: [('開場：' + (L.open || '')).slice(0, 34), ('特色：' + (L.feat || '')).slice(0, 34), decl] }), me);
       save('W5', v, true);
       var output = document.getElementById('w5-out');
-      output.insertAdjacentHTML('beforeend', '<p class="small mt1">下載 PNG 說明卡，和成片一起放到老師指定的位置。另存一份進度檔，方便下次修改。</p><button class="btn sm mt1" id="final-backup">下載進度檔</button>');
+      output.insertAdjacentHTML('beforeend', '<p class="small mt1">① 下載說明卡 PNG。② 把說明卡和最新成片一起交給老師。③ 在雲端打開兩份檔案，播放影片並確認聲音。進度檔只供下次修改。</p><button class="btn sm mt1" id="final-backup">下載進度檔</button>');
       document.getElementById('final-backup').onclick = UI.exportProgress;
       output.scrollIntoView({block:'center'});
     };

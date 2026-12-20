@@ -32,7 +32,9 @@
 | `js/store.js` | 進度存檔（localStorage，前綴 `adstudio-`）、下載／匯入、AI 工具設定（`SETTINGS`） |
 | `js/ui.js` | 對話框、工具列、暱稱、複製、上一步／下一步 |
 | `css/theme.css`、`css/studio.css` | 樣式 |
-| `teacher.html` | 給老師看的使用說明（純文字頁） |
+| `teacher.html` | 給老師看的使用說明與評分入口 |
+| `js/cut-guide.js`、`js/film-check.js`、`css/edit.css` | W5 操作圖解和本機成片檢查。完成度與說明卡共用 `js/studio.js` 的 gaps。 |
+| `grade.html`、`js/grade.js`、`js/rubric.js`、`css/grade.css` | 教師百分制工具。配分、片長範圍共用 rubric.js。教師資料不得寫入學生進度。 |
 | `docs/完整版_使用說明.md` | 詳細的老師說明文件（GitHub 上閱讀） |
 
 ### 腳本過關站（`script_gate/`）

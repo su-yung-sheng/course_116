@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教師評分 · 廣告工作站</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/grade.css">
+</head>
+<body>
+<main class="wrap" id="grading">
+<header class="row between"><div><a class="small" href="teacher.html#rubric">← 教師使用說明</a><h1>廣告作品評分</h1></div>
+<button class="btn" id="load">開啟評分備份</button><input type="file" id="backup-file" accept=".json" hidden></header>
+<p class="small soft">先看成片，再評六項。每評完一位按「存入名單」。離開前請下載備份，關閉或重整頁面會清空本頁資料。</p>
+<div class="card mt2">
+ <h2>① 選一份作品</h2>
+ <div class="student mt1">
+ <label class="field">學生代號或暱稱<input id="student" class="input" placeholder="例：701-08" maxlength="32" autocomplete="off"></label>
+ <label class="field">作品名稱（選填）<input id="work" class="input" placeholder="例：神奇的筆盒" maxlength="60" autocomplete="off"></label>
+ <label class="field">片長版本<select id="version" class="input"><option value="15">15 秒基本版</option><option value="30">30 秒挑戰版</option></select></label>
+ </div>
+ <div class="row mt2"><button class="btn sm" id="open-movie">播放本機成片</button><button class="btn sm" id="open-card">查看說明卡</button>
+ <input type="file" id="movie-file" accept="video/*" hidden><input type="file" id="card-file" accept="image/png,image/jpeg" hidden>
+ <small class="soft">也可以在雲端看完再評。檔案只在本機開啟。</small></div>
+ <div class="samples"><video playsinline controls id="movie" hidden></video><img id="card" alt="學生的作品說明卡" hidden></div>
+ <p class="small" role="status" id="play-note"></p>
+</div>
+<section class="card mt2">
+ <div class="row between"><h2>② 依照成片評分</h2><strong id="total" aria-live="polite"></strong></div>
+ <p class="small soft mt1">按「做到、部分、未做到」可填入滿分、半分、零分。也能直接填分數，每次調整 0.5 分。還沒看清楚請留白。</p>
+ <p class="note small mt1" id="range-note"></p>
+ <div id="scores"></div>
+ <label class="field mt2">給學生的評語（選填）<textarea id="comment" class="input" rows="3" maxlength="600" placeholder="我記得你拍的……。下次試試……。"></textarea></label>
+ <div class="row mt1"><button class="btn go" id="save">存入名單</button><button class="btn" id="reset">清空這張評分表</button><span class="small" id="editing"></span></div>
+ <p role="status" id="feedback"></p>
+</section>
+<section class="card mt2">
+ <div class="row between"><h2>③ 已評名單 <span class="chip" id="count">0</span></h2>
+ <div class="row"><button id="csv" class="btn primary" disabled>匯出成績 CSV</button><button id="backup" class="btn" disabled>下載評分備份</button></div></div>
+ <p class="small soft mt1">CSV 可用試算表開啟。下次要繼續改分，請下載 JSON 備份。備份只含已存入名單的成績和評語，請妥善保管。</p>
+ <p role="status" class="small" id="records-note"></p>
+ <div id="records"></div>
+</section>
+<footer class="foot">改編自 SuYungSheng《course_116 資訊科技課程系統》單元四 · Codex 協作加入教師評分工具 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh_TW" rel="license">CC BY-NC-SA 4.0</a></footer>
+</main>
+<script src="js/rubric.js"></script>
+<script src="js/grade.js"></script>
+</body></html>
