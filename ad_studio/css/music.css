@@ -45,3 +45,42 @@
 #ml-at.hit{background:#fde68a;color:var(--ink)}
 #ml-seek{display:block;width:calc(100% + .96rem);margin:0 -.48rem}
 #ml-list:has(.contrast){max-height:none}
+/* 字幕尺寸跟著預覽畫面寬度縮放，留出四周安全範圍。 */
+#ml-view{position:relative;aspect-ratio:16/9;overflow:hidden;container-type:inline-size;border-radius:.65rem;background:#161c31 url(../media/color.jpg) center top/115% auto no-repeat}
+#ml-view video{width:100%;height:100%;max-height:none}
+#cc-overlay{position:absolute;inset:0;pointer-events:none;text-align:center;display:flex;justify-content:center;align-items:center}
+#cc-text{position:absolute;max-width:89%;font-size:var(--cc-size);line-height:1.35;font-weight:900;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance;letter-spacing:.02em;padding:.06em .32em;text-shadow:0 .06em .15em #000,0 0 .3em #000}
+#cc-text[data-place="0"]{top:10%}
+#cc-text[data-place="2"]{bottom:10%}
+#cc-text.cc-look-0{letter-spacing:.1em;font-weight:600}
+#cc-text.cc-look-1{background:#060c19d9;border-block:.06em solid currentColor;letter-spacing:.06em}
+#cc-text.cc-look-2{transform:rotate(-3deg);-webkit-text-stroke:.12em #1a1721;paint-order:stroke fill;text-shadow:.08em .13em #201424}
+#cc-text.cc-look-3{font-family:monospace;background:#131832f2;border:.09em solid currentColor;box-shadow:.18em .18em #41437e;text-shadow:.1em .1em #9d3074}
+#cc-text.cc-look-4{font-weight:600;background:#163d3ed9;border-radius:.8em}
+#cc-text.cc-look-5{background:#5620b8;transform:skew(-10deg);border-left:.3em solid currentColor}
+#cc-text.dark{background:#ffffffe8;text-shadow:none;-webkit-text-stroke:0}
+#music-lab.ml-editing .ml-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.ml-editing #ml-next{display:none}
+.cc-row,.cc-line,.cc-design,.cc-times{display:grid;align-items:center;gap:.45rem}
+.cc-row{grid-template-columns:minmax(0,1fr) auto;margin-top:.38rem}
+.cc-line{border:1px solid var(--line);border-left:4px solid var(--unit-line);border-radius:.55rem;padding:.38rem .65rem;cursor:pointer;text-align:left;gap:.15rem;background:white;color:var(--ink);font-size:.98rem;overflow-wrap:anywhere}
+.cc-line small{color:var(--ink-soft);font-size:.8rem}
+.cc-line.current,.cc-line:hover{border-color:var(--unit);background:var(--unit-soft)}
+.cc-line.current small{color:var(--unit);font-weight:800}
+.cc-design{grid-template-columns:1.5fr 1fr 1fr 1.1fr;margin-top:.65rem;font-size:.85rem;font-weight:bold}
+.cc-design .input,.cc-times .input{padding:.44rem .2rem;font-size:.95rem;min-height:2.5rem}
+.cc-times{grid-template-columns:1fr 1fr 1fr;margin-top:.4rem}
+#cc-panel summary{cursor:pointer}
+#cc-panel input[type=checkbox]{width:1.12rem;height:1.12rem;vertical-align:middle;accent-color:var(--unit)}
+#cc-info:empty{display:none}
+#cc-info{color:var(--unit);font-weight:700}
+#cc-panel a,.ml-editing details a,#music-lab details a{color:var(--unit);text-decoration:underline}
+@container (max-width:810px){
+  #music-lab.ml-editing .ml-layout{grid-template-columns:minmax(0,1fr)}
+  #ml-view{max-width:26rem;margin:auto}
+}
+@container (max-width:450px){
+  .cc-design{grid-template-columns:1fr 1fr}
+  #music-lab #ml-toggle{min-height:2.2rem}
+  .ml-console .ml-tools .btn{padding:.32rem .52rem}
+}

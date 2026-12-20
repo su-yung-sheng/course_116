@@ -41,24 +41,41 @@ window.MusicLab = (() => {
     const input = document.getElementById('w4-beat');
     let stopAt = Infinity;
     let current, run = 0, playing = false, videoURL = '', ownURL = '';
-    const limit = () => Math.min(sec, audio.duration || sec, video.src ? video.duration || sec : sec);
+    let posterTime = 0, frame = 0, origin = 0;
+    let paint = () => {};
+    const time = () => current ? audio.currentTime : video.src ? video.currentTime : posterTime;
+    const limit = () => Math.min(sec, current && audio.duration || sec, video.src && video.duration || sec);
+    function tick() {
+      if (!playing) return;
+      if (!current && !video.src) posterTime = (performance.now() - origin) / 1000;
+      if (time() >= Math.min(stopAt, limit())) {
+        const end = Math.min(stopAt, limit());
+        pause();
+        seekTo(end);
+        return;
+      }
+      if (Math.abs(time() - Number(seek.value)) >= .028) redraw();
+      frame = requestAnimationFrame(tick);
+    }
     const matched = () => current && current.url === selected();
     const cue = () => matched() && input.value !== '' && input.validity.valid ? +input.value : beat;
     function redraw() {
       seek.max = limit();
-      seek.value = Math.min(limit(), audio.currentTime);
+      seek.value = Math.min(limit(), time());
+      paint(+seek.value, playing);
       el('ml-time').textContent = (+seek.value).toFixed(1) + ' / ' + (+seek.max).toFixed(1) + ' 秒';
       const at = cue();
       const marker = el('ml-marker');
       marker.hidden = at > limit();
       marker.style.left = Math.min(100, 100 * at / limit()) + '%';
       el('ml-at').textContent = (matched() && input.value !== '' && input.validity.valid ? '卡點 ' : '建議 ') + at + ' 秒';
-      el('ml-at').classList.toggle('hit', Math.abs(audio.currentTime - at) < .31);
+      el('ml-at').classList.toggle('hit', Math.abs(time() - at) < .31);
       el('ml-mark').disabled = !matched() || !audio.readyState;
       el('ml-check').disabled = !current || !audio.readyState || at > limit();
       toggle.textContent = playing ? 'Ⅱ 暫停' : '▶ 播放';
     }
     function pause() {
+      cancelAnimationFrame(frame);
       run++;
       stopAt = Infinity;
       playing = false;
@@ -79,8 +96,14 @@ window.MusicLab = (() => {
       }
     }
     function seekTo(t) {
-      audio.currentTime = t;
-      sync(true);
+      if (current) {
+        audio.currentTime = t;
+        sync(true);
+      } else if (video.src) video.currentTime = t;
+      else {
+        posterTime = t;
+        origin = performance.now() - t * 1000;
+      }
       redraw();
     }
     function failed(message) {
@@ -88,26 +111,36 @@ window.MusicLab = (() => {
       status.textContent = message;
     }
     function play() {
-      if (!current) return;
-      if (audio.currentTime >= limit() - .025) seekTo(0);
+      if (playing) return;
+      if (time() >= limit() - .025) seekTo(0);
+      origin = performance.now() - time() * 1000;
       const token = ++run;
       playing = true;
       redraw();
-      status.textContent = video.src ? '比較看看，換一首，主角給你的感覺有什麼不同？' : '目前只播放音樂。加入影片就能一起看。';
-      const tasks = [audio.play()];
+      status.textContent = video.src ? '比較看看，換一首，主角給你的感覺有什麼不同？' : '正在用預覽背景播放配樂。也可以加入自己的影片。';
+      if (!current) status.textContent = '正在無聲預覽。可到「選配樂」試聽音樂。';
+      frame = requestAnimationFrame(tick);
+      const tasks = current ? [audio.play()] : [];
       if (video.src) tasks.push(video.play());
       Promise.all(tasks).then(() => {
-        if (token === run) sync(false);
+        if (token === run && current) sync(false);
       }).catch(() => {
         if (token === run) failed('播放失敗。請再按播放，或換用 MP3 音樂、MP4 影片。');
       });
     }
-    function preview(song) {
+    function prepare(song) {
+      if (current?.url === song.url && !audio.error) return;
       pause();
       current = song;
-      if (audio.getAttribute('src') !== song.url) audio.src = song.url;
+      audio.preload = 'metadata';
+      audio.src = song.url;
       el('ml-now').textContent = song.name;
-      toggle.disabled = seek.disabled = false;
+      seekTo(0);
+      status.textContent = '按播放或「從頭看三句」，對照字幕和音樂。';
+    }
+    function preview(song) {
+      prepare(song);
+      pause();
       seekTo(0);
       play();
     }
@@ -131,8 +164,7 @@ window.MusicLab = (() => {
     audio.oncanplay = redraw;
     audio.onloadedmetadata = video.onloadedmetadata = redraw;
     audio.ontimeupdate = () => {
-      if (playing && audio.currentTime >= Math.min(stopAt, limit())) pause();
-      else if (playing) sync(false);
+      if (playing && current) sync(false);
       redraw();
     };
     video.onended = audio.onended = pause;
@@ -155,9 +187,8 @@ window.MusicLab = (() => {
         video.load();
       }
       video.hidden = el('ml-remove').hidden = !src;
-      el('ml-view').hidden = !src;
-      el('ml-caption').textContent = title || '';
-      if (current) seekTo(0);
+      el('ml-caption').textContent = title || '字幕預覽背景';
+      seekTo(0);
       status.textContent = src ? '影片原聲已靜音，選一首試聽。影片較短時會一起停下。' : '選一首試聽。';
     }
     el('ml-demo').onclick = () => setVideo('media/demo.mp4', '課堂示範片');
@@ -167,15 +198,18 @@ window.MusicLab = (() => {
       if (file) setVideo(URL.createObjectURL(file), file.name);
       e.target.value = '';
     };
+    function silence() {
+      pause();
+      current = null;
+      audio.removeAttribute('src');
+      audio.load();
+      el('ml-now').textContent = '無聲預覽';
+      status.textContent = '目前可以無聲預覽，或選一首試聽。';
+      seekTo(0);
+    }
     function local(file) {
       pause();
-      if (current?.id === 0) {
-        audio.removeAttribute('src');
-        audio.load();
-        current = null;
-        toggle.disabled = seek.disabled = true;
-        el('ml-now').textContent = '請按試聽';
-      }
+      if (current?.id === 0) silence();
       if (ownURL) URL.revokeObjectURL(ownURL);
       ownURL = URL.createObjectURL(file);
       return ownURL;
@@ -193,7 +227,21 @@ window.MusicLab = (() => {
       pause();
       status.textContent = matched() ? '拖動時間軸，按「用目前秒數」就能改卡點。' : '按「試聽已選」就能找卡點。';
     }
-    return { preview, update, local, dispose };
+    function showPlayer() {
+      const box = root.querySelector('.ml-console');
+      if (box.getBoundingClientRect().top < 0) box.scrollIntoView({block:'start'});
+    }
+    function jump(t) {
+      if (t >= limit()) return false;
+      pause();
+      seekTo(t);
+      showPlayer();
+      return true;
+    }
+    return { prepare, preview, update, silence, local, dispose, time, limit, jump,
+      restart() { jump(0); play(); },
+      onPaint(fn) { paint = fn; redraw(); }
+    };
   }
   function mount(root, w1, ex, version, apply) {
     const { sec, beat } = version;
@@ -207,8 +255,11 @@ window.MusicLab = (() => {
     const url = song => 'media/music/' + String(song.id).padStart(2, '0') + '-' + sec + '.mp3';
     const download = song => `<a class="btn sm" href="${url(song)}" target="_blank" rel="noopener" download="${song.name}-${sec}秒.mp3" aria-label="下載${song.name}，${sec}秒 MP3">下載 MP3</a>${location.protocol === 'file:' ? '<span class="tiny">離線版若開啟播放器，可另存音訊或直接使用 ' + url(song) + '</span>' : ''}`;
     root.innerHTML = `
-      <div class="row between"><h4>① 配樂反差實驗室</h4><b class="chip">${sec} 秒版 · 第 ${beat} 秒出標語</b></div>
-      <p class="small mt1">先聽兩首，再按「選用」。想看效果？挑一段影片，換曲時會從頭重播。</p>
+      <div class="row between"><div class="row ml-tools">
+        <button type="button" class="btn" id="ml-music" aria-pressed="true">① 選配樂</button>
+        <button type="button" class="btn" id="ml-titles" aria-pressed="false">② 設計字幕</button>
+      </div><b class="chip">${sec} 秒版 · 建議第 ${beat} 秒出標語</b></div>
+      <p class="small mt1" id="ml-intro">試聽兩首，選用一首，再到「設計字幕」預覽三句文案。也能直接無聲預覽。</p>
       <div class="row ml-tools mt1">
         <button type="button" class="btn sm" id="ml-demo">用示範片</button>
         <button type="button" class="btn sm" id="ml-add">＋ 加入我的試拍影片</button>
@@ -217,12 +268,13 @@ window.MusicLab = (() => {
       </div>
       <div class="ml-layout mt1">
         <div class="ml-console">
-          <div id="ml-view" hidden><video playsinline muted preload="metadata" id="ml-video" hidden></video>
-          <p class="tiny" id="ml-caption"></p></div>
+          <div id="ml-view"><video playsinline muted preload="metadata" id="ml-video" hidden></video>
+          <div id="cc-overlay"><span id="cc-text" hidden></span></div></div>
+          <p class="tiny" id="ml-caption">字幕預覽背景</p>
           <audio preload="none" id="ml-audio"></audio>
-          <div class="ml-line"><button type="button" class="btn sm" id="ml-toggle" disabled>▶ 播放</button>
-          <strong id="ml-now">請按試聽</strong></div>
-          <div class="ml-timeline"><span id="ml-marker"></span><input id="ml-seek" type="range" min="0" value="0" max="${sec}" step=".01" aria-label="試聽位置（秒）" disabled></div>
+          <div class="ml-line"><button type="button" class="btn sm" id="ml-toggle">▶ 播放</button>
+          <strong id="ml-now">無聲預覽</strong></div>
+          <div class="ml-timeline"><span id="ml-marker"></span><input id="ml-seek" type="range" min="0" value="0" max="${sec}" step=".01" aria-label="預覽位置（秒）"></div>
           <div class="row between tiny"><b id="ml-at">建議 ${beat} 秒</b><span id="ml-time">0.0 / ${sec} 秒</span></div>
           <div class="row ml-tools mt1"><button type="button" class="btn sm" id="ml-mark" disabled>用目前秒數</button>
           <button type="button" class="btn sm" id="ml-check" disabled>重播卡點前後</button></div>
@@ -246,16 +298,37 @@ window.MusicLab = (() => {
           <p class="small soft mt1" id="ml-hint"></p>
           <div id="ml-list"></div>
         </div>
+        <section id="cc-panel" hidden></section>
       </div>
       <div class="row mt1 ml-choice" id="ml-result" role="status"></div>
       <p class="tiny soft mt1">自備檔案只在這台裝置預覽，不會上傳或放進進度檔。離開 W4 後要重新選檔。合成影片請用 iMovie 或 Shotcut。</p>
-      <details class="spark mt1"><summary class="small bold">選好後，怎麼加進影片？</summary>
+      <details class="spark mt1"><summary class="small bold">選好後，怎麼加進影片？（含字幕教學）</summary>
         <p class="small mt1">課程配樂先按「下載 MP3」，自備配樂直接用原檔。把音樂備份到 Google 雲端硬碟。</p>
         <p class="small mt1"><b>iPad · iMovie</b>　把白線移到影片開頭 → 按「＋」→「檔案」→ 點音樂。若瀏覽器直接播放，請用分享選單儲存到「檔案」。</p>
         <p class="small mt1"><b>電腦 · Shotcut</b>　把音樂和影片放在同一個資料夾 → 時間軸選單 ☰ → 新增音訊軌 → 把音樂拖到 A1 開頭。</p>
         <p class="small mt1">在這裡「試聽」並「選用」，按「用目前秒數」可記下卡點。剪輯時手動移動標語或裁切鏡頭，讓畫面跟著重拍切換。聽不清旁白就調小音樂，結尾加淡出。</p>
+        <h4 class="mt2">把三句文案加進影片</h4>
+        <p class="small mt1">先依分鏡排好影片，剪掉多餘的等待。按「設計字幕」，看好秒數，逐句按「複製」。想讓字只出現在某段，就在這句的起點和終點分割片段。</p>
+        <p class="small mt1"><b>iMovie</b>　點時間列中的片段 →「標題」→ 選樣式 → 點畫面上的範例文字 →「編輯」→ 貼上 →「完成」。用手指拖動位置，兩指縮放。<a href="https://support.apple.com/zh-tw/guide/imovie-ipad/kna14aaa4db/ipados" target="_blank" rel="noopener">看 Apple 教學 ↗</a></p>
+        <p class="small mt1"><b>Shotcut</b>　點時間軸上的片段 →「濾鏡」→「＋」→ 搜尋 Text → 選 Text: Simple → 貼上文字，拖到合適位置。跨鏡頭時可在上方的透明片段加字。<a href="https://forum.shotcut.org/t/how-to-add-text-in-a-video/33176" target="_blank" rel="noopener">看操作說明 ↗</a></p>
+        <p class="small mt1">從頭看一次，確定三句看得清、沒擋住主角，標語保留至少 2 秒。選旁白時照著秒數錄音，確認人聲清楚。到 W5 看匯出與交件步驟。</p>
       </details>`;
     const deck = player(root, version, () => chosen?.id ? url(chosen) : chosen?.url);
+    const captions = CaptionLab.mount(root, w1, STORE.level('W2')?.extra || {}, ex, version, deck);
+    deck.onPaint(captions.render);
+    function switchPanel(titles) {
+      el('music').setAttribute('aria-pressed', !titles);
+      el('titles').setAttribute('aria-pressed', titles);
+      root.querySelector('.ml-browse').hidden = titles;
+      root.querySelector('#cc-panel').hidden = !titles;
+      root.classList.toggle('ml-editing', titles);
+      if (titles && chosen) deck.prepare({ ...chosen, url: chosen.id ? url(chosen) : chosen.url });
+      el('intro').textContent = titles ?
+        '點一句試看，或按「從頭看三句」。影片原聲已靜音，畫面已有的字無法移除。' :
+        '比較同一段畫面，換一首音樂，主角給人的感覺有什麼不同？';
+    }
+    el('music').onclick = () => switchPanel(false);
+    el('titles').onclick = () => switchPanel(true);
     function draw() {
       const recommended = mode === 'picks';
       el('own').hidden = mode !== 'local';
@@ -288,10 +361,12 @@ window.MusicLab = (() => {
       }).join('');
       el('result').innerHTML = chosen ? `<b>✓ 已選《${esc(chosen.name)}》</b>${chosen.id ? download(chosen) : '使用原檔，請填下方出處。'}
         <button class="btn sm" type="button" id="ml-replay">試聽已選</button>
-        <button class="btn sm" type="button" id="ml-clear">取消選用</button>` : '<span class="small">也可直接在下方填寫其他來源的音樂。</span>';
+        <button class="btn sm" type="button" id="ml-clear">取消選用</button>
+        <button class="btn sm" type="button" id="ml-next">設計字幕 ↑</button>` : '<span class="small">也可直接在下方填寫其他來源的音樂。</span>';
       if (chosen) {
         el('replay').onclick = () => listen(chosen);
         el('clear').onclick = () => choose(null);
+        el('next').onclick = () => { switchPanel(true); root.scrollIntoView({block:'start'}); };
       }
     }
     function listen(s) {
@@ -304,6 +379,8 @@ window.MusicLab = (() => {
       chosen = song;
       apply(song);
       deck.update();
+      if (song) deck.prepare({ ...song, url: song.id ? url(song) : song.url });
+      else deck.silence();
       draw();
       if (song && el('result').getBoundingClientRect().bottom > innerHeight)
         el('result').scrollIntoView({block:'nearest'});
@@ -342,7 +419,9 @@ window.MusicLab = (() => {
       } else choose(song);
     };
     draw();
-    return { dispose: deck.dispose, selection: () => chosen?.id || null };
+    return { dispose: deck.dispose, selection: () => chosen?.id || null,
+      issue: captions.issue, reveal() { switchPanel(true); captions.reveal(); }
+    };
   }
   return { mount, prompt, source, license, credit };
 })();

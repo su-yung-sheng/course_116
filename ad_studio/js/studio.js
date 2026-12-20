@@ -797,7 +797,7 @@
       }; });
       cl.wire(body, function () {
         var ok = finish(), n = left(CHK, st);
-        document.getElementById('cmsg').innerHTML = ok ? '<div class="note ok small">✅ 拍攝重點完成！下一步：配樂。</div>' :
+        document.getElementById('cmsg').innerHTML = ok ? '<div class="note ok small">✅ 拍攝重點完成！下一步：配樂與字幕實驗室。</div>' :
           '<p class="tiny soft">' + (n ? '還有 ' + n + ' 項（「挑戰」那項可以不做）' : '檢核都勾了，記得按上面的「儲存鏡頭清單」') + '</p>';
         if (ok) next();
       });
@@ -820,7 +820,7 @@
         aiMiss('w3', miss);
         listOk = !miss.length;
         var ok = finish();
-        msgBox(document.getElementById('msg'), listOk, ok ? '✅ 拍攝重點完成！下一步：配樂。' : '✅ 分鏡已通過！第 3 節先備份。第 4 節拍完後勾選實拍檢核，W3 就完成了。', miss);
+        msgBox(document.getElementById('msg'), listOk, ok ? '✅ 拍攝重點完成！下一步：配樂與字幕實驗室。' : '✅ 分鏡已通過！第 3 節先備份。第 4 節拍完後勾選實拍檢核，W3 就完成了。', miss);
         var problem = sh.findIndex(function (x, i) {
           return len(x.what)<2 || x.what === x.tpl || !Number.isInteger(+x.sec) || x.sec < VV.per[0] || x.sec > VV.per[1] || (i>0 && +x.seg < +sh[i-1].seg);
         });
@@ -846,10 +846,12 @@
     var ex = extra('W4'), w1 = extra('W1'), st = ex.checks || [], CHK = s.checks.map(vtext), cl = checkList('music', CHK, st);
     body.innerHTML = (Creative.direction(w1) ? '<div class="note small mb1">' + esc(Creative.direction(w1)) + '</div>' : '') +
       '<section id="music-lab"></section>' +
+      '<details class="spark mt2"><summary class="bold">剪好後，老師會看哪六項？</summary>' +
+      '<ol class="small" id="w4-rubric"></ol><p class="tiny soft">每項看「做到、部分做到、還沒做到」。看不出來的項目請對照成片確認。W5 會用同一份規準自評。</p></details>' +
       '<details class="spark mt2"' + (ex.aiText ? ' open' : '') + '><summary class="bold">想請 AI 助教一起比較？（選填）</summary>' +
       (w1.feel ? '<p class="small mt1">想讓人覺得「' + esc(w1.feel) + '」？試試' + esc(MOOD[w1.feel] || '不同的節奏') + '。</p>' : '') +
       promptBox('w4-p', '請助教比較推薦曲和反差曲') + aiRec('w4', ex) + '</details>' +
-      '<p class="bold mt3">② 核對配樂出處和對拍時間</p><p class="small soft mt1">課程配樂會自動填好。自己敲的原創節奏可填「自己錄製或演奏」、作者「自己」、授權「自己創作」。</p><div class="grid g2 mt1">' +
+      '<p class="bold mt3">③ 核對配樂出處和對拍時間</p><p class="small soft mt1">課程配樂會自動填好。自己敲的原創節奏可填「自己錄製或演奏」、作者「自己」、授權「自己創作」。</p><div class="grid g2 mt1">' +
       '<label class="field">曲名<input class="input" id="w4-name" maxlength="30" value="' + esc(ex.name || '') + '"></label>' +
       '<label class="field">從哪裡來' + sel('w4-src', SRC, ex.src || SRC[0]) + '</label>' +
       '<label class="field">作者／網址（片尾要標示）<input class="input" id="w4-credit" maxlength="60" value="' + esc(ex.credit || '') + '" placeholder="例：Music by ○○○（網站名稱）"></label>' +
@@ -861,8 +863,8 @@
       '<label class="field">旁白語氣<input class="input" id="w4-voice" maxlength="36" placeholder="例：很認真地小聲說" value="' + esc(ex.voice || '') + '"></label>' +
       '<label class="field">哪一鏡加音效？<input class="input" id="w4-sfx" maxlength="36" placeholder="例：第 5 鏡放大摩擦聲" value="' + esc(ex.sfx || '') + '"></label>' +
       '<label class="field">哪裡留白？<input class="input" id="w4-pause" maxlength="36" placeholder="例：主角揭曉前停一拍" value="' + esc(ex.pause || '') + '"></label></div></details>' +
-      '<p class="bold mt3">③ 配樂檢核</p><p class="small soft mt1">先到剪輯軟體放進配樂，播放一次再勾。還沒剪好可先看 <a href="#W5">W5 剪輯指引</a>，再回來完成。</p><div class="mt1">' + cl.html + '</div>' +
-      '<div class="row mt2"><button class="btn go" id="w4-sv">💾 儲存配樂</button></div><div id="w4-msg" class="mt1"></div>';
+      '<p class="bold mt3">④ 到剪輯軟體完成後再檢核</p><p class="small soft mt1">先剪好畫面，加上三句字幕或錄好旁白，再放入配樂。確認文字清楚、標語至少保留 2 秒。需要協助可先看 <a href="#W5">W5 剪輯指引</a>，再回來完成。</p><div class="mt1">' + cl.html + '</div>' +
+      '<div class="row mt2"><button class="btn go" id="w4-sv">💾 儲存配樂與字幕</button></div><div id="w4-msg" class="mt1"></div>';
     function tip() {
       var src = val('w4-src'), lic = val('w4-lic'), t = [];
       if (lic === '不確定') t.push('先確認這首曲子允許用在你的影片，再選授權。若是自己原創的節奏，選「自己創作」。');
@@ -872,6 +874,8 @@
       document.getElementById('w4-tip').innerHTML = t.length ? '<div class="note warn small">' + t.map(esc).join('<br>') + '</div>' : '';
     }
     function musicPrompt() {
+      document.getElementById('w4-rubric').innerHTML = rubric(V(), w1, { beat: val('w4-beat') || null })
+        .map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('');
       var sound = ['voice', 'sfx', 'pause'].map(function (k) { return val('w4-' + k); }).filter(Boolean);
       document.getElementById('w4-p').textContent = cardHead('配樂卡') + '我要為「' + (w1.obj || '待定') + '」的 ' + V().short +
         '廣告配聲音，希望觀眾感到' + (w1.feel || '驚喜') + '。片尾標語「' + ((extra('W2').lines || {}).end || '待定') +
@@ -924,17 +928,27 @@
       STORE.saveLevel('W4', {extra:musicValues(), autosave:true, pending:true});
     });
     setCredit(!!musicLab.selection());
+    // 用步驟按鈕切換過頁面時，網址可能還留在原來的 W2 或 W5。
+    body.querySelectorAll('a[href="#W2"],a[href="#W5"]').forEach(function (a) {
+      a.onclick = function (event) {
+        if (location.hash !== a.hash) return;
+        event.preventDefault();
+        route();
+      };
+    });
     watchDraft(body, 'W4', musicValues);
     document.getElementById('w4-sv').onclick = function () {
       var v = musicValues(), miss = [];
       aiMiss('w4', miss);
+      if (musicLab.issue()) miss.push(musicLab.issue());
       if (!v.name) miss.push('曲名');
       if (len(v.credit) < 2) miss.push('作者／網址（自己做的就寫自己）');
       if (v.lic === '不確定') miss.push('授權確定可以用的音樂');
       if (v.beat == null || v.beat < 0 || v.beat > V().sec) miss.push('對拍時間請填 0～' + V().sec + ' 秒，例：' + V().beat);
       if (!allChecked(CHK, st)) miss.push('配樂檢核（還有 ' + left(CHK, st) + ' 項）');
       save('W4', v, !miss.length);
-      msgBox(document.getElementById('w4-msg'), !miss.length, '✅ 配樂完成！下一步：剪輯。', miss);
+      msgBox(document.getElementById('w4-msg'), !miss.length, '✅ 配樂與字幕規劃完成！到 W5 檢查成片並交件。', miss);
+      if (musicLab.issue()) musicLab.reveal();
       if (!miss.length) next();
     };
   }
@@ -956,9 +970,10 @@
     return [
       '開場（' + VV.at.open + '）：畫面或開場句抓得住注意',
       '核心特色「' + (coreFeat(w1) || '＿＿') + '」看得出來，至少拍了 2 個鏡頭',
-      '三句話放在對的時段（開場 ' + VV.at.open + '、特色 ' + VV.at.feat + '、收尾 ' + VV.at.end + '），字幕清楚、沒有錯字',
+      '三句話放在對的時段（開場 ' + VV.at.open + '、特色 ' + VV.at.feat + '、收尾 ' + VV.at.end + '），' +
+        (extra('W2').mode === '旁白' ? '旁白清楚、內容正確' : '字幕清楚、沒有錯字'),
       '畫面穩定、光線清楚，主角看得清楚',
-      '配樂和畫面對拍' + (w4 && w4.beat != null ? '（第 ' + w4.beat + ' 秒轉折）' : '') + '，結尾淡出，音量不蓋過字幕或旁白',
+      '配樂和畫面對拍' + (w4 && w4.beat != null ? '（第 ' + w4.beat + ' 秒轉折）' : '') + '，結尾淡出，音量不蓋過旁白或音效',
       '收尾標語停留至少 2 秒，影片長度 ' + VV.len.join('～') + ' 秒'];
   }
   function usedAI() {                 // 依前面每一步的紀錄，預先勾好 AI 使用聲明（學生可以再調整）
@@ -981,6 +996,8 @@
       '<label class="field">剪輯軟體' + sel('w5-app', ['Shotcut', 'iMovie'].concat(['剪映', '其他'].includes(ex.app) ? [ex.app] : []), ex.app || 'Shotcut') + '</label>' +
       '<label class="field">影片長度（秒）<input class="input" type="number" id="w5-len" min="1" max="120" value="' + esc(ex.len || '') + '" placeholder="' + VV.sec + '"></label>' +
       '<label class="field">畫面比例' + sel('w5-ratio', ['16:9 橫式', '9:16 直式'], ex.ratio || '16:9 橫式') + '</label></div>' +
+      '<div class="note small mt1">W4 規劃 · ' + esc(w2.mode || '字幕') + '　' + esc(CaptionLab.summary(VV, w4)) +
+      '　<a href="#W4">回實驗室複製文案、對拍</a></div>' +
       '<div class="note small mt1" id="w5-how" aria-live="polite"></div>' +
       '<div class="mt1">' + cl.html + '</div>' +
       '<div class="lesson-break"><b>第 5 節結束前</b>　備份剪輯專案和進度檔，確認成片能播放。<button class="btn sm" id="backup-edit">下載進度</button></div>' +
@@ -1112,7 +1129,8 @@
       ];
       var notes = mode === 1 ? shotNotes(shots()) : '';
       document.getElementById('w5-p').textContent = cardHead('評審卡') + VV.short + '廣告　主角：' + (w1.obj || '＿＿') + '　核心特色：' + (coreFeat(w1) || '＿＿') +
-        '\n三句話：開場「' + (L2.open || '') + '」（' + VV.at.open + '）／特色「' + (L2.feat || '') + '」（' + VV.at.feat + '）／收尾「' + (L2.end || '') + '」（' + VV.at.end + '）' +
+        '\nW4 規劃（' + (w2.mode || '字幕') + '，需對照成片）：' + CaptionLab.summary(VV, w4) +
+        '\n三句話建議時段：開場「' + (L2.open || '') + '」（' + VV.at.open + '）／特色「' + (L2.feat || '') + '」（' + VV.at.feat + '）／收尾「' + (L2.end || '') + '」（' + VV.at.end + '）' +
         (w2.brand ? '\n片尾品牌：' + w2.brand : '') +
         (w4.voice || w4.sfx || w4.pause ? '\n聲音規劃：' + [w4.voice, w4.sfx, w4.pause].filter(Boolean).join('、') : '') +
         '\n學生填寫的影片資料：' + val('w5-app') + '、' + (val('w5-len') || '＿') + ' 秒、' + val('w5-ratio') + '、' + (extra('W3').shots || []).length + ' 個鏡頭；配樂「' + (w4.name || '') + '」' + (w4.beat != null ? '，第 ' + w4.beat + ' 秒轉折' : '') +
