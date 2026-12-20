@@ -46,7 +46,7 @@
   // 一般文字用 input，單選、勾選和選單等各自的 change 完成後再讀畫面。
   function watchDraft(body, id, read) {
     function capture(e) {
-      if (!body.isConnected || e.target.closest('#review')) return;
+      if (!body.isConnected || e.target.closest('#review, #music-lab')) return;
       if (e.target.matches('select,[type=checkbox],[type=radio]') !== (e.type === 'change')) return;
       if (id === 'W5') {
         document.getElementById('w5-out').replaceChildren();
@@ -76,7 +76,7 @@
   /* ================================================================
      🎬 廣告工作站：（W0 我的廣告助教）→ 決定主題 → 三句文案 → 拍攝重點 → 配樂 → 剪輯與評審
      ================================================================ */
-  var pendingNext;
+  var pendingNext, musicLab;
   var cur = -1;   // 第一次打開工作站：停在第一個還沒完成的步驟
   function stepNo(i) { return STEPS[i].id.replace(/^W/, ''); }   // 步驟編號照 id（W0～W5）
   function lessonHTML() {
@@ -86,6 +86,7 @@
       }).join('') + '</div></details>';
   }
   function studio() {
+    if (musicLab) { musicLab.dispose(); musicLab = null; }
     clearTimeout(pendingNext);
     var box = document.getElementById('studio');
     if (cur < 0) cur = STEPS.findIndex(function (s) { return !done(s.id); });
@@ -260,6 +261,10 @@
     var d = null; try { d = JSON.parse(STORE.draft('shots') || 'null'); } catch (e) {}
     if (d) STORE.draft('shots', JSON.stringify(fix(d)));
     if (extra('W3').shots) STORE.saveLevel('W3', { extra: { shots: fix(extra('W3').shots), listOk: false }, pending:true });
+    var music = extra('W4');
+    if (music.songId && music.src === MusicLab.source) {
+      STORE.saveLevel('W4', { extra: { beat: VERS[v].beat, checks: [] }, pending: true, autosave: true });
+    }
     ['W4','W5'].forEach(function (id) {
       if (done(id)) STORE.saveLevel(id, {pending:true, autosave:true});
     });
@@ -835,19 +840,21 @@
   /* ── 步驟 4 配樂：依感受選音樂、確認授權、對拍 ── */
   var MOOD = { '驚喜': '節奏輕快，轉折處加「叮」的音效', '溫暖': '木吉他、鋼琴，速度中慢', '好笑': '俏皮、一跳一跳的節奏', '帥氣': '電子節拍、重低音',
     '安心': '慢板、柔和的弦樂', '療癒': 'Lo-fi、輕柔的節奏', '懷念': '復古、有一點雜訊的老歌感' };
-  var SRC = ['剪輯軟體內建音樂', 'YouTube 音效庫', '創用 CC 音樂網站', '自己錄製或演奏', 'AI 生成音樂'];
+  var SRC = ['剪輯軟體內建音樂', 'YouTube 音效庫', '創用 CC 音樂網站', '自己錄製或演奏', 'AI 生成音樂', '自備音樂檔'];
   var LIC = ['可免費使用（照網站規定）', '創用 CC：要標示作者', '自己創作', '不確定'];
   function musicStep(body, s) {
     var ex = extra('W4'), w1 = extra('W1'), st = ex.checks || [], CHK = s.checks.map(vtext), cl = checkList('music', CHK, st);
     body.innerHTML = (Creative.direction(w1) ? '<div class="note small mb1">' + esc(Creative.direction(w1)) + '</div>' : '') +
-      (done('W1') ? '<div class="note small">🎧 你的感受是「<b>' + esc(w1.feel) + '</b>」，可以找：' + esc(MOOD[w1.feel] || '') + '。</div>' : '<div class="note warn small">先完成步驟 1，這裡會依你想要的感受推薦音樂風格。</div>') +
-      promptBox('w4-p', '🤖 請 AI 推薦音樂風格和搜尋關鍵字') + aiRec('w4', ex) +
-      '<p class="bold mt3">① 選一首音樂，確認能用在作品裡</p><p class="small soft mt1">第一次做可以自錄一段原創敲桌節奏。自己取曲名，來源選「自己錄製或演奏」，作者填「自己」，授權選「自己創作」。</p><div class="grid g2 mt1">' +
+      '<section id="music-lab"></section>' +
+      '<details class="spark mt2"' + (ex.aiText ? ' open' : '') + '><summary class="bold">想請 AI 助教一起比較？（選填）</summary>' +
+      (w1.feel ? '<p class="small mt1">想讓人覺得「' + esc(w1.feel) + '」？試試' + esc(MOOD[w1.feel] || '不同的節奏') + '。</p>' : '') +
+      promptBox('w4-p', '請助教比較推薦曲和反差曲') + aiRec('w4', ex) + '</details>' +
+      '<p class="bold mt3">② 核對配樂出處和對拍時間</p><p class="small soft mt1">課程配樂會自動填好。自己敲的原創節奏可填「自己錄製或演奏」、作者「自己」、授權「自己創作」。</p><div class="grid g2 mt1">' +
       '<label class="field">曲名<input class="input" id="w4-name" maxlength="30" value="' + esc(ex.name || '') + '"></label>' +
       '<label class="field">從哪裡來' + sel('w4-src', SRC, ex.src || SRC[0]) + '</label>' +
       '<label class="field">作者／網址（片尾要標示）<input class="input" id="w4-credit" maxlength="60" value="' + esc(ex.credit || '') + '" placeholder="例：Music by ○○○（網站名稱）"></label>' +
       '<label class="field">授權' + sel('w4-lic', LIC, ex.lic || '不確定') + '</label></div><div id="w4-tip" class="mt1"></div>' +
-      '<p class="bold mt3">② 音樂和畫面對拍</p><p class="small soft mt1">對拍就是讓畫面改變的那一刻碰上明顯的聲音。例如第 ' + V().beat + ' 秒跳出標語時，剛好聽見一聲「叮」。</p>' +
+      '<p class="bold mt3">音樂和畫面對拍</p><p class="small soft mt1">對拍就是讓畫面改變的那一刻碰上明顯的聲音。例如第 ' + V().beat + ' 秒跳出標語時，剛好聽見一聲「叮」。</p>' +
       '<label class="field">音樂的轉折或重拍，對在第幾秒？（建議對準收尾標語出現的時候）<input class="input" type="number" min="0" max="' + V().sec + '" step="any" id="w4-beat" value="' + esc(ex.beat != null ? ex.beat : '') + '" placeholder="例：' + V().beat + '"></label>' +
       '<details class="spark mt2"><summary class="bold">聲音設計練習（選填）</summary>' +
       '<p class="small">像示範片那樣，試著用聲音和畫面製造反差。</p><div class="grid g3 mt1">' +
@@ -869,8 +876,9 @@
       document.getElementById('w4-p').textContent = cardHead('配樂卡') + '我要為「' + (w1.obj || '待定') + '」的 ' + V().short +
         '廣告配聲音，希望觀眾感到' + (w1.feel || '驚喜') + '。片尾標語「' + ((extra('W2').lines || {}).end || '待定') +
         '」，預計第 ' + (val('w4-beat') || V().beat) + ' 秒轉折。' + (sound.length ? '\n我的想法：' + sound.join('、') + '。' : '') +
-        '\n給兩個不同方案，一個順著畫面情緒，一個用聲音製造反差。各寫「風格｜中英文搜尋詞｜哪個動作搭配哪個自錄音效｜哪裡留白」。' +
-        '\n只提供搜尋方向，讓我到剪輯軟體或 YouTube 音效庫核對授權。別編造曲名、網址或授權。';
+        '\n' + MusicLab.prompt(w1) +
+        '\n只依文字描述，比較一首順著畫面情緒的曲子和最後一首反差曲。各寫「曲名｜適合的動作｜可自錄的音效｜哪裡留白」。' +
+        '\n不用猜測實際音訊或授權。最後問我想讓觀眾有什麼感覺，讓我自己選。';
     }
     ['w4-voice', 'w4-sfx', 'w4-pause', 'w4-beat'].forEach(function (id) {
       document.getElementById(id).addEventListener('input', musicPrompt);
@@ -882,9 +890,40 @@
     cl.wire(body, function () {});
     function musicValues() {
       var b = val('w4-beat');
-      return Object.assign({ name: val('w4-name'), src: val('w4-src'), credit: val('w4-credit'), lic: val('w4-lic'), beat: b === '' ? null : +b,
+      return Object.assign({ songId: musicLab.selection(), name: val('w4-name'), src: val('w4-src'), credit: val('w4-credit'), lic: val('w4-lic'), beat: b === '' ? null : +b,
         voice: val('w4-voice'), sfx: val('w4-sfx'), pause: val('w4-pause'), checks: st }, aiVals('w4'));
     }
+    function setCredit(library) {
+      var src = document.getElementById('w4-src'), lic = document.getElementById('w4-lic');
+      document.getElementById('w4-name').readOnly = document.getElementById('w4-credit').readOnly = library;
+      src.disabled = lic.disabled = library;
+      if (library) {
+        src.replaceChildren(new Option(MusicLab.source));
+        lic.replaceChildren(new Option(MusicLab.license));
+      } else if (src.options.length === 1) {
+        src.replaceChildren(...SRC.map(function (v) { return new Option(v); }));
+        lic.replaceChildren(...LIC.map(function (v) { return new Option(v); }));
+        lic.value = '不確定';
+      }
+      tip();
+    }
+    musicLab = MusicLab.mount(document.getElementById('music-lab'), w1, ex, V(), function (song) {
+      var library = !!(song && song.id);
+      setCredit(library);
+      document.getElementById('w4-name').value = song ? song.name : '';
+      document.getElementById('w4-credit').value = library ? MusicLab.credit : '';
+      document.getElementById('w4-beat').value = song ? V().beat : '';
+      if (!library) {
+        document.getElementById('w4-src').value = song ? '自備音樂檔' : SRC[0];
+        document.getElementById('w4-lic').value = '不確定';
+      }
+      body.querySelectorAll('[data-cl="music"]').forEach(function (cb, i) { st[i] = cb.checked = false; });
+      document.getElementById('w4-msg').replaceChildren();
+      tip();
+      musicPrompt();
+      STORE.saveLevel('W4', {extra:musicValues(), autosave:true, pending:true});
+    });
+    setCredit(!!musicLab.selection());
     watchDraft(body, 'W4', musicValues);
     document.getElementById('w4-sv').onclick = function () {
       var v = musicValues(), miss = [];

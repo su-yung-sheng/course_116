@@ -1,0 +1,47 @@
+/* W4 本機試聽與選曲 */
+#music-lab [hidden]{display:none}
+#music-lab{container-type:inline-size;overflow-wrap:anywhere}
+#music-lab .btn{min-height:2.55rem}
+#music-lab .btn[aria-pressed=true]{background:var(--unit);border-color:var(--unit);color:white}
+#music-lab .ml-tools{gap:.4rem}
+#music-lab .ml-layout{display:grid;grid-template-columns:minmax(0, 36fr) minmax(0,64fr);gap:1rem;align-items:start}
+.ml-console{padding:1rem;border-radius:1rem;background:var(--ink);color:white;min-width:0}
+.ml-console video{display:block;width:100%;max-height:15rem;object-fit:contain;background:black;border-radius:.6rem}
+#ml-caption{color:var(--unit-line);margin:.3rem 0 .8rem}
+.ml-line,.ml-actions{display:flex;gap:.38rem;align-items:center}
+.ml-line .btn{flex:none}
+#ml-seek{width:100%;margin:.8rem 0 0;accent-color:var(--unit-line);min-height:1.65rem}
+#ml-time{font-variant-numeric:tabular-nums;color:var(--unit-line);text-align:right}
+#ml-style{font-size:.88rem;font-weight:700;margin:0;width:auto;max-width:100%;padding:.5rem}
+.ml-browse{min-width:0}
+#ml-list{max-height:23rem;overflow:auto;margin-top:.4rem}
+.ml-song{display:flex;gap:.5rem;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:.55rem;border:2px solid var(--line);border-radius:.8rem;margin-bottom:.38rem}
+.ml-song .tiny{font-size:.81rem}
+.ml-song span{font-weight:bold;color:var(--unit)}
+.ml-song.contrast{background:var(--warn-bg);border-color:#fcd38d}
+.ml-song.contrast span{color:var(--warn)}
+.ml-song.selected{background:var(--ok-bg);border-color:var(--ok)}
+#music-lab [data-favorite]{font-size:1.2rem;min-width:2.55rem;padding:.2rem}
+#music-lab [data-favorite][aria-pressed=true]{background:#9f1239;border-color:#9f1239}
+#music-lab [data-use][aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.ml-choice{gap:.45rem;background:var(--unit-soft);padding:.65rem .8rem;border-radius:.65rem;color:var(--unit)}
+#ml-result a{background:var(--unit);border-color:var(--unit);color:white}
+@container (max-width: 810px){
+  #music-lab .ml-layout{grid-template-columns:minmax(0,1fr);gap:.65rem}
+  #music-lab .ml-console{padding:.75rem}
+  .ml-console video{max-height:12rem}
+  #ml-list{max-height:21rem}
+}
+@container (max-width: 480px){
+  #music-lab .ml-browse .ml-tools{display:grid;grid-template-columns:1fr 1fr}
+  #ml-style{width:100%;min-width:0}
+  .ml-actions{width:100%}
+  .ml-actions [data-listen],.ml-actions [data-use]{flex:1}
+  #ml-list{max-height:19rem}
+}
+.ml-timeline{position:relative;margin:.65rem .48rem 0}
+#ml-marker{position:absolute;width:3px;height:100%;top:0;background:#fde68a;pointer-events:none;border-radius:3px}
+#ml-at{color:#fde68a;padding:.08rem .3rem;border-radius:.25rem}
+#ml-at.hit{background:#fde68a;color:var(--ink)}
+#ml-seek{display:block;width:calc(100% + .96rem);margin:0 -.48rem}
+#ml-list:has(.contrast){max-height:none}
