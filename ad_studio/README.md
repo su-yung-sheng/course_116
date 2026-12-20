@@ -27,7 +27,7 @@
 
 ## W5 剪輯示範與教師評分
 
-本次由 Codex 協作加入 iMovie／Shotcut 六步操作圖解、本機成片檢查、交件缺項定位與 [教師百分制評分工具](grade.html)。學生在 W5 取得 PNG，成片請在剪輯軟體匯出。老師從 [教師說明](teacher.html#grading-info) 進入評分工具，離開前請下載 JSON 備份及 CSV 成績表。
+本次由 Codex 協作加入 iMovie／Shotcut 六步操作圖解、本機成片檢查、交件缺項定位與 [教師百分制評分工具](grade.html)。學生先在 W4 規劃，照 W5 圖解剪片。匯出後回 W4 檢核，再到 W5 評審。改文案會提醒複查，交件請用正式說明卡 PNG 和最新成片，草稿留給自己。老師從 [教師說明](teacher.html#grading-info) 進入評分工具，離開前請下載 JSON 備份及 CSV 成績表。
 
 ## 想用 AI 幫你修改？
 

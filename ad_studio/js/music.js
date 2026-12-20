@@ -311,7 +311,7 @@ window.MusicLab = (() => {
         <p class="small mt1">先依分鏡排好影片，剪掉多餘的等待。按「設計字幕」，看好秒數，逐句按「複製」。想讓字只出現在某段，就在這句的起點和終點分割片段。</p>
         <p class="small mt1"><b>iMovie</b>　點時間列中的片段 →「標題」→ 選樣式 → 點畫面上的範例文字 →「編輯」→ 貼上 →「完成」。用手指拖動位置，兩指縮放。<a href="https://support.apple.com/zh-tw/guide/imovie-ipad/kna14aaa4db/ipados" target="_blank" rel="noopener">看 Apple 教學 ↗</a></p>
         <p class="small mt1"><b>Shotcut</b>　點時間軸上的片段 →「濾鏡」→「＋」→ 搜尋 Text → 選 Text: Simple → 貼上文字，拖到合適位置。跨鏡頭時可在上方的透明片段加字。<a href="https://forum.shotcut.org/t/how-to-add-text-in-a-video/33176" target="_blank" rel="noopener">看操作說明 ↗</a></p>
-        <p class="small mt1">從頭看一次，確定三句看得清、沒擋住主角，標語保留至少 2 秒。選旁白時照著秒數錄音，確認人聲清楚。到 W5 看匯出與交件步驟。</p>
+        <p class="small mt1">從頭看一次，確定三句看得清、沒擋住主角，標語保留至少 2 秒。選旁白時照著秒數錄音，確認人聲清楚。到 W5 看匯出圖解，匯出後回 W4 做第 ④ 項檢核。</p>
       </details>`;
     const deck = player(root, version, () => chosen?.id ? url(chosen) : chosen?.url);
     const captions = CaptionLab.mount(root, w1, STORE.level('W2')?.extra || {}, ex, version, deck);
