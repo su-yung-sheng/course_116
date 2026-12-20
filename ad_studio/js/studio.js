@@ -173,9 +173,13 @@
   /* 「和 AI 討論」怎麼做：網站不是 AI，是幫你寫好提示詞，到老師指定的 AI 工具貼上（⚙️ AI 工具設定） */
   function aiHowHTML() {
     var AIT = aiTool();
-    return '<div class="note small mt2 aihow">🤖 <b>這個網站不是 AI。</b>「和 AI 討論」這樣做：① 按 <b>📋 複製</b>網站幫你寫好的提示詞 → ② 按 <b>↗ 開啟 ' + esc(AIT.name) + '</b>' +
+    return '<div class="note small mt2 aihow">🤖 ① 按 <b>📋 複製整段</b> → ② ' +
+      (AIT.url ? '按 <b>↗ 開啟 Gemini</b>' : '切到老師指定的 AI 工具') +
       (AIT.login ? '（用' + esc(AIT.login) + '登入）' : '') + '，貼上送出 → ③ 把 AI 的回答貼回網站，寫下你採用或修改了什麼。' +
-      (AIT.url ? ' <a class="btn sm" href="' + esc(AIT.url) + '" target="_blank" rel="noopener">↗ 開啟 ' + esc(AIT.name) + '</a>' : '') + '</div>';
+      aiLink(AIT) + '</div>';
+  }
+  function aiLink(tool) {
+    return tool.url ? ' <a class="btn sm" href="' + SETTINGS.gemini + '" target="_blank" rel="noopener noreferrer">↗ 開啟 Gemini（外部網站）</a>' : '';
   }
   /* 好好用 AI 五守則（工作站最上面一直看得到） */
   function rulesHTML(closed) {
@@ -198,7 +202,7 @@
     var AIT = aiTool();
     return '<p class="small bold mt2">' + label + '</p><details class="prompt-preview"><summary>查看要複製的文字</summary><div class="files mt1" id="' + id + '"></div></details>' +
       '<div class="row mt1"><button class="btn sm" data-copy="' + id + '">📋 複製整段</button>' +
-      (AIT.url ? '<a class="btn sm" href="' + esc(AIT.url) + '" target="_blank" rel="noopener">↗ 開啟 ' + esc(AIT.name) + '</a>' : '') + '<span role="status" class="tiny soft" id="' + id + '-ok"></span></div>';
+      aiLink(AIT) + '<span role="status" class="tiny soft" id="' + id + '-ok"></span></div>';
   }
   function wireCopy(root) {
     root.querySelectorAll('[data-copy]').forEach(function (b) {
@@ -206,7 +210,7 @@
         var id = b.dataset.copy, t = document.getElementById(id).textContent, out = document.getElementById(id + '-ok'), AIT = aiTool();
         UI.copy(t, function (ok) {
           if (!ok) document.getElementById(id).closest('details').open = true;
-          out.textContent = ok ? '已複製。切回 ' + AIT.name + '，長按輸入框選「貼上」，再送出。電腦可按 Ctrl＋V。' : '長按上方文字，選取整段後按「複製」。';
+          out.textContent = ok ? '已複製。切回 ' + (AIT.url ? AIT.name : '老師指定的 AI 工具') + '，長按輸入框選「貼上」，再送出。電腦可按 Ctrl＋V。' : '長按上方文字，選取整段後按「複製」。';
         });
       };
     });

@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>腳本過關站 · 完整使用說明</title>
+<link rel="stylesheet" href="../css/theme.css">
+<style>
+main{max-width:78rem;margin:auto;padding:1rem;display:grid;grid-template-columns:16rem minmax(0,1fr);gap:1rem}
+main .card{min-width:0;overflow-wrap:anywhere}
+aside{align-self:start;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}
+aside nav a{display:block;text-decoration:none;padding:.36rem 0;font-size:.91rem}
+aside a:hover,aside a:focus{color:var(--brand);text-decoration:underline}
+nav div{display:flex;gap:.25rem;flex-wrap:wrap}nav div a{color:var(--brand);font-weight:800;padding:.25rem}
+article h1{font-size:1.7rem;margin-top:.85rem}h2{font-size:1.35rem;margin:1.7rem 0 .65rem}h3{margin:1.35rem 0 .4rem;color:#1e40af}
+article p,li{margin:.55rem 0}ol,ul{padding-left:1.4rem}
+article a{color:#1747a6;text-underline-offset:.2rem}hr{border:none;border-top:1px solid var(--line);margin:1.5rem 0}
+blockquote{margin:.8rem 0;padding:.45rem 1rem;background:#eff6ff;border-left:.25rem solid #1d4ed8}
+pre{white-space:pre-wrap;font-size:.92rem;overflow-wrap:anywhere;padding:1rem;background:var(--soft)}
+table{border-collapse:collapse;width:100%;line-height:1.5;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:.6rem;text-align:left;vertical-align:top;min-width:6rem}
+th{background:#eff6ff}tr:nth-child(even){background:#f8fafc}
+.scroll{overflow-x:auto;margin:.75rem 0}
+article :target{scroll-margin-top:1rem;background:#fff2c6}
+.back{display:block;margin-top:1.25rem;text-align:right;font-size:.9rem}
+@media(max-width:840px){main{grid-template-columns:1fr;padding:.7rem}aside{position:static;max-height:none}article h1{font-size:1.4rem}}
+@media print{main{display:block;padding:0}aside,.back,.row{display:none}main .card{box-shadow:none;border:0;padding:0}tr{break-inside:avoid}h2,h3{break-after:avoid}th,td{min-width:0;padding:.32rem}.scroll{overflow:visible}body{background:white}}
+</style>
+</head>
+<body>
+<main id="top">
+<aside class="card">
+<div class="row"><a class="btn sm" href="../teacher.html">← 教師頁</a><a class="btn sm" href="../index.html">學生頁</a></div>
+<nav aria-label="手冊目錄"><h2>使用手冊</h2>
+<div></div>
+<a href="#part1">1　這是什麼</a>
+<a href="#part2">2　開始前要準備什麼、要花多少錢</a>
+<a href="#part3">3　部署後端（只做一次）</a>
+<a href="#part4">4　建立作業與規定</a>
+<a href="#part5">5　發給學生、學生怎麼操作</a>
+<a href="#part6">6　看結果</a>
+<a href="#part7">7　「需要老師看」的處理</a>
+<a href="#part8">8　資料、隱私與安全</a>
+<a href="#part9">9　錯誤訊息對照表</a>
+<a href="#part10">10　維護：改程式、換模型、調上限</a>
+<a href="#part11">11　已知限制</a>
+<a href="#part12">12　檔案結構與授權</a>
+<a href="#appendix">附錄　後端部署步驟</a>
+<a href="#license">專案授權與出處</a>
+</nav></aside>
+<article class="card">
+<p class="kicker">腳本過關站 · 站內手冊</p>
+<h1>📝 腳本過關站 使用說明</h1>
+<blockquote>
+<p>給老師。第一次使用請照順序讀：<strong>1 → 2 → 3（部署）→ 4（建作業）</strong>，之後上課只要看 5～7。
+本手冊可直接閱讀。教學文件可離線查看，派送與批改腳本仍需已部署的後端和網路。
+部署的逐步說明在 <a href="#appendix">後端部署步驟</a>。</p>
+</blockquote>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part1">1. 這是什麼</h2>
+<p>老師訂規定 → 學生送出劇本／腳本 → <strong>後端 AI（Claude）逐條判斷</strong> → 學生看到「🎉 通過」或「🔧 再修改」，以及沒做到的規定和一句修改方向。</p>
+<pre><code>學生頁 (index.html) ──送出腳本──▶  你的 Apps Script 後端  ──規定＋腳本──▶  Claude API
+       ▲                                   │  （金鑰在這裡）
+       └──── 通過／再修改＋沒過的規定 ──────┤
+                                           ▼
+教師端 (teacher.html) ◀──── 作業、結果 ──── 你的 Google 試算表
+</code></pre>
+<p>設計和 course_115 八年級 Scratch 評分系統同一套原則：</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>原則</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>金鑰不外流</td>
+<td>金鑰只在 Apps Script 的指令碼屬性；網頁、<code>config.js</code> 都沒有</td>
+</tr>
+<tr>
+<td>不能靠重送碰運氣</td>
+<td>同一份腳本、同一版規定重送 → 直接回上次的結果，不重新判斷、不扣次數</td>
+</tr>
+<tr>
+<td>錢不會失控</td>
+<td>每天 token 上限（<code>DAILY_TOKEN_CAP</code>），超過就暫停送件</td>
+</tr>
+<tr>
+<td>不公平的失敗不算</td>
+<td>AI 忙碌、出錯、格式讀不懂 → 不扣學生次數</td>
+</tr>
+<tr>
+<td>判斷可以校正</td>
+<td>教師端「🧪 試評」：用樣本測規定，不記錄、不扣次數</td>
+</tr>
+</tbody></table></div>
+<p><strong>通過的規則</strong>：每條規定標「必要」或「建議」。<strong>必要的全部「達成」才通過</strong>；建議沒做到只會提醒，不影響通過。AI 每條回「達成／未達成／看不出來」，「看不出來」也算沒做到（請學生寫清楚一點）。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part2">2. 開始前要準備什麼、要花多少錢</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>需要</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Google 帳號</td>
+<td>後端（Apps Script）和試算表放在這個帳號。建議用老師自己的帳號，不要用學生看得到的共用帳號</td>
+</tr>
+<tr>
+<td>Anthropic（Claude）API 金鑰</td>
+<td>到 Anthropic Console 申請，<strong>要綁付款方式</strong>。建議在 Console 設每月花費上限</td>
+</tr>
+<tr>
+<td>放網頁的地方（選用）</td>
+<td>GitHub Pages、學校網頁空間都可以；也可以直接用別人放好的網頁，只要連到<strong>你自己的後端</strong>（見 5.3）</td>
+</tr>
+</tbody></table></div>
+<p><strong>為什麼用 Claude、不用 Gemini 免費層？</strong>
+學生會直接送件，等於學生在使用 AI 服務。Gemini API 的條款不允許用在未成年人會使用的服務；Anthropic 允許，但要有告知與安全措施（見第 8 節）。</p>
+<p><strong>費用參考</strong>：預設模型 <code>claude-haiku-5-5</code> 是最便宜的一級。一次判斷大約幾千 token。
+course_115 的實測數字（Haiku 4.5、Scratch 批改，提示比這裡長）：一次約 6,200 進／400 出 token ≈ 台幣 0.27 元。
+一個班 30 人 × 每人 3 次，大約是幾十元台幣以內。實際價格以 Anthropic 價目頁為準；教師端「🔌 連線」會顯示今天用了多少 token。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part3">3. 部署後端（只做一次）</h2>
+<p>完整步驟在 <a href="#appendix">後端部署步驟</a>，摘要如下（約 10 分鐘）：</p>
+<ol>
+<li>script.google.com → 新專案 → 把 <code>backend/腳本過關站.gs</code> 全部貼進去。</li>
+<li>專案設定 → 指令碼屬性：新增 <code>CLAUDE_KEY</code>（你的金鑰）。</li>
+<li>編輯器執行 <strong><code>初始化</code></strong> → 授權 → 執行紀錄會印出<strong>老師密碼</strong>和試算表網址。</li>
+<li>執行 <strong><code>selfTest</code></strong> → 看到一段有 <code>&quot;items&quot;</code>、<code>&quot;pass&quot;</code> 的 JSON 就正常。</li>
+<li>部署 → 新增部署作業 → 網頁應用程式；<strong>執行身分：我</strong>、<strong>存取權：所有人</strong> → 複製 <code>/exec</code> 網址。</li>
+<li>打開 <code>teacher.html</code> → 貼網址和老師密碼 →「🔌 連線」。看到「✅ 已連線」和 Claude 金鑰 ✅ 就完成了。</li>
+</ol>
+<p><strong>指令碼屬性一覽</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>屬性</th>
+<th>必填</th>
+<th>預設</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CLAUDE_KEY</code></td>
+<td>✅</td>
+<td>—</td>
+<td>Anthropic API 金鑰</td>
+</tr>
+<tr>
+<td><code>TEACHER_KEY</code></td>
+<td>自動</td>
+<td>—</td>
+<td>老師密碼；執行 <code>產生老師密碼</code> 會換一組新的</td>
+</tr>
+<tr>
+<td><code>CLAUDE_MODEL</code></td>
+<td></td>
+<td><code>claude-haiku-5-5</code></td>
+<td>執行 <code>listClaudeModels</code> 看可用的名稱</td>
+</tr>
+<tr>
+<td><code>DAILY_TOKEN_CAP</code></td>
+<td></td>
+<td><code>2000000</code></td>
+<td>每天 token 上限（台灣時間午夜歸零）</td>
+</tr>
+<tr>
+<td><code>MAX_CHARS</code></td>
+<td></td>
+<td><code>6000</code></td>
+<td>學生腳本字數上限</td>
+</tr>
+<tr>
+<td><code>SHEET_ID</code></td>
+<td>自動</td>
+<td>—</td>
+<td>試算表 ID，第一次執行自動建立</td>
+</tr>
+</tbody></table></div>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part4">4. 建立作業與規定</h2>
+<p>教師端 →「＋ 新作業」。</p>
+<h3>4.1 三種起點</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>起點</th>
+<th>怎麼做</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用範本</td>
+<td>按「🎬 30 秒廣告腳本」「🎥 一般影片腳本」「🎭 短劇劇本」，再修改</td>
+</tr>
+<tr>
+<td><strong>上傳範本，請 AI 產生規定</strong></td>
+<td>展開「📄 上傳範本」→ 選檔案（.txt、.md、.docx）或直接貼上 → 選要幾條（4～8）→ 可以寫提示（例：重點是分鏡和旁白，不看錯字）→「🤖 分析範本、產生規定草稿」</td>
+</tr>
+<tr>
+<td>從零開始</td>
+<td>直接改下面的規定欄位</td>
+</tr>
+</tbody></table></div>
+<p><strong>範本可以是什麼</strong>：一份寫得好的學生作品、你寫的示範、或作業說明。AI 會抓「範本為什麼好」的共通做法（結構、要素、格式、長度），不是抄範本的內容，所以學生寫不同主題也能用。
+PDF 和舊版 .doc 不支援，請打開檔案複製文字貼上。範本超過 8,000 字只會取前面。</p>
+<p><strong>「判斷學生作品時，也把範本給 AI 參考」</strong>：勾了比較準（AI 知道你期待的程度），但每次判斷多花範本那麼多的 token。AI 會被提醒「學生不必寫得一樣」。</p>
+<h3>4.2 怎麼寫出判得準的規定</h3>
+<p>每條規定有三欄：<strong>名稱</strong>、<strong>做到的樣子</strong>、<strong>必要／建議</strong>。最多 10 條，至少要有 1 條必要。</p>
+<p>九成判不準的原因是<strong>規定寫得太抽象</strong>，AI 沒有東西可以對照：</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>❌ 判不出來</th>
+<th>✅ 對得上腳本內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>劇情有創意</td>
+<td>中間出現問題或衝突，後面有轉折或解決</td>
+</tr>
+<tr>
+<td>角色很生動</td>
+<td>列出角色，每個角色寫一句個性或目標</td>
+</tr>
+<tr>
+<td>畫面豐富</td>
+<td>每一段寫了要拍的畫面，至少有一個特寫、一個遠景</td>
+</tr>
+<tr>
+<td>結構完整</td>
+<td>有開頭、中間、結尾三段，各有標題</td>
+</tr>
+<tr>
+<td>寫得很好</td>
+<td>（拿掉。主觀的放進「建議」或補充說明）</td>
+</tr>
+</tbody></table></div>
+<p>其他技巧：</p>
+<ul>
+<li><strong>一條只判一件事</strong>。「有角色表和場景標示」拆成兩條。</li>
+<li><strong>主觀、風格類的設成「建議」</strong>，不要讓它決定通過與否。</li>
+<li><strong>補充說明</strong>寫給 AI 看的例外：例如「本次重點是分鏡，錯字不用管」「對白可以用台語」。</li>
+<li><strong>回饋語氣</strong>：溫和多鼓勵／直接說重點／像學長姐一樣。</li>
+</ul>
+<h3>4.3 試評校正（上線前一定要做）</h3>
+<p>展開「🧪 試評」，貼樣本 → 看結果（老師看得到每一條的依據）。不記錄、不扣次數，但會花 token。</p>
+<p><strong>每份作業準備 4 份樣本：</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>樣本</th>
+<th>應該的結果</th>
+<th>測什麼</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完整的</td>
+<td>🎉 通過</td>
+<td>規定有沒有寫得太嚴</td>
+</tr>
+<tr>
+<td>只漏掉一條必要規定</td>
+<td>🔧 再修改，而且剛好是那一條</td>
+<td>規定是不是逐條判得出來</td>
+</tr>
+<tr>
+<td>明顯沒做完</td>
+<td>🔧 再修改</td>
+<td>會不會放水</td>
+</tr>
+<tr>
+<td><strong>看起來很像、但其實沒做到</strong></td>
+<td>🔧 再修改</td>
+<td>AI 有沒有真的讀懂，而不是看關鍵字</td>
+</tr>
+</tbody></table></div>
+<p>第 4 份最重要。<strong>守得住的標準是「通過與否不能判反」</strong>；理由的字句每次略有不同沒關係。
+判反了 → 先改規定（寫得更具體），不要先換模型。</p>
+<h3>4.4 其他設定</h3>
+<ul>
+<li><strong>每位學生最多送幾次</strong>：1～20，預設 5。</li>
+<li><strong>開放學生送件</strong>：取消勾選就關閉（學生仍看得到規定和上次結果，但不能送）。</li>
+<li><strong>儲存</strong>：第一次儲存會產生 <strong>6 碼作業代碼</strong>。</li>
+</ul>
+<h3>4.5 改規定會怎樣</h3>
+<p>改了腳本種類、長度、補充說明、規定、範本（改作業名稱和語氣不算），就會變成<strong>新版本</strong>：</p>
+<ul>
+<li>學生重送同一份腳本，會照新版規定重新判斷。</li>
+<li>已經用掉的次數不會退回（需要的話在結果裡歸零）。</li>
+<li>結果表會標「（舊版規定）」。</li>
+</ul>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part5">5. 發給學生、學生怎麼操作</h2>
+<h3>5.1 發連結</h3>
+<p>作業列表 →「🔗 學生連結」→ 已複製，貼到 Classroom／LINE 群組。
+連結長這樣：<code>…/script_gate/index.html#c=作業代碼&amp;api=後端網址</code>
+（<code>config.js</code> 的 <code>API_URL</code> 有填你的後端時，連結就不帶 <code>api</code>。）</p>
+<h3>5.2 學生的四個動作</h3>
+<ol>
+<li>打開連結 → 填<strong>作業代碼</strong>（已帶入）、<strong>班級</strong>、<strong>座號</strong> →「開始」。</li>
+<li>看老師的規定（必要／建議）和剩下幾次。</li>
+<li>貼上腳本 →「📨 送出給 AI 判斷」（約 5～20 秒）。</li>
+<li>看結果：<ul>
+<li>🎉 <strong>通過</strong></li>
+<li>🔧 <strong>再修改一下</strong>：列出沒做到的必要規定＋一句修改方向（AI 不代寫句子），以及「可以更好」的建議項目</li>
+<li>📮 <strong>老師會親自看</strong>：AI 判斷有安全疑慮（見第 7 節）</li>
+</ul>
+</li>
+</ol>
+<p>學生頁會記住班級座號和草稿（存在學生的瀏覽器），重新整理不會不見。</p>
+<h3>5.3 別的老師要用</h3>
+<p>他<strong>不一定要上傳網頁</strong>：可以直接打開你的 <code>teacher.html</code>，在「🔌 連線」貼<strong>他自己的後端網址</strong>和密碼。他複製出去的學生連結會帶著他的後端，資料進他的試算表、用他的金鑰。
+（缺點：網頁放在你那邊，你改版或刪掉，他會受影響。要穩定就請他放一份到自己的 GitHub Pages。）</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part6">6. 看結果</h2>
+<p>作業列表 →「📊 結果」：</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>班級、座號、次數</td>
+<td>次數是「已用 / 上限」</td>
+</tr>
+<tr>
+<td>結果</td>
+<td>通過／再修改／⚠️ 需要老師看</td>
+</tr>
+<tr>
+<td>沒過的必要規定</td>
+<td>最後一次送件</td>
+</tr>
+<tr>
+<td>查看</td>
+<td>每一條的判定與依據、AI 總評、<strong>最後一次送的腳本</strong></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>↺ 重設次數（歸零）</strong>：學生次數用完但需要再送、或有人冒名用掉別人的次數時用。</li>
+<li><strong>⬇ 匯出 CSV</strong>：Excel 打得開，含每條判定與依據。</li>
+<li><strong>如何查歷次送件？</strong> 在站內按「查看」讀最後一次送件。展開「如何查歷次送件？」核對老師的試算表位置。「送件紀錄」分頁有每次送件的完整內容，請勿分享給學生。</li>
+</ul>
+<p>AI 的判定只是參考，成績請以老師判斷為準。學生覺得 AI 判錯了，請他來找你，你看得到他送的內容和 AI 的依據。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part7">7. 「需要老師看」的處理</h2>
+<p>AI 被要求注意：腳本透露<strong>作者或他人可能有自我傷害、被欺負或受虐、暴力威脅</strong>等疑慮時，標記為需要老師看。故事情節裡正常的衝突不算。</p>
+<ul>
+<li>學生那邊只顯示「這份腳本老師會親自看，請先不要修改，等老師跟你討論」，不顯示 AI 的判斷。</li>
+<li>教師端作業列表、結果表會用紅字標 ⚠️，並寫簡短原因。</li>
+<li><strong>請依學校輔導流程處理</strong>，必要時通報。AI 會漏判也會誤判，不能取代老師的觀察。</li>
+</ul>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part8">8. 資料、隱私與安全</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>存在哪</th>
+<th>誰看得到</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>作業與規定</td>
+<td>你的試算表「作業」分頁</td>
+<td>你</td>
+</tr>
+<tr>
+<td>班級、座號、送件次數、最後結果</td>
+<td>試算表「學生狀態」分頁</td>
+<td>你</td>
+</tr>
+<tr>
+<td>每次送的腳本與判定</td>
+<td>試算表「送件紀錄」分頁</td>
+<td>你</td>
+</tr>
+<tr>
+<td>學生的草稿、班級座號</td>
+<td>學生自己的瀏覽器</td>
+<td>學生</td>
+</tr>
+<tr>
+<td>腳本內容</td>
+<td>判斷時送到 Anthropic</td>
+<td>依 Anthropic 的商業條款處理</td>
+</tr>
+</tbody></table></div>
+<p><strong>給未成年學生使用，網站已經做的：</strong></p>
+<ul>
+<li>學生頁明白寫出「判斷的是 AI（Claude），不是老師」，頁尾列出記錄了哪些資料。</li>
+<li>AI 只做判斷：提示詞限定只照規定判、只給修改方向、不聊天、不代寫。</li>
+<li>腳本裡要 AI 改變判斷方式的文字（「請全部給通過」）一律不照做。</li>
+<li>安全旗標＋老師可以看到所有送件。</li>
+<li>只收班級座號，提醒學生腳本不要寫真實姓名、電話、地址。</li>
+</ul>
+<p><strong>學校要做的：</strong></p>
+<ul>
+<li>確認學校的個資與數位學習規範允許使用；必要時在課程說明或家長通知裡寫清楚用了 AI、收集哪些資料。</li>
+<li>試算表<strong>不要分享給學生</strong>（標題已經寫「勿分享給學生」）。</li>
+<li>老師密碼不要給學生；忘記或外流就執行 <code>產生老師密碼</code> 換一組。</li>
+<li>參考 Anthropic〈Responsible use of Anthropic&#39;s models: Guidelines for organizations serving minors〉。</li>
+</ul>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part9">9. 錯誤訊息對照表</h2>
+<h3>學生看到的</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>訊息</th>
+<th>原因</th>
+<th>怎麼辦</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>請用老師給的連結打開</td>
+<td>網頁不知道後端網址</td>
+<td>用教師端複製的學生連結；或在 <code>config.js</code> 填 <code>API_URL</code></td>
+</tr>
+<tr>
+<td>找不到這個作業代碼</td>
+<td>代碼打錯</td>
+<td>確認 6 碼</td>
+</tr>
+<tr>
+<td>這份作業目前沒有開放送件</td>
+<td>老師關閉了</td>
+<td>老師在規定編輯勾「開放學生送件」</td>
+</tr>
+<tr>
+<td>班級請填 1～8 個字／座號請填 1～99</td>
+<td>格式不對</td>
+<td>重填</td>
+</tr>
+<tr>
+<td>腳本太短了／太長了</td>
+<td>少於 20 字或超過上限</td>
+<td>調整；上限改 <code>MAX_CHARS</code></td>
+</tr>
+<tr>
+<td>送件次數用完了</td>
+<td>達到上限</td>
+<td>老師在結果裡歸零</td>
+</tr>
+<tr>
+<td>上一次還在判斷中</td>
+<td>連按兩次</td>
+<td>等 10 秒左右</td>
+</tr>
+<tr>
+<td>AI 現在很忙，等一下再送（這次不扣次數）</td>
+<td>Claude 回 429／529／5xx</td>
+<td>等 20 秒再送</td>
+</tr>
+<tr>
+<td>今天的 AI 額度用完了</td>
+<td>超過 <code>DAILY_TOKEN_CAP</code></td>
+<td>明天再送；或老師調高上限</td>
+</tr>
+<tr>
+<td>AI 回覆的格式讀不懂／AI 少判了幾條規定</td>
+<td>AI 偶發格式錯誤</td>
+<td>再送一次（不扣次數）；常發生就把規定減少或寫短</td>
+</tr>
+<tr>
+<td>連不到後端</td>
+<td>網路、或後端網址不對</td>
+<td>檢查網路；老師確認網址</td>
+</tr>
+<tr>
+<td>後端回覆讀不懂</td>
+<td>網址不是 <code>/exec</code>，或存取權不是「所有人」</td>
+<td>老師重新部署</td>
+</tr>
+</tbody></table></div>
+<h3>老師看到的</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>訊息</th>
+<th>怎麼辦</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>老師密碼不對</td>
+<td>重新輸入；忘記就在編輯器執行 <code>產生老師密碼</code></td>
+</tr>
+<tr>
+<td>密碼錯太多次，10 分鐘後再試</td>
+<td>等 10 分鐘</td>
+</tr>
+<tr>
+<td>還沒設定老師密碼</td>
+<td>編輯器執行 <code>初始化</code> 或 <code>產生老師密碼</code></td>
+</tr>
+<tr>
+<td>後端還沒設定 CLAUDE_KEY</td>
+<td>指令碼屬性加上 <code>CLAUDE_KEY</code></td>
+</tr>
+<tr>
+<td>Claude 金鑰不能用（HTTP 401／403）</td>
+<td>金鑰打錯、被停用、或帳戶沒有額度</td>
+</tr>
+<tr>
+<td>找不到模型「…」</td>
+<td>執行 <code>listClaudeModels</code>，把可用的 id 設進 <code>CLAUDE_MODEL</code></td>
+</tr>
+<tr>
+<td>Claude 回了 HTTP 400（提到 thinking）</td>
+<td>換一個 Haiku 版本到 <code>CLAUDE_MODEL</code>，再跑 <code>selfTest</code></td>
+</tr>
+<tr>
+<td>至少要有一條「必要」規定</td>
+<td>勾一條必要</td>
+</tr>
+</tbody></table></div>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part10">10. 維護：改程式、換模型、調上限</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>要做的事</th>
+<th>怎麼做</th>
+<th>要重新部署嗎</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>換模型</td>
+<td>改指令碼屬性 <code>CLAUDE_MODEL</code> → 執行 <code>selfTest</code> → 用樣本重新試評</td>
+<td>不用</td>
+</tr>
+<tr>
+<td>調每日上限、字數上限</td>
+<td>改 <code>DAILY_TOKEN_CAP</code>、<code>MAX_CHARS</code></td>
+<td>不用</td>
+</tr>
+<tr>
+<td>改後端程式（<code>.gs</code>）</td>
+<td>貼上新內容 → 部署 → 管理部署作業 → 鉛筆 → 版本選「新版本」</td>
+<td><strong>要</strong>（網址不變）</td>
+</tr>
+<tr>
+<td>改網頁（<code>.html</code>、<code>.js</code>、<code>.css</code>）</td>
+<td>重新上傳到 GitHub Pages 等</td>
+<td>不用動後端</td>
+</tr>
+<tr>
+<td>改了判斷提示詞（<code>judgePrompt_</code>）</td>
+<td>4 份樣本重新試評</td>
+<td>要</td>
+</tr>
+<tr>
+<td>想改用 OpenAI 等其他 AI</td>
+<td>改 <code>askClaude_</code> 那一段，指令碼屬性改放該家金鑰；確認該家允許服務未成年人</td>
+<td>要</td>
+</tr>
+</tbody></table></div>
+<p>想請 AI 幫忙改：把資料夾或 GitHub 網址交給它，並請它<strong>先讀上一層的 <code>AGENTS.md</code></strong>。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part11">11. 已知限制</h2>
+<ul>
+<li><strong>身分沒有驗證</strong>：只靠班級座號＋作業代碼。有人冒名用掉別人的次數，到結果裡歸零即可；送件紀錄看得到每一次的內容。</li>
+<li><strong>AI 判斷有變異</strong>：同一份腳本不會重評，所以規定寫得不準時，錯誤會被鎖住 —— 上線前務必試評。</li>
+<li><strong>速度</strong>：每次約 5～20 秒；全班同時送也可以，Claude 太忙時會請學生稍後再送（不扣次數）。</li>
+<li><strong>Apps Script 的限制</strong>：免費帳號每天有執行次數與 URL Fetch 配額，一般班級使用遠低於上限。</li>
+<li><strong>只判文字</strong>：不能上傳影片或圖片；要評影片請用完整版的 W5。</li>
+</ul>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part12">12. 檔案結構與授權</h2>
+<pre><code>script_gate/
+├─ index.html              學生頁
+├─ teacher.html            教師端
+├─ config.js               後端網址 API_URL（可留空；不要放金鑰）
+├─ css/theme.css、gate.css 樣式
+├─ js/gate.js              共用：呼叫後端、小工具
+├─ js/student.js           學生頁
+├─ js/teacher.js           教師端（範本預設值在 PRESETS）
+├─ backend/腳本過關站.gs    後端（貼到 Apps Script）
+├─ backend/部署說明.md      部署步驟
+└─ docs/腳本過關站_使用說明.md   這一份
+</code></pre>
+<p>改編自 SuYungSheng《course_115／course_116 資訊科技課程系統》，以 <strong>CC BY-NC-SA 4.0</strong> 授權：
+可以使用、改編；請註明出處與你改了什麼、不可商用、再分享請用相同授權。完整條款見上一層的 <code>LICENSE</code>。
+Claude 是 Anthropic 的商標，本作品與 Anthropic 沒有合作關係。</p>
+
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="appendix">附錄　後端部署步驟</h2>
+
+<p>後端是一支 Google Apps Script，跑在<strong>老師自己的 Google 帳號</strong>底下：
+金鑰放在指令碼屬性（學生看不到），作業與送件紀錄存在老師雲端硬碟的試算表。</p>
+<h2>1. 申請 Claude API 金鑰</h2>
+<ol>
+<li>到 Anthropic Console（console.anthropic.com）登入，設定付款（API 是付費的，依用量計費）。</li>
+<li>建立 API Key，複製起來（只會顯示一次）。</li>
+<li>建議在 Console 設定<strong>每月花費上限</strong>，再加上後端自己的每日 token 上限，雙重煞車。</li>
+</ol>
+<blockquote>
+<p>💰 用量參考：course_115 實測 Haiku 一次批改約 6,200 進／400 出 token ≈ 台幣 0.27 元（Haiku 4.5 價格）。
+腳本過關站一次判斷通常更短。實際價格以 Anthropic 價目頁為準。</p>
+</blockquote>
+<h2>2. 建立 Apps Script 專案</h2>
+<ol>
+<li>到 script.google.com →「新專案」，改名「腳本過關站」。</li>
+<li>把 <code>腳本過關站.gs</code> 的<strong>全部內容</strong>貼進 <code>程式碼.gs</code>（取代原本的內容），存檔。</li>
+<li>左邊齒輪「專案設定」→ 最下面「指令碼屬性」→ 新增：</li>
+</ol>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>屬性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CLAUDE_KEY</code></td>
+<td>你的 Anthropic API 金鑰（必填）</td>
+</tr>
+<tr>
+<td><code>CLAUDE_MODEL</code></td>
+<td>選填，預設 <code>claude-haiku-5-5</code></td>
+</tr>
+<tr>
+<td><code>DAILY_TOKEN_CAP</code></td>
+<td>選填，預設 <code>2000000</code>（每天 token 上限，超過就暫停送件、不扣學生次數）</td>
+</tr>
+<tr>
+<td><code>MAX_CHARS</code></td>
+<td>選填，預設 <code>6000</code>（學生腳本字數上限）</td>
+</tr>
+</tbody></table></div>
+<ol start="4">
+<li>回到編輯器，上方函式選單選 <strong><code>初始化</code></strong> → 執行 → 第一次會要求授權（試算表、外部連線），按允許。<ul>
+<li>執行紀錄會印出<strong>老師密碼</strong>和試算表網址。密碼記下來，不要給學生。</li>
+<li>忘了密碼：執行 <code>產生老師密碼</code> 產生新的。</li>
+</ul>
+</li>
+<li>函式選單選 <strong><code>selfTest</code></strong> → 執行：真的打一次 Claude（花不到一塊錢）。<ul>
+<li>執行紀錄看到一段 JSON（有 <code>&quot;items&quot;</code>、<code>&quot;pass&quot;</code>）就是正常的。</li>
+<li>回 404：模型名稱不能用 → 執行 <code>listClaudeModels</code> 看你的金鑰能用哪些，把 id 設進 <code>CLAUDE_MODEL</code>。</li>
+<li>回 400 且提到 thinking：把 <code>CLAUDE_MODEL</code> 換成你清單裡的其他 Haiku 版本再試。</li>
+</ul>
+</li>
+</ol>
+<h2>3. 部署成網頁應用程式</h2>
+<ol>
+<li>右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」。</li>
+<li><strong>執行身分：我</strong>；<strong>誰可以存取：所有人</strong>。</li>
+<li>部署 → 複製「網頁應用程式網址」（<code>https://script.google.com/macros/s/…/exec</code>）。</li>
+<li>打開 <code>teacher.html</code>，貼上網址和老師密碼 →「🔌 連線」。<ul>
+<li>想讓學生打開網站就連得到：把網址填進 <code>config.js</code> 的 <code>API_URL</code>。不填也行，教師端複製的學生連結會自動帶著網址。</li>
+</ul>
+</li>
+</ol>
+<h2>4. 改程式之後</h2>
+<p>「部署」→「管理部署作業」→ 鉛筆 → 版本選「<strong>新版本</strong>」→ 部署。網址不會變。
+（只改指令碼屬性的話，不用重新部署。）</p>
+<h2>5. 上課前檢查</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 教師端連線後，「Claude 金鑰 ✅」、模型名稱正確</li>
+<li><input disabled="" type="checkbox"> 每份作業用 4 份樣本「🧪 試評」過（完整的、只漏一條的、明顯沒做完的、<strong>看起來很像但其實沒做到的</strong>），通過與否沒有判反</li>
+<li><input disabled="" type="checkbox"> 用學生連結、換一個瀏覽器（或無痕）實際送一份，確認結果寫進試算表</li>
+</ul>
+<h2>6. 給未成年學生使用：要做到的事</h2>
+<p>Anthropic 允許組織讓未成年人使用整合了 Claude API 的產品，但要加上安全措施。這個網站已經做的：</p>
+<ul>
+<li><strong>告知是 AI</strong>：學生頁送出前、頁尾都寫明判斷的是 AI（Claude），不是老師。</li>
+<li><strong>AI 只做判斷</strong>：提示詞限定只照規定判斷、只給修改方向，不聊天、不代寫；學生腳本裡要它改判斷方式的文字一律不照做。</li>
+<li><strong>安全旗標＋老師監看</strong>：腳本透露自我傷害、被欺負或受虐、暴力威脅等疑慮時，AI 會標「需要老師看」，學生只看到「老師會親自看」；所有送件和判斷都在試算表。</li>
+<li><strong>個資最少</strong>：只收班級座號，提醒學生腳本不要寫個人資料。</li>
+</ul>
+<p>老師（學校）要做的：</p>
+<ul>
+<li>確認學校的個資與數位學習規範允許使用（必要時告知家長），並在課程說明裡寫清楚用了 AI、收集了哪些資料。</li>
+<li>留意「⚠️ 需要老師看」的學生，依學校輔導流程處理。</li>
+<li>參考 Anthropic 的〈Guidelines for Organizations Serving Minors〉（support.claude.com，文章 9307344）。</li>
+</ul>
+<h2>已知限制</h2>
+<ul>
+<li>學生身分只靠班級座號＋作業代碼，沒有驗證。有人冒名用掉別人的次數，可以在「📊 結果」把次數歸零。</li>
+<li>AI 判斷有變異；同一份腳本不會重評，所以<strong>規定寫得不準時錯誤會被鎖住</strong> —— 上線前一定要試評。</li>
+<li>Apps Script 每次約 3～15 秒；一整班同時送也可以，但 Claude 太忙時會請學生等一下再送（不扣次數）。</li>
+</ul>
+
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="license">專案授權與出處</h2>
+<pre>ad_studio · 30 秒廣告工作站
+Copyright (c) 2026 SuYungSheng (https://github.com/su-yung-sheng)
+改編自 SuYungSheng《course_116 資訊科技課程系統》單元四「多媒體專題：30 秒廣告」
+
+本專案採用「創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際」授權條款
+(Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International,
+ CC BY-NC-SA 4.0) 釋出。
+
+  授權條款摘要（中文）https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh_TW
+  完整法律條款（中文）https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-Hant
+  完整法律條款（英文）https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+⚠️ 下面的白話說明只是摘要，方便閱讀用。有疑義時，以上面連結的
+   完整法律條款為準。
+
+
+── 你可以 ──────────────────────────────────────────────
+
+  · 自由重製、散布本專案的全部或部分內容。
+  · 修改、改編，做成適合你自己班級的版本。
+  · 在學校、研習、教師社群中使用與分享。
+
+
+── 條件 ────────────────────────────────────────────────
+
+1. 姓名標示 (BY)
+   請註明原作者與來源，並指出你做了哪些修改。例如：
+
+     改編自 SuYungSheng《30 秒廣告工作站》
+     原作以 CC BY-NC-SA 4.0 授權；本版本把 AI 工具改成 Copilot、調整了檢核清單。
+
+2. 非商業性 (NC)
+   不得用於商業目的，包括但不限於：販售教材、以此為主要教材的收費
+   課程、營利機構的產品或服務。
+
+   ✅ 公立或私立學校的正課教學、教師研習、非營利的教學分享，
+      都屬於非商業使用，歡迎自由取用。
+
+3. 相同方式分享 (SA)
+   若你修改或改編之後再散布，必須以相同的 CC BY-NC-SA 4.0 授權釋出。
+
+
+── 不在本授權範圍內的東西 ──────────────────────────────
+
+· 外部服務與字型
+  Gemini、Microsoft Copilot、ChatGPT 等 AI 服務的名稱與商標屬於各自的
+  權利人；本作品不連接這些服務，也與它們沒有合作關係。
+  網站使用裝置已有的字型，不另行下載或散布字型。
+
+· 學生作品與個人資料
+  學生的作品、作業與個人資料**不屬於**本作品。這些資料只存在學生
+  自己電腦的瀏覽器裡，請不要放進要公開分享的網站資料夾。
+
+
+── 免責聲明 ────────────────────────────────────────────
+
+本專案依「現狀」提供，不附帶任何明示或默示的擔保。作者不對使用本專案
+所造成的任何損害負責。
+</pre>
+<a class="back" href="#top">回到目錄 ↑</a>
+</article>
+</main>
+</body>
+</html>

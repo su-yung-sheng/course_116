@@ -41,7 +41,7 @@
     var box = document.getElementById('conn'), ok = !!status;
     box.innerHTML = '<details class="card"' + (ok ? '' : ' open') + '><summary class="row between"><h2 class="h2">🔌 連線</h2>' +
       (ok ? '<span class="chip ok">✅ 已連線・' + esc(status.model) + '</span>' : '<span class="chip warn">⚠️ 還沒連線</span>') + '</summary>' +
-      '<p class="small soft mt1">第一次用？先照 <a href="backend/部署說明.md" target="_blank">backend/部署說明.md</a> 把後端部署好（約 10 分鐘）。</p>' +
+      '<p class="small soft mt1">第一次用？先照 <a href="docs/manual.html#appendix">站內部署步驟</a> 把後端部署好（約 10 分鐘）。</p>' +
       '<div class="grid g2 mt2"><label class="field">後端網址（Apps Script 網頁應用程式，/exec 結尾）<input class="input" id="c-url" value="' + esc(G.api()) + '" placeholder="https://script.google.com/macros/s/…/exec"></label>' +
       '<label class="field">老師密碼<input class="input" id="c-key" type="password" autocomplete="off" value="' + esc(key()) + '"></label></div>' +
       '<label class="chk mt1"><input type="checkbox" id="c-rem"' + (function () { try { return localStorage.getItem('gate-tkey') ? ' checked' : ''; } catch (e) { return ''; } })() + '><span>記住密碼在這台電腦（自己的電腦才勾）</span></label>' +
@@ -49,7 +49,7 @@
       (ok ? '<div class="stat mt2"><div><b>Claude 金鑰</b>' + (status.key ? '✅ 已設定' : '❌ 沒設定（指令碼屬性 CLAUDE_KEY）') + '</div>' +
         '<div><b>模型</b>' + esc(status.model) + (status.modelSet ? '' : '<span class="tiny soft">（程式預設）</span>') + '</div>' +
         '<div><b>今天用量</b>' + Number(status.tokens).toLocaleString() + ' / ' + Number(status.cap).toLocaleString() + ' tokens</div>' +
-        '<div><b>資料</b><a href="' + esc(status.sheet) + '" target="_blank" rel="noopener">↗ 試算表</a></div></div>' : '') + '</details>';
+        '<div><b>資料</b>在作業清單按「結果」查看</div></div>' : '') + '</details>';
     document.getElementById('c-go').onclick = function () {
       var u = document.getElementById('c-url').value.trim();
       if (!G.goodApi(u)) { drawConn('後端網址要是 https://script.google.com/… 開頭'); return; }
@@ -239,7 +239,10 @@
       var L = data.list, r = data.task.rules, pass = L.filter(function (x) { return x.result === '通過'; }).length, fl = L.filter(function (x) { return x.flag; }).length;
       d.el.querySelector('.card').innerHTML = '<div class="row between"><h2 class="h2">📊 ' + esc(data.task.title) + '（' + esc(data.task.code) + '）</h2><button class="btn sm" data-close>✕ 關閉</button></div>' +
         '<p class="small mt1">' + L.length + ' 人送過・通過 ' + pass + ' 人' + (fl ? '・<b style="color:var(--bad)">⚠️ 需要老師看 ' + fl + ' 人</b>' : '') + '</p>' +
-        '<div class="row mt1"><button class="btn sm" id="r-csv">⬇ 匯出 CSV</button><a class="btn sm" href="' + esc(data.sheet) + '" target="_blank" rel="noopener">↗ 打開試算表（完整送件紀錄）</a><button class="btn sm" id="r-re">↻ 重新整理</button></div>' +
+        '<div class="row mt1"><button class="btn sm" id="r-csv">⬇ 匯出 CSV</button><button class="btn sm" id="r-re">↻ 重新整理</button></div>' +
+        (data.sheet ? '<details class="mt1"><summary class="small bold">如何查歷次送件？</summary>' +
+          '<p class="small">按「查看」可讀最後一次送件。歷次紀錄在老師的試算表「送件紀錄」分頁，請勿分享給學生。</p>' +
+          '<label class="field">試算表位置（僅供老師核對）<input class="input" readonly value="' + esc(data.sheet) + '"></label></details>' : '') +
         (L.length ? '<div class="scroll-x mt2"><table class="t small"><tr><th>班級</th><th>座號</th><th>次數</th><th>結果</th><th>沒過的必要規定</th><th>最後送出</th><th></th></tr>' + L.map(function (x, i) {
           return '<tr' + (x.flag ? ' class="r-bad"' : '') + '><td>' + esc(x.cls) + '</td><td>' + esc(x.seat) + '</td><td>' + x.used + ' / ' + data.task.max + '</td>' +
             '<td>' + (x.flag ? '<b style="color:var(--bad)">' + esc(x.flag) + '</b>' : x.result === '通過' ? '<span class="chip ok">通過</span>' : '<span class="chip warn">再修改</span>') + (x.ver !== data.task.ver ? ' <span class="tiny soft">（舊版規定）</span>' : '') + '</td>' +

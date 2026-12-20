@@ -14,6 +14,7 @@
 | AI | 網站不連 AI：幫學生寫好提示詞，複製到學校的 AI 工具（預設 Gemini 教育版，可設定） | 後端（Google Apps Script）呼叫 Claude API，預設 `claude-haiku-5-5` |
 | 費用 | 免費 | 付費（老師自己的 Claude 金鑰，有每日 token 上限） |
 | 需要部署 | 不用，打開就能用 | 要部署後端，見 `script_gate/backend/部署說明.md` |
+| 📖 站內手冊 | [完整版與配樂曲目表](docs/manual.html) | [腳本過關站與部署說明](script_gate/docs/manual.html) |
 | 📘 詳細說明 | [`docs/完整版_使用說明.md`](docs/完整版_使用說明.md) | [`script_gate/docs/腳本過關站_使用說明.md`](script_gate/docs/腳本過關站_使用說明.md) |
 
 - 完整版：學生只填暱稱，進度存在瀏覽器，可下載／匯入進度檔；已有片長設定的進度沿用原版本。詳見[六節課安排](docs/完整版_使用說明.md#4-課程安排)。
@@ -21,7 +22,7 @@
 
 ## W4 配樂與字幕實驗室
 
-[開啟 W4](https://su-yung-sheng.github.io/course_116/ad_studio/#W4) · [36 首配樂與下載對照表](media/music/README.md)
+[開啟 W4](index.html#W4) · [36 首配樂與下載對照表](media/music/README.md)
 
 本次由 Codex 協作擴充 W1 十二種風格及 W4 配樂庫。每首有 15／30 秒兩版。可將示範片或自己的影片搭配推薦曲、反差曲和本機音樂試聽，記下卡點後在 iMovie 或 Shotcut 剪輯。本次由 Codex 協作加入 W2 三句同步預覽、六種字幕樣式、卡點對齊、逐句複製與 SRT 下載。可在 W4 預先查看 W5 六項評分規準。進度檔不含自備影音，請另外備份。
 

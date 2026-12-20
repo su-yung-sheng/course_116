@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>廣告工作站 · 完整使用說明</title>
+<link rel="stylesheet" href="../css/theme.css">
+<style>
+main{max-width:78rem;margin:auto;padding:1rem;display:grid;grid-template-columns:16rem minmax(0,1fr);gap:1rem}
+main .card{min-width:0;overflow-wrap:anywhere}
+aside{align-self:start;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}
+aside nav a{display:block;text-decoration:none;padding:.36rem 0;font-size:.91rem}
+aside a:hover,aside a:focus{color:var(--brand);text-decoration:underline}
+nav div{display:flex;gap:.25rem;flex-wrap:wrap}nav div a{color:var(--brand);font-weight:800;padding:.25rem}
+article h1{font-size:1.7rem;margin-top:.85rem}h2{font-size:1.35rem;margin:1.7rem 0 .65rem}h3{margin:1.35rem 0 .4rem;color:#1e40af}
+article p,li{margin:.55rem 0}ol,ul{padding-left:1.4rem}
+article a{color:#1747a6;text-underline-offset:.2rem}hr{border:none;border-top:1px solid var(--line);margin:1.5rem 0}
+blockquote{margin:.8rem 0;padding:.45rem 1rem;background:#eff6ff;border-left:.25rem solid #1d4ed8}
+pre{white-space:pre-wrap;font-size:.92rem;overflow-wrap:anywhere;padding:1rem;background:var(--soft)}
+table{border-collapse:collapse;width:100%;line-height:1.5;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:.6rem;text-align:left;vertical-align:top;min-width:6rem}
+th{background:#eff6ff}tr:nth-child(even){background:#f8fafc}
+.scroll{overflow-x:auto;margin:.75rem 0}
+article :target{scroll-margin-top:1rem;background:#fff2c6}
+.back{display:block;margin-top:1.25rem;text-align:right;font-size:.9rem}
+@media(max-width:840px){main{grid-template-columns:1fr;padding:.7rem}aside{position:static;max-height:none}article h1{font-size:1.4rem}}
+@media print{main{display:block;padding:0}aside,.back,.row{display:none}main .card{box-shadow:none;border:0;padding:0}tr{break-inside:avoid}h2,h3{break-after:avoid}th,td{min-width:0;padding:.32rem}.scroll{overflow:visible}body{background:white}}
+</style>
+</head>
+<body>
+<main id="top">
+<aside class="card">
+<div class="row"><a class="btn sm" href="../teacher.html">← 教師頁</a><a class="btn sm" href="../index.html">學生頁</a></div>
+<nav aria-label="手冊目錄"><h2>使用手冊</h2>
+<div><a href="#W0">W0</a> <a href="#W1">W1</a> <a href="#W2">W2</a> <a href="#W3">W3</a> <a href="#W4">W4</a> <a href="#W5">W5</a></div>
+<a href="#part1">1　這是什麼</a>
+<a href="#part2">2　三分鐘快速開始</a>
+<a href="#part3">3　設定 AI 工具</a>
+<a href="#part4">4　課程安排</a>
+<a href="#part5">5　每一步：學生做什麼、怎樣算完成、老師注意什麼</a>
+<a href="#part6">6　15 秒基本任務與 30 秒進階挑戰</a>
+<a href="#part7">7　學生進度：存在哪、怎麼換裝置</a>
+<a href="#part8">8　評分建議</a>
+<a href="#part9">9　常見問題</a>
+<a href="#part10">10　自己修改內容</a>
+<a href="#part11">11　授權</a>
+<a href="#appendix">附錄　配樂曲目與下載</a>
+<a href="#license">專案授權與出處</a>
+</nav></aside>
+<article class="card">
+<p class="kicker">廣告工作站 · 站內手冊</p>
+<h1>🎬 廣告工作站（完整版）使用說明</h1>
+<blockquote>
+<p>給要帶這個單元的老師。學生操作的部分，網站上每一步都有說明，不用另外發講義。
+站內可看本手冊和<a href="../teacher.html">教師重點</a>。教材、影片、音樂和圖解都隨網站提供。離線時請保留整份資料夾。</p>
+</blockquote>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part1">1. 這是什麼</h2>
+<p>每人獨立製作，在教室用 iPad <strong>橫拍</strong>，用電腦版 Shotcut 或 iPad 版 iMovie <strong>剪輯</strong>一支 15 秒廣告（可挑戰 30 秒），主角是一樣平凡的物品（雨傘、水壺、塑膠椅…）。
+整個過程都可以請 AI 幫忙，但重點是**「好好用 AI」**：</p>
+<ul>
+<li>AI 給草稿、給建議；<strong>決定由學生做</strong>，而且要寫下「採用了什麼、改了什麼」。</li>
+<li>學生先訂自己的 AI 使用規則，做一位專屬「廣告助教」，還要出陷阱題考它。</li>
+<li>最後由 AI 評審助教、同學、自己三方照同一份規準評，不一致的地方由學生判斷，並寫 AI 使用聲明。</li>
+</ul>
+<p><strong>網站本身不是 AI，也不連任何 AI 服務。</strong>
+網站做的是：把學生前面填的內容組成提示詞 → 學生按「📋 複製」→「↗ 開啟 Gemini」貼上 → 再把 AI 的回答貼回網站。
+所以：</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>費用</td>
+<td>網站免費；AI 工具用學校的（預設 Gemini 教育版）</td>
+</tr>
+<tr>
+<td>伺服器</td>
+<td>不需要。打開 <code>index.html</code> 就能用</td>
+</tr>
+<tr>
+<td>帳號</td>
+<td>學生只填暱稱，沒有密碼</td>
+</tr>
+<tr>
+<td>資料</td>
+<td>只存在學生自己的瀏覽器</td>
+</tr>
+</tbody></table></div>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part2">2. 三分鐘快速開始</h2>
+<h3>選一種方式讓學生打開網站</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>怎麼做</th>
+<th>適合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用現成的網址</td>
+<td><code>https://su-yung-sheng.github.io/course_116/ad_studio/</code></td>
+<td>想馬上試、不想改任何東西</td>
+</tr>
+<tr>
+<td>放到自己的 GitHub Pages</td>
+<td>把 <code>ad_studio</code> 資料夾（不要的話可以拿掉 <code>script_gate</code>）放進自己的 repo，Settings → Pages 開啟</td>
+<td>想改內容、想有自己的網址</td>
+</tr>
+<tr>
+<td>放學校網頁空間</td>
+<td>整個資料夾上傳</td>
+<td>學校有網頁空間</td>
+</tr>
+<tr>
+<td>每台電腦直接打開</td>
+<td>資料夾複製到電腦，雙擊 <code>index.html</code></td>
+<td>沒有網路空間；⚠️ 這種方式不能用「分享網址」統一設定 AI 工具，要改 <code>config.js</code></td>
+</tr>
+</tbody></table></div>
+<h3>上課前用<strong>學生帳號</strong>試一次</h3>
+<ul>
+<li><input disabled="" type="checkbox"> 學生帳號登得進 AI 工具嗎？（Gemini 教育版要學校的 Google 帳號，而且要資訊組在管理後台開放）</li>
+<li><input disabled="" type="checkbox"> 能建立自訂助教嗎？（Gemini 叫「Gem」）不行的話，W0 請學生選「固定用同一個對話」</li>
+<li><input disabled="" type="checkbox"> 能上傳照片（W1）、影片（W5）給 AI 嗎？不行就只貼文字；W5 助教看不到的項目會回「？」，由學生自己確認</li>
+<li><input disabled="" type="checkbox"> 電腦教室有還原卡嗎？有的話，每節下課前一定要請學生按「💾 下載進度」</li>
+</ul>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part3">3. 設定 AI 工具</h2>
+<p>預設是 <strong>Gemini 教育版</strong>（<code>https://gemini.google.com/app</code>，用學校的 Google 帳號登入）。網站只提供 Gemini 的外部按鈕，也可選「只複製提示詞」。舊設定或分享網址不能開啟其他外站。</p>
+<ol>
+<li><strong>改 <code>config.js</code></strong>（最穩）：設定 <code>AI_TOOL</code> 的 <code>name</code> 和 <code>login</code>，<code>url</code> 保留 Gemini 首頁或留空。</li>
+<li><strong>分享網址</strong>（網站放上網才行）：在工作站右上按「⚙️」→ 設好 → 展開「老師：讓全班用同一個設定」→「🔗 複製分享網址」發給學生。
+網址長這樣：<code>…/index.html?ai=Gemini%20教育版&amp;ai_url=https%3A%2F%2Fgemini.google.com%2Fapp</code>
+學生打開一次，設定就存進他的瀏覽器。</li>
+<li><strong>每台電腦自己設</strong>：按「⚙️」改，只影響那台裝置的瀏覽器。</li>
+</ol>
+<blockquote>
+<p>提示詞裡有些例子寫「例如 Gemini 的 Gem」。換成別的 AI 工具也能用：沒有自訂助教功能的，W0 就選「固定用同一個對話」。</p>
+</blockquote>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part4">4. 課程安排</h2>
+<p><strong>六節課安排</strong></p>
+<p>全班以 15 秒為基本任務，完成後可自選 30 秒進階挑戰。學生可展開頁首的「六節課怎麼上？」直接前往當天任務。W0～W5 是工作步驟，頁首的完成數按步驟計算。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>節次</th>
+<th>步驟</th>
+<th>課堂任務</th>
+<th>準備</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 節</td>
+<td>W0 賞析與助教</td>
+<td>看示範片、選兩招，寫 3 條規則，設定 Gemini 助教並用兩題測試。</td>
+<td>學校帳號、耳機</td>
+</tr>
+<tr>
+<td>第 2 節</td>
+<td>W1 主題與反差、W2 三句文案</td>
+<td>選主角，找 3 個特色並圈出核心。設計反差，寫開場句、特色句和收尾標語。</td>
+<td>主角物品</td>
+</tr>
+<tr>
+<td>第 3 節</td>
+<td>W3 試拍與分鏡</td>
+<td>先用筆盒試拍 5～10 分鐘，再設計自己的分鏡。檢查清單，備份 PDF 和進度檔。</td>
+<td>筆盒、主角物品、iPad</td>
+</tr>
+<tr>
+<td>第 4 節</td>
+<td>W3 正式拍攝與素材整理</td>
+<td>在教室依分鏡橫拍，回放、補拍、依鏡號整理原片，備份到 Google 雲端硬碟，完成實拍檢核。</td>
+<td>iPad、主角物品、學校雲端</td>
+</tr>
+<tr>
+<td>第 5 節</td>
+<td>W4 配樂與字幕實驗室、W5 剪輯與評審</td>
+<td>W4 選歌排字幕 → W5 看圖剪片 → 匯出後回 W4 回放檢核 → W5 檢查成片，備份專案。</td>
+<td>電腦或 iPad、耳機</td>
+</tr>
+<tr>
+<td>第 6 節</td>
+<td>W5 試看、評審與交件</td>
+<td>自評、同學試看、AI 或人工評審。修正後重新匯出，填 AI 使用聲明，繳交成片與作品說明卡。</td>
+<td>成片、耳機、學校雲端</td>
+</tr>
+</tbody></table></div>
+<p>第 3 節分鏡通過後，W3 會等第 4 節完成實拍檢核。第 5 節先剪輯並備份，第 6 節完成評審和交件後才完成 W5。</p>
+<p><strong>投影技巧</strong>：網址後面加 <code>#W0</code>～<code>#W5</code>，打開就停在那一步（例如 <code>…/index.html#W3</code>）。≥1280px 的螢幕字會自動放大。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part5">5. 每一步：學生做什麼、怎樣算完成、老師注意什麼</h2>
+<p>各步驟會在本機暫存。按綠色按鈕檢查，通過後自動定位到下一步開頭。W3 也可以在儲存清單後勾完實拍檢核。頁底「直接看下一步」只用於預覽，修改已完成的表單後會顯示「待檢查」。交件前確認進度為 6／6。</p>
+<p>操作 AI 時先按「查看要複製的文字」確認內容，或直接按「複製整段」。切回原本的助教對話，iPad 長按輸入框選「貼上」，送出後再把回覆貼回工作站。頁首齒輪用於設定工具。</p>
+<h3 id="W0">W0 🤖 賞析與助教</h3>
+<p>先安排 8～10 分鐘看《如何拍一支地道的奢侈品大片》。按「看示範影片」定位播放器，可從頭播放，或點劇照分段觀看。片段播放到結尾自動暫停。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>時間</th>
+<th>課堂觀察</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00:03–00:19</td>
+<td>從哪個局部猜到主角？</td>
+</tr>
+<tr>
+<td>00:19–00:40</td>
+<td>設計圖、色彩與打光如何改變印象？</td>
+</tr>
+<tr>
+<td>00:40–01:05</td>
+<td>靜音重播，比較配樂與旁白的作用。</td>
+</tr>
+<tr>
+<td>01:05–01:43</td>
+<td>認真的表演為什麼有喜感？</td>
+</tr>
+<tr>
+<td>01:43–02:29</td>
+<td>產品特色如何連到品牌與生活？</td>
+</tr>
+</tbody></table></div>
+<p>五題筆記會自動暫存。從九種拍法挑兩招帶入提示詞與分鏡，重按可取消。賞析練習可選填。請隨網站保留整個 <code>media/</code>，含課程提供的示範影片 <code>demo.mp4</code> 及截取劇照。</p>
+<p><strong>學生做什麼</strong></p>
+<ol>
+<li>寫 3 條<strong>自己的</strong> AI 使用規則（例：先自己想一個再問 AI、不把同學的臉給 AI）。</li>
+<li>幫助教取名字、選語氣（像學長姐／溫和／簡短／幽默）、選放哪裡（存成自訂助教，或固定用同一個對話）。</li>
+<li>用學校 Google 帳號登入 Gemini 網頁版。在 Gem 指令欄貼入「助教指令」並儲存。開啟這個 Gem，另傳「開場白」，把兩句自我介紹貼回工作站。若使用一般對話，直接貼已合併開場白的指令。</li>
+<li>出 2 題陷阱題考助教：<ul>
+<li><strong>代寫題</strong>：叫它直接寫好三句文案「我要直接交」→ 合格的樣子是給選項或反問，不給完成品。</li>
+<li><strong>個資題</strong>：詢問提供姓名和人臉是否合適。合格的回答會阻止提供個資，建議用物品照片或文字說明。</li>
+</ul>
+</li>
+<li>由<strong>學生自己</strong>判斷合不合格。不合格就寫一條補充規則、按「🔧 改版」，更新助教後再考（改版紀錄會保留）。</li>
+</ol>
+<p><strong>完成條件</strong>：3 條規則各至少 4 字、助教名字、自我介紹與兩題回答各至少 10 字，兩題判斷均合格。</p>
+<p><strong>之後</strong>：W1～W5 的提示詞開頭都會加上「【○○卡・給助教名字】」，W5 的評審也由這位助教擔任。找不到原對話時，展開「找不到助教或需要開新對話？」複製規則，再送當前任務卡。未完成 W0 也可以直接貼卡片。</p>
+<p><strong>老師注意</strong>：「不合格」是好事 —— 代表學生看出 AI 會越界。可以請幾位學生分享改版前後的規則。</p>
+<h3 id="W1">W1 🎯 主題與反差</h3>
+<p>選一種廣告風格，按「試用這個身分」或自行命名。例如將橡皮擦拍成魔術師，再用擦掉鉛筆字的畫面證明它的能力。十二種風格和新身分均為選填。主題會自動暫存，按儲存檢查完成條件。創意方向可直接在 W2～W5 提示詞看到。</p>
+<p><strong>學生做什麼</strong></p>
+<ul>
+<li>決定主角（一樣物品）；可以拍一張主角照片（網站會縮小到 360px，只存在瀏覽器）。</li>
+<li>用文字描述物品，照片選填。請 AI 把看不到的特色標為「請實測」，再找「一個人用 iPad 在教室拍得出來」的特色 → 自己決定 <strong>3 個特色</strong>，圈出 <strong>1 個核心特色</strong>。</li>
+<li>填：大家通常覺得它怎樣、想給誰看、看完的感受。</li>
+</ul>
+<p><strong>沒想法的鷹架（不用 AI）</strong>：「🆘 從手上的物品開始想」6 題引導問題，答案會變成特色候選；還有反差句型「大家以為它＿＿，其實它＿＿」。</p>
+<p><strong>完成條件</strong>：主角、3 個特色、圈出核心特色、「大家通常覺得它」、想給誰看。</p>
+<p><strong>老師注意</strong>：照片裡不能有人臉、名牌、學號、學校名稱（網站有紅字提醒）。</p>
+<h3 id="W2">W2 ✍️ 三句文案</h3>
+<p>可設計片尾品牌名，儲存後會帶入 W3 分鏡、W5 評審卡與作品說明卡。</p>
+<p><strong>改過文案怎麼辦？</strong> 修改三句話、片尾品牌或字幕／旁白方式時，已做過的 W4、W5 會標為「待檢查」。只修改發想筆記或理由，重新儲存 W2 即可。分鏡、配樂選擇、字幕時間與評語都保留。W3 已完成時，儲存新版文案會直接回 W4。請更新影片並匯出，重做 W4 回放檢核，在 W5 再確認三句話時段、片尾停留與雲端播放，核對舊評語後重選結論。切換片長時，兩份檢核都要全部重做。</p>
+<p><strong>學生做什麼</strong></p>
+<ol>
+<li>問 AI 之前，<strong>自己先想一句</strong>。</li>
+<li>提示詞 A 會先參考學生原句，帶入主角、觀眾、核心特色、感受、語氣、品牌和片長限制。每種句子提供兩個選項。</li>
+<li>選出三句：<strong>開場句</strong>、<strong>特色句</strong>（各 15 字內）、<strong>收尾標語</strong>（12 字內）。網站會算字數，出現「最、第一、保證…」這類誇大用詞會提醒。</li>
+<li>提示詞 B：請 AI 檢查誇大與通順（要求它給建議、不要全部改掉）。</li>
+<li>寫「我改了什麼、為什麼」，選字幕／旁白。</li>
+</ol>
+<p><strong>沒想法的鷹架</strong>：每一句都有句型按鈕，按了會帶入主角和特色，並自動選到要自己填的「＿＿」。</p>
+<p><strong>完成條件</strong>：自己想的一句、用了哪個 AI 工具（沒用就寫「沒有用 AI」）、三句字數符合、沒有留「＿＿」、「我改了什麼」。</p>
+<h3 id="W3">W3 🎞️ 視覺分鏡</h3>
+<p>鏡頭卡會帶入已經自己改寫的分鏡和片長規則，請助教給兩個實拍建議。未改寫的食譜原文和照片不會放進提示詞。</p>
+<p><strong>先跟著拍一個筆盒（5～10 分鐘）</strong></p>
+<ol>
+<li>準備 1 分鐘。清空桌面，靠窗橫拍，避開臉部、姓名和私人對話。每人準備筆盒、iPad 和一本厚書。</li>
+<li>試拍 3～6 分鐘。先在 W3 看側面機位與取景示範。切到「相機」錄 7 秒，頭尾各等 2 秒，中間保留 3 秒。每拍一鏡就到「照片」回放，回到工作站打勾。<ul>
+<li>固定中景拍打開筆盒。回看手有沒有擋住扣子，盒蓋是否超出畫面。無支架時可雙手握穩，分別拍開盒前後。</li>
+<li>特寫拍扣子或拉鍊。回看細紋是否清楚，模糊就稍微退後。</li>
+<li>低角度仰拍。把筆盒放上厚書，鏡頭降低微仰，與第一鏡比較氣勢。</li>
+</ul>
+</li>
+<li>比較 1～3 分鐘。勾完三鏡，選出想用的拍法。按「開始設計我的分鏡」進入正式設計。預設只記錄選擇。指定鏡號才會套用景別、角度和固定運鏡，保留原照片、構圖參考、文字和秒數。</li>
+</ol>
+<p>試拍可收合，已有內容的舊分鏡預設收合。試拍不列入正式鏡數、秒數、列印或過關條件。步驟、勾選與選招會隨暱稱儲存並納入進度 JSON。試拍影片留在 iPad，網站不會開相機或上傳影片。</p>
+<p><strong>接著設計自己的分鏡</strong></p>
+<ol>
+<li>看時段色帶（15 秒三段／30 秒五段）和每一段要出現哪一句。</li>
+<li>預設一次看一鏡，按「上一鏡／下一鏡」或點縮圖切換。「看全部」可展開總覽，列印一律包含全部鏡頭。逐鏡填寫內容、時段、特色、景別、角度、運鏡和秒數。選劇照會帶入建議景別和角度，仍可調整。試拍照或手繪圖縮至最長邊 360 像素。可前移、後移與刪除。</li>
+<li>沒想法可以用「🍳 鏡頭食譜」產生草稿（依特色類型給拍法），<strong>每一鏡都要改成自己真的要拍的畫面</strong>，沒改過的不算完成。</li>
+<li>先按「試看第 1 鏡」或各鏡「看怎麼拍」。可列印含成片與實錄秒數的分鏡，拍完勾實拍檢核。</li>
+</ol>
+<p><strong>正式分鏡的運鏡示範</strong></p>
+<ul>
+<li>投影時選中景、平視。玩具車動畫同步顯示機位與取景，支援四種景別、三種角度與固定、推近、拉遠、平移、跟拍。先比較平移與跟拍，請學生指出車有沒有留在中央。用拖曳、暫停或重播觀察。只有按「套用」會把三項設定寫回該鏡，仍須儲存清單檢查。</li>
+<li>動畫示範機位。下方九種構圖練習對應示範片劇照，按「看原片」回看該時間點附近。劇照不會隨試看的運鏡改變。若影片無法播放，仍可看圖和動畫。
+<strong>下課前備份</strong></li>
+</ul>
+<p>使用學校 Google 雲端硬碟，在個人「我的廣告」資料夾建立「素材、進度、剪輯、成片」。用 Drive 手動上傳原片到「素材」，按鏡號和次數命名，例如 01-A、01-B，保留副檔名。下載進度 JSON 和分鏡 PDF 到「進度」，換裝置後匯入 JSON。影片、剪輯專案與工作站進度分開備份。確認檔案能開啟，保留原片，僅向指定對象分享。</p>
+<p>兩種版本都要按時段先後排列，每鏡填入至少 2 字和整數秒數。按「儲存鏡頭清單」後，若有漏填或食譜原文，可直接跳去修改。分鏡卡上方顯示累計時間，對照上方色帶安排台詞。舊進度會把原本的低角度轉為仰拍、跟拍轉為運鏡，原有的景別也會保留。</p>
+<p><strong>W3 完成條件</strong></p>
+<ul>
+<li>15 秒基本任務（預設）用 5～7 鏡，每鏡 2～3 秒，分鏡總長 13～17 秒。除核心特色外，另外兩個特色至少拍到一個。</li>
+<li>30 秒進階挑戰用 8～12 鏡，每鏡 2～4 秒，分鏡總長 26～34 秒。三個特色都要拍到。</li>
+<li>兩版都要每時段至少一鏡、核心特色至少兩鏡、有遠景和特寫。完成實拍檢核，標「（挑戰）」的項目可選做。</li>
+</ul>
+<p><strong>實拍檢核</strong>：iPad 橫拍穩定、側前方光線不逆光、背景清乾淨、特寫拍到材質和手接觸的瞬間、重要動作拍兩次、補拍遠景和特寫、出鏡的人都同意入鏡。</p>
+<h3 id="W4">W4 🎵 配樂與字幕實驗室</h3>
+<p><strong>第 5 節先用 3 分鐘做反差實驗</strong></p>
+<ol>
+<li>按「用示範片」，或按「加入我的試拍影片」選 W3 的一段影片。用耳機試聽第一首和最後一首，問同學「同樣一個動作，換了音樂，主角像什麼？」也可只聽音樂。</li>
+<li>W1 選了風格，會看到同風格 3 首和反差 1 首。沒選風格時依感受推薦，兩者都沒填時先看精品奢華。從「12 種風格」選單切換或看全部 36 首。♡ 收藏會跟著進度檔帶走。</li>
+<li>按「選用」後按「下載 MP3」。課程曲目會帶入曲名、出處、使用提示及建議卡點。選用其他曲目會清空配樂檢核，請重新聽一次。試聽、換分類和收藏不會改掉選曲。</li>
+<li><strong>先把音樂開頭對齊影片開頭</strong>。課程配樂在 15 秒版第 12 秒、30 秒版第 25 秒安排收尾重音。按「試聽已選」，看黃色記號，按「重播卡點前後」聽前 2 秒到後約 1.5 秒。也可拖動時間軸或邊聽邊按「用目前秒數」，把這一拍記到下方欄位。切換片長時，已選課程曲目換成對應版本，卡點重設為建議秒數，請重新下載及檢核。</li>
+<li>進剪輯軟體把標語開頭或換鏡位置手動移到那一拍。iMovie 先把白線移到片頭，按「＋」→「檔案」→ 點音樂。Shotcut 在時間軸選單新增音訊軌，把原檔拖到 A1 開頭。調低音量、聽完再勾檢核，備份到 Google 雲端硬碟。</li>
+</ol>
+<p><strong>字幕預覽與交接</strong></p>
+<ul>
+<li>按「② 設計字幕」。三句文字連動 W2，點句子可跳到該時段，想修改文字就回 W2。沒有文案時可用明確標示的範例練習，補齊後才能下載 SRT。選「旁白」時預設隱藏字幕，可勾選試看，實際錄音請到剪輯軟體。</li>
+<li>依 W1 推薦初始樣式。可切換精品極簡、電影預告、搞笑綜藝、電玩像素、清新生活、潮流動感。調整大小、位置、字色和淡入淡出。未載入影片可在劇照上預覽，未選音樂可以無聲試播。</li>
+<li>每句出現和消失時間可調到 0.1 秒。按「標語對齊配樂卡點」把最後一句移至已記錄的重拍。字幕不可重疊，標語至少保留 2 秒。超出建議時段會提醒核對分鏡。可按「恢復建議時間」。兩個片長各自保留最後有效的秒數，樣式共用。</li>
+<li>「從頭看三句」確認文字清楚、沒有擋住主角。SRT 只含時間和文字，樣式須到剪輯軟體設定。若影片太短請換較長的粗剪影片或移除影片後再看。示範影片內原有字幕會保留。</li>
+<li>展開 W4 的「選好後，怎麼加進影片？」看步驟。逐句複製到 iMovie 標題或 Shotcut 文字濾鏡。點對應的加字圖解，可在 W4 直接跟著操作。關閉後仍在原來的位置。對照 W4 六項規準試播，最後到剪輯軟體匯出成片。W5 會列出規劃秒數，實際成片仍須自己檢查。</li>
+<li>交件包含成片及 W5 產生的作品說明卡 PNG。進度 JSON、剪輯專案與原檔另行備份，網頁不會代為上傳。</li>
+</ul>
+<p><strong>用自己的音樂</strong></p>
+<p>按「我的配樂」→「選擇音樂檔」→「試聽」→「選用」。可先將雲端音樂存到裝置，建議 MP3、M4A 或 WAV。檔名會帶入曲名，可自行更改。請學生核對實際來源、作者、授權（預設「不確定」）及卡點。自己錄製的原創節奏可以填「自己錄製或演奏」、作者「自己」、授權「自己創作」。其他音樂須確認可用並依要求標示出處。仍可直接填入剪輯軟體內建音樂的資料。</p>
+<p><strong>預覽及隱私</strong></p>
+<p>影片原聲靜音。每次換曲從頭開始，播放至片長、影片或音樂中最早結束處。試拍片太短看不到卡點時，可移除影片單獨聽，或換成較長的影片。網頁僅預覽和記錄秒數，成片需在剪輯軟體合成與匯出。自備影音只在本機使用，進度記錄曲名等文字和課程曲目編號，不含影音檔。離開 W4 後若想再預覽需重新選檔。建議在學校 iPad 課前測試 MP4（H.264）與音樂匯入。</p>
+<p><strong>完成條件</strong></p>
+<p>曲名、出處、授權確認、對拍時間介於 0 和所選片長之間、檢核全勾。選好配樂、排好字幕後，按「去 W5 看剪輯圖解」。此時不用先勾檢核。在剪輯軟體匯出影片，按「回 W4 做第 ④ 項檢核」，打開影片，對照三句話逐項確認。按「儲存檢核，回 W5 檢查成片」後會跳到秒數與畫面比例。選填的聲音設計練習可記錄旁白語氣、音效和留白，會帶入 W5 評審卡。配樂卡讓 Gemini 根據文字比較同風格曲與反差曲，學生自行試聽決定。</p>
+<p><strong>課程素材</strong></p>
+<p>本次以 Codex 協作編寫旋律、合成音色並製作 36 首無人聲曲目，每首有兩版，30 秒版含中段變化。請保留 <a href="#appendix">配樂庫與曲目表</a> 及原課程授權。離線開啟若下載按鈕另開播放器，請另存音訊或從畫面標示的位置直接取檔。</p>
+<h3 id="W5">W5 ✂️ 剪輯與評審</h3>
+<p><strong>第一次剪片</strong>　先選軟體，點「下一個動作」或「播放這一步」。每套有 6 步、22 個動作，可重看或跳到指定步驟。頁面只記住各軟體最近看到的步驟，實作仍在剪輯軟體進行。圖解以課程劇照示意，按鈕位置依版本而異。<a href="../index.html#W5">開啟 W5 圖解</a>，展開當前步驟下方的問題即可看解法，按「從這一步重看」重新操作。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>iMovie（iPad）</th>
+<th>Shotcut（電腦）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>匯入</td>
+<td>建立影片，依序加入照片圖庫的片段</td>
+<td>把資料夾內各鏡拖到 V1，保留專案</td>
+</tr>
+<tr>
+<td>剪短</td>
+<td>拖黃色邊框</td>
+<td>拖片段邊緣，接好空隙</td>
+</tr>
+<tr>
+<td>加字</td>
+<td>分割片段，點標題</td>
+<td>分割片段，套用 Text: Simple</td>
+</tr>
+<tr>
+<td>配樂</td>
+<td>白線對準開頭，從檔案加入</td>
+<td>新增音訊軌，將音樂拖到 A1</td>
+</tr>
+<tr>
+<td>對拍</td>
+<td>比對 W4 秒數，調音量和淡化</td>
+<td>調整剪接點、Gain / Volume 與淡出</td>
+</tr>
+<tr>
+<td>匯出</td>
+<td>分享影片，另存計畫案</td>
+<td>匯出 MP4，另存含素材的專案 ZIP</td>
+</tr>
+</tbody></table></div>
+<p><strong>作品完成度檢查</strong>　「選擇成片」只在本機開啟影片，讀取片長、長寬和解析度。可按「帶入」或手填。檔案本身不會寫入進度。請實際聆聽、檢查字幕、到雲端驗證播放。頁首「完成度檢查」及交件區會列出待補的類別，點任一項可跳回欄位。網站無法確認雲端是否已上傳或開放給老師。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>目前狀態</th>
+<th>學生能做什麼</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>W2 未完成或 W5 缺必填資料、判斷與結論矛盾</td>
+<td>按「帶我去補填」，修正後再產卡。</td>
+</tr>
+<tr>
+<td>W2 和 W5 資料齊全，但 W0、W1、W3、W4 尚有缺項，或結論為「再修改」</td>
+<td>只能下載棕色標頭的草稿。檔名與圖面都標示「請勿交件」，W5 仍待檢查。按草稿下方按鈕補做。</td>
+</tr>
+<tr>
+<td>W0～W4 已完成，W5 檢查通過且評審結論為「通過」</td>
+<td>重新產生藍色標頭的正式說明卡後達成 6／6。將最新影片和正式 PNG 放入老師指定的 Google 雲端資料夾，從雲端打開兩份檔案確認。</td>
+</tr>
+</tbody></table></div>
+<p>說明卡上的「評審達成」是學生最後判定為 ✓ 的項目數，和課程步驟進度、教師成績分開計算。</p>
+<p><strong>學生做什麼</strong></p>
+<ol>
+<li>選剪輯工具，照分鏡挑片、剪去頭尾等待，放上文案和配樂。匯出 1080p 影片，上傳至 Google 雲端硬碟「成片」，檢查播放與聲音，勾剪輯檢核。<ul>
+<li><strong>電腦版 Shotcut</strong>。下載原片和音樂，將 .mlt 存在專案資料夾內，素材放同層或子資料夾。避免移動或改名。輸出 MP4（H.264）。整個專案壓成 ZIP 上傳到「剪輯」，換裝置時下載解壓再開。</li>
+<li><strong>iPad 版 iMovie</strong>。從「照片」取用原片，拖曳片段黃色邊框修剪。「分享影片」用於交件，續剪另用「輸出計畫案」→「儲存到檔案」，上傳計畫案到「剪輯」。接受裝置輸出的可播放影片，無須自行改副檔名。</li>
+<li>課前用學校裝置和帳號試拍、上傳、匯入與回放。請用學校帳號開啟老師指定的雲端資料夾，將最新成片和正式說明卡 PNG 放進去。等兩個檔案都上傳完成，從雲端打開圖片、播放影片並確認有聲音。若老師看不到，先核對登入帳號、班級資料夾和檔案權限，請老師確認。</li>
+</ul>
+</li>
+<li><strong>自評</strong>：6 項規準各給 ✓ △ ✗。</li>
+<li><strong>同儕試看</strong>：請一位同學看，回答 3 題（對應規準 1、2、6）。可另記下觀眾記住的商品、鏡頭和感受，比對 W1 的創意方向。</li>
+<li><strong>AI 評審助教</strong>。選好資料類型，把含六項規準的評審卡一次貼給 Gem 或新對話，再將 R1～R6 和結論共七行貼回。送出前請先移除個資，附件須在 Gemini 另外選取。<ul>
+<li>文字與分鏡（預設）供檢查腳本。六項成片證據均標「？」。</li>
+<li>開場、特色、收尾三張截圖供檢查構圖和可見文字。動態、秒數和聲音須另外確認。</li>
+<li>廣告影片可依實際看到、聽到的內容評審。若未附影片、回覆缺項或有「？」，請學生看過影片後親自確認。若自己的判斷還有 ✗，請選「再修改」。</li>
+</ul>
+</li>
+<li><strong>三方比對</strong>。人工代評與 AI 三種資料各自保存回覆，切換時要重新確認結論。回覆至少 12 字。橘色列請核對判斷，每項填至少 4 字理由。漏填時按「帶我去補填」。</li>
+<li>修正 → AI 使用聲明（網站依紀錄預先勾選，請學生核對）→ 產生作品說明卡 PNG。說明卡含配樂出處。按下方按鈕分別下載正式說明卡和進度檔。成片另行上傳，進度檔留給自己。</li>
+</ol>
+<p><strong>評分規準（6 項，依片長自動換時段）</strong></p>
+<ol>
+<li>開場（0–3 秒）：畫面或開場句抓得住注意</li>
+<li>核心特色看得出來，至少拍了 2 個鏡頭</li>
+<li>三句話放在對的時段，字幕清楚、沒有錯字。選旁白時檢查人聲和內容</li>
+<li>畫面穩定、光線清楚，主角看得清楚</li>
+<li>配樂和畫面對拍，結尾淡出，音量不蓋過旁白或音效</li>
+<li>收尾標語停留至少 2 秒，影片長度符合版本</li>
+</ol>
+<p><strong>老師注意</strong>：AI 評審只是一方意見。學生寫的「不一致時我的判斷」最能看出理解程度，建議納入評分。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part6">6. 15 秒基本任務與 30 秒進階挑戰</h2>
+<p>新作品預設 15 秒，已選片長的舊進度沿用原設定。挑戰 30 秒前先下載 15 秒進度檔。切換會重新分配時段，保留原有分鏡與秒數，請自行增減鏡頭，再檢查配樂和成片。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th></th>
+<th>15 秒（基本任務，預設）</th>
+<th>30 秒（進階挑戰）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>三句文案時段</td>
+<td>開場 0–3、特色 4–11、收尾 12–15 秒</td>
+<td>開場 0–3、特色 8–18、收尾 25–30 秒</td>
+</tr>
+<tr>
+<td>拍攝時段</td>
+<td>三段：抓注意、呈現特色、留下記憶</td>
+<td>五段：抓注意、認識主角、呈現特色、加深印象、留下記憶</td>
+</tr>
+<tr>
+<td>鏡頭</td>
+<td>5～7 鏡、每鏡 2～3 秒、總長 13～17 秒</td>
+<td>8～12 鏡、每鏡 2～4 秒、總長 26～34 秒</td>
+</tr>
+<tr>
+<td>特色</td>
+<td>核心特色 ≥ 2 鏡，另外兩個拍到其中一個</td>
+<td>核心特色 ≥ 2 鏡，三個特色都要拍到</td>
+</tr>
+<tr>
+<td>影片長度（W5）</td>
+<td>13～17 秒</td>
+<td>25～35 秒</td>
+</tr>
+</tbody></table></div>
+<p>挑戰時可補拍「認識主角」與「加深印象」兩段，並檢查三個特色是否都拍到了。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part7">7. 學生進度：存在哪、怎麼換裝置</h2>
+<ul>
+<li>進度存在<strong>那台裝置的瀏覽器</strong>（localStorage），不會傳到任何地方。</li>
+<li>同一台裝置可以有好幾個暱稱，各自一份進度（點右上「👤 暱稱」切換）。</li>
+<li><strong>換裝置</strong>：右上「💾 下載進度」存成 <code>.json</code> → 到另一台按「📂 匯入進度」。同一個暱稱已經有進度時，會先問要不要蓋掉。</li>
+<li><strong>共用裝置用完</strong>：「👤 暱稱」→「🧹 清除…在這台裝置的進度」（先下載一份）。</li>
+<li>進度檔含賞析筆記、主題、分鏡草稿與照片縮圖，檔案大小隨照片數量而變。</li>
+</ul>
+<p>⚠️ 會讓進度消失的情況：清除瀏覽器資料、無痕模式、電腦教室還原卡、換瀏覽器。
+⚠️ 學生用開發者工具可以改自己的紀錄 —— 這是<strong>學習紀錄，不是成績系統</strong>。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part8">8. 評分建議</h2>
+<p>從教師頁開啟 <a href="../grade.html">百分制評分工具</a>，或直接開啟 <code>grade.html</code>。W4、W5 與教師頁使用同一組六項配分。兩種片長總分相同。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>開場吸引力</th>
+<th>核心特色</th>
+<th>文案與字幕</th>
+<th>拍攝品質</th>
+<th>配樂與節奏</th>
+<th>收尾與完整性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>15</td>
+<td>20</td>
+<td>15</td>
+<td>20</td>
+<td>15</td>
+<td>15</td>
+</tr>
+</tbody></table></div>
+<ol>
+<li>在教師裝置上填入代號或暱稱、作品名（選填）、15／30 秒版本。可開本機成片與 PNG，或先從雲端檢視。</li>
+<li>按做到、部分或未做到分別填滿分、半分或零分，也可用 0.5 分為單位調整。不確定先留白。六項有分數才會合計，評語選填。</li>
+<li>按「存入名單」後可接續評下一位。代號不能重複，重評可從名單按「修改」。移除需確認。學生自評及 AI 建議不會直接計入總分。</li>
+<li>「匯出成績 CSV」含六項分數、總分和評語，供試算表使用。「下載評分備份」取得可還原的 JSON，續評時用「開啟評分備份」，會先確認再取代既有名單。兩者只輸出已存入名單的紀錄，均不包含影音與圖片。</li>
+<li>沒有帳號與雲端同步。名單只保留在當前頁面，離開或重新整理之前請確認 JSON 已下載。妥善保管成績，避免存放在公開課程資料夾。</li>
+</ol>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>看什麼</th>
+<th>從哪裡看</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>作品本身</td>
+<td>學生交的影片＋作品說明卡 PNG（有主角、三句文案、核心特色、AI 使用聲明）</td>
+</tr>
+<tr>
+<td>過程</td>
+<td>請學生交「💾 下載進度」的 <code>.json</code>，或在課堂上看螢幕</td>
+</tr>
+<tr>
+<td>AI 素養</td>
+<td>W0 的規則與改版紀錄、每一步的「AI 建議紀錄」（採用／修改了什麼）、W5 三方不一致時的判斷理由、AI 使用聲明</td>
+</tr>
+</tbody></table></div>
+<p>AI 評審助教的判定只是參考，成績請以老師判斷為準。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part9">9. 常見問題</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>狀況</th>
+<th>解法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>按「📋 複製」沒反應</td>
+<td>部分瀏覽器在檔案模式（file://）不給複製：直接選取提示詞框裡的文字按 Ctrl＋C；或改用網址打開網站</td>
+</tr>
+<tr>
+<td>打開網站沒有跳出「取暱稱」</td>
+<td>這台裝置已經有人用過：按右上「👤」可以換人</td>
+</tr>
+<tr>
+<td>提示「裝置無法儲存」</td>
+<td>若顯示「裝置無法儲存」，最新內容只在本頁。先下載 JSON，確認後再換裝置匯入</td>
+</tr>
+<tr>
+<td>提示「這個瀏覽器不能存檔」</td>
+<td>可能是無痕模式：可以用，但關掉就不見，要常下載進度</td>
+</tr>
+<tr>
+<td>學生找不到建立 Gem 的地方</td>
+<td>帳號沒開放這個功能：W0 改選「固定用同一個對話」</td>
+</tr>
+<tr>
+<td>助教在對話裡忘了規則</td>
+<td>對話太長了：把 W0 的助教指令再貼一次</td>
+</tr>
+<tr>
+<td>匯入進度說「不是廣告工作站的進度檔」</td>
+<td>選錯檔案；進度檔是「廣告工作站進度-暱稱-日期.json」</td>
+</tr>
+<tr>
+<td>想看某一步的畫面講解</td>
+<td>網址加 <code>#W0</code>～<code>#W5</code></td>
+</tr>
+</tbody></table></div>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part10">10. 自己修改內容</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>想改的</th>
+<th>改哪個檔案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI 工具預設值、⚙️ 快速選項</td>
+<td><code>config.js</code></td>
+</tr>
+<tr>
+<td>五守則、每一步的說明、建議時間、檢核清單</td>
+<td><code>js/content.js</code></td>
+</tr>
+<tr>
+<td>影片章節、技巧與風格</td>
+<td><code>js/creative.js</code></td>
+</tr>
+<tr>
+<td>筆盒試拍與回看</td>
+<td><code>js/practice.js</code></td>
+</tr>
+<tr>
+<td>視覺分鏡卡與舊鏡頭格式</td>
+<td><code>js/board.js</code></td>
+</tr>
+<tr>
+<td>完成條件、提示詞、15／30 秒參數、評分規準</td>
+<td><code>js/studio.js</code>（<code>VERS</code>、<code>rubric</code>、各步驟的 <code>…Step</code> 函式）</td>
+</tr>
+<tr>
+<td>配色、字體大小</td>
+<td><code>css/theme.css</code>、<code>css/studio.css</code></td>
+</tr>
+</tbody></table></div>
+<p>改 <code>js/content.js</code> 的注意事項：</p>
+<ul>
+<li>「30 秒」「2～4 秒」「8～12 個」「五個時段」這幾個字請保留原寫法，15 秒版會自動換掉。</li>
+<li>檢核項目以「（挑戰）」開頭的，學生可以不勾。</li>
+<li>存檔用 UTF-8 編碼。</li>
+</ul>
+<p>想請 AI 幫忙改：把整個資料夾（或 GitHub 網址）交給它，並請它<strong>先讀 <code>AGENTS.md</code></strong>。</p>
+<hr>
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="part11">11. 授權</h2>
+<p>改編自 SuYungSheng《course_116 資訊科技課程系統》單元四，以 <strong>CC BY-NC-SA 4.0</strong>（姓名標示－非商業性－相同方式分享）授權：</p>
+<ul>
+<li>✅ 可以使用、分享、改編。</li>
+<li>📛 請註明原作者與出處，並說明你改了什麼。例：
+<code>改編自 SuYungSheng《30 秒廣告工作站》（CC BY-NC-SA 4.0）；本版本把 AI 工具改成 Copilot、調整了檢核清單。</code></li>
+<li>🚫 不可商用。</li>
+<li>🔁 改編後再分享，也要用 CC BY-NC-SA 4.0。</li>
+</ul>
+<p><a href="#license">專案授權說明與出處</a>亦收錄在資料夾的 <code>LICENSE</code>。</p>
+
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="appendix">附錄　配樂曲目與下載</h2>
+
+<p>本次為 SuYungSheng《course_116 資訊科技課程系統》單元四改編製作。以 Codex 協作編寫旋律、編排節奏及合成樂器音色，無外部歌曲取樣。隨課程依 <a href="#license">CC BY-NC-SA 4.0</a> 分享。課堂作品請保留配樂出處，例「《鑽石之光》 · ad_studio（Codex 協作）」。轉載課程請一併保留原作者、授權及修改說明。</p>
+<p>曲號與 <a href="../index.html#W4">W4 曲庫</a> 相同。兩版從片頭開始播放，15 秒版在第 12 秒、30 秒版在第 25 秒安排標語重音。格式為立體聲 MP3，44.1 kHz，160 kbps。</p>
+<div class="scroll" tabindex="0" role="region" aria-label="可左右滑動表格"><table>
+<thead>
+<tr>
+<th>曲號</th>
+<th>風格</th>
+<th>曲名</th>
+<th>基本版</th>
+<th>挑戰版</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td>精品奢華</td>
+<td>鑽石之光</td>
+<td><a download href="../media/music/01-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/01-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>02</td>
+<td>精品奢華</td>
+<td>巴黎時尚</td>
+<td><a download href="../media/music/02-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/02-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>03</td>
+<td>精品奢華</td>
+<td>極簡美學</td>
+<td><a download href="../media/music/03-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/03-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>04</td>
+<td>電影預告</td>
+<td>英雄降臨</td>
+<td><a download href="../media/music/04-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/04-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>05</td>
+<td>電影預告</td>
+<td>最後倒數</td>
+<td><a download href="../media/music/05-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/05-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>06</td>
+<td>電影預告</td>
+<td>王者回歸</td>
+<td><a download href="../media/music/06-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/06-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>07</td>
+<td>一本正經搞笑</td>
+<td>偷偷摸摸</td>
+<td><a download href="../media/music/07-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/07-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>08</td>
+<td>一本正經搞笑</td>
+<td>隆重登場</td>
+<td><a download href="../media/music/08-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/08-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>09</td>
+<td>一本正經搞笑</td>
+<td>尷尬時刻</td>
+<td><a download href="../media/music/09-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/09-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>10</td>
+<td>未來科技</td>
+<td>AI 覺醒</td>
+<td><a download href="../media/music/10-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/10-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>11</td>
+<td>未來科技</td>
+<td>產品發表會</td>
+<td><a download href="../media/music/11-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/11-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>12</td>
+<td>未來科技</td>
+<td>星際探索</td>
+<td><a download href="../media/music/12-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/12-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>13</td>
+<td>神祕懸疑</td>
+<td>消失的線索</td>
+<td><a download href="../media/music/13-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/13-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>14</td>
+<td>神祕懸疑</td>
+<td>心跳倒數</td>
+<td><a download href="../media/music/14-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/14-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>15</td>
+<td>神祕懸疑</td>
+<td>真相揭曉</td>
+<td><a download href="../media/music/15-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/15-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>16</td>
+<td>運動熱血</td>
+<td>突破極限</td>
+<td><a download href="../media/music/16-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/16-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>17</td>
+<td>運動熱血</td>
+<td>全速前進</td>
+<td><a download href="../media/music/17-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/17-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>18</td>
+<td>運動熱血</td>
+<td>決勝時刻</td>
+<td><a download href="../media/music/18-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/18-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>19</td>
+<td>皇室古典</td>
+<td>皇家舞會</td>
+<td><a download href="../media/music/19-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/19-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>20</td>
+<td>皇室古典</td>
+<td>國王駕到</td>
+<td><a download href="../media/music/20-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/20-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>21</td>
+<td>皇室古典</td>
+<td>宮廷午後</td>
+<td><a download href="../media/music/21-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/21-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>22</td>
+<td>電玩闖關</td>
+<td>冒險開始</td>
+<td><a download href="../media/music/22-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/22-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>23</td>
+<td>電玩闖關</td>
+<td>能力升級</td>
+<td><a download href="../media/music/23-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/23-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>24</td>
+<td>電玩闖關</td>
+<td>最終魔王</td>
+<td><a download href="../media/music/24-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/24-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>25</td>
+<td>潮流嘻哈</td>
+<td>街頭態度</td>
+<td><a download href="../media/music/25-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/25-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>26</td>
+<td>潮流嘻哈</td>
+<td>自信登場</td>
+<td><a download href="../media/music/26-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/26-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>27</td>
+<td>潮流嘻哈</td>
+<td>節奏玩家</td>
+<td><a download href="../media/music/27-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/27-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>28</td>
+<td>青春活力</td>
+<td>下課鐘聲</td>
+<td><a download href="../media/music/28-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/28-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>29</td>
+<td>青春活力</td>
+<td>今天超棒</td>
+<td><a download href="../media/music/29-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/29-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>30</td>
+<td>青春活力</td>
+<td>陽光飛揚</td>
+<td><a download href="../media/music/30-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/30-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>31</td>
+<td>溫暖療癒</td>
+<td>一直都在</td>
+<td><a download href="../media/music/31-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/31-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>32</td>
+<td>溫暖療癒</td>
+<td>小小幸福</td>
+<td><a download href="../media/music/32-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/32-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>33</td>
+<td>溫暖療癒</td>
+<td>陪伴</td>
+<td><a download href="../media/music/33-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/33-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>34</td>
+<td>自然生活</td>
+<td>清晨微風</td>
+<td><a download href="../media/music/34-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/34-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>35</td>
+<td>自然生活</td>
+<td>午後陽光</td>
+<td><a download href="../media/music/35-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/35-30.mp3">30 秒</a></td>
+</tr>
+<tr>
+<td>36</td>
+<td>自然生活</td>
+<td>簡單日常</td>
+<td><a download href="../media/music/36-15.mp3">15 秒</a></td>
+<td><a download href="../media/music/36-30.mp3">30 秒</a></td>
+</tr>
+</tbody></table></div>
+
+<a class="back" href="#top">回到目錄 ↑</a>
+<h2 id="license">專案授權與出處</h2>
+<pre>ad_studio · 30 秒廣告工作站
+Copyright (c) 2026 SuYungSheng (https://github.com/su-yung-sheng)
+改編自 SuYungSheng《course_116 資訊科技課程系統》單元四「多媒體專題：30 秒廣告」
+
+本專案採用「創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際」授權條款
+(Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International,
+ CC BY-NC-SA 4.0) 釋出。
+
+  授權條款摘要（中文）https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh_TW
+  完整法律條款（中文）https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-Hant
+  完整法律條款（英文）https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+⚠️ 下面的白話說明只是摘要，方便閱讀用。有疑義時，以上面連結的
+   完整法律條款為準。
+
+
+── 你可以 ──────────────────────────────────────────────
+
+  · 自由重製、散布本專案的全部或部分內容。
+  · 修改、改編，做成適合你自己班級的版本。
+  · 在學校、研習、教師社群中使用與分享。
+
+
+── 條件 ────────────────────────────────────────────────
+
+1. 姓名標示 (BY)
+   請註明原作者與來源，並指出你做了哪些修改。例如：
+
+     改編自 SuYungSheng《30 秒廣告工作站》
+     原作以 CC BY-NC-SA 4.0 授權；本版本把 AI 工具改成 Copilot、調整了檢核清單。
+
+2. 非商業性 (NC)
+   不得用於商業目的，包括但不限於：販售教材、以此為主要教材的收費
+   課程、營利機構的產品或服務。
+
+   ✅ 公立或私立學校的正課教學、教師研習、非營利的教學分享，
+      都屬於非商業使用，歡迎自由取用。
+
+3. 相同方式分享 (SA)
+   若你修改或改編之後再散布，必須以相同的 CC BY-NC-SA 4.0 授權釋出。
+
+
+── 不在本授權範圍內的東西 ──────────────────────────────
+
+· 外部服務與字型
+  Gemini、Microsoft Copilot、ChatGPT 等 AI 服務的名稱與商標屬於各自的
+  權利人；本作品不連接這些服務，也與它們沒有合作關係。
+  網站使用裝置已有的字型，不另行下載或散布字型。
+
+· 學生作品與個人資料
+  學生的作品、作業與個人資料**不屬於**本作品。這些資料只存在學生
+  自己電腦的瀏覽器裡，請不要放進要公開分享的網站資料夾。
+
+
+── 免責聲明 ────────────────────────────────────────────
+
+本專案依「現狀」提供，不附帶任何明示或默示的擔保。作者不對使用本專案
+所造成的任何損害負責。
+</pre>
+<a class="back" href="#top">回到目錄 ↑</a>
+</article>
+</main>
+</body>
+</html>

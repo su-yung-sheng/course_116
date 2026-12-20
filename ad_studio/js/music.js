@@ -238,7 +238,7 @@ window.MusicLab = (() => {
       showPlayer();
       return true;
     }
-    return { prepare, preview, update, silence, local, dispose, time, limit, jump,
+    return { prepare, preview, update, pause, silence, local, dispose, time, limit, jump,
       restart() { jump(0); play(); },
       onPaint(fn) { paint = fn; redraw(); }
     };
@@ -309,13 +309,32 @@ window.MusicLab = (() => {
         <p class="small mt1">在這裡「試聽」並「選用」，按「用目前秒數」可記下卡點。剪輯時手動移動標語或裁切鏡頭，讓畫面跟著重拍切換。聽不清旁白就調小音樂，結尾加淡出。</p>
         <h4 class="mt2">把三句文案加進影片</h4>
         <p class="small mt1">先依分鏡排好影片，剪掉多餘的等待。按「設計字幕」，看好秒數，逐句按「複製」。想讓字只出現在某段，就在這句的起點和終點分割片段。</p>
-        <p class="small mt1"><b>iMovie</b>　點時間列中的片段 →「標題」→ 選樣式 → 點畫面上的範例文字 →「編輯」→ 貼上 →「完成」。用手指拖動位置，兩指縮放。<a href="https://support.apple.com/zh-tw/guide/imovie-ipad/kna14aaa4db/ipados" target="_blank" rel="noopener">看 Apple 教學 ↗</a></p>
-        <p class="small mt1"><b>Shotcut</b>　點時間軸上的片段 →「濾鏡」→「＋」→ 搜尋 Text → 選 Text: Simple → 貼上文字，拖到合適位置。跨鏡頭時可在上方的透明片段加字。<a href="https://forum.shotcut.org/t/how-to-add-text-in-a-video/33176" target="_blank" rel="noopener">看操作說明 ↗</a></p>
+        <p class="small mt1"><b>iMovie</b>　點時間列中的片段 →「標題」→ 選樣式 → 點畫面上的範例文字 →「編輯」→ 貼上 →「完成」。用手指拖動位置，兩指縮放。<button type="button" class="btn sm" data-guide="iMovie">看 iMovie 加字圖解</button></p>
+        <p class="small mt1"><b>Shotcut</b>　點時間軸上的片段 →「濾鏡」→「＋」→ 搜尋 Text → 選 Text: Simple → 貼上文字，拖到合適位置。跨鏡頭時可在上方的透明片段加字。<button type="button" class="btn sm" data-guide="Shotcut">看 Shotcut 加字圖解</button></p>
         <p class="small mt1">從頭看一次，確定三句看得清、沒擋住主角，標語保留至少 2 秒。選旁白時照著秒數錄音，確認人聲清楚。到 W5 看匯出圖解，匯出後回 W4 做第 ④ 項檢核。</p>
-      </details>`;
+      </details>
+      <dialog id="ml-guide" aria-label="加字與配樂圖解">
+        <div class="row between"><b>留在 W4 看示範</b><button type="button" class="btn sm" id="ml-close">關閉圖解</button></div>
+        <div class="mt1"></div>
+      </dialog>`;
     const deck = player(root, version, () => chosen?.id ? url(chosen) : chosen?.url);
     const captions = CaptionLab.mount(root, w1, STORE.level('W2')?.extra || {}, ex, version, deck);
     deck.onPaint(captions.render);
+    // 直接沿用 W5 的圖解，不離開本頁，也不改動 W5 的剪輯進度。
+    const guide = el('guide');
+    let stopGuide;
+    el('close').onclick = () => guide.close();
+    guide.onclose = () => {
+      if (stopGuide) stopGuide();
+      guide.lastElementChild.replaceChildren();
+    };
+    root.querySelectorAll('[data-guide]').forEach(btn => btn.onclick = () => {
+      deck.pause();
+      stopGuide = CutGuide.mount(guide.lastElementChild, btn.dataset.guide, version,
+        STORE.level('W2')?.extra || {}, STORE.level('W4')?.extra || {}, 2, () => {}, () => guide.close());
+      guide.showModal();
+      guide.scrollTop = 0;
+    });
     function switchPanel(titles) {
       el('music').setAttribute('aria-pressed', !titles);
       el('titles').setAttribute('aria-pressed', titles);
@@ -419,7 +438,10 @@ window.MusicLab = (() => {
       } else choose(song);
     };
     draw();
-    return { dispose: deck.dispose, selection: () => chosen?.id || null,
+    return { dispose() {
+        if (guide.open) guide.close();
+        deck.dispose();
+      }, selection: () => chosen?.id || null,
       issue: captions.issue, reveal() { switchPanel(true); captions.reveal(); }
     };
   }

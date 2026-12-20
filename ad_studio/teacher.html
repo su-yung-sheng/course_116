@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>教師使用說明 · 廣告工作站</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/theme.css">
 <style>
   .doc h2{font-size:1.25rem;font-weight:900;margin-bottom:.6rem}
@@ -40,17 +39,18 @@
       <li>每一步都有「🤖 AI 可以幫忙／🙋 要自己決定」，以及一鍵複製的提示詞（自動帶入前面填的內容）。</li>
       <li>沒想法的學生有網站自己的鷹架（不用 AI）：W1 引導問題與反差句型、W2 句型填空、W3 鏡頭食譜。</li>
     </ul>
-    <div class="note mt2 small">📘 這一頁是精簡版。完整說明（每一步的完成條件、評分建議、常見問題）：<a href="https://github.com/su-yung-sheng/course_116/blob/main/ad_studio/docs/完整版_使用說明.md" target="_blank" rel="noopener">完整版使用說明 ↗</a>（資料夾裡的 <code>docs/完整版_使用說明.md</code>）</div>
+    <div class="note mt2 small"><b>站內教學手冊</b>　查每一步的完成條件、評分建議和常見問題。下載整份網站後也能閱讀。
+      <div class="row mt1"><a class="btn primary sm" href="docs/manual.html">完整使用說明</a><a class="btn sm" href="docs/manual.html#W5">兩套剪輯操作對照</a><a class="btn sm" href="docs/manual.html#appendix">36 首配樂與下載</a></div></div>
     <div class="note ok mt2 small">📝 只想讓學生交劇本／腳本，由 AI 依你訂的規定判斷通過與否？用同一個資料夾裡的 <a href="script_gate/teacher.html"><b>腳本過關站</b></a>（需要部署 Apps Script 後端與 Claude 金鑰）。</div>
     <div class="note mt2 small">🤖 <b>網站本身不是 AI，也不連任何 AI 服務。</b>沒有 API 金鑰、學生資料不經過網站。學生按「📋 複製」→「↗ 開啟 AI 工具」→ 貼上 → 把回答貼回網站。也不需要伺服器：打開 <code>index.html</code> 就能用。</div>
   </section>
 
   <section class="card" id="before">
     <h2>✅ 上課前 3 件事</h2>
-    <h3>1. 決定學生用哪個 AI 工具（預設 Gemini 教育版）</h3>
-    <p>三種改法，擇一：</p>
+    <h3>1. 設定 Gemini 教育版</h3>
+    <p>教學資料在站內即可閱讀。只有「開啟 Gemini」按鈕會前往外站，也可改成「只複製提示詞」。剪輯和上傳請在各自的應用程式完成。</p>
     <ol>
-      <li><b>改 <code>config.js</code></b> 的 <code>AI_TOOL</code>（名稱、網址、登入方式），再把網站發給學生。適合放上網或複製到每台電腦。</li>
+      <li><b>改 <code>config.js</code></b> 的 <code>AI_TOOL</code>（名稱、Gemini 首頁或留空、登入方式），再把網站發給學生。適合放上網或複製到每台電腦。</li>
       <li><b>分享網址</b>：網站放上網之後，在工作站右上按「⚙️」→ 設定好 → 展開「老師：讓全班用同一個設定」→「🔗 複製分享網址」，發給學生。網址長這樣：
         <pre>https://你的網址/index.html?ai=Gemini%20教育版&amp;ai_url=https%3A%2F%2Fgemini.google.com%2Fapp</pre></li>
       <li><b>每台電腦自己設</b>：按「⚙️」改，只存在那台裝置的瀏覽器。</li>
@@ -87,7 +87,7 @@
         <li>比較約 1～3 分鐘。勾選已拍並回看的三鏡，請學生說明哪一鏡最能表現動作、細節或氣勢。選一招，再按「開始設計我的分鏡」。可指定鏡號套用拍法，預設保留原分鏡。</li>
         <li>練習可收合，不增加過關條件。勾選和選擇會跟著進度檔，試拍影片留在 iPad。正式分鏡另可用玩具車動畫比較平移和跟拍。</li>
         <li>在學校 Google 雲端硬碟建個人資料夾，分開存素材、進度、剪輯、成片。工作站進度 JSON、分鏡 PDF 和影片要分別上傳，換裝置匯入 JSON。</li>
-        <li><a href="index.html#W5">W5 剪輯</a> 選軟體查看步驟。Shotcut 在電腦本機剪，連同素材和 .mlt 整包壓縮備份。iMovie 另存「輸出計畫案」供續剪。兩者都上傳 1080p 成片並確認能播放、有聲音。</li>
+        <li><a href="index.html#W5">W5 剪輯</a> 選軟體查看步驟。每一步下方都有常見問題，可展開查看解法。W4 也能直接開啟加字圖解。Shotcut 在電腦本機剪，連同素材和 .mlt 整包壓縮備份。iMovie 另存「輸出計畫案」供續剪。兩者都上傳 1080p 成片並確認能播放、有聲音。</li>
       </ol>
       課前用校內 iPad 試拍一小段，建議 1080p、30 fps。測試上傳、兩條剪輯路線的匯入及成片播放。請學生只將檔案分享給指定對象。</div>
     <div class="scroll-x"><table class="t mt1">
@@ -221,7 +221,7 @@
   <section class="card" id="license">
     <h2>📜 授權與出處</h2>
     <p>本作品改編自 SuYungSheng《course_116 資訊科技課程系統》單元四「多媒體專題：30 秒廣告」，以
-      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh_TW" target="_blank" rel="license noopener">創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際（CC BY-NC-SA 4.0）</a> 授權。</p>
+      <a href="docs/manual.html#part11" rel="license">創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際（CC BY-NC-SA 4.0）</a> 授權。</p>
     <ul>
       <li>✅ 可以自由使用、分享、改編成適合自己班級的版本；學校正課、教師研習、非營利分享都歡迎。</li>
       <li>📛 <b>姓名標示</b>：請註明原作者與來源，並說明你改了什麼。例如：
@@ -230,7 +230,7 @@
       <li>🔁 <b>相同方式分享</b>：改編後再分享，也要用 CC BY-NC-SA 4.0。</li>
       <li>學生的作品與個人資料不屬於本作品。Gemini、Copilot、ChatGPT 等名稱屬於各自的權利人；本作品與這些服務沒有合作關係。</li>
     </ul>
-    <p class="small soft mt1">完整條款見資料夾裡的 <code>LICENSE</code>。</p>
+    <p class="small soft mt1"><a href="docs/manual.html#license">閱讀專案授權說明與出處</a>。</p>
   </section>
 
   <p class="center mt3"><a class="btn primary" href="index.html">🎬 回到工作站</a></p>

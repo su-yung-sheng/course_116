@@ -1,8 +1,12 @@
 /* W5 剪輯圖解與交件檢查 */
-#w5-how,#film-check,#ready-panel{border:1px solid var(--unit-line);background:var(--unit-soft);border-radius:1rem;padding:1rem;container-type:inline-size;overflow-wrap:anywhere}
-#w5-how a{text-decoration:underline}
+.cut-guide,#film-check,#ready-panel{border:1px solid var(--unit-line);background:var(--unit-soft);border-radius:1rem;padding:1rem;container-type:inline-size;overflow-wrap:anywhere}
+#ml-guide{width:min(55rem,95vw);max-height:90vh;overflow:auto;border:0;border-radius:1rem;color:var(--ink);padding:1rem}
+#ml-guide::backdrop{background:#0f172a9c}
+#ml-guide>.row{position:sticky;top:-1rem;z-index:2;background:white;padding:.55rem 0}
+.cut-help{background:#fff;border:1px solid var(--unit-line);border-radius:.7rem;padding:.7rem}
+.cut-help summary{cursor:pointer;color:var(--brand)}
 .cut-tabs{display:grid;gap:.4rem;grid-template-columns:repeat(6,1fr)}
-#w5-how .btn,#ready-panel .btn{min-height:2.6rem}
+.cut-guide .btn,#ready-panel .btn{min-height:2.6rem}
 .cut-tabs .btn[aria-pressed=true]{color:white;background:var(--unit);border-color:var(--unit)}
 .cut-layout{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:1rem;align-items:center}
 .cut-stage{background:#152135;color:white;padding:.75rem;border-radius:.7rem;display:grid;gap:.6rem;min-width:0}
@@ -71,9 +75,9 @@
  .cut-stage{padding:.55rem}
  .cut-toolbar b{max-width:65%}
 }
-@media(max-width:540px){#w5-how,#ready-panel,#film-check{padding:.65rem}}
+@media(max-width:540px){.cut-guide,#ready-panel,#film-check{padding:.65rem}}
 @media(prefers-reduced-motion:reduce){
- #w5-how *,.find-gap{animation:none}
+ .cut-guide *,.find-gap{animation:none}
 }
 .cut-visual{position:relative}
 .cut-pop{position:absolute;inset:18% 6%;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.5rem;border-radius:.45rem;background:#0f172af2;color:#facc15;font-size:.95rem;font-weight:800;animation:cut-point .45s ease-out}
@@ -89,4 +93,4 @@
 .cut-stage[data-step="4"][data-frame="1"] .cut-beat{animation:cut-align .85s ease-out}
 @keyframes cut-align{from{transform:translateX(-3rem)}}
 #cut-lines:empty{display:none}
-@media(prefers-reduced-motion:reduce){#w5-how *,#w5-how *:before,#w5-how *:after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.cut-guide *,.cut-guide *:before,.cut-guide *:after{animation:none!important}}

@@ -56,7 +56,8 @@ window.CutGuide = (() => {
     return [intro,trim,titles,audio,mix,output];
   }
 
-  function mount(root, app, v, w2, w4, start, record) {
+  function mount(root, app, v, w2, w4, start, record, back) {
+    root.classList.add('cut-guide');
     const ipad = app === 'iMovie';
     const steps = lessons(ipad,v,w2,w4);
     const esc = UI.esc;
@@ -68,12 +69,19 @@ window.CutGuide = (() => {
       '節拍和動作對上，聽得清人聲，音樂自然收尾。',
       '「成片」有可播放影片，「剪輯」有能繼續修改的備份。'
     ];
-    const source = ipad ? 'https://support.apple.com/zh-tw/guide/imovie-ipad/welcome/ipados' : 'https://shotcut.org/tutorials/';
+    const help = [
+      ['找不到拍好的影片？', ipad ? '先從雲端把影片存到 iPad，在「照片」播放一次，再回 iMovie 選片段。' : '先把影片下載到電腦。若拿到 ZIP，請解壓縮後再開啟影片，把畫面拖到 V1。'],
+      ['剪完有停頓或黑畫面？', ipad ? '拖短片段開頭和結尾的等待時間。檢查兩鏡之間的轉場，試著選「無」。' : '把後一段往左拖到緊貼前一段。從接縫前一秒開始播放確認。'],
+      ['字幕出現得太早或太久？', '在這句話的開始和結束位置分割，只選中間那段加字。' + (ipad ? '點「標題」後，在畫面上點範例字來改文字。' : '在該段加 Text: Simple 濾鏡，換掉範例字。') + '片尾至少留兩秒。'],
+      ['音樂沒有從頭播放？', ipad ? '先在「檔案」找到 MP3。將白線移回第一鏡開頭，再加入音樂。' : '檢查音樂是否放到 A1，把左端對齊第一鏡的開頭。'],
+      ['旁白被蓋過或音樂突然中斷？', '先選音樂片段，用「' + (ipad ? '音訊 → 音量' : 'Gain / Volume') + '」降低音量，再做結尾淡出。戴耳機聽最後三秒。'],
+      ['不知道該交哪一份？', '交能直接播放的影片和正式說明卡 PNG。' + (ipad ? '「分享影片」用來交件，「輸出計畫案」用來續剪。' : '交匯出的 MP4。把 .mlt 和素材一起備份，方便續剪。') + '用學校帳號打開雲端的兩份檔案，確認圖片正確、影片有聲音。']
+    ];
     let timer = 0;
     let step = Number.isInteger(start) && steps[start] ? start : 0, frame = 0;
     root.innerHTML = `
       <div class="row between"><b>${ipad ? 'iPad · iMovie' : '電腦 · Shotcut'} 跟著做</b>
-      <a class="tiny soft" target="_blank" rel="noopener" href="${source}">官方教學 ↗</a></div>
+      <span class="tiny soft">站內圖解 · 6 步驟</span></div>
       <p class="small soft mt1">這是操作示意圖。看黃色提示，按「下一個動作」或播放這一步，再切到剪輯軟體做一次。按鈕位置會因版本不同。</p>
       <div class="cut-tabs mt1">${names.map((n,i)=>`<button class="btn sm" type="button" data-cut="${i}">${i+1} ${n}</button>`).join('')}</div>
       <div class="cut-layout mt1">
@@ -83,7 +91,10 @@ window.CutGuide = (() => {
         <button class="btn primary sm" type="button" id="cut-next">下一個動作</button>
         <button class="btn sm" id="cut-again" type="button">重看</button>
         <button class="btn sm" id="cut-play" type="button">▶ 播放這一步</button></div></div>
-      </div><div id="cut-lines"></div>`;
+      </div><div id="cut-lines"></div>
+      <details class="cut-help mt1"><summary class="small bold"></summary>
+        <p class="small mt1"></p><button type="button" class="btn sm mt1">從這一步重看</button>
+      </details>`;
     const get = selector => root.querySelector(selector);
     function scene(label) {
       const last = frame === steps[step].length-1;
@@ -129,7 +140,12 @@ window.CutGuide = (() => {
       scene(label);
       get('.cut-action').innerHTML = `<p class="kicker">動作 ${frame+1} / ${steps[step].length}</p><h4>${esc(label)}</h4>
         <p class="small mt1">${esc(copy)}</p><p class="tiny soft mt1">做完要看到或聽到什麼？</p><p class="small bold">${hints[step]}</p>`;
-      get('#cut-next').textContent = last ? (step===5?'去檢查成片 ↓':'下一步 · '+names[step+1]) : '下一個動作 →';
+      const [question,answer] = help[step];
+      get('.cut-help summary').textContent = question;
+      get('.cut-help p').textContent = answer;
+      const finish = back ? '回配樂與字幕實驗室' :
+        document.getElementById('back-to-music') ? '去做 W4 回放檢核' : '去檢查成片 ↓';
+      get('#cut-next').textContent = last ? (step===5 ? finish : '下一步 · '+names[step+1]) : '下一個動作 →';
       get('#cut-play').textContent = timer ? 'Ⅱ 暫停示範' : '▶ 播放這一步';
       get('#cut-prev').disabled = !step && !frame;
       get('#cut-lines').innerHTML = step===2 ? `<p class="small mt1">${esc(CaptionLab.summary(v,w4))}</p>
@@ -165,9 +181,17 @@ window.CutGuide = (() => {
     root.querySelectorAll('[data-cut]').forEach(btn=>btn.onclick=()=>go(+btn.dataset.cut));
     get('#cut-prev').onclick=()=>frame?go(step,frame-1):go(step-1,steps[step-1].length-1);
     get('#cut-again').onclick=()=>go(step);
+    get('.cut-help button').onclick=()=>{
+      get('.cut-help').open = false;
+      go(step);
+      root.scrollIntoView({block:'nearest'});
+    };
+    get('.cut-help').ontoggle=()=>{ if(get('.cut-help').open && timer) { stop(); draw(); } };
     get('#cut-next').onclick=()=>{
       if (frame+1 < steps[step].length) go(step,frame+1);
       else if (step<5) go(step+1);
+      else if (back) back();
+      else if (document.getElementById('back-to-music')) document.getElementById('back-to-music').click();
       else document.getElementById('film-check').scrollIntoView({block:'start'});
     };
     draw();

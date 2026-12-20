@@ -121,19 +121,28 @@
   };
 
   /* ── ⚙️ AI 工具設定：config.js 是預設值，這台電腦改過就用改過的 ── */
-  function goodUrl(u) { return /^https?:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()); }
+  // 舊裝置設定與分享網址也只允許開啟 Gemini 首頁。
+  var gemini = 'https://gemini.google.com/app';
+  function validTool(t) {
+    return t && t.name && (!t.url || t.url === gemini);
+  }
   var SETTINGS = {
-    defaults: function () { return Object.assign({ name: 'AI 工具', url: '', login: '' }, (window.CONFIG && CONFIG.AI_TOOL) || {}); },
+    gemini: gemini,
+    defaults: function () {
+      var t = window.CONFIG && CONFIG.AI_TOOL;
+      return validTool(t) ? Object.assign({url:'', login:''}, t) :
+        {name:'Gemini 教育版', url:gemini, login:'學校的 Google 帳號'};
+    },
     aiTool: function () {
       var s = parse(get(P + '-ai'), null);
-      return s && s.name ? s : this.defaults();
+      return validTool(s) ? s : this.defaults();
     },
     isCustom: function () { return !!get(P + '-ai'); },
     /** 回傳錯誤訊息或 '' */
     setAiTool: function (t) {
       var o = { name: String(t.name || '').trim().slice(0, 24), url: String(t.url || '').trim(), login: String(t.login || '').trim().slice(0, 24) };
       if (!o.name) return '請填 AI 工具的名稱';
-      if (o.url && !goodUrl(o.url)) return '網址要用 https:// 開頭';
+      if (!validTool(o)) return '只可開啟 Gemini，或選擇只複製提示詞';
       set(P + '-ai', JSON.stringify(o)); fire('settings:change'); return '';
     },
     reset: function () { del(P + '-ai'); fire('settings:change'); },

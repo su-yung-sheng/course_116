@@ -136,11 +136,11 @@
     var t = SETTINGS.aiTool(), P = (window.CONFIG && CONFIG.AI_PRESETS) || [];
     var d = UI.modal(
       '<p class="kicker">設定</p><h2 class="title" style="font-size:1.35rem">⚙️ 要用哪個 AI 工具？</h2>' +
-      '<p class="small soft mt1">網站<b>不會</b>連到 AI，只會在「↗ 開啟」按鈕打開這個網址，提示詞由學生自己複製貼上。設定只存在這台裝置。</p>' +
+      '<p class="small soft mt1">只有按「開啟 Gemini」才會前往站外。網站不會自動傳送提示詞或作品。設定只存在這台裝置。</p>' +
       '<div class="row mt2">' + P.map(function (p, i) { return '<button type="button" class="chip ai-pre" data-i="' + i + '">' + UI.esc(p.name) + '</button>'; }).join('') + '</div>' +
       '<form class="stack mt2" id="ai-form">' +
       '<label class="field">名稱<input name="name" maxlength="24" value="' + UI.esc(t.name) + '"></label>' +
-      '<label class="field">網址（https 開頭，可留空）<input name="url" inputmode="url" value="' + UI.esc(t.url) + '" placeholder="https://"></label>' +
+      '<label class="field">提示詞旁邊的按鈕<select class="input" name="url"><option value="' + SETTINGS.gemini + '">開啟 Gemini（外部網站）</option><option value=""' + (t.url ? '' : ' selected') + '>只複製提示詞</option></select></label>' +
       '<label class="field">用什麼帳號登入（提示學生用，可留空）<input name="login" maxlength="24" value="' + UI.esc(t.login) + '" placeholder="例：學校的 Google 帳號"></label>' +
       '<p id="ai-err" class="small bold" style="color:var(--bad);min-height:1.2em" aria-live="polite"></p>' +
       '<div class="row between"><button type="button" class="btn sm" id="ai-reset">↺ 恢復預設（' + UI.esc(SETTINGS.defaults().name) + '）</button>' +
