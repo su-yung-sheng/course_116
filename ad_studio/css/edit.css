@@ -1,4 +1,4 @@
-/* W5 剪輯圖解與交件檢查 */
+/* W4 剪輯圖解、成片檢查與 W5 交件檢查 */
 .cut-guide,#film-check,#ready-panel{border:1px solid var(--unit-line);background:var(--unit-soft);border-radius:1rem;padding:1rem;container-type:inline-size;overflow-wrap:anywhere}
 #ml-guide{width:min(55rem,95vw);max-height:90vh;overflow:auto;border:0;border-radius:1rem;color:var(--ink);padding:1rem}
 #ml-guide::backdrop{background:#0f172a9c}
@@ -46,16 +46,17 @@
 .cut-action h4{font-size:1.2rem}
 #film-check [hidden]{display:none}
 #film-check video{display:block;width:min(100%,32rem);max-height:18rem;background:black;margin:.65rem auto;border-radius:.65rem}
-/* 第 5、6 節會兩次進入 W4 和 W5，步驟號表示操作順序。 */
-.film-path{list-style:none;counter-reset:film;display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;padding:0;margin:.8rem 0}
-.film-path li{display:flex;align-items:center;gap:.35rem;padding:.55rem;background:var(--soft);border-radius:.65rem;font-size:.84rem;font-weight:700}
-.film-path li::before{counter-increment:film;content:counter(film);border:1px solid currentColor;border-radius:50%;flex:0 0 1.45rem;text-align:center;line-height:1.45rem}
-.film-path [aria-current]{background:var(--brand);color:white}
+/* W4 三段切換，一次顯示一段。 */
+.film-path{list-style:none;counter-reset:film;display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;padding:0;margin:.8rem 0}
+.film-path button{font:inherit;color:inherit;text-align:left;border:2px solid var(--line);cursor:pointer;min-height:2.9rem;display:flex;align-items:center;gap:.35rem;padding:.55rem;background:var(--soft);border-radius:.65rem;font-size:.84rem;font-weight:700}
+.film-path button::before{counter-increment:film;content:counter(film);border:1px solid currentColor;border-radius:50%;flex:0 0 1.45rem;text-align:center;line-height:1.45rem}
+.film-path [aria-current]{background:var(--unit);border-color:var(--unit);color:white}
+.w4-stage[hidden]{display:none}
 #w4-review,#film-check{scroll-margin-top:1rem}
 #w4-review .note{overflow-wrap:anywhere}
 #w5-make.draft{color:#78350f;background:#fef3c7;border-color:#e4b151}
 #ready-panel{margin-top:1.35rem}
-@media(max-width:850px){.film-path{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.film-path button{flex-direction:column;align-items:center;text-align:center;padding:.4rem .2rem;font-size:.78rem}.film-path button::before{flex:none;width:1.45rem}}
 #ready .row,.gap-list{gap:.42rem;margin:.5rem 0}
 .gap-list{display:flex;flex-wrap:wrap}
 #ready .gap-list button{color:#914015;border-color:#f1c380;background:#fffaf0}

@@ -56,7 +56,7 @@ window.CutGuide = (() => {
     return [intro,trim,titles,audio,mix,output];
   }
 
-  function mount(root, app, v, w2, w4, start, record, back) {
+  function mount(root, app, v, w2, w4, start, record, back, finishText) {
     root.classList.add('cut-guide');
     const ipad = app === 'iMovie';
     const steps = lessons(ipad,v,w2,w4);
@@ -143,8 +143,7 @@ window.CutGuide = (() => {
       const [question,answer] = help[step];
       get('.cut-help summary').textContent = question;
       get('.cut-help p').textContent = answer;
-      const finish = back ? '回配樂與字幕實驗室' :
-        document.getElementById('back-to-music') ? '去做 W4 回放檢核' : '去檢查成片 ↓';
+      const finish = finishText || '回配樂與字幕';
       get('#cut-next').textContent = last ? (step===5 ? finish : '下一步 · '+names[step+1]) : '下一個動作 →';
       get('#cut-play').textContent = timer ? 'Ⅱ 暫停示範' : '▶ 播放這一步';
       get('#cut-prev').disabled = !step && !frame;
@@ -152,7 +151,7 @@ window.CutGuide = (() => {
         <div class="row mt1">${['open','feat','end'].map((k,i)=>`<button type="button" class="btn sm" data-line="${k}" ${w2.lines?.[k]?'':'disabled'}>複製${['開場句','特色句','標語'][i]}</button>`).join('')}
         <span class="tiny" role="status">${w2.lines?.end?'':'先到 W2 填文案。'}</span></div>` : '';
       root.querySelectorAll('[data-line]').forEach(btn=>btn.onclick=()=>
-        UI.copy(w2.lines[btn.dataset.line],ok=>get('#cut-lines span').textContent=ok?'已複製，可貼到剪輯軟體。':'請回 W4 手動複製。'));
+        UI.copy(w2.lines[btn.dataset.line],ok=>get('#cut-lines span').textContent=ok?'已複製，可貼到剪輯軟體。':'請回第 ① 段手動複製。'));
     }
     function stop() {
       clearInterval(timer);
@@ -191,8 +190,6 @@ window.CutGuide = (() => {
       if (frame+1 < steps[step].length) go(step,frame+1);
       else if (step<5) go(step+1);
       else if (back) back();
-      else if (document.getElementById('back-to-music')) document.getElementById('back-to-music').click();
-      else document.getElementById('film-check').scrollIntoView({block:'start'});
     };
     draw();
     return stop;

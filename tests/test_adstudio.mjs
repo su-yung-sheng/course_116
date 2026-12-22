@@ -75,17 +75,23 @@ await page.click('[data-use] >> nth=0'); await page.waitForTimeout(200);
 ok((await page.getAttribute('#ml-list audio, #music-lab audio', 'src').catch(() => '')) !== null, 'W4 配樂庫載入');
 { const h = await page.$$eval('#music-lab a[download]', A => A.map(a => a.getAttribute('href'))); ok(h.length && h.every(x => x.startsWith('../ad_studio/media/music/')) && (await page.request.get(new URL(h[0], page.url()).href)).status() === 200, 'W4 下載配樂的連結是對的（真的有檔案）', h[0]); }
 await page.screenshot({ path: SHOTS + 'ad_W4.png', fullPage: true }); await noAxe('W4');
-for (const cb of await page.$$('input[data-cl="music"]')) await cb.check();
-await page.click('#w4-sv'); await page.waitForSelector('#w5-len');
+ok(await page.evaluate(() => [...document.querySelectorAll('.w4-stage')].map(p => p.hidden).join() === 'false,true,true'), 'W4 分三段，一次只顯示一段');
+await page.click('#w4-to1'); await page.waitForSelector('#w4-how .cut-stage'); await noAxe('W4 剪輯');
+ok((await page.isVisible('#w4-app')) && !(await page.isVisible('#music-lab')) && (await rec('W4')).extra.stage === 1, '選好音樂 → 第 ② 段剪輯圖解（留在 W4）');
+for (let i = 0; i < 40 && !(await page.isVisible('#w4-review')); i++) await page.click('#cut-next');
+ok(await page.isVisible('#w4-review'), '圖解看完 → 直接到第 ③ 段檢查成片');
+await page.click('#w4-sv'); ok((await page.textContent('#w4-msg')).includes('影片長度') && (await page.textContent('#w4-msg')).includes('8 項'), '沒填長度、沒檢核 → 說清楚缺什麼', await page.textContent('#w4-msg'));
+await page.fill('#w4-len', '15'); for (const cb of await page.$$('input[data-cl="music"]')) await cb.check();
+await noAxe('W4 檢查成片'); await page.reload(); await page.waitForSelector('#w4-stages'); ok(await page.isVisible('#w4-review') && await page.inputValue('#w4-len') === '15' && (await page.$$('input[data-cl="music"]:checked')).length === 8, '重新整理後回到同一段，內容都在');
+await page.click('#w4-sv'); await page.waitForSelector('#w5-peer');
 ok((await rec('W4')).done && (await rec('W4')).extra.songId, 'W4 完成（記下選的曲子）', await page.textContent('#w4-msg').catch(() => ''));
-await page.fill('#w5-len', '15'); await page.fill('#w5-peer', '8 號');
+ok(!(await page.$('#w5-app, #film-check')) && (await page.textContent('#panel')).includes('15 秒'), 'W5 只剩評審與交件，成片資料由 W4 帶入'); await page.fill('#w5-peer', '8 號');
 for (let i = 0; i < 3; i++) await page.check(`input[name=pq${i}][value="0"]`);
 for (let i = 0; i < 6; i++) await page.check(`input[name=sf${i}][value="0"]`);
 await page.selectOption('#w5-by', { index: 1 }); await page.fill('#w5-rev', '老師代評：6 項都做到，結尾可以再停久一點');
 for (let i = 0; i < 6; i++) await page.check(`input[name=av${i}][value="0"]`);
 await page.selectOption('#w5-end', { index: 1 }); await page.fill('#w5-what', '三題都是，不用改');
 for (const c of await page.$$('input[name=w5-ai]:checked')) await c.uncheck(); await page.check('input[name=w5-ai][value="0"]');
-for (const cb of await page.$$('input[data-cl="edit"]')) await cb.check();
 await page.screenshot({ path: SHOTS + 'ad_W5.png', fullPage: true }); await noAxe('W5');
 await page.click('#w5-make'); await page.waitForSelector('#card-canvas');
 ok((await page.textContent('#w5-out')).includes('6 / 6 完成') && !(await page.isVisible('#final-backup')), 'W5 正式說明卡；沒有「下載進度檔」');
@@ -111,7 +117,7 @@ await page.click('[data-ver="30"]'); await page.waitForTimeout(300); await page.
 await page.click('[data-ver="15"]'); await page.waitForTimeout(300);
 { const s = (await rec('W3')).extra.shots.map(x => x.seg); ok(JSON.stringify(s) === '[0,1,1,1,2]', '30 → 15 秒：換回來一樣', s.join()); }
 await page.click('.mtab[data-t="ai"]'); await page.waitForSelector('#ai-games .lvcard'); ok(!page.url().includes('#W'), '切到 AI 前導關：網址的 #W 清掉');
-await page.goto(BASE + '/11602/media.html?x=1#W4'); await page.waitForSelector('#music-lab .ml-song'); ok(true, '闖關地圖的 #W4 連結直接打開 W4');
+await page.goto(BASE + '/11602/media.html?x=1#W4'); await page.waitForSelector('#w4-stages'); ok(await page.isVisible('#music-lab'), '闖關地圖的 #W4 連結直接打開 W4（改過文案 → 從第 ① 段核對）');
 await page.evaluate(() => { location.hash = '#W1'; }); await page.waitForSelector('#w1-obj'); ok(true, '改成 #W1 → 換到 W1');
 
 /* 換電腦：家裡那台停在舊內容，雲端是學校寫的新內容 → 用新的 */
@@ -136,6 +142,22 @@ const c2 = await browser.newContext(), p2 = await c2.newPage(); p2.on('pageerror
 await p2.goto(BASE + '/ad_studio/index.html'); await p2.fill('[name=nick]', '小測'); await p2.click('#nick-form .btn.primary'); await p2.waitForSelector('#w0-name');
 ok((await p2.textContent('#watch-open')).includes('老師在課堂播放') && (await p2.getAttribute('.cinema img', 'src')) === 'media/cover.jpg' && (await p2.textContent('#studio')).includes('換裝置前先下載進度'), '獨立版照常：media/ 路徑、提醒下載進度');
 await c2.close();
+console.log('五、舊進度與重新檢查');
+{ const c3 = await browser.newContext({ viewport: { width: 1000, height: 900 } }); const p = await c3.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept());
+  const at = () => p.$$eval('.w4-stage', A => A.findIndex(x => !x.hidden) + 1), marks = () => p.$$eval('input[data-cl="music"]', A => A.map(x => +x.checked).join(''));
+  const open = async h => { await p.goto(BASE + '/11602/hub.html'); await p.goto(BASE + '/11602/media.html#' + h); await p.waitForSelector('#panel h3'); await p.waitForTimeout(400); };
+  await p.goto(BASE + '/11602/media.html'); await login(p, '907', '9', '舊進度');
+  await p.evaluate(() => { const S = (i, e) => STORE.saveLevel('media', i, { done: true, extra: e }), six = [1, 1, 1, 1, 1, 1].map(Boolean);
+    S('W0', { name: '阿拍' }); S('W1', { obj: '水壺', feats: ['一按就喝到水', 'b', 'c'], core: 0, who: '同學' }); S('W2', { mode: '字幕', mine: '口渴時的好朋友', lines: { open: '你渴了嗎？', feat: '一按水就來', end: '一按就解渴' } }); S('W3', { shots: [] });
+    S('W4', { name: '我的歌', src: '自己錄的聲音', credit: '我自己', lic: '自己做的', beat: 12, checks: six }); S('W5', { app: 'iMovie', len: 15.2, ratio: '9:16 直式', guides: { iMovie: 3 }, checks: six, self: [0, 0, 0, 0, 0, 0], peer: '小明', pa: [0, 0, 0], end: '通過', what: '不用改喔' }); });
+  await open('W4'); ok(await p.inputValue('#w4-len') === '15.2' && await p.inputValue('#w4-app') === 'iMovie' && await marks() === '11111111', '改版前的進度：長度、軟體、檢核都帶過來，不必重做');
+  await open('W5'); await p.click('#back-to-cut'); ok(await at() === 2, 'W5「回 W4 看剪輯圖解」→ 直接到第 ② 段');
+  await open('W2'); await p.fill('#w2-end', '一按就很解渴'); await p.fill('#w2-edit', '自己改短的'); await p.click('#w2-sv'); await p.waitForTimeout(700);
+  await open('W4'); ok(await at() === 1 && await marks() === '10011110', '改文案 → 從第 ① 段核對，只重查三句話、標語和匯出', await marks());
+  await p.click('[data-ver="30"]'); await open('W4'); ok(await marks() === '00000000', '換片長 → 八項全部重查');
+  await p.click('[data-stage="2"]'); for (const c of await p.$$('input[data-cl="music"]')) await c.check(); await p.click('#w4-sv'); ok((await p.textContent('#w4-msg')).includes('目前 15.2 秒'), '長度不合新片長 → 說出目前幾秒');
+  await p.click('[data-stage="0"]'); await p.click('[data-use] >> nth=0'); ok(await marks() === '11100000', '換音樂 → 只重查聲音、出處和匯出', await marks());
+  await c3.close(); }
 ok(!miss404.length, '沒有 404', miss404.join('\n'));
 console.log('errors', errors);
 await browser.close();

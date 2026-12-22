@@ -41,8 +41,8 @@ window.CONFIG = {
     { w: 4, t: 'AI 前導關：好好問、用心查；AI 倫理 → 影片賞析、建立我的廣告助教', levels: ['A5', 'A6', 'W0'], href: 'media.html#ai' },
     { w: 5, t: '廣告工作站：主題與反差、三句文案', levels: ['W1', 'W2'], href: 'media.html#W1' },
     { w: 6, t: '廣告工作站：試拍、分鏡 → 正式拍攝', levels: ['W3'], href: 'media.html#W3' },
-    { w: 7, t: '廣告工作站：配樂、字幕 → 看圖解剪輯 → 回放檢核', levels: ['W4'], href: 'media.html#W4' },
-    { w: 8, t: '廣告工作站：成片檢查、試看、評審、交件', levels: ['W5'], href: 'media.html#W5' },
+    { w: 7, t: '廣告工作站：配樂、字幕 → 看圖解剪輯 → 檢查成片', levels: ['W4'], href: 'media.html#W4' },
+    { w: 8, t: '廣告工作站：自評、試看、評審、修正、交件', levels: ['W5'], href: 'media.html#W5' },
     /* 2026-12-11 單元五、六整合成八章「📡 膠囊上傳之旅」（docs/25）：一週有不同頁面的關卡 → 寫 ch、不寫 href，闖關地圖每一關各自是連結 */
     { w: 9, ch: 1, t: '第 1 章 膠囊出發：教室的網路、線路、膠囊裡的資料', levels: ['N1', 'N2', 'D1'] },
     { w: 10, ch: 2, t: '第 2 章 太大了，傳不動：封包、壓縮與換格式', levels: ['N3', 'D3'] },

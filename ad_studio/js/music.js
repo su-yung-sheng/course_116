@@ -255,8 +255,8 @@ window.MusicLab = (() => {
     const download = song => `<a class="btn sm" href="${url(song)}" target="_blank" rel="noopener" download="${song.name}-${sec}秒.mp3" aria-label="下載 MP3：${song.name}，${sec} 秒">下載 MP3</a>${location.protocol === 'file:' ? '<span class="tiny">離線版若開啟播放器，可另存音訊或直接使用 ' + url(song) + '</span>' : ''}`;
     root.innerHTML = `
       <div class="row between"><div class="row ml-tools">
-        <button type="button" class="btn" id="ml-music" aria-pressed="true">① 選配樂</button>
-        <button type="button" class="btn" id="ml-titles" aria-pressed="false">② 設計字幕</button>
+        <button type="button" class="btn" id="ml-music" aria-pressed="true">選配樂</button>
+        <button type="button" class="btn" id="ml-titles" aria-pressed="false">設計字幕</button>
       </div><b class="chip">${sec} 秒版 · 建議第 ${beat} 秒出標語</b></div>
       <p class="small mt1" id="ml-intro">試聽兩首，選用一首，再到「設計字幕」預覽三句文案。也能直接無聲預覽。</p>
       <div class="row ml-tools mt1">
@@ -309,16 +309,16 @@ window.MusicLab = (() => {
         <p class="small mt1">先依分鏡排好影片，剪掉多餘的等待。按「設計字幕」，看好秒數，逐句按「複製」。想讓字只出現在某段，就在這句的起點和終點分割片段。</p>
         <p class="small mt1"><b>iMovie</b>　點時間列中的片段 →「標題」→ 選樣式 → 點畫面上的範例文字 →「編輯」→ 貼上 →「完成」。用手指拖動位置，兩指縮放。<button type="button" class="btn sm" data-guide="iMovie">看 iMovie 加字圖解</button></p>
         <p class="small mt1"><b>Shotcut</b>　點時間軸上的片段 →「濾鏡」→「＋」→ 搜尋 Text → 選 Text: Simple → 貼上文字，拖到合適位置。跨鏡頭時可在上方的透明片段加字。<button type="button" class="btn sm" data-guide="Shotcut">看 Shotcut 加字圖解</button></p>
-        <p class="small mt1">從頭看一次，確定三句看得清、沒擋住主角，標語保留至少 2 秒。選旁白時照著秒數錄音，確認人聲清楚。到 W5 看匯出圖解，匯出後回 W4 做第 ④ 項檢核。</p>
+        <p class="small mt1">從頭看一次，確定三句看得清、沒擋住主角，標語保留至少 2 秒。選旁白時照著秒數錄音，確認人聲清楚。匯出的圖解在第 ② 段，匯出後到第 ③ 段檢查成片。</p>
       </details>
       <dialog id="ml-guide" aria-label="加字與配樂圖解">
-        <div class="row between"><b>留在 W4 看示範</b><button type="button" class="btn sm" id="ml-close">關閉圖解</button></div>
+        <div class="row between"><b>加字與配樂示範</b><button type="button" class="btn sm" id="ml-close">關閉圖解</button></div>
         <div class="mt1"></div>
       </dialog>`;
     const deck = player(root, version, () => chosen?.id ? url(chosen) : chosen?.url);
     const captions = CaptionLab.mount(root, w1, STORE.level('W2')?.extra || {}, ex, version, deck);
     deck.onPaint(captions.render);
-    // 直接沿用 W5 的圖解，不離開本頁，也不改動 W5 的剪輯進度。
+    // 直接沿用第 ② 段的圖解，不改動那邊看到第幾步。
     const guide = el('guide');
     let stopGuide;
     el('close').onclick = () => guide.close();
@@ -436,7 +436,7 @@ window.MusicLab = (() => {
       } else choose(song);
     };
     draw();
-    return { dispose() {
+    return { pause: () => deck.pause(), dispose() {
         if (guide.open) guide.close();
         deck.dispose();
       }, selection: () => chosen?.id || null,

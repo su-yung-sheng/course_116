@@ -6,7 +6,7 @@
 
 | 資料夾 | 是什麼 | 有沒有後端 | 會不會花錢 |
 |---|---|---|---|
-| `/`（根目錄） | **完整版廣告工作站**：W0 我的廣告助教 → W1 決定主題 → W2 三句文案 → W3 拍攝重點 → W4 配樂 → W5 剪輯與評審 | 沒有。純前端，進度存瀏覽器 localStorage | 不會。網站不連任何 AI，只幫學生寫好提示詞，學生自己複製到 AI 工具 |
+| `/`（根目錄） | **完整版廣告工作站**：W0 我的廣告助教 → W1 決定主題 → W2 三句文案 → W3 拍攝重點 → W4 配樂與剪輯 → W5 評審與交件 | 沒有。純前端，進度存瀏覽器 localStorage | 不會。網站不連任何 AI，只幫學生寫好提示詞，學生自己複製到 AI 工具 |
 | `/script_gate/` | **腳本過關站**：老師訂規定 → 學生送腳本 → 後端 AI 判斷通過／再修改 | 有。`backend/腳本過關站.gs` 部署在老師自己的 Google Apps Script | 會。後端呼叫 Claude API（老師自己的金鑰，付費） |
 
 兩個作品互不依賴，各自有 `css/theme.css`（同一份樣式的複製）。
@@ -43,7 +43,7 @@
 | `js/ui.js` | 對話框、工具列、暱稱、複製、上一步／下一步 |
 | `css/theme.css`、`css/studio.css` | 樣式 |
 | `teacher.html` | 給老師看的使用說明與評分入口 |
-| `js/cut-guide.js`、`js/film-check.js`、`css/edit.css` | W5 操作圖解和本機成片檢查。完成度與說明卡共用 `js/studio.js` 的 gaps。 |
+| `js/cut-guide.js`、`js/film-check.js`、`css/edit.css` | W4 第 ②、③ 段：操作圖解和本機成片檢查。軟體、長度、比例、檢核（`film`）存在 W4；舊進度存在 W5，用 `filmData()` 讀。完成度與說明卡共用 `js/studio.js` 的 gaps。 |
 | `grade.html`、`js/grade.js`、`js/rubric.js`、`css/grade.css` | 教師百分制工具。配分、片長範圍共用 rubric.js。教師資料不得寫入學生進度。 |
 | `docs/完整版_使用說明.md` | 詳細的老師說明文件（GitHub 上閱讀） |
 

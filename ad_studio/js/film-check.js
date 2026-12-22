@@ -5,8 +5,8 @@ window.FilmCheck = function (panel, version) {
   const message = panel.querySelector('[role=status]');
   const apply = panel.querySelector('#film-use');
   const clear = panel.querySelector('#film-clear');
-  const seconds = document.getElementById('w5-len');
-  const ratio = document.getElementById('w5-ratio');
+  const seconds = document.getElementById('w4-len');
+  const ratio = document.getElementById('w4-ratio');
   let url;
   function reset() {
     video.pause();

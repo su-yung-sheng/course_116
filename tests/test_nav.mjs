@@ -51,7 +51,7 @@ ok((await pager()).some(x => x.includes('概念闖關')) && (await pager()).some
 { const s = await stuckAfterScroll('#ucards'); ok(s.stuck && s.pos === 'fixed', '媒體頁捲動後四張小卡固定在上方'); }
 await page.click('#ucards .mtab[data-t="studio"]'); await page.waitForSelector('.wsteps .ucard.step'); await page.waitForTimeout(900);
 ok((await page.$$('.wsteps .ucard.step')).length === 6, '工作站 W0～W5 六個步驟是課程小卡');
-ok(await page.evaluate(() => { const ph = document.querySelector('#ucards').closest('.ucards-ph'); return ph.getBoundingClientRect().top >= -2; }), '切換部分後捲回小卡');
+ok(await page.waitForFunction(() => document.querySelector('#ucards').closest('.ucards-ph').getBoundingClientRect().top >= -2, null, { timeout: 4000 }).then(() => true, () => false), '切換部分後捲回小卡');   // 工作站頁面很長，捲動約 1 秒，等它捲完
 let wp = await page.$$eval('#w-pager .pg-btn', bs => bs.map(b => b.className + '|' + b.textContent));
 ok(wp.length === 1 && wp[0].includes('next') && wp[0].includes('1. 🎯'), '工作站 W0 結尾：下一步 1. 決定主題', wp.join(' / '));
 await page.click('#w-pager .next');
