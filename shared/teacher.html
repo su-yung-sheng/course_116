@@ -237,7 +237,7 @@
 const C = window.CONFIG || {}, S = window.STORE, esc = UI.esc, $ = s => document.querySelector(s);
 const TERM = window.__TERM, COL = TERM + '-progress', TEACHER = 'suyungsheng@mail.qfm.kh.edu.tw', CDN = 'https://www.gstatic.com/firebasejs/11.6.1/';
 const MODE = S.cloudMode(), DAY = 864e5, WEEK = 7 * DAY;
-let openCfg = {}, loadedAt = 0, sdk, auth, db, roster = [], prog = {}, sched = {}, grades = {}, gradesErr = '', pick = '', view = 'grid', vrc = null, tstData = null, liveOff = null;
+let openCfg = {}, sdk, auth, db, roster = [], prog = {}, clsAt = {}, sched = {}, grades = {}, gradesErr = '', pick = '', view = 'grid', vrc = null, tstData = null, liveOff = null;
 const KEY_K = 'c116-teacher-key';
 function msg(html, kind) { $('#msg').innerHTML = html ? '<div class="note ' + (kind || '') + ' small">' + html + '</div>' : ''; }
 $('#term').value = TERM;
@@ -343,26 +343,50 @@ $('#btn-reload').onclick = async () => { await refresh(); render(); };
 
 async function refresh() {
   try {
-    const [rs, ps, sc] = await Promise.all([sdk.getDocs(sdk.collection(db, 'roster')), sdk.getDocs(sdk.collection(db, COL)), sdk.getDoc(sdk.doc(db, TERM + '-config', 'schedule')).catch(() => null)]);
+    const [rs, sc] = await Promise.all([sdk.getDocs(sdk.collection(db, 'roster')), sdk.getDoc(sdk.doc(db, TERM + '-config', 'schedule')).catch(() => null)]);
     roster = []; rs.forEach(d => roster.push(Object.assign({ sid: d.id }, d.data())));
     roster.forEach(s => { s.cls = String(s.cls || ''); s.seat = String(s.seat || s.no || '').padStart(2, '0'); s.name = String(s.name || ''); });
     roster.sort((a, b) => (a.cls + a.seat).localeCompare(b.cls + b.seat));
-    prog = {}; ps.forEach(d => { prog[d.id] = normDoc(d.data() || {}); });
+    prog = {}; grades = {}; clsAt = {};   // 進度和分數改成選到哪一班才讀那一班（loadCls，2026-12-22）
     sched = sc && sc.exists() ? (sc.data() || {}) : {};
     try { const oc = await sdk.getDoc(sdk.doc(db, TERM + '-config', 'open')); openCfg = oc && oc.exists() ? (oc.data() || {}) : {}; } catch (e) { openCfg = {}; }   // 學生入口的開放時間（2026-12-12）
-    grades = {}; gradesErr = '';
-    try { (await sdk.getDocs(sdk.collection(db, TERM + '-grades'))).forEach(d => { grades[d.id] = d.data() || {}; }); }
-    catch (e) { gradesErr = e.code || e.message || String(e); }
     try { vrc = JSON.parse(sessionStorage.getItem('c116-vrc-' + TERM) || 'null'); } catch (e) { vrc = null; }
-    loadedAt = Date.now(); drawCls();
-  } catch (e) { msg('讀不到資料（' + esc(e.code || e.message) + '）：安全規則發布了嗎？', 'bad'); }
+    drawCls();
+  } catch (e) { msg('讀不到資料（' + esc(e.code || e.message) + '）：安全規則發布了嗎？', 'bad'); return; }
+  await loadCls(pick);
+}
+/* 只讀一個班（2026-12-22 老師：不要一次載入全年級）：用學號查，Firestore 的 in 一次最多 30 個，所以 30 個一組。讀過的班留著，按「重新讀取」才重讀 */
+function clsQueries(col, c) {
+  const ids = roster.filter(s => s.cls === c).map(s => s.sid), out = [];
+  for (let i = 0; i < ids.length; i += 30) out.push(sdk.query(sdk.collection(db, col), sdk.where(sdk.documentId(), 'in', ids.slice(i, i + 30))));
+  return out;
+}
+async function loadCls(c) {
+  if (!c || clsAt[c]) return;
+  const at = clsAt;   // 讀到一半按了「重新讀取」→ clsAt 會換新的，舊的結果不要用
+  const read = col => Promise.all(clsQueries(col, c).map(q => sdk.getDocs(q)));
+  let ps, gs = [];
+  try { ps = await read(COL); }
+  catch (e) { if (at === clsAt) msg('讀不到 ' + esc(c) + ' 班的資料（' + esc(e.code || e.message) + '）：按「重新讀取」再試一次；還是不行，請檢查安全規則。', 'bad'); return; }
+  let gErr = ''; try { gs = await read(TERM + '-grades'); } catch (e) { gErr = e.code || e.message || String(e); }
+  if (at !== clsAt) return;
+  gradesErr = gErr;
+  ps.forEach(r => r.forEach(d => { prog[d.id] = normDoc(d.data() || {}); }));
+  gs.forEach(r => r.forEach(d => { grades[d.id] = d.data() || {}; }));
+  clsAt[c] = Date.now(); msg('');
 }
 function drawCls() {
   const C2 = [...new Set(roster.map(s => s.cls))].sort();
   if (C2.length && C2.indexOf(pick) < 0) pick = C2[0];   // 2026-12-12 老師：只分班，不要「全部」（一次載入全年級資料量太大）
   $('#cls').innerHTML = C2.map(c => '<button data-c="' + esc(c) + '" aria-pressed="' + (c === pick) + '" aria-label="' + esc(c) + ' 班">' + esc(c) + '</button>').join('');
 }
-$('#cls').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pick = b.dataset.c; drawCls(); render(); };
+$('#cls').onclick = async e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const c = pick = b.dataset.c; drawCls();
+  if (liveOff) { liveOff(); liveOff = null; }   // 即時看板換成監聽新的班
+  if (!clsAt[c]) { status(TERM_NAME + ' · 正在讀取 ' + c + ' 班…'); $('#view').innerHTML = '<p class="t-empty">⏳ 正在讀取 ' + esc(c) + ' 班的資料…</p>'; await loadCls(c); }
+  if (pick === c) render();
+};
 $('#q').oninput = () => render();
 $('#views').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
 $('#btn-back').onclick = () => { if (history.state && history.state.t116) history.back(); else go('grid', true); };
@@ -383,7 +407,8 @@ function go(v, replace) {
 function render() {
   const L = students(), R = realOnly(L), nT = L.length - R.length;
   $('#count').textContent = '共 ' + R.length + ' 名學生' + (nT ? '（另有測試帳號 ' + nT + ' 個）' : '');
-  statusHTML('資料已同步（Firebase 雲端）· ' + esc(TERM_NAME) + ' · ' + dt(loadedAt) + metrics(R));
+  statusHTML('資料已同步（Firebase 雲端）· ' + esc(TERM_NAME) + ' · ' + dt(clsAt[pick] || Date.now()) + metrics(R));
+  if (L.length && !clsAt[pick] && view !== 'sched') { statusHTML(esc(TERM_NAME) + ' · ' + esc(pick) + ' 班的資料還沒讀到'); $('#view').innerHTML = '<p class="t-empty">' + esc(pick) + ' 班的資料還沒讀到，請按上面的「重新讀取」。</p>'; return; }   // 沒讀到時不要顯示成「全班 0 顆星」
   VIEWS[view]();
 }
 
@@ -592,7 +617,8 @@ VIEWS.live = () => {
   };
   draw();
   if (!liveOff && sdk.onSnapshot) {
-    liveOff = sdk.onSnapshot(sdk.collection(db, COL), snap => { snap.forEach(d => { prog[d.id] = normDoc(d.data() || {}); }); if (view === 'live') draw(); });
+    const offs = clsQueries(COL, pick).map(q => sdk.onSnapshot(q, snap => { snap.forEach(d => { prog[d.id] = normDoc(d.data() || {}); }); if (view === 'live') draw(); }));   // 只監聽這一班
+    liveOff = () => offs.forEach(f => f());
     const tick = setInterval(() => { if (view === 'live') draw(); }, 30000);
     const off0 = liveOff; liveOff = () => { off0(); clearInterval(tick); };
   }
@@ -710,7 +736,7 @@ VIEWS.ard = () => {
   $('#view').innerHTML = '<div class="card"><div class="row between"><div><b>💡 5016B 評分</b> <span class="small soft">另外計分，不算星星、不算稱號。</span></div>' +
     '<div class="row"><button class="btn go sm" id="ard-save"' + (nChg() ? '' : ' disabled') + '>💾 儲存' + (nChg() ? '（' + nChg() + ' 位有改）' : '') + '</button><button class="btn sm" id="ard-csv">⬇ 匯出 CSV</button></div></div>' +
     '<p class="small soft mt1">配分：🖥️ 網站檢核 ' + W.online + ' 分（學生在網站上完成幾節，自動算）＋🔧 實機實作 ' + W.hands + ' 分（你檢查實機後打勾，每節 ' + Math.round(W.hands / ids.length * 10) / 10 + ' 分）＋🎤 成果發表 ' + W.show + ' 分（給 0～100 分，自動換算）＝' + (W.online + W.hands + W.show) + ' 分。學生在 5016B 頁上面看得到自己的分數。</p>' +
-    '<div class="card mt2 ard-openset" style="background:#f5f3ff"><b>🔓 學生入口</b> <span class="small soft">5016B 平常不出現在學生的闖關地圖；設定開放日期後，這段期間學生的闖關地圖會多一張「💡 延伸挑戰開放中」卡。結束日空白＝一直開放；兩格都空白＝不開放。</span>' +
+    '<div class="card mt2 ard-openset" style="background:#f5f3ff"><b>🔓 學生入口</b> <span class="small soft">5016B 平常不出現在學生的闖關地圖；設定開放日期後，這段期間學生的闖關地圖會多一張「💡 延伸挑戰開放中」卡。結束日空白＝一直開放；兩格都空白＝不開放。沒開放時，學生直接打網址也只會看到「還沒開放」。</span>' +
       '<div class="t-bar mt1"><label class="f">開始日<input type="date" id="ao-from" value="' + esc(((openCfg.ard || {}).from) || '') + '"></label><label class="f">結束日<input type="date" id="ao-to" value="' + esc(((openCfg.ard || {}).to) || '') + '"></label>' +
       '<button class="btn primary sm" id="ao-save">儲存開放時間</button><span id="ao-msg" class="small" aria-live="polite">' + (openCfg.ard && openCfg.ard.from ? '目前：' + esc(openCfg.ard.from) + ' 起' + (openCfg.ard.to ? '到 ' + esc(openCfg.ard.to) : '（沒有結束日）') : '目前：不開放（學生看不到）') + '</span></div></div>' +
     (gradesErr ? '<div class="note warn small mt1">讀不到 <code>' + esc(TERM) + '-grades</code>（' + esc(gradesErr) + '）：Firestore 安全規則要重新發布（2026-12-10 下午版），不然存不進去、學生也看不到。</div>' : '') +

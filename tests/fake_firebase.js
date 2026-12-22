@@ -18,6 +18,8 @@
   class FieldPath { constructor(...s) { this.segments = s; } }
   const TS = { __ts: true };
   const snap = (path, r) => ({ id: path.split('/').pop(), exists: () => !!(r && r.data), data: () => r && r.data ? r.data : undefined });
+  window.__fakeLists = [];   // 測試看「讀了哪些」：[集合, 學號清單或 null（整個集合）]
+  const list = async q => { window.__fakeLists.push([q.col, q.ids || null]); const r = await call('list', q.col); if (q.ids) r.docs = r.docs.filter(d => q.ids.includes(d.id)); return r; };
   window.__C116_FAKE_FB = {
     initializeApp: cfg => ({ cfg }),
     getAuth: () => ({ fake: true }),
@@ -33,6 +35,9 @@
     signOut: async () => { setUser(null); },
     doc: (db, col, id) => ({ path: col + '/' + id }),
     collection: (db, col) => ({ col }),
+    documentId: () => '__id__',
+    where: (f, op, v) => { if (f !== '__id__' || op !== 'in' || !v.length || v.length > 30) throw err('invalid-argument'); return { ids: v }; },   // 真的 Firestore 的 in 最多 30 個
+    query: (q, w) => ({ col: q.col, ids: w.ids }),
     FieldPath,
     serverTimestamp: () => TS,
     getDoc: async ref => snap(ref.path, await call('get', ref.path)),
@@ -42,10 +47,10 @@
       await call('update', ref.path, pairs);
     },
     deleteDoc: async ref => { await call('delete', ref.path); },
-    getDocs: async q => { const r = await call('list', q.col); return { forEach: f => r.docs.forEach(d => f({ id: d.id, data: () => d.data })), size: r.docs.length }; },
+    getDocs: async q => { const r = await list(q); return { forEach: f => r.docs.forEach(d => f({ id: d.id, data: () => d.data })), size: r.docs.length }; },
     onSnapshot: (q, cb) => {   // 即時監聽：每 400ms 重新讀一次，有變就通知
       let last = '', stop = false;
-      const tick = async () => { if (stop) return; try { const r = await call('list', q.col); const k = JSON.stringify(r.docs); if (k !== last) { last = k; cb({ forEach: f => r.docs.forEach(d => f({ id: d.id, data: () => d.data })), size: r.docs.length }); } } catch (e) {} if (!stop) setTimeout(tick, 400); };
+      const tick = async () => { if (stop) return; try { const r = await list(q); const k = JSON.stringify(r.docs); if (k !== last) { last = k; cb({ forEach: f => r.docs.forEach(d => f({ id: d.id, data: () => d.data })), size: r.docs.length }); } } catch (e) {} if (!stop) setTimeout(tick, 400); };
       tick(); return () => { stop = true; };
     },
     writeBatch: () => { const ops = []; return { set: (ref, data) => ops.push([ref.path, data]), commit: async () => { for (const o of ops) await call('set', o[0], o[1]); } }; }

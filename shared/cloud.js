@@ -210,8 +210,8 @@ async function grade() {
 
 /* ── 老師設定的開放時間（{學期}-config/open；例如 5016B 的 ard: { from, to }；2026-12-12）── */
 async function openCfg() {
-  if (!db || api.state !== 'in') return null;
-  try { const snap = await sdk.getDoc(sdk.doc(db, TERM + '-config', 'open')); return snap.exists() ? snap.data() : null; } catch (e) { return null; }
+  const snap = await sdk.getDoc(sdk.doc(db, TERM + '-config', 'open'));   // 讀不到（規則沒發布、斷線）會丟錯，由頁面說明
+  return snap.exists() ? snap.data() : null;
 }
 
 /* ── 啟動 ── */

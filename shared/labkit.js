@@ -164,8 +164,26 @@ window.LABKIT = {
       if (gState === 'loading') STORE.cloudGrade().then(function (d) { grade = (d && d.ard) || null; gState = 'ok'; drawScore(); }, function () { gState = 'err'; drawScore(); });
       var want = (location.hash || '').slice(1);
       var i = SECTIONS.findIndex(function (s) { return s.id === want; });
-      show(i >= 0 ? i : 0);
+      gate(nav, function () { show(i >= 0 ? i : 0); });
     });
+    /* 🔒 開放時間（2026-12-22 老師）：教師端沒開放時，直接打網址也只看到「還沒開放」和自己的成績；老師帳號不受限制。
+       本機預覽沒設 ARDUINO_OPEN 時照常打開（備課用） */
+    function gate(nav, open) {
+      var cloud = STORE.cloudMode && STORE.cloudMode(), cfg = (window.CONFIG || {}).ARDUINO_OPEN, me = STORE.me() || {};
+      if (me.teacher || (!cloud && !cfg)) return open();
+      var box = document.createElement('section'); box.className = 'card mt2'; box.id = 'lk-lock'; box.setAttribute('aria-live', 'polite');
+      nav.parentNode.insertBefore(box, nav);
+      function say(t, d) { box.innerHTML = '<h2 class="bold" style="font-size:1.15rem">' + t + '</h2>' + (d ? '<p class="mt1">' + d + '</p>' : '') + '<p class="mt2"><a class="btn" href="hub.html">← 回闖關地圖</a></p>'; }
+      function check(o) {
+        if (STORE.inOpen(o)) { box.remove(); return open(); }
+        var D = new Date(), t = D.getFullYear() + '-' + String(D.getMonth() + 1).padStart(2, '0') + '-' + String(D.getDate()).padStart(2, '0');
+        if (o && o.from && o.to && t > o.to) say('🔒 5016B 的開放時間已經結束', '開放到 ' + esc(o.to) + '。你的成績還是看得到。');
+        else say('🔒 5016B 還沒開放', o && o.from ? '開放日期：' + esc(o.from) + (o.to ? ' 到 ' + esc(o.to) : ' 起') + '。' : '等老師宣布開放時間，先把主線任務完成吧。');
+      }
+      if (!cloud) return check(cfg);
+      say('⏳ 確認開放時間中…');
+      STORE.cloudOpen().then(function (d) { check(d && d.ard); }, function () { say('📴 讀不到開放時間', '請重新整理；如果還是一樣，請跟老師說。'); });
+    }
     return { show: show };
   },
 

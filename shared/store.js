@@ -235,9 +235,18 @@
     cloudError: function () { return CLOUD ? CLOUD.error || '' : ''; },
     cloudSignIn: function () { return CLOUD ? CLOUD.signIn() : Promise.reject(new Error('系統還在載入，請稍等一下再按')); },
     /* 老師在教師端打的分數（{學期}-grades/{學號}；例如 5016B 的 ard）；本機版、還沒登入 → null */
-    cloudGrade: function () { return CLOUD && CLOUD.grade ? CLOUD.grade() : Promise.resolve(null); },
+    cloudGrade: function () { return CLOUD_MODE ? cloudIn().then(function () { return CLOUD.grade(); }) : Promise.resolve(null); },
     /* 老師在教師端設定的開放時間（{學期}-config/open；例如 5016B）；本機版 → null（改用 config.js 的 ARDUINO_OPEN） */
-    cloudOpen: function () { return CLOUD && CLOUD.openCfg ? CLOUD.openCfg() : Promise.resolve(null); },
+    cloudOpen: function () {
+      if (!CLOUD_MODE) return Promise.resolve(null);
+      if (!openP) { openP = cloudIn().then(function () { return CLOUD.openCfg(); }); openP.catch(function () { openP = null; }); }   // 一頁只讀一次；讀失敗下次再讀
+      return openP;
+    },
+    /** 今天在不在開放期間：o = { from, to }（YYYY-MM-DD）；沒有開始日＝不開放，沒有結束日＝一直開放 */
+    inOpen: function (o, day) {
+      var d = day || new Date(), t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      return !!(o && o.from && t >= o.from && (!o.to || t <= o.to));
+    },
     _cloud: {
       firebase: FIREBASE,
       attach: function (api) { CLOUD = api; },
@@ -284,6 +293,15 @@
     }
   };
 
+  /* 等雲端登入好（重新開頁面時，身分先從這台電腦拿到、雲端還在連線；太早讀會讀到空的，2026-12-22 修） */
+  var openP = null;
+  function cloudIn() {
+    return new Promise(function (res, rej) {
+      function off() { window.removeEventListener('cloud:state', chk); }
+      function chk() { var s = CLOUD ? CLOUD.state : 'loading'; if (s === 'in') { off(); res(); } else if (s === 'error') { off(); rej(new Error('cloud')); } }
+      window.addEventListener('cloud:state', chk); chk();
+    });
+  }
   function fire() { try { window.dispatchEvent(new CustomEvent('store:change')); } catch (e) {} }
   window.STORE = STORE;
 })();

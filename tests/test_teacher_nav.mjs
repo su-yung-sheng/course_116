@@ -100,8 +100,7 @@ await page.goBack(); await page.waitForTimeout(400);
 ok2(!page.url().includes('#works'), '按全班總覽回來後，上一頁不會又跳回作品檢視');
 // 🧪 測試帳號（座號 00）不計入統計
 ok2(page.url().includes('roster.html'), '（上一頁再按一次就回到進教師端之前的頁面，和一般網頁一樣）');
-await page.goto(BASE + '/shared/teacher.html?term=11601&cloud=fake'); await page.waitForSelector('#btn-in:not([disabled])');
-if (await page.isVisible('#btn-in')) { await page.evaluate(e => sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringify({ email: e })), TEACHER); await page.click('#btn-in'); }
+await page.goto(BASE + '/shared/teacher.html?term=11601&cloud=fake');   // 前面登入過，會自動登入（登入按鈕一閃就不見，不能等它）
 await page.waitForSelector('#grid .t-card'); await page.waitForTimeout(300);
 ok2(!(await page.$('#cls [data-c=""]')) && (await page.$$('#cls [data-c]')).length >= 1, '班級分頁只有各班，沒有「全部」（2026-12-12）');
 ok2((await page.textContent('#count')).includes('另有測試帳號 1 個') && !(await page.textContent('#count')).startsWith('共 4'), '人數不算測試帳號：' + await page.textContent('#count'));
@@ -115,8 +114,7 @@ ok2(!(await page.textContent('#view')).includes('測試帳號'), '5016B 評分�
 await page.fill('#ao-from', '2027-12-01'); await page.fill('#ao-to', '2027-12-31'); await page.click('#ao-save'); await page.waitForTimeout(400);
 ok2((DB['11601-config/open'] || {}).ard && DB['11601-config/open'].ard.from === '2027-12-01' && DB['11601-config/open'].ard.to === '2027-12-31' && (await page.textContent('#ao-msg')).includes('已儲存'), '5016B 開放時間存進 11601-config/open', JSON.stringify(DB['11601-config/open'] || null));
 // 名冊接受座號 0，顯示補成 00
-await page.goto(BASE + '/shared/roster.html?cloud=fake'); await page.waitForSelector('#btn-in:not([disabled])');
-if (await page.isVisible('#btn-in')) { await page.evaluate(e => sessionStorage.setItem('__FAKE_NEXT_USER', JSON.stringify({ email: e })), TEACHER); await page.click('#btn-in'); }
+await page.goto(BASE + '/shared/roster.html?cloud=fake');   // 前面登入過，會自動登入（登入按鈕一閃就不見，不能等它）
 await page.waitForSelector('#sec-import:not([hidden])');
 await page.fill('#bulk', '1410701,901,0,測試二\n1410702,901,5,小五\n1410703,901,41,太大');
 await page.click('#btn-check'); await page.waitForTimeout(300);

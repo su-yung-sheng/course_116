@@ -136,8 +136,8 @@
   function ardOpen(root, mods) {
     var m = mods.filter(function (x) { return x.id === 'arduino'; })[0]; if (!m) return;
     function show(cfg) {
-      var o = cfg && cfg.ard, D = today(), t = D.getFullYear() + '-' + String(D.getMonth() + 1).padStart(2, '0') + '-' + String(D.getDate()).padStart(2, '0');
-      if (!o || !o.from || t < o.from || (o.to && t > o.to) || root.querySelector('#ard-open')) return;
+      var o = cfg && cfg.ard;
+      if (!STORE.inOpen(o, today()) || root.querySelector('#ard-open')) return;
       var d = modDone(m), n = m.levels.length;
       var html = '<section class="card mt3 ard-open" id="ard-open" aria-label="延伸挑戰：5016B 專題"><div class="row between"><h2 class="black" style="font-size:1.1rem">💡 延伸挑戰開放中：' + esc(m.title) + '</h2><span class="chip">' + d + ' / ' + n + ' 節</span></div>' +
         '<p class="small mt1">' + esc(m.desc || '') + '<span class="soft">（另外計分，不算星星' + (o.to ? '；開放到 ' + esc(o.to.slice(5).replace('-', '/')) : '') + '）</span></p>' +
