@@ -140,7 +140,7 @@
   L.licenseCheck = function (el, api) {
     var P = api.pub, mats = P.mats, ans = {};
     el.dataset.lab = 'licenseCheck'; el.dataset.s = JSON.stringify(P);
-    el.innerHTML = '<div class="lc"><div class="note small"><b>情境：</b>' + (P.commercial ? '附近的飲料店<b>付錢</b>請你拍一支廣告，要在店裡和網路上播放（<b>商業用途</b>）' : '你的 30 秒廣告要在學校成果展播放、放上班級網頁（<b>非商業</b>）') +
+    el.innerHTML = '<div class="lc"><div class="note small"><b>情境：</b>' + (P.commercial ? '附近的飲料店<b>付錢</b>請你拍一支廣告，要在店裡和網路上播放（<b>商業用途</b>）' : '你的創意廣告要在學校成果展播放、放上班級網頁（<b>非商業</b>）') +
       '，而且' + (P.edit ? '素材會<b>剪短、加上字幕</b>（改作）' : '素材<b>照原樣</b>使用，不修改') + '。</div>' +
       tip(api, '創用 CC：BY＝要標示作者；NC＝不能商業使用；ND＝不能修改（剪輯、加字都算）。沒寫授權的，就當作不能用。') +
       '<div class="stack mt1">' + mats.map(function (m) {

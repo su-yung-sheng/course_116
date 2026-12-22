@@ -146,7 +146,7 @@ window.MEDIA_LEVELS = [
         "icon": "🎬"
        },
        {
-        "t": "要上傳到 YouTube 的 30 秒廣告",
+        "t": "要上傳到影音平台的創意廣告",
         "icon": "📤"
        },
        {
@@ -658,9 +658,7 @@ window.MEDIA_DEMO = {
  "title": "如何把廣東省凳拍成買不起的樣子",
  "creator": "王左導演",
  "platform": "抖音",
- "url": "https://m.douyin.com/share/user/MS4wLjABAAAANO3p7zrd2YObHBP4TgwFuvh-rkP_paOIrnYXbC9NMw8",
  "length": "約 2 分 30 秒",
- "schoolUrl": "https://drive.google.com/file/d/15KXrUkAlpxdQlL8LHBuGzaCO57F4rFbY/view",
  "aiNote": "原作品標有「剪映 AI」相關標籤，畫面可能部分或全部是 AI 生成的。我們看的是「廣告怎麼讓人心動」的手法；我們自己的作品要實拍。",
  "moves": [
   {
@@ -675,7 +673,7 @@ window.MEDIA_DEMO = {
    "icon": "🔍",
    "what": "鏡頭貼得非常近，只拍表面的紋路、弧線和反光",
    "why": "看不出全貌，反而覺得「很有質感」",
-   "ours": "3–8 秒：材質、外形、細節"
+   "ours": "從第 3 秒開始拍材質、外形或細節"
   },
   {
    "at": "設計圖",
@@ -710,18 +708,18 @@ window.MEDIA_DEMO = {
    "icon": "🧑",
    "what": "模特兒在老街拿起、坐上、端詳凳子，很多低角度鏡頭",
    "why": "有人使用，觀眾才想像得到「我用它的樣子」",
-   "ours": "8–25 秒：人物使用、最有情緒的畫面"
+   "ours": "中段拍使用動作，讓觀眾看懂特色"
   },
   {
    "at": "收尾",
    "icon": "🏁",
    "what": "凳子全景＋品牌字樣＋一句標語",
    "why": "最後一句最容易被記住",
-   "ours": "25–30 秒：物品全景＋一句主標語"
+   "ours": "最後 3 秒拍物品全景，加一句標語"
   }
  ],
  "think": [
-  "這支影片約 2 分半，我們只有 30 秒 —— 你會留下哪 5 個畫面？",
+  "這支影片約 2 分半。拍 15 秒的廣告，你會留下哪 5 個畫面？",
   "哪些畫面你覺得可能是 AI 做的？從哪裡看出來？（光線、手指、背景文字…）",
   "影片用了很像名牌的花紋和名稱。我們的作品可以用真的品牌名稱或商標嗎？",
   "「把平凡東西拍成買不起」讓人發笑，也提醒我們：廣告會用畫面讓人想買。下次看廣告，你會注意什麼？"
@@ -730,7 +728,6 @@ window.MEDIA_DEMO = {
 
 window.MEDIA_AI_SOURCE = {
  "name": "Day of AI（MIT RAISE）課程台灣中文版",
- "url": "https://www.dayofai.org",
  "license": "CC BY-NC-SA 4.0",
  "note": "本頁關卡改編自 Day of AI 課程（MIT RAISE 開發，台灣團隊翻譯），依 CC BY-NC-SA 4.0 授權使用；Day of AI 與 MIT 的名稱標誌為 MIT 商標。"
 };
@@ -1700,7 +1697,7 @@ window.MEDIA_AI_LEVELS = [
      {
       "type": "sort",
       "src": "11602/A6/0/1",
-      "prompt": "拍 30 秒廣告時，這樣用 AI 可以嗎？",
+      "prompt": "拍創意廣告時，這樣用 AI 可以嗎？",
       "buckets": [
        {
         "id": "ok",

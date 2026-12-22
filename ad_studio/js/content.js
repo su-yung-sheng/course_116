@@ -9,12 +9,6 @@
    ⚠️ 其他程式要用圖片、影片、音樂時，一律寫 AD_MEDIA + '檔名'，不要直接寫 'media/檔名'，不然嵌入版會找不到檔案。 */
 window.AD_MEDIA = ((window.AD_HOST && window.AD_HOST.base) || '') + 'media/';
 
-/* W0 示範影片的連結：網站不放影片檔。獨立版填 config.js 的 DEMO_VIDEO；嵌入版由 AD_HOST.demo() 提供 */
-window.AD_DEMO = function () {
-  var d = (window.AD_HOST && window.AD_HOST.demo) ? window.AD_HOST.demo() : (window.CONFIG && window.CONFIG.DEMO_VIDEO);
-  return d && /^https:\/\//.test(d.url || '') ? d : { url: '', login: '' };
-};
-
 window.AD_RULES = [
  {
   "icon": "🧠",
@@ -43,15 +37,20 @@ window.AD_RULES = [
  }
 ];
 
-// 課堂節次與工作站步驟分開。後兩次回到同一步時，直接定位當天的任務。
+// 獨立版採六節課。學期版直接讀取當學期 WEEKS，避免學生看到兩套時程。
 window.AD_LESSONS = [
-  { title: '看示範片、設定助教', step: 'W0' },
-  { title: '主題、反差與三句文案', step: 'W1' },
-  { title: '筆盒試拍、設計分鏡', step: 'W3' },
-  { title: '正式拍攝、整理雲端素材', step: 'W3', target: '#lesson-shoot' },
-  { title: '配樂、字幕、剪輯與成片檢查', step: 'W4' },
-  { title: '試看、評審、修正與交件', step: 'W5' }
+  {"step":"W0","title":"看示範、建立廣告助教","pace":"看示範 10 分｜設定助教 20 分｜考兩題 15 分","check":"能說出一種拍法，兩題都合格，W0 顯示完成。"},
+  {"step":"W1","title":"主題與反差、三句文案","pace":"選主角和特色 15 分｜設計反差 10 分｜三句文案 20 分","check":"W1、W2 都完成。下載進度檔，下次帶主角來拍。"},
+  {"step":"W3","title":"筆盒試拍、設計分鏡","pace":"試拍 8 分｜寫分鏡 30 分｜備份 7 分","check":"分鏡已通過，保存 PDF 和進度檔。下一節才做實拍檢核。"},
+  {"step":"W3","title":"正式拍攝、整理素材","pace":"架好 iPad 5 分｜拍攝與補拍 30 分｜雲端備份 10 分","check":"依鏡號回放，確認「素材」裡有原片，再勾完實拍檢核。","target":"#lesson-shoot"},
+  {"step":"W4","title":"配樂、剪輯與成片檢查","pace":"選歌排字幕 8 分｜剪片與匯出 27 分｜回放檢查 10 分","check":"從雲端播放成片，聽得到聲音、看得清標語，剪輯專案有備份。"},
+  {"step":"W5","title":"試看、修正與正式交件","pace":"自評與試看 10 分｜評審比對 12 分｜修正 15 分｜交件 8 分","check":"在老師指定的資料夾打開最新影片和正式說明卡 PNG。草稿不能交。"}
 ];
+
+window.AD_PACE = function (lesson) {
+  return '<div class="lesson-break no-print ad-pace"><b>建議時間</b>　' + UI.esc(lesson.pace) +
+    '<div class="mt1"><b>下課前檢查</b>　' + UI.esc(lesson.check) + '</div></div>';
+};
 
 window.AD_STEPS = [
  {

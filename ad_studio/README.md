@@ -1,6 +1,8 @@
 # 🎬 廣告工作站
 
-國中資訊科技：**六節課拍一支廣告。15 秒是預設的基本任務，30 秒是進階挑戰。**兩個作品放在同一個 repo：
+**我的創意廣告 · 15 秒基本任務，30 秒進階挑戰。** 獨立版排六節課，學期版排在第 1～8 週。兩版共用 W0～W5，時間分配見[站內手冊](docs/manual.html#part4)。
+
+學期版第 5 週在 W2 之後先存分鏡草稿，第 6 週沿用同一份 W3 拍攝。W0～W5 看完成狀態，不計星。示範影片由老師播放，學生頁只有 Gemini 會開啟外站。兩版都要自己在剪輯軟體匯出影片，並上傳學校雲端。
 
 🌐 線上試用：完整版 https://su-yung-sheng.github.io/course_116/ad_studio/ ・腳本過關站（教師端）https://su-yung-sheng.github.io/course_116/ad_studio/script_gate/teacher.html
 

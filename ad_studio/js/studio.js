@@ -84,13 +84,31 @@
   var pendingNext, musicLab, closeFilm, stopGuide, openStage = null;   // openStage：從 W5 指定打開 W4 的哪一段
   var cur = -1;   // 第一次打開工作站：停在第一個還沒完成的步驟
   function stepNo(i) { return STEPS[i].id.replace(/^W/, ''); }   // 步驟編號照 id（W0～W5）
+  // 同一份 W3 分鏡有兩個入口。只有學期版的第 5 週從草稿開始。
+  var draftMode = false;
+  var lessons = AUTO ? AD_HOST.weeks.filter(w => w.levels.some(id => /^W/.test(id))) : AD_LESSONS;
+  function lessonFor(i) {
+    if (AUTO) {
+      var id = i === 3 && draftMode ? 'W2' : STEPS[i].id;
+      return lessons.find(w => w.levels.includes(id));
+    }
+    return lessons[[0,1,1,2,4,5][i]];
+  }
   function lessonHTML() {
-    return '<details class="lesson-plan mt1"><summary class="small bold">六節課怎麼上？點選今天的任務</summary>' +
-      '<div class="mt1">' + window.AD_LESSONS.map(function (lesson, i) {
-        return '<button class="btn sm" type="button" data-lesson="' + (i + 1) + '"><b>第 ' + (i + 1) + ' 節</b>' + esc(lesson.title) + '</button>';
+    return '<details class="lesson-plan mt1"><summary class="small bold">' +
+      local('六節課怎麼上？點選今天的任務', '學期版 · 查看廣告工作站每週任務') + '</summary>' +
+      '<div class="mt1">' + lessons.map(function (lesson, i) {
+        return '<button class="btn sm" type="button" data-lesson="' + (i + 1) + '"><b>第 ' +
+          (AUTO ? lesson.w + ' 週' : (i+1) + ' 節') + '</b>' + esc(lesson.t || lesson.title) + '</button>';
       }).join('') + '</div></details>';
   }
+  function stepStatus(i, r) {
+    if (r.done && !r.pending) return '✅ 完成';
+    if (AUTO && i === 3 && r.extra && r.extra.listOk) return '草稿已存';
+    return r.pending ? '待檢查' : '尚未完成';
+  }
   function studio() {
+    if (cur !== 3) draftMode = false;
     if (stopGuide) { stopGuide(); stopGuide = null; }
     if (closeFilm) { closeFilm(); closeFilm = null; }
     if (musicLab) { musicLab.dispose(); musicLab = null; }
@@ -112,13 +130,19 @@
         var d = done(s.id);
         return '<button class="ucard step' + (i === cur ? ' on' : '') + (d ? ' done' : '') + '" data-i="' + i + '"' + (i === cur ? ' aria-current="step"' : '') + '>' +
           '<span class="no">' + stepNo(i) + '</span><span class="here">目前在這裡 👇</span><span class="ic">' + s.icon + '</span><span class="tt">' + esc(s.title) + '</span>' +
-          '<span class="pg"><span>' + (d ? '✅ 完成' : rec(s.id).pending ? '待檢查' : '尚未完成') + '</span></span><span class="bar"><i style="width:' + (d ? 100 : 0) + '%"></i></span></button>';
+          '<span class="pg"><span>' + stepStatus(i, rec(s.id)) + '</span></span><span class="bar"><i style="width:' + (d ? 100 : 0) + '%"></i></span></button>';
       }).join('') + '</nav>' + verHTML() + lessonHTML() + '<details class="how-ai mt1"><summary class="small bold">怎麼把任務卡貼給 AI？</summary>' + aiHowHTML() + '</details>' + rulesHTML(true) + '</section><section class="card mt2" id="panel"></section>';
     box.querySelectorAll('.step').forEach(function (b) { b.onclick = goW(+b.dataset.i); });
     box.querySelectorAll('[data-lesson]').forEach(function (button) {
       button.onclick = function () {
-        var lesson = window.AD_LESSONS[Number(button.dataset.lesson) - 1];
-        cur = STEPS.findIndex(function (s) { return s.id === lesson.step; });
+        var lesson = lessons[Number(button.dataset.lesson) - 1];
+        var step = lesson.step;
+        if (AUTO) {
+          var group = lesson.levels.filter(id => /^W/.test(id));
+          step = group.find(id => !done(id)) || (group.includes('W2') ? 'W3' : group[0]);
+          draftMode = step === 'W3' && group.includes('W2');
+        }
+        cur = STEPS.findIndex(function (s) { return s.id === step; });
         studio();
         document.querySelector(lesson.target || '#panel').scrollIntoView({block:'start'});
       };
@@ -127,11 +151,17 @@
       if (target === ver()) return;
       if ((STORE.draft('shots') || extra('W3').shots) && !confirm('切換為 ' + target + ' 秒會重新分配時段。已寫的鏡頭都會保留，請自行增減鏡頭，再檢查分鏡、配樂和成片。確定切換？')) return;
       setVer(target); studio(); }; });
-    var s = STEPS[cur], panel = document.getElementById('panel');
-    panel.innerHTML = '<div class="row between"><h3 class="black" style="font-size:1.2rem">' + s.icon + ' ' + esc(s.id + ' ' + s.title) + '</h3>' + (s.time ? '<span class="chip">⏰ ' + esc(s.time) + '</span>' : '') + '</div><p class="small soft mt1">' + esc(vtext(s.desc)) + '</p>' +
+    var s = STEPS[cur], panel = document.getElementById('panel'), lesson = lessonFor(cur);
+    var time = AUTO ? '第 ' + lesson.w + ' 週 · ' + lesson.t : s.time;
+    var detail = vtext(s.desc);
+    if (AUTO && cur === 3) detail = draftMode ?
+      '今天先寫分鏡。每一鏡用一句話寫出你要拍的動作，按「儲存分鏡草稿」。下週再拿 iPad 拍。' :
+      '先用筆盒試拍，再照草稿正式拍攝。改過分鏡就再存一次，拍完逐項檢核。';
+    panel.innerHTML = '<div class="row between"><h3 class="black" style="font-size:1.2rem">' + s.icon + ' ' + esc(s.id + ' ' + s.title) + '</h3>' + '<span class="chip ad-when">⏰ ' + esc(time) + '</span></div><p class="small soft mt1">' + esc(detail) + '</p>' +
+      AD_PACE(lesson) +
       (s.ai ? '<div class="aihelp mt1"><div><b>🤖 AI 可以幫忙</b>' + esc(vtext(s.ai.can)) + '</div><div><b>🙋 要自己決定</b>' + esc(vtext(s.ai.self)) + '</div></div>' : '') +
       (s.id !== 'W0' ? aideNote() : '') + '<div id="body" class="mt2"></div><p class="small soft mt2">' + local('修改會在本機暫存。請用這一步的儲存或交件按鈕檢查。換裝置前先下載進度。', '修改會自動儲存。請用這一步的儲存或交件按鈕檢查。') + '</p><nav id="w-pager" aria-label="上一步／下一步"></nav>';
-    try { history.replaceState(null, '', '#' + s.id); } catch (e) {}
+    try { history.replaceState(null, '', '#' + s.id + (draftMode ? '-draft' : '')); } catch (e) {}
     var body = document.getElementById('body');
     var resume = panel.querySelector('#resume-aide');
     if (resume) {
@@ -140,15 +170,32 @@
     }
     // 每一步的結尾：← 上一步／下一步 →
     function goW(k) { return function () { cur = k; studio(); document.getElementById('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
-    var P = STEPS[cur - 1], N = STEPS[cur + 1];
+    var P = STEPS[cur - 1], N = draftMode ? null : STEPS[cur + 1];
     UI.pager('#w-pager', P ? { lbl: '← 上一步', title: stepNo(cur - 1) + '. ' + P.icon + ' ' + P.title, go: goW(cur - 1) } : null,
       N ? { lbl: '直接看下一步（不檢查）→', title: stepNo(cur + 1) + '. ' + N.icon + ' ' + N.title, go: goW(cur + 1) } : null);
     ({ W0: aideStep, W1: topicStep, W2: copyStep, W3: shotStep, W4: musicStep, W5: editStep })[s.id](body, s);
   }
   function next(destination, target) {
     clearTimeout(pendingNext);
+    // 跨週只顯示下一步，讓學生有時間讀完下課前提醒。
+    if (AUTO && [0,3,4].includes(cur)) {
+      var end = document.getElementById('week-end');
+      if (!end) {
+        end = document.createElement('div');
+        end.id = 'week-end';
+        end.className = 'note ok mt2 no-print';
+        document.getElementById('body').appendChild(end);
+      }
+      end.innerHTML = '<b>✅ ' + STEPS[cur].id + ' 完成</b><p class="small mt1">下課前檢查　' +
+        esc(lessonFor(cur).check) + '</p><button class="btn sm mt1" type="button">下一週 · ' +
+        esc(STEPS[cur+1].title) + ' →</button>';
+      end.querySelector('button').onclick = function () { document.querySelector('.step[data-i="' + (cur+1) + '"]').click(); };
+      end.scrollIntoView({block:'nearest'});
+      return;
+    }
     pendingNext = setTimeout(function () {
       if (!done(STEPS[cur].id) || cur >= STEPS.length - 1) return;
+      draftMode = AUTO && cur === 2 && destination === 3 && !done('W3');
       cur = destination == null ? cur + 1 : destination;
       studio();
       document.querySelector(target || '#panel').scrollIntoView({block:'start'});
@@ -159,15 +206,17 @@
     if (cur < 0) return;
     var steps = document.querySelectorAll('.wsteps .step');
     var levels = STORE.load().levels;
+    var end = document.getElementById('week-end');
+    if (end && !done(STEPS[cur].id)) end.remove();
     var complete = 0;
     steps.forEach(function (step, i) {
       var r = levels[STEPS[i].id] || {}, ok = r.done && !r.pending;
       if (ok) complete++;
-      var state = ok ? 'done' : r.pending ? 'pending' : 'new';
+      var state = stepStatus(i,r);
       if (step.dataset.state === state) return;
       step.dataset.state = state;
       step.classList.toggle('done', !!ok);
-      step.querySelector('.pg span').textContent = ok ? '✅ 完成' : r.pending ? '待檢查' : '尚未完成';
+      step.querySelector('.pg span').textContent = state;
       step.querySelector('.bar i').style.width = ok ? '100%' : '0';
     });
     var count = document.getElementById('progress-count');
@@ -730,7 +779,8 @@
         draw();
         if (focus) body.querySelector(focus).focus({ preventScroll: true });
       }
-      document.getElementById('msg').textContent = '請按「儲存鏡頭清單」檢查新版分鏡。';
+      draftStatus();
+      document.getElementById('msg').textContent = draftMode ? '修改已暫存。寫完請按「儲存分鏡草稿」。' : '請按「儲存鏡頭清單」檢查新版分鏡。';
     }
     var feats = (w1.feats || ['特色 1', '特色 2', '特色 3']).map(function (x, i) { return (i === w1.core ? '⭐ ' : '') + (x || '特色 ' + (i + 1)); }).concat(['氣氛／情境']);
     function updateShotPrompt() {
@@ -746,8 +796,15 @@
         (notes ? '\n我已寫的分鏡：' + notes + '。先說一個值得保留的鏡頭，再找出最需要調整的地方。' : '\n請從開場和核心特色示範怎麼拍。') +
         '\n只提兩個可實拍的鏡頭選項，每行「時段｜iPad 放哪裡｜手或物品怎麼動｜景別｜角度｜運鏡｜剪完秒數｜對應特色」。手入鏡時先架穩 iPad，移動 iPad 時雙手握穩。動作前後各多錄 2 秒，別算進成片。其餘分鏡由我完成。';
     }
+    function draftStatus() {
+      var status = body.querySelector('#draft-state');
+      var jump = body.querySelector('#w3-mode button:not([data-draft])');
+      if (jump) jump.hidden = !listOk;
+      if (status) status.textContent = listOk ? '✓ 草稿已存' : '草稿待檢查';
+    }
     function finish() {
-      var ok = listOk && allChecked(CHK, st);
+      draftStatus();
+      var ok = listOk && allChecked(CHK, st) && (!draftMode || done('W3'));
       save('W3', Object.assign({ shots: sh, listOk: listOk, checks: st, ftypes: ftypes }, document.getElementById('w3-ait') ? aiVals('w3') : { aiText: ex.aiText, aiUse: ex.aiUse }), ok);
       return ok;
     }
@@ -756,8 +813,12 @@
       var cl = checkList('shoot', CHK, st);
       var oldPanel = body.querySelector('#w3-practice details');
       var wasOpen = oldPanel && oldPanel.open;
-      body.innerHTML = '<section id="w3-practice" class="no-print" aria-label="筆盒試拍"></section>' +
-        '<div id="print-area"><h4 class="no-print mt2">② 設計自己的分鏡</h4><p class="bold">' + VV.short + '廣告 · 視覺分鏡　<span class="small soft">主角：' + esc(w1.obj || '＿＿') + '　核心特色：' + esc(coreFeat(w1) || '＿＿') + '　' +
+      body.innerHTML = (AUTO ? '<div class="row mt1 no-print" id="w3-mode">' +
+        '<button type="button" class="btn sm" data-draft="yes" aria-pressed="' + draftMode + '">第 ' + lessonFor(2).w + ' 週 · 寫草稿</button>' +
+        '<button type="button" class="btn sm" data-draft="no" aria-pressed="' + !draftMode + '">第 ' + lessons.find(l=>l.levels.includes('W3')).w + ' 週 · 試拍與實拍</button>' +
+        '<span class="small" id="draft-state" role="status"></span></div>' : '') +
+        '<section id="w3-practice" class="no-print" aria-label="筆盒試拍"' + (draftMode ? ' hidden' : '') + '></section>' +
+        '<div id="print-area"><h4 class="no-print mt2">' + (draftMode ? '分鏡草稿 · 可以用下方的鏡頭食譜開始' : local('② 設計自己的分鏡', '② 核對自己的分鏡')) + '</h4><p class="bold">' + VV.short + '廣告 · 視覺分鏡　<span class="small soft">主角：' + esc(w1.obj || '＿＿') + '　核心特色：' + esc(coreFeat(w1) || '＿＿') + '　' +
         '創作者：' + esc((STORE.me() || {}).nick || '') + '</span></p>' +
         (Creative.direction(w1) ? '<p class="note small mt1">' + esc(Creative.direction(w1)) + '</p>' : '') +
         (extra('W2').brand ? '<p class="small mt1">片尾品牌 · ' + esc(extra('W2').brand) + '</p>' : '') +
@@ -782,14 +843,26 @@
         '<div class="no-print">' + promptBox('w3-p', '🤖 請 AI 建議鏡頭（先自己想一兩個鏡頭再問）') + aiRec('w3', ex) + '</div>' +
         '<div class="row mt2 no-print">' + (sh.length < VV.shots[1] ? '<button class="btn" id="add">＋ 新增鏡頭</button>' : '') +
         '<span class="bold">共 ' + sh.length + ' 個鏡頭・總長 <span' + (tot < VV.tot[0] || tot > VV.tot[1] ? ' style="color:var(--bad)"' : '') + '>' + tot + ' 秒</span></span><span class="tiny soft">（' + VV.shots.join('～') + ' 個鏡頭、約 ' + VV.short + '）</span></div>' +
-        '<div class="row mt2 no-print"><button class="btn go" id="sv">💾 儲存鏡頭清單</button><button class="btn" id="pr">🖨️ 列印／存成 PDF</button></div><div id="msg" class="mt1"></div>' +
-        '<div class="no-print lesson-break"><b>第 3 節結束前</b>　' + local('檢查分鏡，存成 PDF，再把進度檔和 PDF 備份到學校雲端。', '檢查分鏡，存成 PDF，放進學校雲端。') + '實拍檢核留到下一節。' +
+        '<div class="row mt2 no-print"><button class="btn go" id="sv">💾 ' + (draftMode ? '儲存分鏡草稿' : '儲存鏡頭清單') + '</button><button class="btn" id="pr">🖨️ 列印／存成 PDF</button></div><div id="msg" class="mt1"></div>' +
+        '<div class="no-print lesson-break">' + local('<b>第 3 節結束前</b>　檢查分鏡，存成 PDF，再把進度檔和 PDF 備份到學校雲端。實拍檢核留到下一節。',
+          draftMode ? '存好草稿後就可以收工。下週開 W3，用同一份分鏡拍攝。' : '先確認鏡頭清單已儲存。拍完一鏡就回放，確認清楚再換下一鏡。') +
         '<button class="btn sm" id="backup-board"' + local('', ' style="display:none"') + '>下載進度</button></div>' +
-        '<h4 class="mt3 no-print" id="lesson-shoot">第 4 節 · 正式拍攝與雲端整理</h4>' +
+        '<section' + (draftMode ? ' hidden' : '') + '><h4 class="mt3 no-print" id="lesson-shoot">' + local('第 4 節 · ', '③ ') + '正式拍攝與雲端整理</h4>' +
+        (!AUTO ? AD_PACE(lessons[3]) : '') +
         '<div class="note small mt1 no-print"><button class="btn sm" id="back-board">查看我的分鏡</button> 對照鏡號拍攝，每拍一鏡先回放，確認清楚再備份。<br>' +
         '在學校 Google 雲端硬碟建「我的廣告」資料夾，分成「素材、進度、剪輯、成片」。用 Drive 手動上傳原片到「素材」，依鏡號命名，例如 01-A、01-B。保留副檔名。<br>' +
         '' + local('下課前按「下載進度」，把 JSON 和分鏡 PDF 放進「進度」。換裝置時匯入 JSON，影片要另外下載。', '把分鏡 PDF 放進「進度」。網站的進度會自動儲存，影片要自己下載到剪輯的裝置。') + '確認檔案都能開啟，保留原片。</div>' +
-        '<div class="no-print"><p class="bold mt3">🎥 實拍檢核（照鏡頭清單拍，拍完一項勾一項）</p><div class="mt1" id="shoot">' + cl.html + '</div><div id="cmsg" class="mt1"></div></div>';
+        '<div class="no-print"><p class="bold mt3">🎥 實拍檢核（照鏡頭清單拍，拍完一項勾一項）</p><div class="mt1" id="shoot">' + cl.html + '</div><div id="cmsg" class="mt1"></div></div></section>';
+      if (AUTO) {
+        body.querySelectorAll('[data-draft]').forEach(function (btn) {
+          btn.onclick = function () {
+            draftMode = btn.dataset.draft === 'yes';
+            studio();
+            document.getElementById('panel').scrollIntoView({block:'start'});
+          };
+        });
+        draftStatus();
+      }
       ShotBoard.wire(body, sh, changed, thumb, VV, view);
       ShotPractice.mount(body.querySelector('#w3-practice'), sh, function (i, settings) {
         view.i = i;
@@ -801,6 +874,15 @@
         UI.toast('已套用第 ' + (i + 1) + ' 鏡的拍法。記得儲存鏡頭清單。');
       });
       if (oldPanel && !wasOpen) body.querySelector('#w3-practice details').open = false;
+      if (AUTO && !draftMode) {
+        const jump = document.createElement('button');
+        jump.type = 'button';
+        jump.className = 'btn sm';
+        jump.textContent = '看完試拍，前往實拍檢核 ↓';
+        jump.onclick = () => document.getElementById('lesson-shoot').scrollIntoView({block:'start'});
+        body.querySelector('#w3-mode').appendChild(jump);
+        jump.hidden = !listOk;
+      }
       document.getElementById('w3-try').onclick = function () { view.show(0, false); body.querySelector('[data-demo]').click(); };
       body.querySelectorAll('[data-ft]').forEach(function (e) { e.onchange = function () { ftypes[+e.dataset.ft] = +e.value; STORE.saveLevel('W3', {extra:{ftypes:ftypes}, autosave:true}); }; });
       document.getElementById('w3-recipe').onclick = function () {
@@ -809,7 +891,7 @@
         view.i = 0;
         sh = ShotBoard.prepare(recipeShots(w1, ftypes), VV, w1);
         changed(true);
-        document.getElementById('msg').innerHTML = '<div class="note warn small">🍳 草稿排好了（黃色的是食譜原文）。一格一格改成你真的要拍的畫面，再按「儲存鏡頭清單」。</div>';
+        document.getElementById('msg').innerHTML = '<div class="note warn small">🍳 草稿排好了（黃色的是食譜原文）。一格一格改成你真的要拍的畫面，再按下方的儲存按鈕。</div>';
       };
       var add = document.getElementById('add');
       if (add) add.onclick = function () {
@@ -829,10 +911,11 @@
       wireCopy(body);
       body.querySelectorAll('#w3-ait,#w3-aiu').forEach(function (e) { e.oninput = function () {
         listOk = false;
+        draftStatus();
         var note = Object.assign({listOk:false}, aiVals('w3'));
         Object.assign(ex, note);
         STORE.saveLevel('W3', {extra:note, autosave:true, pending:true});
-        document.getElementById('msg').textContent = '已暫存 AI 紀錄，請再按「儲存鏡頭清單」檢查。';
+        document.getElementById('msg').textContent = '已暫存 AI 紀錄，請再儲存分鏡。';
       }; });
       cl.wire(body, function () {
         var ok = finish(), n = left(CHK, st);
@@ -857,9 +940,10 @@
         if (sh.some(function (x) { return !Number.isInteger(+x.sec) || x.sec < VV.per[0] || x.sec > VV.per[1]; })) miss.push('每個鏡頭 ' + VV.per.join('～') + ' 秒，請填整數');
         if (t < VV.tot[0] || t > VV.tot[1]) miss.push('總長約 ' + VV.short + '（' + VV.tot.join('～') + ' 秒，目前 ' + t + ' 秒）');
         aiMiss('w3', miss);
+        if (draftMode && !done('W2')) miss.push('先回 W2 儲存三句文案');
         listOk = !miss.length;
         var ok = finish();
-        msgBox(document.getElementById('msg'), listOk, ok ? '✅ 拍攝重點完成！下一步：配樂與剪輯。' : '✅ 分鏡已通過！' + local('第 3 節先備份。') + '第 4 節拍完後勾選實拍檢核，W3 就完成了。', miss);
+        msgBox(document.getElementById('msg'), listOk, ok ? '✅ 拍攝重點完成！下一步：配樂與剪輯。' : '✅ 分鏡已通過！' + local('第 3 節先備份。第 4 節拍完後勾選實拍檢核，W3 就完成了。', draftMode ? '草稿已存。今天到這裡，下週帶主角來教室。' : '照清單拍完，勾選下方的實拍檢核。'), miss);
         var problem = sh.findIndex(function (x, i) {
           return len(x.what)<2 || x.what === x.tpl || !Number.isInteger(+x.sec) || x.sec < VV.per[0] || x.sec > VV.per[1] || (i>0 && +x.seg < +sh[i-1].seg);
         });
@@ -935,7 +1019,7 @@
       (script.brand ? '　片尾品牌「' + esc(script.brand) + '」' : '') + LINES.map(function (l) {
         return '<div><b>' + l.name + '</b>　' + esc((script.lines || {})[l.k] || '請回 W2 補寫') + '</div>';
       }).join('') + '</div><div class="mt1">' + cl.html + '</div>' +
-      '<div class="lesson-break"><b>第 5 節結束前</b>　備份剪輯專案' + local('和進度檔') + '，確認成片能播放。<button class="btn sm" id="backup-edit"' + local('', ' style="display:none"') + '>下載進度</button></div>' +
+      '<div class="lesson-break"><b>' + local('第 5 節結束前','下課前') + '</b>　備份剪輯專案' + local('和進度檔') + '，確認成片能播放。<button class="btn sm" id="backup-edit"' + local('', ' style="display:none"') + '>下載進度</button></div>' +
       '<div class="row mt2"><button class="btn go" id="w4-sv">成片檢查完成，去 W5 評審 →</button></div><div id="w4-msg" class="mt1"></div></section>';
     document.getElementById('backup-edit').onclick = UI.exportProgress;
     // ── 三段切換 ──
@@ -1415,16 +1499,18 @@
 
   /* 網址 #W0～#W5 → 工作站第幾步（方便老師投影時直接開到某一步） */
   function route() {
-    var h = location.hash, wi = STEPS.findIndex(function (s) { return '#' + s.id === h; });
-    if (wi >= 0 && wi !== cur) { cur = wi; studio(); document.getElementById('panel').scrollIntoView({block:'start'}); }
+    var h = location.hash, draft = AUTO && h === '#W3-draft';
+    var wi = draft ? 3 : STEPS.findIndex(function (s) { return '#' + s.id === h; });
+    if (wi >= 0 && (wi !== cur || draft !== draftMode)) { draftMode = draft; cur = wi; studio(); document.getElementById('panel').scrollIntoView({block:'start'}); }
   }
   window.addEventListener('hashchange', route);
   // 換人、匯入進度、改 AI 工具之後重畫（回到第一個還沒完成的步驟）
-  window.addEventListener('store:switch', function () { cur = -1; studio(); });
+  window.addEventListener('store:switch', function () { cur = -1; draftMode = false; studio(); });
   window.addEventListener('settings:change', function () { studio(); });
   var entryHash = location.hash;
   UI.requireNick(function () {
-    var wi = STEPS.findIndex(function (s) { return '#' + s.id === entryHash; });
+    draftMode = AUTO && entryHash === '#W3-draft';
+    var wi = draftMode ? 3 : STEPS.findIndex(function (s) { return '#' + s.id === entryHash; });
     if (wi >= 0) cur = wi;
     studio();
   });

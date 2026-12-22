@@ -68,13 +68,24 @@
       return '<section class="card mt3 wk" id="wk-card" aria-label="本週任務"><h2 class="black" style="font-size:1.1rem">📅 學期尾聲</h2>' +
         (left.length ? '<p class="small mt1">還沒完成：' + left.map(function (id) { return '<span class="chip">' + esc(id) + '</span>'; }).join(' ') + '</p>' : '<p class="small mt1">🎉 這學期的任務全部完成！</p>') + '</section>';
     }
+    // 週任務沿用原有評分。W3 的分鏡是第 5 週的準備工作，實拍完成才取得 W3。
+    var work = cur.levels.filter(function (id) { return /^W\d+$/.test(id); });
+    var hint = !work.length ? '每關拿到 ⭐ 就算完成本週任務；⭐⭐、⭐⭐⭐ 是進階挑戰，有時間再往上拚。' :
+      (work.length < cur.levels.length ? 'AI 關卡各拿一顆星。' : '') + '廣告工作站看「✅ 完成」，不計星。改過作品請回工作站補檢查，已取得的週成績會保留。';
+    var draftWeek = !!cur.pace && work.includes('W2'), board = draftWeek && recOf('W3');
+    var ready = board && board.extra && board.extra.listOk;
+    var draft = draftWeek && passed('W2') ? '<div class="mt1"><a class="btn sm" href="media.html#W3-draft">' +
+      (ready ? '草稿已存，查看分鏡' : '寫完三句話？接著存分鏡草稿 →') + '</a> <span class="tiny">下週拍完才算 W3 完成。</span></div>' : '';
     var doneN = cur.levels.length - w.todo.length, pct = Math.round(doneN / cur.levels.length * 100);
     return '<section class="card mt3 wk" id="wk-card" aria-label="本週任務"><div class="row between"><h2 class="black" style="font-size:1.1rem">📅 ' + (w.before ? '開學預告 · 第 1 週' : '第 ' + w.n + ' 週 · 本週任務') + '</h2>' +
-      '<span class="chip">' + (w.todo.length ? '完成 ' + doneN + ' / ' + cur.levels.length : '✅ 本週完成！') + '</span></div>' +
+      '<span class="chip">' + (w.todo.length ? '完成 ' + doneN + ' / ' + cur.levels.length : (draftWeek && !ready ? 'W1、W2 完成，別忘了草稿' : (work.some(function (id) { return recOf(id) && recOf(id).pending; }) ? '本週已計入，作品待檢查' : '✅ 本週完成！'))) + '</span></div>' +
       '<p class="mt1 wk-t"><span class="hl">' + esc(cur.t) + '</span></p>' +
       '<div class="wk-list mt2">' + cur.levels.map(function (id) {
         /* 2026-12-12 老師：頁面拉寬後，本週任務要明顯一點 → 每一關一顆大按鈕（關卡名稱＋在哪個單元＋前往 →）；做完的也能點進去拚更多星 */
         var r = recOf(id), ok = passed(id), lk = levelLink(id), st = r && r.stars ? r.stars : 0;
+        if (cur.pace && lk && work.includes(id)) {
+          lk.t = id + ' ' + ['賞析與助教','主題與反差','三句文案','試拍與正式拍攝','配樂與剪輯','評審與交件'][Number(id.slice(1))];
+        }
         var sub = (lk ? esc(lk.u) : '') + (ok ? '　' + (st ? '⭐'.repeat(st) : '') + (st && st < 3 ? ' 還能拚更多星' : st >= 3 ? ' 滿星' : '') : '');
         var inner = '<span class="wk-ck" aria-hidden="true">' + (ok ? '✅' : '⬜') + '</span>' +
           '<span class="wk-tx"><b>' + esc(lk ? lk.t : id) + (ok ? '<span class="sr-only">（已完成）</span>' : '') + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
@@ -82,8 +93,10 @@
         return lk ? '<a class="wk-i' + (ok ? ' ok' : '') + '" href="' + esc(lk.href) + '">' + inner + '</a>' : '<span class="wk-i' + (ok ? ' ok' : '') + '">' + inner + '</span>';
       }).join('') + '</div>' +
       '<div class="bar mt1"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="tiny soft mt1">每關拿到 ⭐ 就算完成本週任務；⭐⭐、⭐⭐⭐ 是進階挑戰，有時間再往上拚。</p>' +
-      (cur.href && w.todo.length ? '<p class="small mt1"><a class="bold" href="' + esc(cur.href) + '">前往本週任務 →</a></p>' : '') + '</section>';
+      '<p class="tiny soft mt1">' + hint + '</p>' +
+      (cur.pace ? '<div class="note small mt1"><b>建議時間</b>　' + esc(cur.pace) +
+        '<br><b>下課前檢查</b>　' + esc(cur.check) + '</div>' : '') + draft +
+      (cur.href && w.todo.length ? '<p class="small mt1"><a class="bold" href="' + esc(work.length ? levelLink(w.todo[0]).href : cur.href) + '">前往本週任務 →</a></p>' : '') + '</section>';
   }
 
   /* ── 🏅 成就徽章 ─────────────────────────── */

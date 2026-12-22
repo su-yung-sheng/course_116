@@ -77,7 +77,7 @@ for (let w = 1; w <= LAST; w++) {
   const h = await H(page), e = expectRank(starsA);
   h.on.forEach(x => { if (!partWeek[x]) partWeek[x] = w; }); h.badges.forEach(x => { if (!firstBadge[x]) firstBadge[x] = w; });
   rows.push({ w, ...h });
-  ok(h.wkTitle.includes('第 ' + w + ' 週') && h.wkChip.includes('本週完成') && h.rank === e.rank && h.pct === e.pct,
+  ok(h.wkTitle.includes('第 ' + w + ' 週') && h.wkChip.includes(w === 5 ? 'W1、W2 完成，別忘了草稿' : '本週完成') && h.rank === e.rank && h.pct === e.pct,
     `第 ${w} 週：本週任務 ${L.join('、')} ✅；零件 ${h.parts}/5；${h.rank}（${h.pct}%）`, h.wkTitle, h.wkChip, e.rank, e.pct);
   /* 本週的頁面：主線橫幅是對的章（第 9 週起一週有好幾個頁面，看第一關的頁面） */
   const page1 = week(w).href ? week(w).href.split('#')[0] : PAGE[MOD(L[0])];

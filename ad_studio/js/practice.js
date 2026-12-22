@@ -95,7 +95,8 @@ window.ShotPractice = (function () {
     const all = () => checked.every(Boolean);
     const ready = () => all() && pick >= 0;
     const editing = shots.some(s => s.photo || s.what);
-    const expanded = !ready() && (checked.some(Boolean) || !editing);
+    // 學期版上週已經寫好分鏡，第一次實拍仍要看得到示範。
+    const expanded = !ready() && (window.AD_HOST || checked.some(Boolean) || !editing);
     root.innerHTML = `<details class="practice"${expanded ? ' open' : ''}>
       <summary><b>① 跟著拍一個筆盒 · 5～10 分鐘</b> <span id="practice-count" role="status"></span></summary>
       <p class="small mt1">清空桌面，避開同學和姓名。橫拿 iPad 看示範，再切到「相機」錄影。在「照片」回看後，回到這裡打勾。試拍影片留在 iPad 即可。</p>

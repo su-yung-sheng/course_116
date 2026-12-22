@@ -236,7 +236,7 @@
     }).join('');
     return '<section class="mt3 ch-map" id="ch-map" aria-label="' + esc(title) + '">' +
       '<div class="row between"><h2 class="black" style="font-size:1.25rem">' + title + ' <span class="tiny soft">八章</span></h2><span class="chip">完成 ' + k + ' / ' + A.list.length + ' 章</span></div>' +
-      (on ? '' : '<p class="small soft mt1">先完成第一部（單元四 30 秒廣告），拿到 🎞️ 影像晶片後從第 1 章開始。</p>') +
+      (on ? '' : '<p class="small soft mt1">先完成第一部（單元四「我的創意廣告」），拿到 🎞️ 影像晶片後從第 1 章開始。</p>') +
       '<div class="grid ch-grid mt2">' + cards + '</div></section>';
   }
   /* 闖關地圖「下一步建議」用：這一章第一個還沒完成的 */

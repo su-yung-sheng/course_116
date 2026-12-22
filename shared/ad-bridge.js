@@ -14,7 +14,7 @@
 (function () {
   var MOD = 'media', S = window.STORE, UI = window.UI;
   window.AD_HOST = { base: '../ad_studio/', autosave: true,
-    demo: function () { var D = window.MEDIA_DEMO || {}; return { url: D.schoolUrl || '', login: '學校帳號' }; } };   // W0 示範影片：和「看示範」同一個學校雲端連結
+    weeks: CONFIG.WEEKS.filter(function (week) { return week.pace; }) };
 
   /* ── 進度 ── */
   var level = S.level, save = S.saveLevel, load = S.load, draft = S.draft, me = S.me;
@@ -65,7 +65,7 @@
     if (begun || !opened || !start || !S.me() || loading()) return;
     begun = true;
     var h = location.hash; start();
-    if (/^#W\d$/.test(h) && location.hash !== h) location.hash = h;   // 第一次就用 #W3 這種網址打開 → 直接到那一步
+    if (/^#W\d(?:-draft)?$/.test(h) && location.hash !== h) location.hash = h;   // 第一次就用 #W3 這種網址打開 → 直接到那一步
     if (window.AD_BRIDGE.landing) setTimeout(function () { var p = document.getElementById('panel'); if (p && scrollY < 50) p.scrollIntoView({ block: 'start' }); }, 250);   // 從闖關地圖進來：直接看到這一步，不用往下找
   }
   window.addEventListener('store:change', go);

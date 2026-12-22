@@ -261,6 +261,14 @@ body:has(.shoot-demo[open]) { overflow: hidden; }
 .lesson-plan button b { color:var(--unit); margin-right:.35rem; white-space:nowrap; }
 .lesson-break { margin-top:1rem; padding:.75rem; background:var(--unit-soft); border-radius:.7rem; font-size:.87rem; }
 .lesson-break button { margin:.25rem; }
+.ad-pace { border-left:4px solid var(--brand); line-height:1.65; background:#eff6ff; color:#1e293b; }
+.ad-pace b { color:#1e40af; white-space:nowrap; }
+.ad-when { white-space:normal; overflow-wrap:anywhere; }
+#w3-mode .btn { min-height:44px; }
+#w3-mode [aria-pressed="true"] { background:#1e40af; color:white; border-color:#1e40af; }
+#draft-state { font-weight:800; }
+#week-end { scroll-margin-bottom:2rem; }
+@media(max-width:540px){ #w3-mode { gap:.4rem; } #w3-mode button { flex:auto; } }
 #lesson-review, #lesson-shoot { scroll-margin-top:1rem; }
 
 /* 觸控好按：評分記號、句型、可展開的標題（2026-12-22 用 iPad 尺寸走完流程後調整） */

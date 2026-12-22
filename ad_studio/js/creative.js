@@ -49,16 +49,13 @@ window.Creative = (function () {
   function review(root, saved) {
     const answers = chapters.map((_, i) => saved?.answers?.[i] || '');
     const chosen = picked().map(t => t.id);
-    const demo = AD_DEMO();   // 影片是別人的作品，網站只放連結
     root.innerHTML = `
       <div class="row between"><h3>廣告偵探 · 影片賞析</h3><span id="watch-count" class="small soft"></span></div>
-      <p class="small soft mb1">影片分五段。選一張劇照，照上面的時間看那一段，每段看完寫一句發現，再按「下一題」。筆記和選招都可選填。</p>
+      <p class="small soft mb1">選一張劇照，對照時間和問題，想想這一段怎麼拍。按「下一題」繼續。筆記和選招都可選填。</p>
       <div class="screening">
         <div class="cinema">
           <img src="${AD_MEDIA}cover.jpg" alt="示範影片《如何拍一支地道的奢侈品大片》的片頭">
-          <div class="row between">${demo.url
-            ? `<a class="btn sm" id="watch-open" href="${esc(demo.url)}" target="_blank" rel="noopener noreferrer">▶ 觀看示範影片${demo.login ? '（用' + esc(demo.login) + '登入）' : ''} ↗</a>`
-            : '<b class="small" id="watch-open" tabindex="-1">🎥 影片由老師在課堂播放</b>'}
+          <div class="row between"><b class="small" id="watch-open" tabindex="-1">🎥 影片由老師在課堂播放。也可以點下方劇照回顧。</b>
           <span class="tiny" id="watch-status" role="status">全片 02:29 · 片頭標示使用剪映 AI 製作</span></div>
         </div>
         <div class="chapters">${chapters.map((c, i) => `
