@@ -71,11 +71,12 @@
         tests = shuffle(tests);
         var seen = {}, dup = pool.concat(tests).some(function (p) { var k = p.ear + ',' + p.size; if (seen[k]) return true; seen[k] = 1; return false; });
         if (dup) continue;
+        // 距離相同時以畫面順序決定，先洗牌再用學生實際看到的順序確認有解。
+        pool = shuffle(pool);
         var s2 = subsets(pool, tests, max);
         if (!s2.ok || (hard && s2.okNoBig) || (!hard && s2.okOneClass)) continue;
         break;
       }
-      pool = shuffle(pool);
       return { pub: { max: max, pool: pool.map(function (p) { return { ear: p.ear, size: p.size, a: truth(p), big: !!p.big }; }), tests: tests.map(function (p) { return { ear: p.ear, size: p.size }; }) },
         sec: { max: max, pool: pool, tests: tests } };
     },

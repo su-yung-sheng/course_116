@@ -69,6 +69,20 @@ for (const [name, key] of Object.entries(hidden)) {
   const m = gas.ctx.SV.labs[name].make(true, false), pubTxt = JSON.stringify(m.pub);
   ok(!(key in m.pub) && !pubTxt.includes('"' + key + '"'), '🧪 ' + name + '：pub 沒有「' + key + '」');
 }
+// A2 近鄰距離相同時先出現的照片優先。種子 94 在舊版洗牌後會無解。
+{
+  const ctx = createGas().ctx;
+  vm.runInContext('let seed = 94; Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);', ctx);
+  const lab = ctx.SV.labs.trainer, { pub, sec } = lab.make(true);
+  let solved = false, skippedBig = false;
+  for (let mask = 1; mask < (1 << pub.pool.length); mask++) {
+    const chosen = pub.pool.map((_, i) => i).filter(i => mask & (1 << i));
+    if (chosen.length > pub.max || !lab.check(sec, { chosen }).ok) continue;
+    solved = true;
+    if (!chosen.some(i => pub.pool[i].big)) skippedBig = true;
+  }
+  ok(solved && !skippedBig, 'A2 挑戰題依畫面順序有解，且需選大型貓');
+}
 const pd = gas.ctx.SV.labs.pcDoctor.make(true, false);
 ok(!JSON.stringify(pd.pub).match(/"need"|"sys"|"hang"/), '🧪 pcDoctor：畫面資料不帶「要用／系統程式／當掉」標記');
 
