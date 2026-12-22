@@ -80,7 +80,8 @@
     var w, o;
     if (!!a.rc !== !!b.rc) { w = a.rc ? a : b; o = w === a ? b : a; }
     else if ((a.stars || 0) !== (b.stars || 0)) { w = (a.stars || 0) > (b.stars || 0) ? a : b; o = w === a ? b : a; }
-    else { w = (a.at || 0) >= (b.at || 0) ? a : b; o = w === a ? b : a; }
+    else { var ka = a.at || 0, kb = b.at || 0; if (ka === kb) { ka = a.lastAt || 0; kb = b.lastAt || 0; }   // 完成時間一樣（工作站寫到一半）→ 看最後修改時間，不讓舊電腦的內容蓋掉新的
+      w = ka >= kb ? a : b; o = w === a ? b : a; }
     var r = Object.assign({}, o, w);
     r.tries = Math.max(a.tries || 0, b.tries || 0);
     r.lastAt = Math.max(a.lastAt || 0, b.lastAt || 0) || undefined; if (!r.lastAt) delete r.lastAt;
@@ -154,7 +155,7 @@
       d.modules[mod].levels = d.modules[mod].levels || {};
       var old = d.modules[mod].levels[id] || { stars: 0, tries: 0 };
       var next = Object.assign({}, old);
-      next.tries = (old.tries || 0) + 1;
+      if (!rec.autosave) next.tries = (old.tries || 0) + 1;   // autosave：廣告工作站邊寫邊存，不算一次作答（2026-12-22）
       next.lastAt = Date.now();
       var improved = false;
       if (rec.rc && !old.rc && (old.stars || 0) > (rec.stars || 0)) { next.stars = rec.stars || 0; next.rc = rec.rc; next.ts = rec.ts; next.at = Date.now(); }   // 有收據的成績取代網頁自己算、沒有收據的舊成績
@@ -162,6 +163,7 @@
       else if (rec.rc && (rec.stars || 0) === (old.stars || 0) && !old.rc) { next.rc = rec.rc; next.ts = rec.ts; }
       if (rec.score != null && (old.score == null || rec.score > old.score)) next.score = rec.score;
       if (rec.done && !old.done) { next.done = true; next.at = next.at || Date.now(); improved = true; }
+      if (rec.pending != null) next.pending = !!rec.pending;   // 完成後又改了內容 → 畫面顯示「待檢查」；done 照舊保留
       if (rec.extra) next.extra = Object.assign({}, old.extra || {}, rec.extra);
       if (rec.code != null) next.code = String(rec.code).slice(0, 8000);   // Python：保留最後一次送出的程式
       /* sa：第 1、2、3 顆星第一次拿到的時間（教師端「每週評分」只算當週新增的星，同 115；重做沒進步不變） */
@@ -172,7 +174,7 @@
       d.modules[mod].levels[id] = next;
       safeSet(progressKey(p), JSON.stringify(d));
       queue(p, 'lv|' + mod + '|' + id);
-      fire();
+      if (rec.autosave) fireSoon(); else fire();
       return { record: next, improved: improved };
     },
 
@@ -302,6 +304,8 @@
       window.addEventListener('cloud:state', chk); chk();
     });
   }
+  var soon = null;
+  function fireSoon() { clearTimeout(soon); soon = setTimeout(fire, 400); }   // 打字時不要每個字都重畫整頁
   function fire() { try { window.dispatchEvent(new CustomEvent('store:change')); } catch (e) {} }
   window.STORE = STORE;
 })();

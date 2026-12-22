@@ -223,11 +223,11 @@ window.ShootDemo = (function () {
         <button class="btn sm" id="demo-apply">套用到第 ${number} 鏡</button>
       </div>
       <div class="demo-ref mt2">
-        <img src="media/${ref.id}.jpg" alt="${ref.name}參考圖">
+        <img src="${AD_MEDIA}${ref.id}.jpg" alt="${ref.name}參考圖">
         <div><b>構圖參考 · ${ref.name}</b><p class="small">${tips[ref.id]}</p>
         <button class="btn sm mt1" id="demo-watch">▶ 看原片 ${ref.time}</button></div>
       </div>
-      <video controls playsinline hidden preload="none" poster="media/${ref.id}.jpg" aria-label="示範片節選"></video>
+      <video controls playsinline hidden preload="none" poster="${AD_MEDIA}${ref.id}.jpg" aria-label="示範片節選"></video>
       <p class="small" role="status"></p>`;
     root.appendChild(dialog);
     const get = selector => dialog.querySelector(selector);
@@ -295,7 +295,7 @@ window.ShootDemo = (function () {
     get('#demo-watch').onclick = () => {
       stop();
       clip.hidden = false;
-      if (!clip.src) clip.src = 'media/demo.mp4';
+      if (!clip.src) clip.src = AD_MEDIA + 'demo.mp4';
       if (clip.readyState >= 1) clip.currentTime = Math.max(0, at - 1.5);
       clip.play().catch(fallback);
       clip.scrollIntoView({block:'nearest'});

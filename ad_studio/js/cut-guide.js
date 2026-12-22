@@ -128,7 +128,7 @@ window.CutGuide = (() => {
         </div></div></div>`;
       const result = step===5 ? `<div class="cut-file"><b>${['↗','▶','☁','▣'][frame]}</b>
           <strong>${['分享成片','1080p 影片','雲端硬碟 ／ 成片',ipad?'剪輯 ／ 計畫案':'剪輯 ／ 專案.zip'][frame]}</strong></div>` :
-        step===0 && !last ? `<div class="cut-tiles">${['color','low','wide'].map((img,i)=>`<span style="background-image:url(media/${img}.jpg)">${frame||!ipad?'✓ ':''}${i+1}</span>`).join('')}</div>` :
+        step===0 && !last ? `<div class="cut-tiles">${['color','low','wide'].map((img,i)=>`<span style="background-image:url(${AD_MEDIA}${img}.jpg)">${frame||!ipad?'✓ ':''}${i+1}</span>`).join('')}</div>` :
         `<div class="cut-screen">${picture && line ? `<strong class="${title}">${line}</strong>` : ''}</div>`;
       const button = `<div class="cut-toolbar"><span>${ipad?'iMovie':'Shotcut'}</span><b>${esc(label)}</b></div>`;
       stage.innerHTML = (ipad?'':button) + '<div class="cut-visual">' + result + controls + '</div>' + track + (ipad?button:'');

@@ -12,6 +12,7 @@
 <script src="../shared/k12.js"></script>
 <script src="../shared/store.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="../shared/ad-bridge.js"></script>   <!-- 🔌 廣告工作站轉接（要在 ad_studio/js 之前） -->
 <script src="capsule-story.js"></script>
 <script src="../shared/capsule.js"></script>
 <script src="../shared/api.js"></script>
@@ -21,6 +22,11 @@
 <script src="../shared/ai-labs.js"></script>
 <script src="content/media.js"></script>
 <link rel="stylesheet" href="../shared/media-studio.css">
+<!-- 🎬 廣告工作站 W0～W5：和獨立版 ad_studio/ 共用同一份程式與樣式（2026-12-22） -->
+<link rel="stylesheet" href="../ad_studio/css/studio.css">
+<link rel="stylesheet" href="../ad_studio/css/music.css">
+<link rel="stylesheet" href="../ad_studio/css/edit.css">
+<script src="../ad_studio/js/content.js"></script>
 </head>
 <body>
 <main class="wrap">
@@ -33,6 +39,16 @@
   <div id="studio" class="hidden"></div>
   <nav id="tab-pager" aria-label="上一部分／下一部分"></nav>
 </main>
+<script src="../ad_studio/js/creative.js"></script>
+<script src="../ad_studio/js/shoot.js"></script>
+<script src="../ad_studio/js/practice.js"></script>
+<script src="../ad_studio/js/board.js"></script>
+<script src="../ad_studio/js/captions.js"></script>
+<script src="../ad_studio/js/music.js"></script>
+<script src="../ad_studio/js/rubric.js"></script>
+<script src="../ad_studio/js/cut-guide.js"></script>
+<script src="../ad_studio/js/film-check.js"></script>
+<script src="../ad_studio/js/studio.js"></script>
 <script src="../shared/media-studio.js"></script>
 <script>CAPSULE.banner('#capsule', 'media');   // 💊 主線橫幅（雲端時光膠囊）</script>
 </body>

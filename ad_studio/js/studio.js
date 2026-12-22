@@ -10,6 +10,10 @@
 (function () {
   var esc = UI.esc, STEPS = window.AD_STEPS;
   function aiTool() { return SETTINGS.aiTool(); }
+  /* 嵌進別的網站時由 window.AD_HOST 提供設定（course_116 單元四：shared/ad-bridge.js）；獨立版沒有這個物件。
+     autosave:true ＝ 進度由那個網站自動存（雲端），畫面就不提醒學生下載進度檔 */
+  var AUTO = !!(window.AD_HOST && window.AD_HOST.autosave);
+  function local(text, auto) { return AUTO ? auto || '' : text; }
 
   /* 作品說明卡（PNG）：canvas 畫好，附下載鈕 */
   function drawCard(o) {
@@ -126,7 +130,7 @@
     var s = STEPS[cur], panel = document.getElementById('panel');
     panel.innerHTML = '<div class="row between"><h3 class="black" style="font-size:1.2rem">' + s.icon + ' ' + esc(s.id + ' ' + s.title) + '</h3>' + (s.time ? '<span class="chip">⏰ ' + esc(s.time) + '</span>' : '') + '</div><p class="small soft mt1">' + esc(vtext(s.desc)) + '</p>' +
       (s.ai ? '<div class="aihelp mt1"><div><b>🤖 AI 可以幫忙</b>' + esc(vtext(s.ai.can)) + '</div><div><b>🙋 要自己決定</b>' + esc(vtext(s.ai.self)) + '</div></div>' : '') +
-      (s.id !== 'W0' ? aideNote() : '') + '<div id="body" class="mt2"></div><p class="small soft mt2">修改會在本機暫存。請用這一步的儲存或交件按鈕檢查。換裝置前先下載進度。</p><nav id="w-pager" aria-label="上一步／下一步"></nav>';
+      (s.id !== 'W0' ? aideNote() : '') + '<div id="body" class="mt2"></div><p class="small soft mt2">' + local('修改會在本機暫存。請用這一步的儲存或交件按鈕檢查。換裝置前先下載進度。', '修改會自動儲存。請用這一步的儲存或交件按鈕檢查。') + '</p><nav id="w-pager" aria-label="上一步／下一步"></nav>';
     try { history.replaceState(null, '', '#' + s.id); } catch (e) {}
     var body = document.getElementById('body');
     var resume = panel.querySelector('#resume-aide');
@@ -270,8 +274,9 @@
     var old = ver(); if (old === v) return;
     var m = SEG_MAP[old + '>' + v], fix = function (list) { return (list || []).map(function (x) { return Object.assign({}, x, { seg: m[+x.seg] != null ? m[+x.seg] : 0 }); }); };
     var d = null; try { d = JSON.parse(STORE.draft('shots') || 'null'); } catch (e) {}
+    var saved = extra('W3').shots;   // 兩份都先讀出來再寫：嵌入版的草稿和紀錄是同一份，不能換算兩次
     if (d) STORE.draft('shots', JSON.stringify(fix(d)));
-    if (extra('W3').shots) STORE.saveLevel('W3', { extra: { shots: fix(extra('W3').shots), listOk: false }, pending:true });
+    if (saved) STORE.saveLevel('W3', { extra: { shots: fix(saved), listOk: false }, pending:true });
     recheckFilm('片長', v);
     STORE.saveLevel('W1', { extra: { ver: v } });
   }
@@ -782,12 +787,12 @@
         '<div class="row mt2 no-print">' + (sh.length < VV.shots[1] ? '<button class="btn" id="add">＋ 新增鏡頭</button>' : '') +
         '<span class="bold">共 ' + sh.length + ' 個鏡頭・總長 <span' + (tot < VV.tot[0] || tot > VV.tot[1] ? ' style="color:var(--bad)"' : '') + '>' + tot + ' 秒</span></span><span class="tiny soft">（' + VV.shots.join('～') + ' 個鏡頭、約 ' + VV.short + '）</span></div>' +
         '<div class="row mt2 no-print"><button class="btn go" id="sv">💾 儲存鏡頭清單</button><button class="btn" id="pr">🖨️ 列印／存成 PDF</button></div><div id="msg" class="mt1"></div>' +
-        '<div class="no-print lesson-break"><b>第 3 節結束前</b>　檢查分鏡，存成 PDF，再把進度檔和 PDF 備份到學校雲端。實拍檢核留到下一節。' +
-        '<button class="btn sm" id="backup-board">下載進度</button></div>' +
+        '<div class="no-print lesson-break"><b>第 3 節結束前</b>　' + local('檢查分鏡，存成 PDF，再把進度檔和 PDF 備份到學校雲端。', '檢查分鏡，存成 PDF，放進學校雲端。') + '實拍檢核留到下一節。' +
+        '<button class="btn sm" id="backup-board"' + local('', ' style="display:none"') + '>下載進度</button></div>' +
         '<h4 class="mt3 no-print" id="lesson-shoot">第 4 節 · 正式拍攝與雲端整理</h4>' +
         '<div class="note small mt1 no-print"><button class="btn sm" id="back-board">查看我的分鏡</button> 對照鏡號拍攝，每拍一鏡先回放，確認清楚再備份。<br>' +
         '在學校 Google 雲端硬碟建「我的廣告」資料夾，分成「素材、進度、剪輯、成片」。用 Drive 手動上傳原片到「素材」，依鏡號命名，例如 01-A、01-B。保留副檔名。<br>' +
-        '下課前按「下載進度」，把 JSON 和分鏡 PDF 放進「進度」。換裝置時匯入 JSON，影片要另外下載。確認檔案都能開啟，保留原片。</div>' +
+        '' + local('下課前按「下載進度」，把 JSON 和分鏡 PDF 放進「進度」。換裝置時匯入 JSON，影片要另外下載。', '把分鏡 PDF 放進「進度」。網站的進度會自動儲存，影片要自己下載到剪輯的裝置。') + '確認檔案都能開啟，保留原片。</div>' +
         '<div class="no-print"><p class="bold mt3">🎥 實拍檢核（照鏡頭清單拍，拍完一項勾一項）</p><div class="mt1" id="shoot">' + cl.html + '</div><div id="cmsg" class="mt1"></div></div>';
       ShotBoard.wire(body, sh, changed, thumb, VV, view);
       ShotPractice.mount(body.querySelector('#w3-practice'), sh, function (i, settings) {
@@ -1073,13 +1078,13 @@
         '<button class="btn primary mt1" id="back-to-music">回 W4 做第 ④ 項檢核 →</button></div>') +
       '<section id="film-check" class="mt2"><h4>檢查剪好的成片</h4>' +
       (ex.recheck ? '<p class="note warn small mt1">請用最新匯出的影片補勾檢核。舊評語已保留，請看完新版再選評審結論。</p>' : '') +
-      '<p class="small soft mt1">可開啟影片自動讀取秒數，或在下方自己填寫。影片不會上傳或寫進進度檔。</p>' +
+      '<p class="small soft mt1">可開啟影片自動讀取秒數，或在下方自己填寫。影片不會上傳' + local('或寫進進度檔', '，網站也不會保存') + '。</p>' +
       '<div class="row mt1"><input hidden id="film-file" type="file" accept="video/*"><button type="button" class="btn sm" id="film-open">選擇成片</button><button class="btn sm" type="button" id="film-use" hidden></button><button id="film-clear" class="btn sm" type="button" hidden>移除影片</button></div>' +
       '<video hidden playsinline controls preload="metadata"></video><p role="status" class="small mt1"></p><div class="grid g2">' +
       '<label class="field">影片長度（秒）<input class="input" type="number" id="w5-len" min="1" step="any" max="120" value="' + esc(ex.len || '') + '" placeholder="' + VV.sec + '"></label>' +
       '<label class="field">畫面比例' + sel('w5-ratio', ['16:9 橫式', '9:16 直式'], ex.ratio || '16:9 橫式') + '</label></div></section>' +
       '<div class="mt1">' + cl.html + '</div>' +
-      '<div class="lesson-break"><b>第 5 節結束前</b>　備份剪輯專案和進度檔，確認成片能播放。<button class="btn sm" id="backup-edit">下載進度</button></div>' +
+      '<div class="lesson-break"><b>第 5 節結束前</b>　備份剪輯專案' + local('和進度檔') + '，確認成片能播放。<button class="btn sm" id="backup-edit"' + local('', ' style="display:none"') + '>下載進度</button></div>' +
       '<h4 class="mt3" id="lesson-review">第 6 節 · 試看、評審、修正與交件</h4>' +
       '<p class="bold mt1">② 🧑‍⚖️ 自評：照評分規準看自己的影片</p><p class="tiny soft">✓ 做到了　△ 部分做到　✗ 還沒做到。你只要選記號。老師會看成片，按這 6 項給分，共 100 分。</p>' +
       '<div class="scroll-x"><table class="t rub mt1" id="w5-self"><tr><th>評分規準</th><th>我的自評</th></tr>' +
@@ -1389,8 +1394,8 @@
       const instructions = draft ?
         '<div class="note warn mt1"><b>這是草稿，請勿交件。</b><p class="small">補完後，回 W5 重新產生正式說明卡。</p>' +
         '<button type="button" id="draft-fix" class="btn primary mt1">' + esc(reasons[0].label) + ' →</button></div>' :
-        '<div class="note ok mt1"><b>6 / 6 完成，請交兩份檔案</b><p class="small">① 下載正式說明卡 PNG。② 把正式卡和最新成片放進老師指定的 Google 雲端資料夾。③ 從雲端打開圖片，再播放影片，確認有聲音。進度檔留給自己。</p></div>';
-      output.insertAdjacentHTML('beforeend', instructions + '<button class="btn sm mt1" id="final-backup">下載進度檔</button>');
+        '<div class="note ok mt1"><b>6 / 6 完成，請交兩份檔案</b><p class="small">① 下載正式說明卡 PNG。② 把正式卡和最新成片放進老師指定的 Google 雲端資料夾。③ 從雲端打開圖片，再播放影片，確認有聲音。' + local('進度檔留給自己。') + '</p></div>';
+      output.insertAdjacentHTML('beforeend', instructions + '<button class="btn sm mt1" id="final-backup"' + local('', ' style="display:none"') + '>下載進度檔</button>');
       if (draft) document.getElementById('draft-fix').onclick = () => goTo(reasons[0].target);
       document.getElementById('final-backup').onclick = UI.exportProgress;
       output.scrollIntoView({block:'center'});

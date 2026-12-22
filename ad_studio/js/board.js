@@ -51,7 +51,7 @@ window.ShotBoard = (function () {
   function preview(shot, seg) {
     const ref = techniques.find(t => t.id === shot.ref) || techniques.find(t => t.id === defaultRef(shot, seg));
     const own = /^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(shot.photo || '');
-    const source = own ? shot.photo : 'media/' + ref.id + '.jpg';
+    const source = own ? shot.photo : AD_MEDIA + ref.id + '.jpg';
     return { source, ref, own };
   }
   function card(shot, i, list, version, features) {
@@ -87,10 +87,10 @@ window.ShotBoard = (function () {
           ${select('角度', 'angle', angles, shot.angle)}
           ${select('運鏡', 'move', moves, shot.move)}
         </div>
-        <button type="button" class="btn sm" data-demo="${i}" aria-label="${title}看怎麼拍">▶ 看怎麼拍 · ${esc(shot.move)}</button>
+        <button type="button" class="btn sm" data-demo="${i}" aria-label="▶ 看怎麼拍 · ${esc(shot.move)}，${title}">▶ 看怎麼拍 · ${esc(shot.move)}</button>
         <div class="shot-tools">
-          <button class="btn sm" data-shift="-1" data-index="${i}" aria-label="${title}往前移" ${i === 0 ? 'disabled' : ''}>← 前移</button>
-          <button class="btn sm" data-shift="1" data-index="${i}" aria-label="${title}往後移" ${i === list.length - 1 ? 'disabled' : ''}>後移 →</button>
+          <button class="btn sm" data-shift="-1" data-index="${i}" aria-label="← 前移，${title}" ${i === 0 ? 'disabled' : ''}>← 前移</button>
+          <button class="btn sm" data-shift="1" data-index="${i}" aria-label="後移 →，${title}" ${i === list.length - 1 ? 'disabled' : ''}>後移 →</button>
           <button class="btn sm" data-del="${i}" aria-label="刪除第 ${i + 1} 個鏡頭" ${list.length === 1 ? 'disabled' : ''}>刪除</button>
         </div>
       </div>
@@ -102,7 +102,7 @@ window.ShotBoard = (function () {
     const strip = list.map((shot, i) => {
       const segment = version.segs[shot.seg];
       const { source } = preview(shot, segment);
-      return `<button class="s${segment.c}" data-jump="${i}" aria-label="編輯第 ${i + 1} 鏡">
+      return `<button class="s${segment.c}" data-jump="${i}" aria-label="#${i + 1} · ${esc(shot.sec)} 秒，編輯這一鏡">
         <img alt="" src="${source}"><span>#${i + 1} · ${esc(shot.sec)} 秒</span></button>`;
     }).join('');
     return `<div class="row between mt2"><h4>視覺分鏡</h4><span class="small bold">${list.length} 鏡 · ${list.reduce((sum, s) => sum + Number(s.sec), 0)} 秒</span></div>

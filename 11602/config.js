@@ -38,11 +38,11 @@ window.CONFIG = {
     { w: 1, t: '單元四 概念闖關：畫質、格式、時間軸、後製與著作權（＋看示範）', levels: ['M1', 'M2', 'M3', 'M4'], href: 'media.html' },
     { w: 2, t: 'AI 前導關：AI 是什麼、機器真的能學習嗎', levels: ['A1', 'A2'], href: 'media.html#ai' },
     { w: 3, t: 'AI 前導關：演算法、生成式 AI 怎麼寫句子', levels: ['A3', 'A4'], href: 'media.html#ai' },
-    { w: 4, t: 'AI 前導關：好好問、用心查；AI 倫理 → 建立我的廣告助教', levels: ['A5', 'A6', 'W0'], href: 'media.html#ai' },
-    { w: 5, t: '廣告工作站 第 1 節：決定主題、三句文案', levels: ['W1', 'W2'], href: 'media.html#W1' },
-    { w: 6, t: '廣告工作站 第 2 節：拍攝重點＋實拍', levels: ['W3'], href: 'media.html#W3' },
-    { w: 7, t: '廣告工作站 第 3 節：配樂', levels: ['W4'], href: 'media.html#W4' },
-    { w: 8, t: '廣告工作站 第 4 節：剪輯、試看、說明卡', levels: ['W5'], href: 'media.html#W5' },
+    { w: 4, t: 'AI 前導關：好好問、用心查；AI 倫理 → 影片賞析、建立我的廣告助教', levels: ['A5', 'A6', 'W0'], href: 'media.html#ai' },
+    { w: 5, t: '廣告工作站：主題與反差、三句文案', levels: ['W1', 'W2'], href: 'media.html#W1' },
+    { w: 6, t: '廣告工作站：試拍、分鏡 → 正式拍攝', levels: ['W3'], href: 'media.html#W3' },
+    { w: 7, t: '廣告工作站：配樂、字幕 → 看圖解剪輯 → 回放檢核', levels: ['W4'], href: 'media.html#W4' },
+    { w: 8, t: '廣告工作站：成片檢查、試看、評審、交件', levels: ['W5'], href: 'media.html#W5' },
     /* 2026-12-11 單元五、六整合成八章「📡 膠囊上傳之旅」（docs/25）：一週有不同頁面的關卡 → 寫 ch、不寫 href，闖關地圖每一關各自是連結 */
     { w: 9, ch: 1, t: '第 1 章 膠囊出發：教室的網路、線路、膠囊裡的資料', levels: ['N1', 'N2', 'D1'] },
     { w: 10, ch: 2, t: '第 2 章 太大了，傳不動：封包、壓縮與換格式', levels: ['N3', 'D3'] },
@@ -75,7 +75,7 @@ window.CONFIG = {
   MODULES: [
     { id: 'media', no: '四', title: '多媒體專題：30 秒廣告', sub: '4 個概念關卡＋6 個 AI 素養關卡＋好好用 AI 廣告工作站', icon: '🎬', color: 'u1',
       href: 'media.html', maxStars: 30, levels: ['M1', 'M2', 'M3', 'M4', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'W0', 'W1', 'W2', 'W3', 'W4', 'W5'],
-      desc: '學會「好好用 AI」：和 AI 一起發想主角、寫三句文案、規劃鏡頭和配樂，最後自己實拍剪輯一支 30 秒廣告，讓平凡物品變主角。', chapter: '第 1 章' },
+      desc: '學會「好好用 AI」：和 AI 一起發想主角、寫三句文案、規劃分鏡、配樂和字幕，最後自己實拍剪輯一支廣告（基本 15 秒、進階 30 秒），讓平凡物品變主角。', chapter: '第 1 章' },
     /* 2026-12-10 減少份量（學年盤點 4-1，老師選「週數不變，延伸關卡改選修」）：N5 IPv6（📎 課本延伸）、K6 答題統計改選修 ——
        不排週次、不計星、不算零件條件；頁面上照樣能玩。parts 帶 mod，闖關地圖只加列出的關卡（選修的星不會算進總星數）。
        要恢復：levels、parts 加回 N5／K6，maxStars 改回 30／45（cipher 18），WEEKS 加回 */

@@ -55,12 +55,12 @@ window.Creative = (function () {
       <p class="small soft mb1">點「從頭看全片」或選一張劇照。每段看完寫一句發現，再按「下一題」。筆記和選招都可選填。</p>
       <div class="screening">
         <div class="cinema">
-          <video controls playsinline preload="metadata" poster="media/cover.jpg" src="media/demo.mp4" aria-label="示範影片，如何拍一支地道的奢侈品大片"></video>
+          <video controls playsinline preload="metadata" poster="${AD_MEDIA}cover.jpg" src="${AD_MEDIA}demo.mp4" aria-label="示範影片，如何拍一支地道的奢侈品大片"></video>
           <div class="row between"><button class="btn sm" id="watch-all">從頭看全片</button>
           <span class="tiny" id="watch-status" role="status">全片 02:29 · 片頭標示使用剪映 AI 製作</span></div>
         </div>
         <div class="chapters">${chapters.map((c, i) => `
-          <button data-chapter="${i}" aria-pressed="false"><img src="media/${c.image}.jpg" alt="">
+          <button data-chapter="${i}" aria-pressed="false"><img src="${AD_MEDIA}${c.image}.jpg" alt="">
           <span><b>${c.title}</b><small>${clock(c.start)} – ${clock(c.end)}</small></span>
           <span class="answered"></span></button>`).join('')}</div>
       </div>
@@ -71,7 +71,7 @@ window.Creative = (function () {
       </div>
       <div class="row between mt2"><h4>挑兩招帶去拍</h4><span id="pick-count" class="small" role="status"></span></div>
       <div class="tech-grid">${techniques.map(t => `
-        <button data-tech="${t.id}" aria-pressed="false"><img src="media/${t.id}.jpg" alt="">
+        <button data-tech="${t.id}" aria-pressed="false"><img src="${AD_MEDIA}${t.id}.jpg" alt="">
         <span><b>${t.name}</b> <small>${t.time}</small><small>${t.tip}</small></span></button>`).join('')}</div>
       <p class="tiny soft mt1">賞析與選招會自動儲存。接下來試著用自己的物品實拍。</p>`;
     const video = root.querySelector('video');

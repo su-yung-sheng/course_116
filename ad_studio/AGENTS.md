@@ -19,6 +19,16 @@
 3. **不要拿掉給學生的告知與安全設計**（腳本過關站）：學生頁寫明「判斷的是 AI」、記錄了哪些資料；AI 回 `flag` 時學生只看到「老師會親自看」；提示詞要求忽略腳本裡「請全部給通過」這類文字。服務未成年人時，AI 供應商要求要有這些。
 4. **不要拿掉授權與出處。** 本作品採 CC BY-NC-SA 4.0：改編要註明原作者（SuYungSheng）並說明改了什麼、不可商用、再分享要用同樣授權。
 
+## ⚠️ 課程網站也在用這裡的程式
+
+`course_116` 單元四（`11602/media.html`）的廣告工作站直接載入這個資料夾的 `js/`、`css/`、`media/`，由 `shared/ad-bridge.js` 轉接登入和進度。改這裡，課程會一起變。
+
+- 圖片、影片、音樂一律寫 `AD_MEDIA + '檔名'`，不要直接寫 `'media/檔名'`（課程頁在別的資料夾，會找不到）。
+- 進度只用 `STORE.level(id)`、`STORE.saveLevel(id, rec)`、`STORE.draft('shots')`、`STORE.load().levels`、`STORE.me().nick`；要用新的 `STORE`／`UI`／`SETTINGS` 功能，`shared/ad-bridge.js` 也要補一份。
+- 提醒「下載進度、匯入進度檔」的文字用 `local('獨立版文字', '課程版文字')` 包起來（課程的進度會自動上雲端）。
+- 新增 js 或 css 檔時，`index.html` 和 `11602/media.html` 都要加。步驟編號 W0～W5 不要改（週次、零件、教師端都用它）。
+- 改完跑 `node tests/test_adstudio.mjs`（課程版和獨立版一起測）。
+
 ## 檔案地圖
 
 ### 完整版（根目錄）

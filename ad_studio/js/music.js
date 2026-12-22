@@ -191,7 +191,7 @@ window.MusicLab = (() => {
       seekTo(0);
       status.textContent = src ? '影片原聲已靜音，選一首試聽。影片較短時會一起停下。' : '選一首試聽。';
     }
-    el('ml-demo').onclick = () => setVideo('media/demo.mp4', '課堂示範片');
+    el('ml-demo').onclick = () => setVideo(AD_MEDIA + 'demo.mp4', '課堂示範片');
     el('ml-remove').onclick = () => setVideo('');
     el('ml-film').onchange = e => {
       const file = e.target.files[0];
@@ -252,8 +252,8 @@ window.MusicLab = (() => {
     let chosen = songs.find(s => s.id === ex.songId && ex.src === source);
     let own, mode = 'picks';
     const el = id => root.querySelector('#ml-' + id);
-    const url = song => 'media/music/' + String(song.id).padStart(2, '0') + '-' + sec + '.mp3';
-    const download = song => `<a class="btn sm" href="${url(song)}" target="_blank" rel="noopener" download="${song.name}-${sec}秒.mp3" aria-label="下載${song.name}，${sec}秒 MP3">下載 MP3</a>${location.protocol === 'file:' ? '<span class="tiny">離線版若開啟播放器，可另存音訊或直接使用 ' + url(song) + '</span>' : ''}`;
+    const url = song => AD_MEDIA + 'music/' + String(song.id).padStart(2, '0') + '-' + sec + '.mp3';
+    const download = song => `<a class="btn sm" href="${url(song)}" target="_blank" rel="noopener" download="${song.name}-${sec}秒.mp3" aria-label="下載 MP3：${song.name}，${sec} 秒">下載 MP3</a>${location.protocol === 'file:' ? '<span class="tiny">離線版若開啟播放器，可另存音訊或直接使用 ' + url(song) + '</span>' : ''}`;
     root.innerHTML = `
       <div class="row between"><div class="row ml-tools">
         <button type="button" class="btn" id="ml-music" aria-pressed="true">① 選配樂</button>
@@ -375,7 +375,7 @@ window.MusicLab = (() => {
           <div class="ml-actions">
             <button type="button" class="btn sm" data-listen="${s.id}" aria-label="試聽${esc(s.name)}">▶ 試聽</button>
             ${s.id ? `<button type="button" class="btn sm" data-favorite="${s.id}" aria-label="收藏${s.name}" aria-pressed="${fav}">${fav ? '♥' : '♡'}</button>` : ''}
-            <button type="button" class="btn sm" data-use="${s.id}" aria-label="選用${esc(s.name)}" aria-pressed="${active}">${active ? '✓ 已選' : '選用'}</button>
+            <button type="button" class="btn sm" data-use="${s.id}" aria-label="${active ? '✓ 已選' : '選用'}${esc(s.name)}" aria-pressed="${active}">${active ? '✓ 已選' : '選用'}</button>
           </div></article>`;
       }).join('');
       el('result').innerHTML = chosen ? `<b>✓ 已選《${esc(chosen.name)}》</b>${chosen.id ? download(chosen) : '使用原檔，請填下方出處。'}
