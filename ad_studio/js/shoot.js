@@ -225,14 +225,13 @@ window.ShootDemo = (function () {
       <div class="demo-ref mt2">
         <img src="${AD_MEDIA}${ref.id}.jpg" alt="${ref.name}參考圖">
         <div><b>構圖參考 · ${ref.name}</b><p class="small">${tips[ref.id]}</p>
-        <button class="btn sm mt1" id="demo-watch">▶ 看原片 ${ref.time}</button></div>
+        <p class="tiny soft mt1">示範影片 ${ref.time} 附近有這個鏡頭</p></div>
       </div>
-      <video controls playsinline hidden preload="none" poster="${AD_MEDIA}${ref.id}.jpg" aria-label="示範片節選"></video>
-      <p class="small" role="status"></p>`;
+      `;
     root.appendChild(dialog);
     const get = selector => dialog.querySelector(selector);
     const [layout, lens] = Array.from(dialog.querySelectorAll('canvas'), el => el.getContext('2d'));
-    const slider = get('#demo-time'), play = get('#demo-play'), clip = get('video');
+    const slider = get('#demo-time'), play = get('#demo-play');
     function settings() {
       return {size:get('#demo-size').value, angle:get('#demo-angle').value, move:get('#demo-move').value};
     }
@@ -264,7 +263,6 @@ window.ShootDemo = (function () {
       frame = requestAnimationFrame(tick);
     }
     function run() {
-      clip.pause();
       start = performance.now() - (time >= total ? 0 : time*1000);
       frame = requestAnimationFrame(tick);
     }
@@ -276,33 +274,15 @@ window.ShootDemo = (function () {
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) run();
     }
     play.onclick = () => frame ? stop() : run();
-    slider.oninput = () => { clip.pause(); stop(+slider.value); };
+    slider.oninput = () => stop(+slider.value);
     dialog.querySelectorAll('select').forEach(select => select.onchange = refresh);
     get('#demo-close').onclick = () => dialog.close();
     get('#demo-apply').onclick = () => {
       dialog.close();
       apply(settings());
     };
-    const [min, second] = ref.time.split(':').map(Number);
-    const at = min*60 + second;
-    clip.onplay = () => stop();
-    clip.onloadedmetadata = () => { clip.currentTime = Math.max(0, at - 1.5); };
-    clip.ontimeupdate = () => { if (clip.currentTime >= at + 2) clip.pause(); };
-    function fallback() {
-      get('[role="status"]').textContent = '請看上方劇照，或到 W0 播放 ' + ref.time + ' 附近的片段。';
-    }
-    clip.onerror = fallback;
-    get('#demo-watch').onclick = () => {
-      stop();
-      clip.hidden = false;
-      if (!clip.src) clip.src = AD_MEDIA + 'demo.mp4';
-      if (clip.readyState >= 1) clip.currentTime = Math.max(0, at - 1.5);
-      clip.play().catch(fallback);
-      clip.scrollIntoView({block:'nearest'});
-    };
     dialog.onclose = () => {
       cancelAnimationFrame(frame);
-      clip.pause();
       dialog.remove();
     };
     dialog.showModal();

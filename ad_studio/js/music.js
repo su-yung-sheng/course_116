@@ -191,7 +191,6 @@ window.MusicLab = (() => {
       seekTo(0);
       status.textContent = src ? '影片原聲已靜音，選一首試聽。影片較短時會一起停下。' : '選一首試聽。';
     }
-    el('ml-demo').onclick = () => setVideo(AD_MEDIA + 'demo.mp4', '課堂示範片');
     el('ml-remove').onclick = () => setVideo('');
     el('ml-film').onchange = e => {
       const file = e.target.files[0];
@@ -247,7 +246,7 @@ window.MusicLab = (() => {
     const { sec, beat } = version;
     const esc = UI.esc;
     const picks = recommend(w1);
-    const filterName = w1.style === picks[0].style ? '依 W1 風格' : w1.feel ? '依 W1 想要的感受' : '先試試示範片的風格';
+    const filterName = w1.style === picks[0].style ? '依 W1 風格' : w1.feel ? '依 W1 想要的感受' : '先試試這幾種風格';
     const favorites = new Set(songs.filter(s => Array.isArray(ex.favorites) && ex.favorites.includes(s.id)).map(s => s.id));
     let chosen = songs.find(s => s.id === ex.songId && ex.src === source);
     let own, mode = 'picks';
@@ -261,7 +260,6 @@ window.MusicLab = (() => {
       </div><b class="chip">${sec} 秒版 · 建議第 ${beat} 秒出標語</b></div>
       <p class="small mt1" id="ml-intro">試聽兩首，選用一首，再到「設計字幕」預覽三句文案。也能直接無聲預覽。</p>
       <div class="row ml-tools mt1">
-        <button type="button" class="btn sm" id="ml-demo">用示範片</button>
         <button type="button" class="btn sm" id="ml-add">＋ 加入我的試拍影片</button>
         <input hidden type="file" id="ml-film" accept="video/*">
         <button type="button" class="btn sm" id="ml-remove" hidden>移除影片</button>

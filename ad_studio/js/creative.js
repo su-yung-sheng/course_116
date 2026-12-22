@@ -49,14 +49,16 @@ window.Creative = (function () {
   function review(root, saved) {
     const answers = chapters.map((_, i) => saved?.answers?.[i] || '');
     const chosen = picked().map(t => t.id);
-    let active = -1;
+    const demo = AD_DEMO();   // 影片是別人的作品，網站只放連結
     root.innerHTML = `
       <div class="row between"><h3>廣告偵探 · 影片賞析</h3><span id="watch-count" class="small soft"></span></div>
-      <p class="small soft mb1">點「從頭看全片」或選一張劇照。每段看完寫一句發現，再按「下一題」。筆記和選招都可選填。</p>
+      <p class="small soft mb1">影片分五段。選一張劇照，照上面的時間看那一段，每段看完寫一句發現，再按「下一題」。筆記和選招都可選填。</p>
       <div class="screening">
         <div class="cinema">
-          <video controls playsinline preload="metadata" poster="${AD_MEDIA}cover.jpg" src="${AD_MEDIA}demo.mp4" aria-label="示範影片，如何拍一支地道的奢侈品大片"></video>
-          <div class="row between"><button class="btn sm" id="watch-all">從頭看全片</button>
+          <img src="${AD_MEDIA}cover.jpg" alt="示範影片《如何拍一支地道的奢侈品大片》的片頭">
+          <div class="row between">${demo.url
+            ? `<a class="btn sm" id="watch-open" href="${esc(demo.url)}" target="_blank" rel="noopener noreferrer">▶ 觀看示範影片${demo.login ? '（用' + esc(demo.login) + '登入）' : ''} ↗</a>`
+            : '<b class="small" id="watch-open" tabindex="-1">🎥 影片由老師在課堂播放</b>'}
           <span class="tiny" id="watch-status" role="status">全片 02:29 · 片頭標示使用剪映 AI 製作</span></div>
         </div>
         <div class="chapters">${chapters.map((c, i) => `
@@ -74,7 +76,6 @@ window.Creative = (function () {
         <button data-tech="${t.id}" aria-pressed="false"><img src="${AD_MEDIA}${t.id}.jpg" alt="">
         <span><b>${t.name}</b> <small>${t.time}</small><small>${t.tip}</small></span></button>`).join('')}</div>
       <p class="tiny soft mt1">賞析與選招會自動儲存。接下來試著用自己的物品實拍。</p>`;
-    const video = root.querySelector('video');
     const status = root.querySelector('#watch-status');
     const input = root.querySelector('textarea');
     const buttons = root.querySelectorAll('[data-chapter]');
@@ -102,42 +103,15 @@ window.Creative = (function () {
       root.querySelector('#watch-next').textContent = i === chapters.length - 1 ? '去挑拍法 ↓' : '下一題 →';
       input.value = answers[i];
       buttons.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+      status.textContent = '這一段：' + clock(chapters[i].start) + ' – ' + clock(chapters[i].end);
     }
-    function unavailable() {
-      status.textContent = '影片無法播放。可看右側或下方劇照作答，請老師確認 media/demo.mp4。';
-    }
-    video.onerror = unavailable;
-    if (video.error) unavailable();
-    function play(i) {
-      if (i >= 0 && window.innerWidth <= 760) {
-        buttons[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      }
-      if (video.error) return unavailable();
-      active = i;
-      status.textContent = i < 0 ? '全片 02:29' : chapters[i].title + ' · 片段結束會暫停';
-      video.currentTime = i < 0 ? 0 : chapters[i].start;
-      video.play().catch(err => {
-        if (err.name !== 'AbortError') status.textContent = '請按播放器的播放鍵，或改用支援 MP4 的瀏覽器。';
-      });
-    }
-    video.ontimeupdate = function () {
-      if (active >= 0 && video.currentTime >= chapters[active].end) {
-        video.pause();
-        active = -1;
-        status.textContent = '這段看完了，按播放可繼續。';
-      }
-    };
-    video.onended = function () { active = -1; status.textContent = '全片播放完畢'; };
-    buttons.forEach((b, i) => b.onclick = () => { select(i); play(i); });
-    root.querySelector('#watch-all').onclick = () => { select(0); play(-1); };
+    buttons.forEach((b, i) => b.onclick = () => select(i));
     root.querySelector('#watch-next').onclick = () => {
-      video.pause();
       if (question === chapters.length - 1) {
         root.querySelector('#pick-count').scrollIntoView({ block: 'start' });
         return;
       }
       select(question + 1);
-      play(question);
     };
     input.oninput = () => { answers[question] = input.value; save(); };
     root.querySelectorAll('[data-tech]').forEach(b => b.onclick = () => {

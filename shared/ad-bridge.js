@@ -13,7 +13,8 @@
    ===================================================================== */
 (function () {
   var MOD = 'media', S = window.STORE, UI = window.UI;
-  window.AD_HOST = { base: '../ad_studio/', autosave: true };
+  window.AD_HOST = { base: '../ad_studio/', autosave: true,
+    demo: function () { var D = window.MEDIA_DEMO || {}; return { url: D.schoolUrl || '', login: '學校帳號' }; } };   // W0 示範影片：和「看示範」同一個學校雲端連結
 
   /* ── 進度 ── */
   var level = S.level, save = S.saveLevel, load = S.load, draft = S.draft, me = S.me;
@@ -65,10 +66,12 @@
     begun = true;
     var h = location.hash; start();
     if (/^#W\d$/.test(h) && location.hash !== h) location.hash = h;   // 第一次就用 #W3 這種網址打開 → 直接到那一步
+    if (window.AD_BRIDGE.landing) setTimeout(function () { var p = document.getElementById('panel'); if (p && scrollY < 50) p.scrollIntoView({ block: 'start' }); }, 250);   // 從闖關地圖進來：直接看到這一步，不用往下找
   }
   window.addEventListener('store:change', go);
   window.addEventListener('cloud:state', go);
   window.AD_BRIDGE = {
+    landing: false,   // media-studio.js：這一頁是直接打開工作站的（不是自己點分頁）
     open: function () {
       opened = true; go();
       if (begun) return;
@@ -76,7 +79,7 @@
       if (box && !box.children.length) box.innerHTML = '<section class="card"><p class="soft">正在讀取你的進度……還沒登入的話，請先登入。</p></section>';
       setTimeout(function () { waited = true; go(); }, 8000);   // 雲端太慢：先用這台電腦的進度
     },
-    /** 離開分頁：示範片、配樂不要在背景繼續播 */
+    /** 離開分頁：影片、配樂不要在背景繼續播 */
     close: function () { document.querySelectorAll('#studio video, #studio audio').forEach(function (m) { try { m.pause(); } catch (e) {} }); }
   };
 })();

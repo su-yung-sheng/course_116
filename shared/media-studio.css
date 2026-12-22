@@ -61,3 +61,6 @@
 .rub tr.diff td{background:#fff7ed}
 .rub tr.diff td:first-child{box-shadow:inset 4px 0 0 #ea580c}
 @media (max-width:640px){.rub .mks{white-space:normal}.rub .mk{margin:.1rem .2rem}}
+
+/* 課程小卡捲動後固定在上方：換步驟、「帶我去補填」捲動時留出它的高度，標題才不會被蓋住 */
+html:has(#studio:not(.hidden)) { scroll-padding-top: 4.75rem; }

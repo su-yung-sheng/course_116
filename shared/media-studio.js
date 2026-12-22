@@ -125,9 +125,17 @@
   function route() {
     var h = location.hash;
     if (/^#W\d/.test(h)) { if (curTab !== 'studio') tab('studio'); }   // 第幾步由 ad_studio/js/studio.js 自己處理
+    else if (h === '#ai' && passed(AI_IDS) && !studioDone()) tab('studio');   // 第 4 週：AI 前導關做完了，接著是 W0
     else if (h === '#ai' || /^#A\d/.test(h)) tab('ai');
     else if (h === '#demo') tab('demo');
   }
+  /* 從闖關地圖「下一步建議」進來（網址沒有 #）：直接打開還沒做完的那一部分，不用自己找 */
+  var AI_IDS = (window.MEDIA_AI_LEVELS || []).map(function (l) { return l.id; }), M_IDS = (window.MEDIA_LEVELS || []).map(function (l) { return l.id; });
+  function passed(ids) { return !!STORE.me() && ids.every(function (id) { return ((STORE.level(MOD, id) || {}).stars || 0) > 0; }); }
+  function studioDone() { return STEPS.every(function (s) { return (STORE.level(MOD, s.id) || {}).done; }); }
+  AD_BRIDGE.landing = true;
   route();
+  if (!location.hash && passed(M_IDS)) { if (!passed(AI_IDS)) tab('ai'); else if (!studioDone()) tab('studio'); }
+  if (curTab !== 'studio') AD_BRIDGE.landing = false;
   window.addEventListener('hashchange', route);
 })();

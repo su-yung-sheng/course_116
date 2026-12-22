@@ -392,7 +392,7 @@
     Creative.review(body.querySelector('#review'), ex.review);
     document.getElementById('to-review').onclick = function () {
       body.querySelector('#review').scrollIntoView({ block: 'start' });
-      body.querySelector('video').focus({ preventScroll: true });
+      body.querySelector('#watch-open').focus({ preventScroll: true });
     };
     function cur0() {
       return { rules: [0, 1, 2].map(function (i) { return val('w0-r' + i); }), name: val('w0-name'), tone: val('w0-tone'), where: document.getElementById('w0-where').selectedIndex,
@@ -808,7 +808,7 @@
       document.getElementById('w3-try').onclick = function () { view.show(0, false); body.querySelector('[data-demo]').click(); };
       body.querySelectorAll('[data-ft]').forEach(function (e) { e.onchange = function () { ftypes[+e.dataset.ft] = +e.value; STORE.saveLevel('W3', {extra:{ftypes:ftypes}, autosave:true}); }; });
       document.getElementById('w3-recipe').onclick = function () {
-        if ((STORE.draft('shots') || sh.some(function (x) { return x.photo || (x.what && x.what !== x.tpl); })) && !confirm('會替換所有分鏡、試拍照片和套用的拍法。確定要重新產生嗎？')) return;
+        if (sh.some(function (x) { return x.photo || (x.what && x.what !== x.tpl); }) && !confirm('會替換所有分鏡、試拍照片和套用的拍法。確定要重新產生嗎？')) return;
         [0, 1, 2].forEach(function (k) { if (ftypes[k] == null) ftypes[k] = +body.querySelector('[data-ft="' + k + '"]').value; });
         view.i = 0;
         sh = ShotBoard.prepare(recipeShots(w1, ftypes), VV, w1);
@@ -863,7 +863,7 @@
         aiMiss('w3', miss);
         listOk = !miss.length;
         var ok = finish();
-        msgBox(document.getElementById('msg'), listOk, ok ? '✅ 拍攝重點完成！下一步：配樂與字幕實驗室。' : '✅ 分鏡已通過！第 3 節先備份。第 4 節拍完後勾選實拍檢核，W3 就完成了。', miss);
+        msgBox(document.getElementById('msg'), listOk, ok ? '✅ 拍攝重點完成！下一步：配樂與字幕實驗室。' : '✅ 分鏡已通過！' + local('第 3 節先備份。') + '第 4 節拍完後勾選實拍檢核，W3 就完成了。', miss);
         var problem = sh.findIndex(function (x, i) {
           return len(x.what)<2 || x.what === x.tpl || !Number.isInteger(+x.sec) || x.sec < VV.per[0] || x.sec > VV.per[1] || (i>0 && +x.seg < +sh[i-1].seg);
         });
@@ -898,7 +898,7 @@
     var script = extra('W2'), ex = extra('W4'), w1 = extra('W1'), st = ex.checks || [], CHK = s.checks.map(vtext), cl = checkList('music', CHK, st);
     body.innerHTML = (Creative.direction(w1) ? '<div class="note small mb1">' + esc(Creative.direction(w1)) + '</div>' : '') +
       filmPath(0, ex.recheck) +
-      '<div class="row mt1"><button class="btn sm" id="w4-jump">已經匯出影片？直接去 ④ 回放檢核 ↓</button></div>' +
+      '<div class="row mt1 mb1"><button class="btn sm" id="w4-jump">已經匯出影片？直接去 ④ 回放檢核 ↓</button></div>' +
       '<section id="music-lab"></section>' +
       '<details class="spark mt2"><summary class="bold">剪好後，老師會看哪六項？</summary>' +
       '<ol class="small" id="w4-rubric"></ol><p class="tiny soft">每項看「做到、部分做到、還沒做到」。看不出來的項目請對照成片確認。W5 會用同一份規準自評。</p></details>' +
@@ -1068,7 +1068,7 @@
     }
     body.innerHTML = filmPath(done('W4') ? 3 : 1, ex.recheck) +
       '<p class="bold mt2">第 5 節 · ① 剪輯與字幕</p><div class="row mt1">' +
-      '<label class="field">我用哪套軟體剪片？' + sel('w5-app', ['Shotcut', 'iMovie'].concat(['剪映', '其他'].includes(ex.app) ? [ex.app] : []), ex.app || 'Shotcut') + '</label>' +
+      '<label class="field">我用哪套軟體剪片？' + sel('w5-app', ['Shotcut', 'iMovie'].concat(['剪映', '其他'].includes(ex.app) ? [ex.app] : []), ex.app || (/iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'iMovie' : 'Shotcut')) + '</label>' +
       '<span class="small soft">用 iPad 選 iMovie，用電腦選 Shotcut。</span></div>' +
       '<div id="w5-how" class="mt2"></div>' +
       '<div class="note small mt1">W4 規劃 · ' + esc(w2.mode || '字幕') + '　' + esc(CaptionLab.summary(VV, w4)) +
@@ -1336,6 +1336,7 @@
       });
       return reasons;
     }
+    let readyHTML = '';
     function updateReady() {
       const v = editValues(), problems = gaps(v);
       const reasons = draftReasons(v), tasks = problems.concat(reasons), next = tasks[0];
@@ -1344,10 +1345,12 @@
         draft ? '只能下載草稿，請先補完' : '可以產生正式說明卡';
       const plan = next ? '<div class="gap-list">' + tasks.map(p =>
         '<button class="btn sm" type="button" data-go="' + esc(p.target) + '">' + esc(p.label) + ' →</button>').join('') + '</div>' : '';
-      ready.innerHTML = '<div class="row between"><b>' + title + '</b><button type="button" class="btn sm primary" data-go="' +
+      const html = '<div class="row between"><b>' + title + '</b><button type="button" class="btn sm primary" data-go="' +
         esc(next ? next.target : '#w5-make') + '">' + (next?'帶我去補填':'前往產生正式卡') + '</button></div>' + plan +
         (next ? '<p class="small">全部補完並確認評審通過，才能產生正式說明卡。</p>' :
           '<p class="small">請先確認成片已更新。產卡後，還要自己把兩份檔案交給老師。</p>');
+      // 填完欄位直接按按鈕時，離開欄位的 change 會先觸發這裡。內容一樣就別重畫，不然按鈕被換掉、第一下會沒反應
+      if (html !== readyHTML) { ready.innerHTML = html; readyHTML = html; }
       make.textContent = problems.length ? '檢查還缺什麼' : draft ? '產生草稿（不能交件）' : '產生正式作品說明卡';
       make.className = 'btn ' + (problems.length ? 'primary' : draft ? 'draft' : 'go');
       body.querySelector('#ready-count').textContent = problems.length ? '待補 ' + tasks.length + ' 類' :

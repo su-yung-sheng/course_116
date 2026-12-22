@@ -54,7 +54,7 @@ textarea.input{resize:vertical}
   display: flex; flex-direction: column; justify-content: center;
   background: #101b31; color: white; border-radius: .9rem; overflow: hidden;
 }
-.cinema video { width: 100%; aspect-ratio: 16/9; display: block; background: #101b31; }
+.cinema > img { width: 100%; aspect-ratio: 16/9; display: block; background: #101b31; }
 .cinema .row { padding: .6rem .8rem; gap: .4rem; }
 .chapters { gap: .35rem; }
 .chapters button, .tech-grid button, .style-grid button {
@@ -262,3 +262,11 @@ body:has(.shoot-demo[open]) { overflow: hidden; }
 .lesson-break { margin-top:1rem; padding:.75rem; background:var(--unit-soft); border-radius:.7rem; font-size:.87rem; }
 .lesson-break button { margin:.25rem; }
 #lesson-review, #lesson-shoot { scroll-margin-top:1rem; }
+
+/* 觸控好按：評分記號、句型、可展開的標題（2026-12-22 用 iPad 尺寸走完流程後調整） */
+.rub .mk { padding: .35rem .3rem; }
+.rub .mk input, .rub td input[type=radio] { width: 1.5rem; height: 1.5rem; accent-color: var(--unit); }
+.rub td:has(> input[type=radio]) { min-width: 3rem; }
+#body input[name=w1-core] { width: 1.5rem; height: 1.5rem; }
+.tpl .chip, .sp-c { min-height: 2.3rem; }
+#panel details > summary { padding-block: .4rem; }

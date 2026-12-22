@@ -9,6 +9,12 @@
    ⚠️ 其他程式要用圖片、影片、音樂時，一律寫 AD_MEDIA + '檔名'，不要直接寫 'media/檔名'，不然嵌入版會找不到檔案。 */
 window.AD_MEDIA = ((window.AD_HOST && window.AD_HOST.base) || '') + 'media/';
 
+/* W0 示範影片的連結：網站不放影片檔。獨立版填 config.js 的 DEMO_VIDEO；嵌入版由 AD_HOST.demo() 提供 */
+window.AD_DEMO = function () {
+  var d = (window.AD_HOST && window.AD_HOST.demo) ? window.AD_HOST.demo() : (window.CONFIG && window.CONFIG.DEMO_VIDEO);
+  return d && /^https:\/\//.test(d.url || '') ? d : { url: '', login: '' };
+};
+
 window.AD_RULES = [
  {
   "icon": "🧠",

@@ -27,7 +27,10 @@ await page.click('.mtab[data-t="studio"]'); await page.waitForSelector('#w0-name
 ok((await page.$$('.wsteps .step')).length === 6 && !(await page.$('#games > *')), '打開工作站：W0～W5 六步，停在 W0；遊戲先清掉');
 const w0t = await page.textContent('#studio');
 ok(w0t.includes('廣告偵探') && w0t.includes('六節課怎麼上') && !w0t.includes('下載進度') && !w0t.includes('暱稱'), 'W0 有影片賞析、六節課；沒有「下載進度」「暱稱」（課程自動存）');
-ok(await page.$$eval('#studio img', I => I.length >= 14 && I.every(i => i.src.includes('/ad_studio/media/'))) && (await page.getAttribute('#studio video', 'src')) === '../ad_studio/media/demo.mp4', '劇照和示範片都從 ad_studio/media 載入');
+ok(await page.$$eval('#studio img', I => I.length >= 14 && I.every(i => i.src.includes('/ad_studio/media/'))) && !(await page.$('#body video')), '劇照從 ad_studio/media 載入；網站沒有放示範影片');
+ok(/^https:\/\/drive\.google\.com\//.test(await page.getAttribute('#watch-open', 'href')) && (await page.textContent('#watch-open')).includes('學校帳號'), 'W0 示範影片連到學校雲端硬碟（限校內）');
+await page.click('[data-chapter="1"]'); ok((await page.textContent('#watch-status')).includes('00:19 – 00:40') && (await page.textContent('#watch-question')).startsWith('2.'), '點劇照 → 顯示那一段的時間和問題');
+await page.click('#to-review');
 await page.screenshot({ path: SHOTS + 'ad_W0.png', fullPage: true });
 await noAxe('W0');
 
@@ -61,6 +64,7 @@ for (let i = 0; i < 5; i++) await page.fill(`[data-k="what"][data-i="${i}"]`, '�
 await page.setInputFiles('[data-upload="0"]', { name: 'a.png', mimeType: 'image/png', buffer: PNG }); await page.waitForTimeout(300);
 { const r = await rec('W3'); ok(r.extra.shots.length === 5 && r.extra.shots[4].what.includes('5') && /^data:image/.test(r.extra.shots[0].photo || '') && !r.done, 'W3 還沒按儲存：分鏡和試拍照片已經在學習紀錄裡（換電腦不會不見）'); }
 await page.screenshot({ path: SHOTS + 'ad_W3.png', fullPage: true }); await noAxe('W3');
+await page.click('[data-demo]'); await page.waitForSelector('.shoot-demo[open]'); await page.click('#demo-play'); ok((await page.textContent('.shoot-demo')).includes('示範影片 0') && !(await page.$('.shoot-demo video')), 'W3 看怎麼拍：動畫照常，寫出示範影片的時間點'); await page.click('#demo-close');
 await page.reload(); await page.waitForSelector('.shot-card');
 ok((await page.inputValue('[data-k="what"][data-i="2"]')) === '我自己要拍的畫面 3', '重新整理：直接回到 W3，內容都在');
 await page.click('#sv'); ok((await page.textContent('#msg')).includes('分鏡已通過'), 'W3 分鏡通過', (await page.textContent('#msg')).slice(0, 120));
@@ -90,6 +94,15 @@ ok(await page.evaluate(() => ['W0', 'W1', 'W2', 'W3', 'W4', 'W5'].every(i => STO
 await page.waitForTimeout(500); ok((await page.textContent('#ucards')).includes('6 / 6 步'), '課程小卡 6 / 6 步');
 ok(await page.evaluate(() => { const d = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /11602-progress/.test(k)))); return !('levels' in d); }), '進度檔沒有多存一份 levels');
 
+/* 評審沒過 → 只能產生草稿 → 修正後再產生正式卡；填完欄位後第一下就要有反應（2026-12-22 走流程抓到的） */
+await page.check('input[name=mj5][value="2"]').catch(() => {}); await page.selectOption('#w5-end', { index: 2 }); await page.waitForTimeout(100);
+ok((await page.textContent('#w5-make')).includes('草稿'), '評審結論「再修改」→ 按鈕變成產生草稿'); await page.click('#w5-make'); await page.waitForSelector('#draft-fix');
+ok((await page.textContent('#w5-out')).includes('這是草稿，請勿交件'), '草稿標明請勿交件');
+await page.selectOption('#w5-end', { index: 1 }); await page.click('#w5-make'); await page.waitForTimeout(400); ok((await page.textContent('#w5-out')).includes('6 / 6 完成'), '改成通過 → 正式說明卡');
+await page.fill('#w5-what', ''); await page.fill('#w5-peer', ''); await page.click('#ready [data-go].primary'); await page.waitForTimeout(700);
+ok(await page.evaluate(() => document.activeElement.id === 'w5-peer'), '「帶我去補填」：剛填完別的欄位，按第一下就會過去'); await page.fill('#w5-peer', '8 號'); await page.fill('#w5-what', '三題都是，不用改');
+{ await page.click('.wsteps .step[data-i="1"]'); await page.waitForTimeout(900); const y = await page.evaluate(() => [document.querySelector('#panel h3').getBoundingClientRect().top, (document.querySelector('.ucards-ph.stuck>.ucards') || document.body).getBoundingClientRect().bottom]); ok(y[0] > 0 && (y[1] > 400 || y[0] >= y[1] - 2), '換步驟後，標題沒有被固定在上方的小卡蓋住', y.join()); }
+
 console.log('三、改內容、換片長');
 await page.click('.wsteps .step[data-i="2"]'); await page.waitForSelector('#w2-open'); await page.fill('#w2-end', '雨天有我'); await page.waitForTimeout(600);
 ok((await page.textContent('.wsteps .step[data-i="4"]')).includes('待檢查') && (await rec('W5')).done, '改文案 → W4、W5 顯示「待檢查」；課程的完成（零件、評分）不會退回');
@@ -113,9 +126,15 @@ console.log('四、手機、獨立版');
 await page.setViewportSize({ width: 390, height: 800 });
 for (let i = 0; i < 6; i++) { await page.click(`.wsteps .step[data-i="${i}"]`); await page.waitForTimeout(300); const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(o <= 1, '手機 390px：W' + i + ' 沒有橫向捲動', o); }
 await page.screenshot({ path: SHOTS + 'ad_m_W5.png', fullPage: true });
+await page.setViewportSize({ width: 820, height: 1180 });
+{ const c3 = await browser.newContext({ viewport: { width: 820, height: 1180 } }), p3 = await c3.newPage(); await p3.goto(BASE + '/11602/hub.html'); await login(p3, '907', '13', '接續生');
+  await p3.evaluate(() => ['M1', 'M2', 'M3', 'M4'].forEach(i => STORE.saveLevel('media', i, { stars: 1 }))); await p3.goto(BASE + '/11602/media.html'); await p3.waitForSelector('#ai-games .lvcard'); ok(true, '「下一步建議」進來：概念闖關做完 → 直接打開 AI 前導關');
+  await p3.evaluate(() => ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'].forEach(i => STORE.saveLevel('media', i, { stars: 1 }))); await p3.goto(BASE + '/11602/media.html?a=1'); await p3.waitForSelector('#w0-name'); await p3.waitForTimeout(900);
+  const y = await p3.evaluate(() => document.querySelector('#panel h3').getBoundingClientRect().top); ok(y > 0 && y < 400, 'AI 前導關也做完 → 直接打開工作站、看到 W0', y);
+  await p3.goto(BASE + '/11602/media.html?a=2#ai'); await p3.waitForSelector('#w0-name'); ok(true, '第 4 週的「前往本週任務」：A5、A6 做完 → 接著 W0'); await c3.close(); }
 const c2 = await browser.newContext(), p2 = await c2.newPage(); p2.on('pageerror', e => errors.push('獨立版 ' + e.message)); p2.on('response', r => { if (r.status() === 404) miss404.push(r.url()); });
 await p2.goto(BASE + '/ad_studio/index.html'); await p2.fill('[name=nick]', '小測'); await p2.click('#nick-form .btn.primary'); await p2.waitForSelector('#w0-name');
-ok((await p2.getAttribute('#studio video', 'src')) === 'media/demo.mp4' && (await p2.textContent('#studio')).includes('換裝置前先下載進度'), '獨立版照常：media/ 路徑、提醒下載進度');
+ok((await p2.textContent('#watch-open')).includes('老師在課堂播放') && (await p2.getAttribute('.cinema img', 'src')) === 'media/cover.jpg' && (await p2.textContent('#studio')).includes('換裝置前先下載進度'), '獨立版照常：media/ 路徑、提醒下載進度');
 await c2.close();
 ok(!miss404.length, '沒有 404', miss404.join('\n'));
 console.log('errors', errors);
