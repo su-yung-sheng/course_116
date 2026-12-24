@@ -60,14 +60,18 @@ for(let k=0;k<12;k++){
   await page.click('[data-object="'+k+'"]');
   if(await page.locator('[data-role]').count()!==3 || await page.locator('[data-feature]').count()!==4)throw Error('缺少物品靈感 '+k);
 }
-await page.click('[data-object="0"]'); await page.click('[data-role]');
-for(let i=0;i<3;i++)await page.locator('[data-feature]').nth(i).click();
+ok((await page.innerText('.ag-deal')).includes('鉛筆') && (await page.innerText('.ag-deal')).includes('線條指揮家') && (await page.locator('[data-object]').first().innerText()) === '鉛筆' && (await page.locator('[data-object]').last().innerText()).includes('示範用過'), '12 號的起始題目是鉛筆 → 線條指揮家，排在第一個；筆盒排最後');
+await page.click('[data-object="0"]'); await page.click('[data-role]:text-is("文具的秘密基地")');
+for(const x of ['快速找到筆','拉開拉鍊','攤開看整排筆'])await page.click('[data-feature]:text-is("'+x+'")');
 ok(await page.isDisabled('[data-apply]') && !await page.inputValue('#w1-obj'),'未決定核心前不能套用，原主題不變');
 await page.click('[data-priority="0"]');await page.click('[data-apply]');
 ok(await page.inputValue('#w1-obj')==='筆盒' && await page.inputValue('#w1-role')==='文具的秘密基地' && !(await rec('W1')).done,'帶入筆盒，仍要親自確認');
 await page.setInputFiles('#w1-photo', { name: 'a.png', mimeType: 'image/png', buffer: PNG }); await page.waitForSelector('#w1-prev img');
 ok(await page.inputValue('#w1-f0')==='快速找到筆' && await page.isChecked('input[name=w1-core][value="0"]') && await page.inputValue('#w1-who')==='同學','三個特色、核心和觀眾帶入');
 await page.click('[data-style] >> nth=2');
+await page.click('#w1-sv'); ok((await page.textContent('#w1-msg')).includes('只有你的才有') && !(await rec('W1')).done, '沒寫自己的細節 → W1 還不能過');
+await page.click('[data-own]'); await page.click('#w1-sv'); ok(!(await rec('W1')).done, '細節的＿＿沒填 → 還不能過');
+await page.fill('#w1-note', '貼著一張小恐龍貼紙'); ok((await page.textContent('#w1-pre')).includes('小恐龍'), '自己的細節會寫進構想');
 await page.screenshot({ path: SHOTS + 'ad_W1.png', fullPage: true }); await noAxe('W1');
 await page.click('#w1-sv'); await page.waitForSelector('#w2-open');
 ok((await rec('W1')).done && (await rec('W1')).extra.ver === 15 && (await rec('W1')).extra.photo.startsWith('data:image'), 'W1 完成：預設 15 秒、照片有存');
@@ -258,16 +262,28 @@ console.log('六、完全沒想法：只靠點選走到分鏡通過');
   await p.click('#w0-sv'); ok((await p.textContent('#w0-msg')).includes('至少把一條改成自己的話') && (await now()).includes('訂規則'), '三條規則都照抄例子 → 擋下，跳回訂規則');
   await p.fill('#w0-r2', '寫完要拿實物試一次'); await p.click('.ag-foot .primary'); await p.click('.ag-foot .primary'); await p.click('#w0-sv');
   ok(await p.evaluate(() => { const r = STORE.level('W0'); return r.done && r.extra.human === 1; }), '改一條後 W0 完成，記下是真人扮演'); await p.waitForTimeout(900);
+  // 一班 40 人都只點第一個按鈕：帶入的主角、身分、特色不能整套一樣
+  await step(1); const klass = await p.evaluate(() => { const me = STORE.me, all = [], out = { pair: [], full: [], demo: 0 };
+    for (let seat = 1; seat <= 40; seat++) { STORE.me = () => Object.assign({}, me.call(STORE), { seat }); const box = document.createElement('div'); box.id = 'panel'; box.innerHTML = '<div></div>'; document.body.append(box); let got;
+      AdGuide.mount(box.firstChild, 1, 15, {}, d => { got = d; return true; }); const c = q => box.querySelector(q).click();
+      c('[data-object]'); c('[data-role]'); for (let i = 0; i < 3; i++) box.querySelectorAll('[data-feature]')[i].click(); c('[data-priority]'); c('[data-apply]'); box.remove();
+      if (got.name === '筆盒') out.demo++; if (seat <= 33) out.pair.push(got.name + got.role); out.full.push(got.name + got.role + got.picks[got.core]); }
+    STORE.me = me; return [new Set(out.pair).size, new Set(out.full).size, out.demo]; });
+  ok(klass.join() === '33,40,0', '40 人都只點第一個：前 33 號物品＋身分都不同，40 人沒有整套一樣，也沒人拿到筆盒', klass.join());
+  { const deal = () => p.innerText('.ag-deal b'), a1 = await deal(); await p.reload(); await p.waitForSelector('.ag-deal'); ok(await deal() === a1, '獨立版抽到的起始題目，重新整理後不變', a1);
+    if (!await p.$eval('.ag-start', d => d.open)) await p.click('.ag-start > summary'); await p.click('[data-deal]'); ok(await p.locator('[data-object][aria-pressed=true]').count() === 1 && await p.locator('[data-role][aria-pressed=true]').count() === 1, '「就用這個」選好物品和身分，特色留給學生選');
+    const seen = await p.evaluate(() => { const s = new Set; for (let i = 0; i < 600; i++) { document.querySelector('[data-random]').click(); s.add(document.querySelector('[data-object][aria-pressed=true]').textContent); } return [...s]; }); ok(seen.length === 11 && seen.includes('長尾夾') && !seen.join().includes('筆盒'), '「幫我抽一樣」抽得到長尾夾，不抽筆盒', seen.length); }
   const fail = [];
   for (let k = 0; k < 12; k++) {
     await step(1); if (!await p.$eval('.ag-start', d => d.open)) await p.click('.ag-start > summary');
     await p.click(`[data-object="${(k + 1) % 12}"]`); await p.click(`[data-object="${k}"]`); await p.click(`[data-role] >> nth=${k % 3}`); for (let i = 0; i < 3; i++) await p.click(`[data-feature] >> nth=${(i + k) % 4}`);
-    await p.click('[data-priority="0"]'); await p.click('[data-apply]'); await p.click('#w1-sv'); await p.waitForTimeout(900);
+    await p.click('[data-priority="0"]'); await p.click('[data-apply]'); await p.fill('#w1-note', '側邊有一道小刮痕'); await p.click('#w1-sv'); await p.waitForTimeout(900);
     await step(2); if (!k) { const t = await p.textContent('#w2-ai .prompt, #w2-ai pre, #w2-ai').catch(() => ''); ok(!t.includes('給小剪'), '真人扮演時，任務卡不寫給 AI 助教的名字'); }
     await part(0); await p.click('.tpl-b[data-to="w2-mine"] >> nth=0'); await part(1); for (const t of ['open', 'feat', 'end']) await p.click(`.tpl-b[data-to="w2-${t}"] >> nth=0`);
     if (!k) { await p.click('.tpl-b[data-to="w2-end"]:has-text("＿＿")'); await p.click('#w2-fill-end button >> nth=0'); ok(!(await p.inputValue('#w2-end')).includes('＿') && !await p.isVisible('#w2-fill-end'), '有＿＿的句子：點一個詞就填好'); await p.click('.tpl-b[data-to="w2-end"] >> nth=0'); }
     await part(2); await p.click('[data-put="w2-tool"]'); await p.click('[data-put="w2-edit"] >> nth=0'); await p.click('#w2-sv'); await p.waitForTimeout(900);
     await step(3); await part(1); if (!await p.isVisible('#w3-recipe')) await p.click('#w3-rc > summary'); await p.click('#w3-recipe'); await p.waitForTimeout(100);
+    if (!(await p.inputValue('[data-k=what][data-i="0"]')).includes('側邊有一道小刮痕')) fail.push(k + '第 1 鏡沒有自己的細節');
     if (!k) { await p.click('#board-all'); for (let i = 0; i < 5; i++) { const q = `[data-k=what][data-i="${i}"]`; await p.fill(q, await p.inputValue(q) + ' 。'); }
       await p.click('#sv'); ok((await p.textContent('#msg')).includes('食譜原文'), '草稿只加句號和空格 → 仍算原文'); await p.click('#board-all'); }
     if (!k) { await p.click('#board-next'); await p.selectOption('[data-k=angle]:visible', '俯拍'); await p.selectOption('[data-k=size]:visible', '遠景'); ok(await p.isVisible('[data-rigfix]'), '遠景俯拍＋手入鏡：卡片提醒一個人拍不到'); await p.click('[data-rigfix]:visible'); ok(!await p.isVisible('[data-rigfix]') && await p.inputValue('[data-k=size]:visible') === '近景', '按一下改成近景，提醒消失');

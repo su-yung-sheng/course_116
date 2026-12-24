@@ -110,5 +110,13 @@ window.AD_IDEAS = [
 window.AdIdeas = {
   item: function (w1) { return window.AD_IDEAS.find(function (x) { return x.name === (w1 || {}).obj; }) || null; },
   role: function (w1) { var x = this.item(w1); return (x && x.roles[w1.role]) || null; },
-  trait: function (w1, k) { var x = this.item(w1); return (x && x.traits[(w1.feats || [])[k]]) || null; }
+  trait: function (w1, k) { var x = this.item(w1); return (x && x.traits[(w1.feats || [])[k]]) || null; },
+  /* 沒想法的人別全班同一題：依號碼發起始題目。筆盒示範用過，不發。
+     前 33 號的「物品＋身分」都不同，34 號起身分重複，但主打特色不同，到 40 號都不會整套一樣。 */
+  demo: '筆盒',
+  deal: function (n) {
+    var pool = window.AD_IDEAS.filter(function (x) { return x.name !== window.AdIdeas.demo; }), i = Math.max(0, n - 1), lap = Math.floor(i / pool.length);
+    var x = pool[i % pool.length], roles = Object.keys(x.roles), traits = Object.keys(x.traits);
+    return { name: x.name, role: roles[lap % roles.length], core: traits[lap % traits.length], lap: lap };
+  }
 };

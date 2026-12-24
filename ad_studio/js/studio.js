@@ -354,7 +354,7 @@
   function tplOptions(k, w1) {
     var obj = w1.obj || '它', usual = w1.usual || '很普通', core = coreFeat(w1), role = w1.role, mine = AdIdeas.role(w1), trait = AdIdeas.trait(w1, w1.core);
     var feats = (w1.feats || []).filter(Boolean), rows;
-    if (k === 'mine') rows = [role && ['如果' + obj + '是' + role + '，它會說什麼？']].concat(tplOptions('open', w1));
+    if (k === 'mine') rows = [w1.note && ['我的' + obj + '，' + w1.note + '。'], role && ['如果' + obj + '是' + role + '，它會說什麼？']].concat(tplOptions('open', w1));
     else if (k === 'open') rows = [mine && [mine[0]], ['大家以為' + obj + usual + '？'], ['你以為它只是一個' + obj + '？'], ['你認識真正的' + obj + '嗎？']];
     else if (k === 'feat') rows = [trait && [trait[0]], !trait && feats.length && ['原來' + obj + '也可以＿＿。', [feats]],
       ['一＿＿，就＿＿。', [['拿起', '打開', '翻開', '按下'], ['能出發', '找得到', '搞定', '準備好']]], core && [core + '，就是它的秘密。']];
@@ -552,6 +552,7 @@
     r.onerror = function () { UI.toast('讀取照片失敗，請重新選取。'); };
     r.readAsDataURL(file);
   }
+  var OWN = ['貼著＿＿的貼紙', '＿＿有一道刮痕', '＿＿的顏色磨掉了', '我在＿＿做了記號'];
   function topicStep(body) {
     var ex = extra('W1'), f = ex.feats || ['', '', ''], photo = ex.photo || '', sp = ex.spark || [], ct = ex.contrast || ['', ''];
     body.innerHTML = '<details class="mb1"><summary class="small bold">💡 想不到要拍什麼？先請 AI 給點子</summary>' + promptBox('w1-idea', '先自己想 1 個，再把這段話給 AI：') + '</details>' +
@@ -575,6 +576,9 @@
         return '<div class="row" style="flex-wrap:nowrap"><input type="radio" name="w1-core" value="' + i + '"' + (ex.core === i ? ' checked' : '') + ' aria-label="第 ' + (i + 1) + ' 個是核心特色" style="width:1.2rem;height:1.2rem">' +
           '<input class="input" id="w1-f' + i + '" maxlength="20" value="' + esc(f[i] || '') + '" placeholder="' + ['例：輕巧、單手就能提', '例：可以疊起來收', '例：有很多顏色'][i] + '" style="margin-top:0"></div>';
       }).join('') + '</div><p class="tiny soft mt1">左邊圓圈選「核心特色」—— ' + V().short + '只講清楚一個重點，其他兩個當配角。</p>' +
+      '<div class="own-detail mt3"><label class="field">🔖 只有你的才有：和別人的比，哪裡不一樣？（至少 4 字，會放進第 1 鏡）<input class="input" id="w1-note" maxlength="24" value="' + esc(ex.note || '') + '" placeholder="例：蓋子邊有一道彎彎的刮痕"></label>' +
+      '<div class="tpl"><span class="tiny bold">拿起來轉一圈找找看，點一句再填＿＿：</span>' + OWN.map(function (t) { return '<button type="button" class="chip" data-own>' + t + '</button>'; }).join('') + '</div>' +
+      '<p class="tiny soft mt1">找不到？現在做一個記號：貼一張小貼紙，或綁一條橡皮筋。不要用姓名、座號當記號。</p></div>' +
       '<div class="grid g3 mt2">' +
       '<label class="field">大家通常覺得它…<input class="input" id="w1-usual" maxlength="20" value="' + esc(ex.usual || '') + '" placeholder="例：很普通"></label>' +
       '<label class="field">👥 想給誰看？<input class="input" id="w1-who" maxlength="12" value="' + esc(ex.who || '') + '" placeholder="例：同學、爸媽"></label>' +
@@ -588,7 +592,7 @@
         obj: val('w1-obj'), photo: photo, ai: val('w1-ai'),
         feats: [val('w1-f0'), val('w1-f1'), val('w1-f2')], core: core(),
         usual: val('w1-usual'), who: val('w1-who'), feel: val('w1-feel'), ver: ver(),
-        style: style ? style.dataset.style : '', role: val('w1-role'),
+        style: style ? style.dataset.style : '', role: val('w1-role'), note: val('w1-note'),
         spark: SPARK.map(function (_, i) { return val('sp-' + i); }), contrast: [val('sp-a'), val('sp-b')]
       };
     }
@@ -614,7 +618,7 @@
           (different ? '更換主角也會清除舊照片與特色討論。' : '') + '已寫的文案和分鏡會保留，請記得核對。')) return false;
       if (different) {
         photo = ''; picker.value = ''; previewPhoto();
-        body.querySelector('#w1-ai').value = '';
+        body.querySelector('#w1-ai').value = body.querySelector('#w1-note').value = '';
         body.querySelectorAll('#w1-spark input').forEach(e => e.value = '');
         cands();
       }
@@ -624,10 +628,10 @@
       idea.picks.forEach((t,i) => set('f'+i,t));
       body.querySelector('input[name=w1-core][value="' + idea.core + '"]').checked = true;
       updateTopic();
-      const check = body.querySelector('#w1-f0');
+      const check = body.querySelector(val('w1-note') ? '#w1-f0' : '#w1-note');
       check.focus({preventScroll:true});
       check.scrollIntoView({block:'center'});
-      UI.toast('已暫存。核對三個特色和圓圈，再按「檢查主題並儲存」。');
+      UI.toast(val('w1-note') ? '已暫存。核對三個特色和圓圈，再按「檢查主題並儲存」。' : '已暫存。再寫一個只有你的' + idea.name + '才有的地方。');
       return true;
     });
     body.querySelectorAll('input:not([type=file]),select,textarea').forEach(function (e) { e.addEventListener('input', updateTopic); });
@@ -663,6 +667,12 @@
       if (val('sp-b')) firstEmptyFeat(val('sp-b'));
       updateTopic();
     };
+    body.querySelectorAll('[data-own]').forEach(function (b) {
+      b.onclick = function () {
+        var e = document.getElementById('w1-note'), i = b.textContent.indexOf('＿＿');
+        e.value = b.textContent; updateTopic(); e.focus(); e.setSelectionRange(i, i + 2);   // 直接打字就會蓋掉＿＿
+      };
+    });
     cands(); upd(); wireCopy(body);
     document.getElementById('w1-sv').onclick = function () {
       var v = topic(), miss = [];
@@ -671,6 +681,7 @@
       if (v.core < 0) miss.push('圈出核心特色');
       if (len(v.usual) < 2) miss.push('大家通常覺得它，至少 2 字');
       if (!v.who) miss.push('想給誰看');
+      if (len(v.note) < 4 || /＿/.test(v.note)) miss.push('只有你的才有的地方，至少 4 字，＿＿要填好');
       save('W1', v, !miss.length);
       msgBox(document.getElementById('w1-msg'), !miss.length, '✅ 主題決定了！下一步：和 AI 一起想三句文案。', miss);
       if (!miss.length) next();
@@ -833,16 +844,17 @@
       if (j < 2) return I(seg, t[j + 1], sec, k);
       return I(seg, t[2][1] === '俯拍' ? [t[2][0], '平視', '換成從側面拍，' + t[2][2]] : [t[2][0], '仰拍', 'iPad 放低往上拍，' + t[2][2]], sec, k);
     }
-    var open = [obj + '的細節。' + (style ? style[2] : '鏡頭慢慢推近。'), '特寫'];
+    var own = String(w1.note || '').replace(/[。\s]+$/, '');   // 只有他的才有的地方：開場先給觀眾看這裡
+    var open = [(own ? '只露出' + obj + '和別人不一樣的地方，' + own + '。' : obj + '的細節。') + (style ? style[2] : '鏡頭慢慢推近。'), '特寫'];
     var end = [obj + '全景＋' + (brand ? brand + '＋' : '') + '收尾標語（停 2 秒以上）', '遠景'];
     var flat = idea && idea.flat ? '俯拍' : '平視';
-    var first = idea ? I(0, ['特寫', '平視', idea.open], 3, 3) : S(0, open, 3, 3);
+    var first = idea ? I(0, own ? ['特寫', flat, '只露出' + obj + '和別人不一樣的地方，' + own + '，手指停在旁邊'] : ['特寫', '平視', idea.open], 3, 3) : S(0, open, 3, 3);
     var last = function (seg) { return idea ? I(seg, ['遠景', flat, idea.end + (brand ? '和「' + brand + '」' : '')], 3, 3) : S(seg, end, 3, 3); };
     if (ver() === 15) return [first, F(1, core, 0, 3), F(1, core, 1, 3), F(1, oth[0], 0, 3), last(2)];
     return [first, F(1, oth[0], 0, 3), S(1, [obj + '的整體外形，從左往右慢慢平移', '中景'], 2, 3),
       F(2, core, 0, 3), F(2, core, 1, 4), F(2, core, 2, 3),
       F(3, oth[1], 0, 3), idea ? I(3, idea.flat ? ['近景', '俯拍', idea.action] : ['中景', '平視', idea.action], 4, 3) : S(3, [RECIPE[4][0][0].replace('{f}', '平常用它的樣子'), '遠景'], 4, 3),
-      S(4, [obj + '的細節呼應開場', '特寫'], 2, 3), last(4)];
+      S(4, [own ? '再拍一次開場的細節，' + own : obj + '的細節呼應開場', '特寫'], 2, 3), last(4)];
   }
   function sumSec(sh) { return sh.reduce(function (a, x) { return a + (+x.sec || 0); }, 0); }
   function shotNotes(list) {

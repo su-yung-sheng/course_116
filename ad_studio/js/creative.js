@@ -139,7 +139,7 @@ window.Creative = (function () {
     const method = style ? '用' + style[0] + '風格，' : '';
     return '大家覺得' + (w1.obj || '＿＿') + (w1.usual || '＿＿') + '。我想' + method +
       (w1.role || !style ? '把它拍成「' + (w1.role || '＿＿') + '」，' : '') + '拍出「' + (core || '＿＿') + '」，讓' +
-      (w1.who || '＿＿') + '感到' + (w1.feel || '驚喜') + '。';
+      (w1.who || '＿＿') + '感到' + (w1.feel || '驚喜') + '。' + (w1.note ? '我的' + (w1.obj || '主角') + '和別人的不一樣，' + w1.note + '。' : '');
   }
   function direction(w1) {
     const tips = picked().map(t => t.name);

@@ -90,22 +90,36 @@ window.AdGuide = (function () {
     return stop;
   }
 
+  // 課程版用座號；獨立版沒有座號，第一次隨機抽，之後固定
+  function number() {
+    const seat=Number((STORE.me()||{}).seat);
+    if(seat>0)return seat;
+    let n=Number(STORE.draft('guide-draw'));
+    if(!(n>0)){n=1+Math.floor(Math.random()*40);STORE.draft('guide-draw',String(n));}
+    return n;
+  }
   function ideas(root,apply,initial) {
     let selected=-1, role='', picks=[], core='';
-    root.innerHTML=`<b>① 桌上有哪一樣？</b>　${btn('data-random','幫我抽一樣')}
-      <div class="ag-items">${items.map(([name],i)=>btn(`data-object="${i}"`,name)).join('')}</div>
+    const start=AdIdeas.deal(number()), at=items.findIndex(a=>a[0]===start.name), demo=items.findIndex(a=>a[0]===AdIdeas.demo);
+    const turn=(list,k)=>list.slice(k%list.length).concat(list.slice(0,k%list.length));
+    // 每個人從自己的起始題目開始排，筆盒放最後；只點第一個按鈕也不會全班一樣
+    const order=turn(items.map((_,i)=>i),at).filter(i=>i!==demo).concat(demo);
+    root.innerHTML=`<div class="ag-deal"><b>你的起始題目　${start.name} → ${start.role}</b>
+        <p class="small">大家的題目會錯開。先看看手邊有沒有${start.name}，沒有或不喜歡就從下面換。</p>${btn('data-deal','就用這個','primary')}</div>
+      <p class="mt2"><b>① 或自己選一樣</b>　${btn('data-random','幫我抽一樣')}</p>
+      <div class="ag-items">${order.map(i=>btn(`data-object="${i}"`,items[i][0]+(i===demo?'（示範用過，換一樣更好）':''))).join('')}</div>
       <div data-options></div><p class="small mt1">想拍其他東西？直接在下方填主角就好。選好後記得按「帶入主題」，才會暫存。</p>`;
     const box=root.querySelector('[data-options]');
     function choose(i) {
       if(selected===i)return;
       selected=i; role='';picks=[];core='';
       const [name,usual,traits,roles,action]=items[i];
-      root.querySelectorAll('[data-object]').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+      root.querySelectorAll('[data-object]').forEach(b=>b.setAttribute('aria-pressed',i===Number(b.dataset.object)));
       box.innerHTML=`<p class="mt2"><b>② 大家以為${name}${usual}，其實它是……</b></p>
-        <div class="row">${roles.split('|').map(r=>btn('data-role',r)).join('')}</div>
+        <div class="row">${turn(roles.split('|'),start.lap).map(r=>btn('data-role',r)).join('')}</div>
         <p class="small mt1">試著拍　${action}。也可以換成自己的動作。</p>
         <p class="mt2"><b>③ 拿起實物，選三個真的拍得到的特色</b></p>
-        <div class="row">${traits.split('|').map(t=>btn('data-feature',t)).join('')}</div>
+        <div class="row">${turn(traits.split('|'),start.lap).map(t=>btn('data-feature',t)).join('')}</div>
         <div class="row mt1"><label>自己補一個　<input class="input" maxlength="20" placeholder="例：兩邊都能打開"></label>${btn('data-add-feature','加入')}</div>
         <div data-core></div><div class="row mt1"><span role="status"></span>${btn('data-apply','帶入主題，讓我檢查 ↓','primary')}</div>`;
       const status=box.querySelector('[role=status]');
@@ -142,8 +156,13 @@ window.AdGuide = (function () {
       };
       refresh();
     }
-    root.querySelectorAll('[data-object]').forEach((b,i)=>b.onclick=()=>choose(i));
-    root.querySelector('[data-random]').onclick=()=>choose((selected+1+Math.floor(Math.random()*(items.length-1)))%items.length);
+    root.querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>choose(Number(b.dataset.object)));
+    root.querySelector('[data-random]').onclick=()=>{const rest=order.filter(i=>i!==selected&&i!==demo);choose(rest[Math.floor(Math.random()*rest.length)]);};
+    root.querySelector('[data-deal]').onclick=()=>{
+      selected=-1;choose(at);
+      Array.from(box.querySelectorAll('[data-role]')).find(b=>b.textContent===start.role).click();
+      box.scrollIntoView({block:'nearest'});
+    };
     const i=items.findIndex(a=>a[0]===initial);
     if(i>=0)choose(i);
   }
