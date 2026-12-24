@@ -502,8 +502,8 @@ function qsTrack(run, ev) {
       for (var i = keys.length - 1; i >= 0; i--) if (keys[i].join('|') === key) { row = i + 2; break; }
     }
     if (row > 0) old = sh.getRange(row, 1, 1, QS_TRACK_HEAD.length).getValues()[0];
-    var o = old || [new Date(), run.term, w.cls || '', w.seat || '', w.name || '', run.lv, '', '', '', 0, 0, '', '', 0, ''];
-    o[0] = new Date();
+    var o = old || [new Date(), run.term, svCell(w.cls, 8), svCell(w.seat, 4), svCell(w.name, 20), run.lv, '', '', '', 0, 0, '', '', 0, ''];
+    o[0] = new Date(); if (old) for (var z = 2; z < 5; z++) o[z] = svCell(o[z], 20);   // 從試算表讀回來會少掉開頭的 '，寫回去前再補一次
     if (o[6] !== '完成' || ev.done) o[6] = ev.state || o[6] || '進行中';
     if (ev.step) o[7] = ev.step;
     if (ev.stuck) o[8] = ev.stuck;

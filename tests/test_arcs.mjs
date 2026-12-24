@@ -48,7 +48,7 @@ await page.screenshot({ path: SHOTS + 'arcs_python.png' });
 
 /* ── 單元三依序開放 ── */
 await page.goto(BASE + '/11601/platform.html'); await page.waitForSelector('.lvcard');
-ok(!(await page.$eval('.lvcard[data-i="1"]', b => b.disabled)) && await page.$eval('.lvcard[data-i="2"]', b => b.disabled) && (await page.textContent('.lvcard[data-i="2"]')).includes('第 3 章：先完成 G2（0／1⭐）、1-2 快速檢核（0／1⭐）'), '單元三：G1 有 ⭐ → G2 開了；G3 還要 G2＋1-2 快速檢核');
+ok(!(await page.$eval('.lvcard[data-i="1"]', b => b.classList.contains('locked'))) && await page.$eval('.lvcard[data-i="2"]', b => b.classList.contains('locked')) && (await page.textContent('.lvcard[data-i="2"]')).includes('第 3 章：先完成 G2 跟著資料走一趟（0／1⭐） →、1-2 快速檢核（0／1⭐） →'), '單元三：G1 有 ⭐ → G2 開了；G3 還要 G2＋1-2 快速檢核');
 ok((await page.textContent('#app')).includes('跟著主線八章依序開放'), '單元三選單：說明「跟著主線八章依序開放」');
 A = await axe(); ok(!A.length, '♿ 單元三選單（有上鎖的關）axe 0', A.join('\n'));
 

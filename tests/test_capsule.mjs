@@ -27,7 +27,7 @@ await page.click('.modal [data-close]');
 
 // 單元四：只做一部分 → 橫幅顯示進度；全部完成 → 零件到手
 await page.goto(BASE + '/11602/media.html'); await page.waitForSelector('#capsule details');
-ok(await page.$eval('#capsule details', e => e.open), '第一次進單元四：主線橫幅展開');
+ok(!(await page.$eval('#capsule details', e => e.open)) && (await page.textContent('#capsule summary')).includes('看這一章要做什麼'), '第一次進單元四：主線橫幅只有一行，寫「看這一章要做什麼」（2026-12-24）');
 ok(await page.$eval('#capsule', e => e.textContent.includes('第一部') && e.textContent.includes('0/16')), '橫幅顯示第一部、零件進度 0/16');
 await page.screenshot({ path: SHOTS + 'capsule_media_banner.png' });
 await seed('media', [...L('M', 1, 4), ...L('A', 1, 6)]);
@@ -35,7 +35,7 @@ ok(await page.$eval('#capsule', e => e.textContent.includes('10/16')), '拿到�
 await seed('media', L('W', 0, 5), { done: true });
 await page.waitForTimeout(400);
 ok(await page.$eval('#capsule', e => e.textContent.includes('✅') && e.textContent.includes('存進')), '單元四完成：橫幅換成結尾台詞');
-ok(await page.$eval('#capsule details', e => e.open), '剛拿到零件時橫幅自動展開');
+ok(!(await page.$eval('#capsule details', e => e.open)), '剛拿到零件：橫幅不會自己展開（另外有提示）');
 await page.reload(); await page.waitForSelector('#capsule details');
 ok(!(await page.$eval('#capsule details', e => e.open)), '再來一次就收起來（不佔版面）');
 

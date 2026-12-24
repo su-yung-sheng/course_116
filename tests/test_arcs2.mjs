@@ -28,7 +28,7 @@ ok(D.S.arcs.length === 8 && D.S.arcs.every(a => { const w = W9[a.n - 1]; return 
 const u6 = D.M.find(m => m.id === 'unit6'), net = D.M.find(m => m.id === 'network');
 const allU6 = u6.parts.flatMap(p => p.levels).concat(u6.optional || []);
 ok(allU6.every(id => u6.parts.some(p => p.gates && p.gates[id])) && !net.gates && !(net.parts || []).some(p => p.gates), '單元六每一關都有前置條件（含 K6 選修）；網路世界不上鎖', allU6.join(','));
-ok(allU6.every(id => D.S.notes[id] && D.S.notes[id].q) && Object.keys(D.S.lvNames).length === 25, '單元六每一關都有「膠囊的問題」；25 關都有短名');
+ok(allU6.every(id => D.S.notes[id] && D.S.notes[id].q) && Object.keys(D.S.lvNames).length === 41, '單元六每一關都有「膠囊的問題」；下學期 41 關都有短名（2026-12-24 補單元四 16 關）');
 { const where = {}; D.S.arcs.forEach(a => a.items.forEach(x => { where[x[1]] = a.n; }));
   ok(u6.parts.every(p => Object.entries(p.gates).every(([id, g]) => !where[id] || g.ch === '第 ' + where[id] + ' 章')), 'gates 的「第 N 章」和那一關所在的章一致');
   ok(Object.entries(D.S.notes).every(([id, n]) => !where[id] || n.ch === where[id]), '膠囊的問題的章和那一關所在的章一致'); }
@@ -72,7 +72,7 @@ await page.screenshot({ path: SHOTS + 'arcs2_network_ch1.png' });
 console.log('四、單元六依序開放');
 await go('data.html');
 let C = await cards();
-ok(C.every(c => c.locked) && C[0].t.includes('第 1 章：先完成 N1（0／1⭐）') && C[2].t.includes('第 2 章：先完成 N3'), '資料偵探：四關都鎖住，D1 寫「第 1 章：先完成 N1（0／1⭐）」', C[0].t.slice(-30));
+ok(C.every(c => c.locked) && C[0].t.includes('第 1 章：先完成 N1 網路的範圍與設備（0／1⭐）') && C[2].t.includes('第 2 章：先完成 N3'), '資料偵探：四關都鎖住，D1 寫「第 1 章：先完成 N1（0／1⭐）」', C[0].t.slice(-30));
 ok((await page.textContent('#app')).includes('跟著📡膠囊上傳之旅依序開放'), '選單寫「跟著📡膠囊上傳之旅依序開放」');
 await go('data.html?r=1#D1', '.lvcard');
 ok(!(await page.$('.learn')), '#D1 鎖住時直接回選單（不能用網址跳關）');
@@ -95,7 +95,7 @@ ok(bt.includes('📡 第 2 章') && bt.includes('太大了，傳不動'), '第 1
 /* 試算表（shared/sheet.js 的 gates） */
 await go('sheet.html');
 C = await cards();
-ok(C.length === 5 && C.every(c => c.locked) && C[0].t.includes('第 4 章：先完成 D2（0／1⭐）') && C[3].t.includes('第 5 章：先完成 N9（0／1⭐）'), '試算表：五關都鎖住（T1～T3 等 D2、T4、T5 等 N9）', C[0].t.slice(-25), C[3].t.slice(-25));
+ok(C.length === 5 && C.every(c => c.locked) && C[0].t.includes('第 4 章：先完成 D2 資料清潔隊（0／1⭐）') && C[3].t.includes('第 5 章：先完成 N9 網速計算機（0／1⭐）'), '試算表：五關都鎖住（T1～T3 等 D2、T4、T5 等 N9）', C[0].t.slice(-25), C[3].t.slice(-25));
 await go('sheet.html?r=1#T1', '.lvcard');
 ok(!(await page.$('#fx')), '#T1 鎖住時直接回選單');
 await seed('network', ['N3', 'N4', 'N6'], { stars: 1 }); await seed('data', ['D3', 'D2'], { stars: 1 });
@@ -118,7 +118,7 @@ ok((await page.textContent('#app .cap-note')).includes('第 5 章'), 'N9 拿到 
 /* 密碼特務：K1 等 D4、之後照原本上一關 2⭐ */
 await go('cipher.html');
 C = await cards();
-ok(C.every(c => c.locked) && C[0].t.includes('第 7 章：先完成 D4（0／1⭐）') && C[1].t.includes('第 7 章：先完成 K1（0／2⭐）'), '密碼特務：K1 寫「第 7 章：先完成 D4」、K2 寫「先完成 K1（0／2⭐）」');
+ok(C.every(c => c.locked) && C[0].t.includes('第 7 章：先完成 D4 密碼特務入門（0／1⭐）') && C[1].t.includes('第 7 章：先完成 K1 字母編號站（0／2⭐）'), '密碼特務：K1 寫「第 7 章：先完成 D4」、K2 寫「先完成 K1（0／2⭐）」');
 await seed('data', ['D4'], { stars: 1 }); await go('cipher.html');
 C = await cards(); ok(!C[0].locked && C[1].locked, 'D4 拿到 ⭐ → K1 開了');
 await seed('cipher', ['K1'], { stars: 1 }); await go('cipher.html');

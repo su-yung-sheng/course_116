@@ -255,7 +255,7 @@
     function open(i) { return !opts.gates || !!(window.HUB && HUB.openAll && HUB.openAll()) || !missing(i).length; }
     function lockNote(i) {
       var g = (opts.gates && opts.gates[L[i].id]) || {};
-      return (g.ch ? g.ch + '：' : '') + '先完成 ' + missing(i).map(function (n) { return n[3] + '（' + starsAt(n[0], n[1]) + '／' + n[2] + '⭐）'; }).join('、');
+      return (g.ch ? g.ch + '：' : '') + '先完成 ' + missing(i).map(function (n) { return UI.needName(n) + '（' + starsAt(n[0], n[1]) + '／' + n[2] + '⭐）'; }).join('、');
     }
 
     function menu() {
@@ -267,12 +267,12 @@
         (REF ? '<a class="btn sm mt1" id="ref-link" data-refp="all" href="' + REF + '" target="_blank" rel="noopener">📚 函式小抄（公式怎麼寫都在這裡）</a>' : '') + '</div>' +
         '<div class="center"><div class="black" style="font-size:1.8rem;color:var(--star-ink)">' + total + ' / ' + (L.length * 3) + '</div><div class="tiny soft bold">⭐ 總星數</div></div></div></section>' +
         '<section class="grid ' + UI.gridCols(L.length) + ' mt3">' + L.map(function (lv, i) {
-          if (!open(i)) return '<button class="card lvcard locked" data-i="' + i + '" disabled aria-disabled="true"><div class="row between"><span style="font-size:2rem">🔒</span>' + UI.stars(best(lv.id)) + '</div>' +
-            '<h3 class="black mt1">第 ' + (i + 1) + ' 關　' + esc(lv.title) + '</h3><p class="tiny soft bold mt1">' + esc(lockNote(i)) + '</p></button>';
+          if (!open(i)) return UI.lockCard({ i: i, no: i + 1, title: lv.title, stars: UI.stars(best(lv.id)), ch: (opts.gates[lv.id] || {}).ch, need: missing(i), have: starsAt });
           return '<button class="card lvcard pop" data-i="' + i + '"><div class="row between"><span style="font-size:2rem">' + lv.icon + '</span>' + UI.stars(best(lv.id)) + '</div>' +
             '<h3 class="black mt1">第 ' + (i + 1) + ' 關　' + esc(lv.title) + '</h3><p class="tiny soft bold mt1">' + esc(lv.book) + '</p></button>';
         }).join('') + '</section>';
-      app.querySelectorAll('.lvcard:not(.locked)').forEach(function (b) { b.onclick = function () { start(+b.dataset.i); }; });
+      app.querySelectorAll('.lvcard:not(.locked)').forEach(function (b) { b.onclick = function () { start(+b.dataset.i); UI.toPlay(app); }; });
+      UI.bindLock(app);
     }
 
     /* 🔐 評分在驗證伺服器（server/51_sheet.js）：標準答案、清理後的資料、提示、延伸說明都只在伺服器

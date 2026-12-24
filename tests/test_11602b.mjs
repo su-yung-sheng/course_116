@@ -89,7 +89,7 @@ await page.click('.mtab[data-t="ai"]'); await page.waitForSelector('#ai-games .l
 await page.screenshot({ path: SHOTS + 'media-ai.png', fullPage: true });
 
 /* 🎬 廣告工作站 W0～W5：2026-12-22 起和 ad_studio/ 共用同一份程式，完整流程在 tests/test_adstudio.mjs */
-await page.click('#tab-pager .next'); await page.waitForSelector('#w0-name');
+await page.click('#tab-pager .next'); await page.waitForSelector('#w0-name', { state: 'attached' });
 ok((await page.$$('.wsteps .step')).length === 6, 'AI 前導關的「下一部分」→ 廣告工作站 W0～W5');
 await page.evaluate(() => ['W0', 'W1', 'W2', 'W3', 'W4', 'W5'].forEach(id => STORE.saveLevel('media', id, { done: true })));
 ok(await page.evaluate(() => STORE.moduleDone('media')) === 16, 'media 模組 16 / 16 完成（含 W0）');

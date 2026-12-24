@@ -25,6 +25,8 @@
   <div id="capsule"></div>
   <div id="app"></div>
 </main>
+<script src="mypc-story.js"></script>
+<script src="../shared/capsule.js"></script>
 <script>
 UI.topbar('#topbar', { title: '🖥️ 系統平臺大冒險', kicker: '單元三 · 3上 第 3 章 · 🔧 手機怎麼了？' });
 /* 2026-12-10 晚（docs/24）：單元三是整學期的主軸，八關跟著主線八章依序開放（開放條件在 config.js 的 platform.gates） */
@@ -34,8 +36,6 @@ CARDGAME.mount({ app: '#app', levels: PF_LEVELS, mod: 'platform', story: window.
 <!-- 📖 課本導讀＋🌏 科技廣角（課本有、關卡沒教到的部分，練習不計星）：2026-12-08 新增 -->
 <script src="digital/xt-widgets.js"></script>
 <script src="platform-book.js"></script>
-<script src="mypc-story.js"></script>
-<script src="../shared/capsule.js"></script>
 <script>CAPSULE.banner('#capsule', 'platform', { base: '', lines: false });</script>
 </body>
 </html>

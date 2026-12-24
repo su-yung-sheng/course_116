@@ -54,7 +54,7 @@ CARDGAME.mount = function (opts) {
   function lockNote(i) {   // 還沒開的關卡：要先做什麼
     if (!opts.gates) return '上一關拿到 2 顆星就會開放';
     var g = opts.gates[L[i].id] || {};
-    return (g.ch ? g.ch + '：' : '') + '先完成 ' + missing(i).map(function (n) { return n[3] + '（' + starsAt(n[0], n[1]) + '／' + n[2] + '⭐）'; }).join('、');
+    return (g.ch ? g.ch + '：' : '') + '先完成 ' + missing(i).map(function (n) { return UI.needName(n) + '（' + starsAt(n[0], n[1]) + '／' + n[2] + '⭐）'; }).join('、');
   }
   /* ── 📖 故事外框（opts.story） ── */
   var SY = opts.story || null;
@@ -172,8 +172,8 @@ CARDGAME.mount = function (opts) {
       '<div class="center"><div class="black" style="font-size:1.8rem;color:var(--star-ink)">' + total + ' / ' + (L.filter(function (lv) { return !isOpt(lv); }).length * 3) + '</div><div class="tiny soft bold">⭐ 總星數' + (OPT.length ? '（選修 ' + esc(OPT.join('、')) + ' 不算）' : '') + '</div></div></div></section>' +
       '<div id="net-state"></div>' +
       '<section class="grid ' + UI.gridCols(L.length) + ' mt3">' + L.map(function (lv, i) {
-        if (!open(i)) return '<button class="card lvcard locked" data-i="' + i + '" disabled aria-disabled="true">' + (chap(lv) ? '<p class="tiny bold story-ch">' + T('locked') + ' ' + esc(chap(lv).ch) + '・？？？</p>' : '') + '<div class="row between"><span style="font-size:2rem">🔒</span>' + UI.stars(0) + '</div>' +
-          '<h3 class="black mt1">第 ' + (i + 1) + ' 關　' + esc(lv.title) + '</h3><p class="tiny soft bold mt1">' + esc(lockNote(i)) + '</p></button>';
+        if (!open(i)) return UI.lockCard({ i: i, no: i + 1, title: lv.title, stars: UI.stars(0), ch: opts.gates && (opts.gates[lv.id] || {}).ch, need: missing(i), have: starsAt, note: opts.gates ? '' : lockNote(i),
+          top: chap(lv) ? '<p class="tiny bold story-ch">' + T('locked') + ' ' + esc(chap(lv).ch) + '・？？？</p>' : '' });
         var c = chap(lv);
         return '<button class="card lvcard pop" data-i="' + i + '"' + (c ? ' data-ch="' + lv.id + '"' : '') + ' style="animation-delay:' + (i * 40) + 'ms">' +
           (c ? '<p class="tiny bold story-ch">' + c.bg + ' ' + esc(c.ch + '・' + c.place) + (i === here ? '<span class="rpg-here">' + esc(T('here')) + '</span>' : '') + '</p>' : '') +
@@ -181,7 +181,8 @@ CARDGAME.mount = function (opts) {
           '<h3 class="black mt1">第 ' + (i + 1) + ' 關　' + esc(lv.title) + '</h3>' +
           '<p class="tiny soft bold mt1">' + esc(lv.book) + '</p></button>';
       }).join('') + '</section>';
-    app.querySelectorAll('.lvcard:not(.locked)').forEach(function (b) { b.onclick = function () { learn(+b.dataset.i); }; });
+    app.querySelectorAll('.lvcard:not(.locked)').forEach(function (b) { b.onclick = function () { learn(+b.dataset.i); UI.toPlay(app); }; });
+    UI.bindLock(app);
     if (SY) bindTalk();
     netState();
   }
@@ -278,8 +279,9 @@ CARDGAME.mount = function (opts) {
   function count() { G.base = 0; G.qk = 0; G.qtotal = G.sizes.reduce(function (a, n) { return a + n; }, 0); }
   function cnt(k) { G.qk = k; return '（第 ' + (G.base + k + 1) + ' / ' + G.qtotal + ' 題）'; }
 
-  function hud() {
+  function hud(keep) {   // keep：只更新 ❤️、進度，不是換題 → 不捲動
     var lv = G.lv;
+    if (!keep) UI.toPlay(app);
     G.qt = Date.now();   // 這一題開始的時間（答太快的判斷用）
     var f = SY && !G.offline ? foe(lv) : null, hp = f ? Math.max(0, G.qtotal - (G.hits || 0)) : 0;
     return '<div class="hud' + (f ? ' rpg-hud' : '') + '"><button class="btn sm" id="quit">' + (f ? esc(T('quit')) : '✕ 離開') + '</button>' +
@@ -395,6 +397,7 @@ CARDGAME.mount = function (opts) {
       bindQuit();
       var el = document.getElementById('lab'), fb = document.getElementById('fb');
       call('lab', { r: G.r }).then(function (res) {
+        if (!G || !el.isConnected) return;   // 題目還沒到就按了「離開」
         el.innerHTML = '';
         make(el, { hard: !!rd.hard, practice: !!G.practice, pub: res.pub,
           say: function (html) { fb.innerHTML = html; },
@@ -438,7 +441,7 @@ CARDGAME.mount = function (opts) {
     fb.innerHTML = '<div class="note bad pop"><b>💔 愛心用完了</b> 回去看看概念小卡，再挑戰一次。</div><div class="row mt2"><button class="btn primary" id="nx">看結果</button></div>';
     document.getElementById('nx').onclick = gameOver;
   }
-  function refreshHud() { var h = document.querySelector('.hud'); if (h) { h.outerHTML = hud(); bindQuit(); } }
+  function refreshHud() { var h = document.querySelector('.hud'); if (h) { h.outerHTML = hud(true); bindQuit(); } }
 
   /* sort：一張一張出卡（送出的是「第幾張卡」和「選的類別」，伺服器對答案） */
   function playSort(rd) {
@@ -764,6 +767,7 @@ CARDGAME.mount = function (opts) {
 
   /* ── 結束：請伺服器結算（每一回合都做完才給星，附簽章收據） ── */
   function finish() {
+    UI.toPlay(app);
     if (G.offline) return offlineDone();
     var g = G;
     app.innerHTML = '<section class="card center"><p class="soft bold">⏳ 結算中…</p><div id="fb"></div></section>';

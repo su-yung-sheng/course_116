@@ -18,8 +18,13 @@
     var u = url(); if (!u) return Promise.reject({ err: 'offline' });
     var ctl = window.AbortController ? new AbortController() : null, timer = ctl && setTimeout(function () { ctl.abort(); }, ms || 20000);
     return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined, credentials: 'omit' })
-      .then(function (r) { if (!r.ok) throw { err: 'http-' + r.status }; return r.json(); })
-      .catch(function (e) { throw e && e.err ? e : { err: 'offline' }; })
+      .then(function (r) {
+        if (r.status === 429 || r.status >= 500) throw { err: 'busy' };
+        if (!r.ok) throw { err: 'http-' + r.status };
+        return r.text();
+      })
+      .then(function (t) { try { return JSON.parse(t); } catch (x) { throw { err: 'busy' }; } })   // 塞車時 Google 回的是一頁 HTML，不是 JSON
+      .catch(function (e) { throw e && e.err ? e : { err: 'offline', slow: !!(e && e.name === 'AbortError') }; })
       .then(function (o) { if (timer) clearTimeout(timer); if (o && o.err) throw o; return o; }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
   /* ⏳ 等伺服器的時候（Apps Script 每次約 1～2 秒）：畫面下方顯示「伺服器判斷中…」，免得學生以為當掉一直按 */
@@ -36,24 +41,34 @@
     document.documentElement.classList.toggle('api-wait', pending > 0);
   }
   /* 呼叫一個動作：成功 → 伺服器回的物件；失敗 → reject({ err: 代碼 })
-     伺服器忙（很多人同時送出）自動等一下再送，最多 3 次 */
+     伺服器忙（Apps Script 同時最多處理 30 個）自動等一下再送，最多 5 次。
+     塞車時瀏覽器常常只看到「連不上」，分不出來是塞車還是沒網路，所以連不上也再試 2 次，還是不行才進練習模式（2026-12-24；
+     以前塞車一次，那位學生整頁就變成練習模式、不記星） */
+  function again(e, n) {   // 第 n 次失敗後要不要再送、等多久（毫秒；0＝不送了）
+    var max = e.err === 'busy' ? 5 : e.err === 'offline' && !e.slow && navigator.onLine !== false ? 2 : 0;
+    return n < max ? Math.round(500 * Math.pow(1.7, n) + Math.random() * 700) : 0;
+  }
+  function later(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function call(a, data, tries) {
     var body = { a: a, t: C.TERM }; for (var k in data || {}) body[k] = data[k];
     wait(1);
     return post(body).then(function (o) { wait(-1); return o; }, function (e) { wait(-1); throw e; }).catch(function (e) {
-      if (e.err === 'busy' && (tries || 0) < 3) return new Promise(function (ok) { setTimeout(ok, 400 + Math.random() * 600); }).then(function () { return call(a, data, (tries || 0) + 1); });
+      var ms = again(e, tries || 0);
+      if (ms) { wait(1); return later(ms).then(function () { wait(-1); return call(a, data, (tries || 0) + 1); }); }
       if (e.err === 'offline') setState(false);
       throw e;
     });
   }
-  function setState(v) { state = v; API.online = v; document.documentElement.classList.toggle('offline', !v); }
-  /* 開頁面時問一次伺服器在不在（ping），結果快取在 API.online */
+  var checked = 0;   // 上次確認「連不上」的時間
+  function setState(v) { state = v; checked = Date.now(); API.online = v; document.documentElement.classList.toggle('offline', !v); }
+  /* 開頁面時問一次伺服器在不在（ping），結果快取在 API.online；連不上的話，10 秒後再問就重新確認（不用重新整理） */
+  function ping(n) { return post({ a: 'ping', t: C.TERM }, 8000).catch(function (e) { var ms = again(e, n); if (!ms) throw e; return later(ms).then(function () { return ping(n + 1); }); }); }
   function ready() {
-    if (state != null) return Promise.resolve(state);
+    if (state || (state === false && Date.now() - checked < 10000)) return Promise.resolve(state);
     if (waiters.length) return new Promise(function (ok) { waiters.push(ok); });
     return new Promise(function (ok) {
       waiters.push(ok);
-      post({ a: 'ping', t: C.TERM }, 8000).then(function () { setState(true); }, function () { setState(false); })
+      ping(0).then(function () { setState(true); }, function () { setState(false); })
         .then(function () { var w = waiters; waiters = []; w.forEach(function (f) { f(state); }); });
     });
   }

@@ -275,6 +275,8 @@ a.wk-i:hover,a.wk-i:focus-visible{transform:translateY(-2px);border-color:var(--
 .cap-banner>summary::-webkit-details-marker{display:none}
 .cap-banner>summary::before{content:'▸';font-weight:900;color:var(--cap)}
 .cap-banner[open]>summary::before{content:'▾'}
+.cap-more{margin-left:auto;font-size:.85rem;font-weight:800;color:var(--cap);text-decoration:underline}
+.cap-banner .m-close,.cap-banner[open] .m-open{display:none}.cap-banner[open] .m-close{display:inline}
 .cap-sum{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem}
 .cap-chip.on{background:var(--cap-bg);border-color:var(--cap-line);color:var(--cap)}
 .modal .cap-story{--cap:#0e7490;--cap-bg:#ecfeff}

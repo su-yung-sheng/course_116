@@ -11,6 +11,8 @@ function svSeeded(seed) {
 }
 function svId(n) { var c = 'abcdefghijkmnpqrstuvwxyz23456789', s = ''; for (var i = 0; i < (n || 12); i++) s += c[svRnd(c.length)]; return s; }
 function svNorm(s) { return String(s == null ? '' : s).replace(/[！-～]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/\s+/g, '').toUpperCase(); }
+/* 寫進試算表的文字：太長就截斷；開頭是 = + - @ 就加 '，試算表才不會當成公式執行（學生可以自己亂送班級、姓名；2026-12-24） */
+function svCell(v, n) { return String(v == null ? '' : v).slice(0, n || 40).replace(/^[=+\-@\t\r]/, "'$&"); }
 function svClone(o) { return JSON.parse(JSON.stringify(o)); }
 
 /* 快取：run（一次挑戰）的狀態放在 Apps Script 的 CacheService（最多 6 小時） */
@@ -46,6 +48,6 @@ function svLog(run, stars, extra) {
     var ss = SpreadsheetApp.openById(id), sh = ss.getSheetByName('紀錄') || ss.insertSheet('紀錄'), w = run.who || {};
     if (sh.getLastRow() === 0) sh.appendRow(SV_LOG_HEAD);
     var miss = run.miss ? Object.keys(run.miss).map(function (k) { return k + '×' + run.miss[k]; }).join(' ') : '';   // 錯的題目代號（教師端題目分析；2026-12-10 加的第 13 欄）
-    sh.appendRow([new Date(), run.term, w.cls || '', w.seat || '', w.name || '', run.mod, run.lv, run.st == null ? '' : run.st + 1, stars, run.hearts, Math.round((Date.now() - (run.t0 || Date.now())) / 1000), extra || '', miss]);
+    sh.appendRow([new Date(), run.term, svCell(w.cls, 8), svCell(w.seat, 4), svCell(w.name, 20), svCell(run.mod), svCell(run.lv), run.st == null ? '' : run.st + 1, stars, run.hearts, Math.round((Date.now() - (run.t0 || Date.now())) / 1000), extra || '', miss]);
   } catch (e) { /* 紀錄失敗不影響作答 */ }
 }

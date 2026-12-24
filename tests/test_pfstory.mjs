@@ -28,7 +28,7 @@ ok(!(await page.$eval('body', b => b.classList.contains('isekai'))) && !(await p
 ok((await page.$$('.story-card')).length === 8 && (await page.$$('.story-card.on')).length === 0 && head.includes('📱 手機殼貼紙 0 / 8'), '📱 手機殼貼紙 0 / 8');
 ok((await page.textContent('.lvcard[data-i="0"]')).includes('第 1 章・手機算是電腦嗎？') && (await page.textContent('.lvcard[data-i="0"]')).includes('第 1 關　平臺分類局'), '關卡卡片：主線第 N 章＋原本的關卡名稱');
 /* 2026-12-10 晚（docs/24）：單元三跟著主線八章依序開放 */
-ok(await page.$eval('.lvcard[data-i="1"]', b => b.disabled) && (await page.textContent('.lvcard[data-i="1"]')).includes('第 2 章：先完成 G1（0／1⭐）') && (await page.textContent('.lvcard[data-i="2"]')).includes('1-2 快速檢核'), '依序開放：G2 要先完成 G1；G3 要 G2＋1-2 快速檢核（跨單元的前置）');
+ok(await page.$eval('.lvcard[data-i="1"]', b => b.classList.contains('locked')) && (await page.textContent('.lvcard[data-i="1"]')).includes('第 2 章：先完成 G1 手機算是電腦嗎？（0／1⭐）') && (await page.textContent('.lvcard[data-i="2"]')).includes('1-2 快速檢核'), '依序開放：G2 要先完成 G1；G3 要 G2＋1-2 快速檢核（跨單元的前置）');
 await page.screenshot({ path: SHOTS + 'pf-phone-menu.png', fullPage: true });
 await page.click('.lvcard[data-i="0"]'); await page.waitForSelector('.stage');
 const learn = await page.textContent('#app');

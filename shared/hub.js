@@ -66,7 +66,7 @@
     if (w.after) {   // 學期末：列出整學期還沒完成的
       var left = [].concat.apply([], (C.WEEKS || []).map(function (x) { return x.levels; })).filter(function (id) { return !passed(id); });
       return '<section class="card mt3 wk" id="wk-card" aria-label="本週任務"><h2 class="black" style="font-size:1.1rem">📅 學期尾聲</h2>' +
-        (left.length ? '<p class="small mt1">還沒完成：' + left.map(function (id) { return '<span class="chip">' + esc(id) + '</span>'; }).join(' ') + '</p>' : '<p class="small mt1">🎉 這學期的任務全部完成！</p>') + '</section>';
+        (left.length ? '<p class="small mt1">還沒完成：' + left.map(function (id) { var k = levelLink(id); return k ? '<a class="chip" href="' + esc(k.href) + '">' + esc(k.t) + '</a>' : '<span class="chip">' + esc(id) + '</span>'; }).join(' ') + '</p>' : '<p class="small mt1">🎉 這學期的任務全部完成！</p>') + '</section>';
     }
     // 週任務沿用原有評分。W3 的分鏡是第 5 週的準備工作，實拍完成才取得 W3。
     var work = cur.levels.filter(function (id) { return /^W\d+$/.test(id); });
@@ -224,9 +224,10 @@
 
     /* 🧭 路線列（2026-12-12 老師：頁面資料量大的時候，會不好選擇路線）：捲動時固定在上面。
        「▶ 下一步建議」直接到下一關；本週任務、我的手機跳到頁面上那一塊；主線八章、全部單元、徽章、學習卡是浮動視窗 */
-    var go = nextStep || (nextMod ? { t: '單元' + nextMod.no + '「' + nextMod.title + '」', href: nextMod.href } : null);
+    var nl = nextMod && nextMod.levels.filter(function (id) { return !passed(id); })[0], nk = nl && levelLink(nl);   // 2026-12-24：直接寫出是哪一關
+    var go = nextStep || (nextMod ? { t: '單元' + nextMod.no + '「' + nextMod.title + '」' + (nk ? '：' + nk.t : ''), href: nk ? nk.href : nextMod.href } : null);
     var jump = [['#wk-card', '本週任務', weekInfo()], ['#cap-hub', PHONE_NAV(), !!window.CAPSULE]].filter(function (x) { return x[2]; });
-    var pops = [['ch', '主線八章', chMap], ['badges', '徽章', 1], ['lc', '學習卡', !!window.LEARNCARD]]   // 「全部單元」2026-12-12 拿掉（舊的單元路線）.filter(function (x) { return x[2]; });
+    var pops = [['ch', '主線八章', chMap], ['badges', '徽章', 1], ['lc', '學習卡', !!window.LEARNCARD]].filter(function (x) { return x[2]; });   // 「全部單元」2026-12-12 拿掉（舊的單元路線）
     var nav = '<nav class="hub-nav" id="hub-nav" aria-label="闖關地圖：選路線">' +
       (go ? '<a class="hub-go" href="' + esc(go.href) + '" title="' + esc(go.t) + '"><span aria-hidden="true">▶</span> 下一步建議：<span class="hub-go-t">' + esc(go.t) + '</span></a>' : '') +
       '<span class="hub-jump">' + jump.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') +

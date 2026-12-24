@@ -30,7 +30,10 @@
   .end-star{font-size:3.5rem;letter-spacing:.12em}
 
 /* 依序開放：還沒解鎖的關卡 */
-.lvcard.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
+.lvcard.locked{background:#f1f5f9;color:#475569;border-top-color:#94a3b8;cursor:default}   /* 2026-12-24：前一關是可以點的連結，字不再變淡 */
+.lvcard.locked:hover{transform:none;box-shadow:none}
+.lvcard.locked .lock-ic{font-size:2rem;opacity:.6}
+.lvcard.locked .lock-go{color:#1d4ed8;text-decoration:underline}
 
 /* ⭐ 三星三階：階段卡 */
 .stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}

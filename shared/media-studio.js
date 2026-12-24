@@ -18,8 +18,8 @@
     var chosen = location.hash.slice(1);
     var active = list.find(week => week.levels.includes(chosen)) ||
       list.find(function (week) { return !passed(week.levels); }) || list[list.length-1];
-    return '<section class="card mt2" id="ad-time"><h3>第 ' + active.w + ' 週 · ' +
-      esc(active.t) + '</h3>' + AD_PACE(active) +
+    return '<section class="card mt2" id="ad-time"><h2 class="bold" style="font-size:1.17em">第 ' + active.w + ' 週 · ' +
+      esc(active.t) + '</h2>' + AD_PACE(active) +
       (t === 'ai' ? '<p class="small mt1">每關一顆星就能繼續。A5、A6 完成後按「廣告工作站」，進入 W0。</p>' : '') +
       (t === 'ai' ? '<details class="mt1"><summary>查看第 2～4 週安排</summary>' +
       list.map(function (week) { return '<h4 class="mt2">第 ' + week.w + ' 週 · ' + esc(week.t) + '</h4>' + AD_PACE(week); }).join('') + '</details>' : '') + '</section>';

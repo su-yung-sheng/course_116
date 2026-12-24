@@ -126,6 +126,7 @@
   function rerender() { if (window.HUB && document.getElementById('hub')) HUB.render(); }
 
   /* ── 單元頁：主線橫幅（可收合） ─────────────────────────── */
+  var MORE = '<span class="cap-more"><span class="m-open">看這一章要做什麼</span><span class="m-close">收起來</span></span>';
   var ARC_KEYS = { network: 1, data: 1, sheet: 1, cipher: 1, unit6: 1 };   // 膠囊模式：這幾頁的橫幅照八章顯示
   var PARTS_OF = { media: ['film'], network: ['net'], unit6: ['index', 'stats', 'lock'], data: ['index'], sheet: ['stats'], cipher: ['lock'], review: ['seal'] };
   function banner(sel, key, opts) {
@@ -140,10 +141,10 @@
       var done = ps.every(function (p) { return R.state[p.id].ok; }), fresh = R.fresh.filter(function (id) { return ids.indexOf(id) >= 0; });
       var d = root.querySelector('details');
       if (d) wasOpen = d.open;
-      var open = fresh.length ? true : (wasOpen != null ? wasOpen : !seen(key));
+      var open = !!wasOpen;   // 2026-12-24 新手測試：橫幅預設收成一行，任務才不會被擠到畫面外（拿到零件另外有提示）
       var chips = ps.map(function (p) { var st = R.state[p.id]; return '<span class="chip cap-chip' + (st.ok ? ' on' : '') + '">' + (st.ok ? p.icon : '🔒') + ' ' + esc(p.name) + ' ' + (st.ok ? '✅' : st.n + '/' + st.t) + '</span>'; }).join(' ');
       root.innerHTML = '<details class="card cap cap-banner mt2"' + (open ? ' open' : '') + '>' +
-        '<summary><span class="kicker">' + esc(S.title) + ' · ' + esc(X ? '📡 第 ' + X.a.n + ' 章' : ch.no) + '</span><span class="cap-sum"><b>' + esc(X ? X.a.ic + ' ' + X.a.t : ch.title) + '</b> ' + chips + '</span></summary>' +
+        '<summary><span class="kicker">' + esc(S.title) + ' · ' + esc(X ? '📡 第 ' + X.a.n + ' 章' : ch.no) + '</span><span class="cap-sum"><b>' + esc(X ? X.a.ic + ' ' + X.a.t : ch.title) + '</b> ' + chips + '</span>' + MORE + '</summary>' +
         (X ? '<div class="' + STC + ' mt1">' + lines(X.done ? X.a.outro : X.a.intro) + '</div>' +
           '<p class="small bold mt1">這一章要做（' + arcWeeks(X.a) + '，完成 ' + X.n + '／' + X.items.length + '）</p>' + arcList(X, base, key)
           : '<div class="' + STC + ' mt1">' + lines(done ? ch.outro : ch.intro) + '</div>') +
@@ -490,16 +491,16 @@
     var wasOpen = null, timer = null;
     function draw() {
       if (!STORE.me()) { root.innerHTML = ''; return; }
-      var D = phone(), K = S.kinds[KIND_OF[key]] || {}, ps = S.parts.filter(function (p) { return p.mod === key && p.kind === KIND_OF[key]; });
+      var D = phone(), now = Math.max(D.week || 1, realWeek() || 1), K = S.kinds[KIND_OF[key]] || {}, ps = S.parts.filter(function (p) { return p.mod === key && p.kind === KIND_OF[key]; });
       var got = ps.filter(function (p) { return D.R.state[p.id].ok; }).length, done = ps.length && got === ps.length;
-      var Qs = D.quests.filter(function (x) { return x.live && !x.ok && (x.p.gate || []).some(function (g) { return g[0] === key; }); }).sort(function (a, b) { return (b.open - a.open) || a.p.w - b.p.w; }).slice(0, 2);   // 最多 2 件，橫幅不要把頁面擠下去
+      var Qs = D.quests.filter(function (x) { return x.live && !x.ok && (x.open || x.p.w <= now + 3) && (x.p.gate || []).some(function (g) { return g[0] === key; }); }).sort(function (a, b) { return (b.open - a.open) || a.p.w - b.p.w; }).slice(0, 2);   // 最多 2 件，橫幅不要把頁面擠下去
       var d = root.querySelector('details'); if (d) wasOpen = d.open;
-      var open = D.R.fresh.length ? true : (wasOpen != null ? wasOpen : !seen('ph-' + key) && innerWidth > 640);   // 手機寬度第一次也先收起來（有新收集品才展開）
+      var open = !!wasOpen;   // 2026-12-24 新手測試：預設收成一行（拿到收集品另外有提示）
       var st = D.storage, A = arcs(), X = A && (A.cur || A.list[A.list.length - 1]);
       root.innerHTML = '<details class="card cap cap-banner ph-banner mt2"' + (open ? ' open' : '') + '>' +
         '<summary><span class="kicker">📱 ' + esc(D.name) + ' · ' + esc(X ? '主線第 ' + X.a.n + ' 章' : ch.no) + '</span><span class="cap-sum"><b>' + esc(X ? X.a.ic + ' ' + X.a.t : ch.title) + '</b> ' +
         '<span class="chip cap-chip' + (done ? ' on' : '') + '">' + (K.icon || '') + ' ' + esc(K.t || '') + ' ' + got + '／' + ps.length + '</span>' +
-        (Qs.some(function (x) { return x.open; }) ? ' <span class="chip cap-chip on">🧩 有任務可以做</span>' : '') + '</span></summary>' +
+        (Qs.some(function (x) { return x.open; }) ? ' <span class="chip cap-chip on">🧩 有任務可以做</span>' : '') + '</span>' + MORE + '</summary>' +
         (X ? (o.lines === false ? '' : '<div class="' + STC + ' mt1">' + lines(X.done ? X.a.outro : X.a.intro) + '</div>') +
           '<p class="small bold mt1">這一章要做（' + arcWeeks(X.a) + '，完成 ' + X.n + '／' + X.items.length + '）</p>' + arcList(X, base, key)
           : (o.lines === false ? '' : '<div class="' + STC + ' mt1">' + lines(done ? ch.outro : ch.intro) + '</div>')) +

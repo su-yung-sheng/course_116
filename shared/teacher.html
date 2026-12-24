@@ -285,9 +285,19 @@ function questLate(d) {
 }
 function dt(t) { if (!t) return ''; const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function unpack(o) { if (!o) return null; if (typeof o.x === 'string') { try { return JSON.parse(o.x); } catch (e) {} } const r = Object.assign({}, o); delete r.x; return r; }
+/* 🛡️ 學生寫得進自己的進度文件，內容不能相信（2026-12-24）：星星、次數、時間一律轉成數字、星星最多 3，
+   不然把 stars 改成一段 HTML，老師一打開教師端就會執行。文字欄位照舊在顯示時 esc() */
+function cleanRec(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const num = v => { const n = typeof v === 'number' ? v : typeof v === 'string' && /^\d{1,15}$/.test(v) ? +v : 0; return Number.isFinite(n) && n > 0 && n < 8.64e15 ? n : 0; };
+  r.stars = Math.min(3, Math.floor(num(r.stars)));
+  ['tries', 'at', 'lastAt', 'da', 'ts', 'score', 'downs'].forEach(k => { if (r[k] != null) r[k] = num(r[k]); });
+  if (r.sa != null) r.sa = Array.isArray(r.sa) ? r.sa.slice(0, 3).map(v => v == null ? null : num(v)) : undefined;
+  return r;
+}
 function normDoc(raw) {
   const out = { modules: {}, drafts: raw.drafts || {}, att: raw.att || {}, now: raw.now || null };
-  Object.keys(raw.modules || {}).forEach(mod => { const L = (raw.modules[mod] || {}).levels || {}; out.modules[mod] = { levels: {} }; Object.keys(L).forEach(id => { out.modules[mod].levels[id] = unpack(L[id]); }); });
+  Object.keys(raw.modules || {}).forEach(mod => { const L = (raw.modules[mod] || {}).levels || {}; out.modules[mod] = { levels: {} }; Object.keys(L).forEach(id => { const r = cleanRec(unpack(L[id])); if (r) out.modules[mod].levels[id] = r; }); });
   return out;
 }
 /* 座號 00＝測試帳號（2026-12-12 老師）：卡片照樣顯示（標 🧪），但人數、平均、每週評分、題目分析、5016B 評分都不算 */
@@ -297,7 +307,7 @@ const realOnly = L => L.filter(s => !isTest(s));
 const students = () => roster.filter(s => (!pick || s.cls === pick) && (!$('#q').value.trim() || (s.sid + s.name).includes($('#q').value.trim())));
 const who = s => ({ cls: s.cls, seat: s.seat, name: s.name });
 function csv(name, rows) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(x => { x = String(x == null ? '' : x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\n')], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(x => { x = typeof x === 'number' ? String(x) : String(x == null ? '' : x).replace(/^[=+\-@\t\r]/, "'$&"); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\n')], { type: 'text/csv' }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
 function teacherKey(force) {

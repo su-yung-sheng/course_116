@@ -59,7 +59,7 @@ window.PYAPP = { mount: function (opts) {
   document.getElementById('lv-list').addEventListener('click', function (e) {
     var b = e.target.closest('.lv'); if (!b) return;
     var i = +b.dataset.i;
-    if (!unlocked(i)) { UI.toast('先在上一關拿到 2 顆星，這一關才會開放'); return; }
+    if (!unlocked(i)) { UI.toast('先在第 ' + i + ' 關「' + L[i - 1].title + '」拿到 2 顆星，這一關才會開放'); return; }
     open(i);
   });
   var STG = [['⭐', '看懂再改'], ['⭐⭐', '引導'], ['⭐⭐⭐', '自己完成']];
@@ -157,7 +157,7 @@ window.PYAPP = { mount: function (opts) {
       }, function (e) { asking = false; UI.toast(API.msg(e)); });
     };
     PYRUN.ready().then(function () { setBusy(false); }, function () {});
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    UI.toPlay('#stage');
   }
 
   /* 🧗 延伸挑戰（不計星）：原本的 bonus＋三段式沒排進主線的題目 */

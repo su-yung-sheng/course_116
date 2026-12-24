@@ -170,6 +170,31 @@
     var ph = nav && (nav.closest('.ucards-ph') || nav);
     if (ph && ph.getBoundingClientRect().top < 0) ph.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  /** 開始作答、換下一題：把題目捲到畫面上方，答案按鈕才看得到（2026-12-24 新手測試：筆電上要自己往下捲才找得到答案）。
+      網頁剛打開時不動；題目本來就在上方也不動。el 上方有固定的課程小卡時留出它的高度 */
+  UI.toPlay = function (el) {
+    if (typeof el === 'string') el = document.querySelector(el);
+    if (!el || document.readyState !== 'complete') return;
+    setTimeout(function () {
+      var t = el.getBoundingClientRect().top, bar = document.querySelector('.ucards-ph');
+      var off = 10 + (bar && bar.getBoundingClientRect().bottom < t ? 58 : 0);
+      if (t < off - 14 || t > off + 24) window.scrollTo(0, Math.max(0, window.scrollY + t - off));
+    }, 0);
+  };
+  /** 🔒 還沒開放的關卡卡片：寫出前一關的名稱，點連結直接過去（單元三、單元六共用）。
+      o = { i, no, title, stars, top（卡片最上面一行，選填）, ch, need: [[模組, 關卡, 要幾⭐, 名稱], …], have: 函式(模組, 關卡), note（沒有 need 時的說明） } */
+  UI.needName = function (n) { var t = window.CAPSULE && CAPSULE.itemLabel ? CAPSULE.itemLabel(n[0], n[1]).trim() : ''; return t && t !== n[1] ? t : n[3]; };
+  UI.lockCard = function (o) {
+    var e = UI.esc, L = (o.need || []).map(function (n) {
+      var nm = e(UI.needName(n)) + '（' + o.have(n[0], n[1]) + '／' + n[2] + '⭐）', h = window.CAPSULE && CAPSULE.href ? CAPSULE.href(n[0], n[1], '') : '';
+      return h ? '<a class="lock-go" href="' + e(h) + '">' + nm + ' →</a>' : nm;
+    });
+    return '<div class="card lvcard locked" data-i="' + o.i + '">' + (o.top || '') + '<div class="row between"><span class="lock-ic" aria-hidden="true">🔒</span>' + o.stars + '</div>' +
+      '<h3 class="black mt1">第 ' + o.no + ' 關　' + e(o.title) + '</h3><p class="small bold mt1">' + (L.length ? (o.ch ? e(o.ch) + '：' : '') + '先完成 ' + L.join('、') : e(o.note || '')) + '</p></div>';
+  };
+  UI.bindLock = function (root) {   // 前一關就在這一頁時，只改 #關卡 不會重新載入
+    root.querySelectorAll('.lock-go').forEach(function (a) { a.onclick = function (ev) { if (window.CAPSULE && CAPSULE.goHref) CAPSULE.goHref(a.getAttribute('href'), ev); }; });
+  };
   /** 上一個／下一個：每一課、每一部分、每一關的結尾都用這一組。item = { lbl, title, href } 或 { lbl, title, go: function }（可加 id、locked） */
   UI.pager = function (el, prev, next) {
     if (typeof el === 'string') el = document.querySelector(el);
