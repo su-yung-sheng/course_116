@@ -124,7 +124,7 @@
     box.innerHTML = '<section class="card pop"><div class="tape"></div><div class="row between intro-title"><div><p class="kicker">廣告工作站 · W0～W5</p>' +
       '<h2 class="black" style="font-size:1.35rem">拍一支 ' + V().short + '廣告：讓平凡物品變主角</h2>' +
       '<p class="small soft mt1">一人一支廣告。在教室用 iPad 拍，選 Shotcut 或 iMovie 剪輯。</p>' +
-      (cur === 0 ? '<button class="btn primary sm mt1" id="to-review">▶ 第一次來？先看示範影片</button>' : '') + '</div>' +
+      (cur === 0 ? '<button class="btn primary sm mt1" id="to-review">▶ 第一次來？先看示範劇照</button>' : '') + '</div>' +
       '<div class="center"><div class="black" id="progress-count" style="font-size:1.8rem">' + n + ' / ' + STEPS.length + '</div><div class="tiny soft bold">步驟完成</div></div></div>' +
       '<nav class="ucards compact wsteps" style="--n:' + STEPS.length + '" aria-label="工作站 W0～W5 共 ' + STEPS.length + ' 個步驟">' + STEPS.map(function (s, i) {
         var d = done(s.id);
