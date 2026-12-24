@@ -90,17 +90,17 @@ window.AdGuide = (function () {
     return stop;
   }
 
-  // 課程版用座號；獨立版沒有座號，第一次隨機抽，之後固定
-  function number() {
-    const seat=Number((STORE.me()||{}).seat);
-    if(seat>0)return seat;
+  // 課程版用座號和班級（907 → 7 班）；獨立版兩者都沒有，第一次隨機抽，之後固定
+  function deal() {
+    const me=STORE.me()||{}, seat=Number(me.seat);
+    if(seat>0)return AdIdeas.deal(seat,Number(String(me.cls||'').slice(-2))||1);
     let n=Number(STORE.draft('guide-draw'));
-    if(!(n>0)){n=1+Math.floor(Math.random()*40);STORE.draft('guide-draw',String(n));}
-    return n;
+    if(!(n>0)){n=1+Math.floor(Math.random()*(items.length-1)*3);STORE.draft('guide-draw',String(n));}
+    return AdIdeas.deal(n,1);
   }
   function ideas(root,apply,initial) {
     let selected=-1, role='', picks=[], core='';
-    const start=AdIdeas.deal(number()), at=items.findIndex(a=>a[0]===start.name), demo=items.findIndex(a=>a[0]===AdIdeas.demo);
+    const start=deal(), at=items.findIndex(a=>a[0]===start.name), demo=items.findIndex(a=>a[0]===AdIdeas.demo);
     const turn=(list,k)=>list.slice(k%list.length).concat(list.slice(0,k%list.length));
     // 每個人從自己的起始題目開始排，筆盒放最後；只點第一個按鈕也不會全班一樣
     const order=turn(items.map((_,i)=>i),at).filter(i=>i!==demo).concat(demo);
@@ -119,7 +119,7 @@ window.AdGuide = (function () {
         <div class="row">${turn(roles.split('|'),start.lap).map(r=>btn('data-role',r)).join('')}</div>
         <p class="small mt1">試著拍　${action}。也可以換成自己的動作。</p>
         <p class="mt2"><b>③ 拿起實物，選三個真的拍得到的特色</b></p>
-        <div class="row">${turn(traits.split('|'),start.lap).map(t=>btn('data-feature',t)).join('')}</div>
+        <div class="row">${turn(traits.split('|'),start.turn).map(t=>btn('data-feature',t)).join('')}</div>
         <div class="row mt1"><label>自己補一個　<input class="input" maxlength="20" placeholder="例：兩邊都能打開"></label>${btn('data-add-feature','加入')}</div>
         <div data-core></div><div class="row mt1"><span role="status"></span>${btn('data-apply','帶入主題，讓我檢查 ↓','primary')}</div>`;
       const status=box.querySelector('[role=status]');
@@ -215,7 +215,7 @@ window.AdGuide = (function () {
       <details class="ag-case"><summary>筆盒示範《一秒出動》 · ${title}</summary>
       <p class="mt1">${story}</p><div class="ag-lines">${lines}</div><div data-player></div></details>
       <p class="ag-task" data-todo><b>換你試試</b>　${todo}</p>
-      ${step===1?'<details class="ag-start"><summary>從 12 種教室物品找點子</summary><div data-ideas></div></details>':''}
+      ${step===1?'<details class="ag-start"><summary>從 '+items.length+' 種教室物品找點子</summary><div data-ideas></div></details>':''}
       ${item && step===2?`<p class="small mt1" data-hint>你的${item[0]}可以這樣拍　${item[4]}。試著把動作縮成一句話。</p>`:''}`;
     const example=root.querySelector('.ag-case'), start=root.querySelector('.ag-start');
     const stop=player(root.querySelector('[data-player]'));

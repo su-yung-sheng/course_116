@@ -2,7 +2,7 @@
 //   一、分頁與登入：沒打開工作站時不動網址；#W3 直接到那一步；素材路徑都找得到（沒有 404）
 //   二、W0 → W5 全流程（15 秒基本任務）：邊寫邊存、完成記在 media 模組、分鏡草稿存進 W3、正式說明卡
 //   三、改文案 → W4、W5 變「待檢查」，但課程的完成不會退回；換片長時段只換算一次
-//   六、「完全沒想法」只靠點選走到分鏡通過（12 種物品）；一次一小步；草稿只改標點不算
+//   六、「完全沒想法」只靠點選走到分鏡通過（20 種物品）；一次一小步；草稿只改標點不算
 //   四、獨立版 ad_studio/index.html 照常能用（同一份程式）；axe；手機寬度
 import { launch, login, BASE, SHOTS } from './harness.mjs';
 import fs from 'fs'; fs.mkdirSync(SHOTS, { recursive: true });
@@ -55,12 +55,12 @@ ok((await rec('W0')).done && (await rec('W0')).extra.review.tips.length === 2, '
 ok((await page.textContent('#w1-idea')).includes('給小剪'), 'W1 的任務卡寫給小剪');
 await page.click('[data-route="2"]'); ok(!await page.isVisible('[data-ideas]'),'可收起靈感');
 await page.click('[data-route="1"]');
-ok(await page.locator('[data-object]').count()===12,'12 種教室物品');
-for(let k=0;k<12;k++){
+ok(await page.locator('[data-object]').count()===20 && (await page.innerText('.ag-start > summary')).includes('從 20 種教室物品') && !(await page.innerText('#panel')).includes('${'),'20 種教室物品，標題數字正確');
+for(let k=0;k<20;k++){
   await page.click('[data-object="'+k+'"]');
   if(await page.locator('[data-role]').count()!==3 || await page.locator('[data-feature]').count()!==4)throw Error('缺少物品靈感 '+k);
 }
-ok((await page.innerText('.ag-deal')).includes('鉛筆') && (await page.innerText('.ag-deal')).includes('線條指揮家') && (await page.locator('[data-object]').first().innerText()) === '鉛筆' && (await page.locator('[data-object]').last().innerText()).includes('示範用過'), '12 號的起始題目是鉛筆 → 線條指揮家，排在第一個；筆盒排最後');
+ok((await page.innerText('.ag-deal')).includes('課本') && (await page.innerText('.ag-deal')).includes('會說話的紙') && (await page.locator('[data-object]').first().innerText()) === '課本' && (await page.locator('[data-object]').last().innerText()).includes('示範用過'), '7 班 12 號的起始題目是課本 → 會說話的紙，排在第一個；筆盒排最後');
 await page.click('[data-object="0"]'); await page.click('[data-role]:text-is("文具的秘密基地")');
 for(const x of ['快速找到筆','拉開拉鍊','攤開看整排筆'])await page.click('[data-feature]:text-is("'+x+'")');
 ok(await page.isDisabled('[data-apply]') && !await page.inputValue('#w1-obj'),'未決定核心前不能套用，原主題不變');
@@ -249,8 +249,8 @@ console.log('六、完全沒想法：只靠點選走到分鏡通過');
   await p.goto(BASE + '/ad_studio/index.html'); await p.fill('[name=nick]', '小測'); await p.click('#nick-form .btn.primary'); await p.waitForSelector('.ag-path');
   const bad12 = await p.evaluate(() => { const L = s => s.replace(/\s/g, '').length, H = /最|第一|唯一|100%|百分之百|保證|永遠|全世界|世界級|無敵|神級|絕對/, out = [];
     for (const x of AD_IDEAS) { for (const [k, v] of Object.entries(x.roles)) if (L(v[0]) > 15 || L(v[1]) > 12 || H.test(v.join())) out.push(x.name + k);
-      for (const [k, v] of Object.entries(x.traits)) if (L(v[0]) > 15 || H.test(v[0]) || v.length !== 3) out.push(x.name + k); } return AD_IDEAS.length === 12 ? out : ['不是 12 種']; });
-  ok(!bad12.length, '點子庫 12 種物品：開場句、特色句、標語都在字數內，沒有誇大用詞', bad12.join());
+      for (const [k, v] of Object.entries(x.traits)) if (L(v[0]) > 15 || H.test(v[0]) || v.length !== 3) out.push(x.name + k); } return AD_IDEAS.length === 20 && AD_IDEAS.every(x => Object.keys(x.roles).length === 3 && Object.keys(x.traits).length === 4) ? out : ['不是 20 種']; });
+  ok(!bad12.length, '點子庫 20 種物品：開場句、特色句、標語都在字數內，沒有誇大用詞', bad12.join());
   const rigs = await p.evaluate(() => { const out = []; for (const x of AD_IDEAS) { const f = x.flat ? ['近景', '俯拍'] : ['中景', '平視'], A = [['特寫', '平視', x.open], ['遠景', x.flat ? '俯拍' : '平視', x.end], [...f, x.action], ...Object.values(x.traits).flatMap(v => [v[1], v[2]])];
       for (const [size, angle, what] of A) if (ShootDemo.rig({ size, angle, what, move: '固定' }).warn) out.push(x.name + '：' + what); } return out; });
   ok(!rigs.length, '點子庫每個動作的機位，一個人都架得起來', rigs.join());
@@ -264,19 +264,22 @@ console.log('六、完全沒想法：只靠點選走到分鏡通過');
   ok(await p.evaluate(() => { const r = STORE.level('W0'); return r.done && r.extra.human === 1; }), '改一條後 W0 完成，記下是真人扮演'); await p.waitForTimeout(900);
   // 一班 40 人都只點第一個按鈕：帶入的主角、身分、特色不能整套一樣
   await step(1); const klass = await p.evaluate(() => { const me = STORE.me, all = [], out = { pair: [], full: [], demo: 0 };
-    for (let seat = 1; seat <= 40; seat++) { STORE.me = () => Object.assign({}, me.call(STORE), { seat }); const box = document.createElement('div'); box.id = 'panel'; box.innerHTML = '<div></div>'; document.body.append(box); let got;
+    for (let seat = 1; seat <= 40; seat++) { STORE.me = () => Object.assign({}, me.call(STORE), { seat, cls: '903' }); const box = document.createElement('div'); box.id = 'panel'; box.innerHTML = '<div></div>'; document.body.append(box); let got;
       AdGuide.mount(box.firstChild, 1, 15, {}, d => { got = d; return true; }); const c = q => box.querySelector(q).click();
       c('[data-object]'); c('[data-role]'); for (let i = 0; i < 3; i++) box.querySelectorAll('[data-feature]')[i].click(); c('[data-priority]'); c('[data-apply]'); box.remove();
-      if (got.name === '筆盒') out.demo++; if (seat <= 33) out.pair.push(got.name + got.role); out.full.push(got.name + got.role + got.picks[got.core]); }
+      if (got.name === '筆盒') out.demo++; out.pair.push(got.name + got.role); out.full.push(got.name + got.role + got.picks[got.core]); }
     STORE.me = me; return [new Set(out.pair).size, new Set(out.full).size, out.demo]; });
-  ok(klass.join() === '33,40,0', '40 人都只點第一個：前 33 號物品＋身分都不同，40 人沒有整套一樣，也沒人拿到筆盒', klass.join());
+  ok(klass.join() === '40,40,0', '一班 40 人都只點第一個：物品＋身分都不同，也沒人拿到筆盒', klass.join());
+  const cross = await p.evaluate(() => { let bad = 0; for (let seat = 1; seat <= 40; seat++) { const s = new Set; for (let c = 1; c <= 19; c++) s.add(AdIdeas.deal(seat, c).name); if (s.size !== 19) bad++; }
+    for (let c = 1; c <= 19; c++) { const s = new Set; for (let seat = 1; seat <= 40; seat++) { const d = AdIdeas.deal(seat, c); s.add(d.name + d.role); } if (s.size !== 40) bad++; } return bad; });
+  ok(!cross, '19 班以內，同座號不同班拿到的物品都不同；每班 40 人也都不重複', cross);
   { const deal = () => p.innerText('.ag-deal b'), a1 = await deal(); await p.reload(); await p.waitForSelector('.ag-deal'); ok(await deal() === a1, '獨立版抽到的起始題目，重新整理後不變', a1);
     if (!await p.$eval('.ag-start', d => d.open)) await p.click('.ag-start > summary'); await p.click('[data-deal]'); ok(await p.locator('[data-object][aria-pressed=true]').count() === 1 && await p.locator('[data-role][aria-pressed=true]').count() === 1, '「就用這個」選好物品和身分，特色留給學生選');
-    const seen = await p.evaluate(() => { const s = new Set; for (let i = 0; i < 600; i++) { document.querySelector('[data-random]').click(); s.add(document.querySelector('[data-object][aria-pressed=true]').textContent); } return [...s]; }); ok(seen.length === 11 && seen.includes('長尾夾') && !seen.join().includes('筆盒'), '「幫我抽一樣」抽得到長尾夾，不抽筆盒', seen.length); }
+    const seen = await p.evaluate(() => { const s = new Set; for (let i = 0; i < 600; i++) { document.querySelector('[data-random]').click(); s.add(document.querySelector('[data-object][aria-pressed=true]').textContent); } return [...s]; }); ok(seen.length === 19 && seen.includes('長尾夾') && !seen.join().includes('筆盒'), '「幫我抽一樣」抽得到長尾夾，不抽筆盒', seen.length); }
   const fail = [];
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 20; k++) {
     await step(1); if (!await p.$eval('.ag-start', d => d.open)) await p.click('.ag-start > summary');
-    await p.click(`[data-object="${(k + 1) % 12}"]`); await p.click(`[data-object="${k}"]`); await p.click(`[data-role] >> nth=${k % 3}`); for (let i = 0; i < 3; i++) await p.click(`[data-feature] >> nth=${(i + k) % 4}`);
+    await p.click(`[data-object="${(k + 1) % 20}"]`); await p.click(`[data-object="${k}"]`); await p.click(`[data-role] >> nth=${k % 3}`); for (let i = 0; i < 3; i++) await p.click(`[data-feature] >> nth=${(i + k) % 4}`);
     await p.click('[data-priority="0"]'); await p.click('[data-apply]'); await p.fill('#w1-note', '側邊有一道小刮痕'); await p.click('#w1-sv'); await p.waitForTimeout(900);
     await step(2); if (!k) { const t = await p.textContent('#w2-ai .prompt, #w2-ai pre, #w2-ai').catch(() => ''); ok(!t.includes('給小剪'), '真人扮演時，任務卡不寫給 AI 助教的名字'); }
     await part(0); await p.click('.tpl-b[data-to="w2-mine"] >> nth=0'); await part(1); for (const t of ['open', 'feat', 'end']) await p.click(`.tpl-b[data-to="w2-${t}"] >> nth=0`);
@@ -292,7 +295,7 @@ console.log('六、完全沒想法：只靠點選走到分鏡通過');
     for (let i = 0; i < 5; i++) { await p.click(`[data-place]:visible >> nth=${i % 4}`); if (i < 4) await p.click(`[data-pace]:visible >> nth=${i % 3}`); await p.click('[data-done]:visible'); }
     await p.click('#sv'); if (!(await p.textContent('#msg')).includes('分鏡已通過') || !(await now()).includes('正式拍攝')) fail.push(k + (await p.textContent('#msg')).slice(0, 40));
   }
-  ok(!fail.length, '12 種物品都能只靠點選，從 W1 走到分鏡通過', fail.join());
+  ok(!fail.length, '20 種物品都能只靠點選，從 W1 走到分鏡通過', fail.join());
   await p.emulateMedia({ media: 'print' }); ok(await p.locator('.shot-card').first().isVisible(), '停在「正式拍攝」時列印，分鏡表照樣印得出來'); await p.emulateMedia({ media: 'screen' });
   await p.evaluate(() => STORE.saveLevel('W5', { extra: { by: 1 } })); await step(5); ok(await p.$eval('#w5-by', e => e.selectedIndex) === 1, 'W5 選過「老師或同學代評」，回來還在'); await step(3);
   await p.reload(); await p.waitForSelector('.ag-path'); ok((await now()).includes('正式拍攝'), '重新整理後停在同一小步');
