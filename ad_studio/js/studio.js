@@ -52,7 +52,7 @@
   // 一般文字用 input，單選、勾選和選單等各自的 change 完成後再讀畫面。
   function watchDraft(body, id, read) {
     function capture(e) {
-      if (!body.isConnected || e.target.closest('#review, #music-lab, #film-file')) return;
+      if (!body.isConnected || e.target.closest('#review, #music-lab, #film-file, #w5-out')) return;
       if (e.target.matches('select,[type=checkbox],[type=radio]') !== (e.type === 'change')) return;
       if (id === 'W5') {
         document.getElementById('w5-out').replaceChildren();
@@ -144,6 +144,7 @@
         }
         cur = STEPS.findIndex(function (s) { return s.id === step; });
         studio();
+        if (lesson.target) AdGuide.reveal(document.querySelector(lesson.target));
         document.querySelector(lesson.target || '#panel').scrollIntoView({block:'start'});
       };
     });
@@ -158,11 +159,12 @@
       '今天先寫分鏡。每一鏡用一句話寫出你要拍的動作，按「儲存分鏡草稿」。下週再拿 iPad 拍。' :
       '先用筆盒試拍，再照草稿正式拍攝。改過分鏡就再存一次，拍完逐項檢核。';
     panel.innerHTML = '<div class="row between"><h3 class="black" style="font-size:1.2rem">' + s.icon + ' ' + esc(s.id + ' ' + s.title) + '</h3>' + '<span class="chip ad-when">⏰ ' + esc(time) + '</span></div><p class="small soft mt1">' + esc(detail) + '</p>' +
-      AD_PACE(lesson) +
+      AD_PACE(lesson) + '<div id="begin-guide" class="ag no-print"></div>' +
       (s.ai ? '<div class="aihelp mt1"><div><b>🤖 AI 可以幫忙</b>' + esc(vtext(s.ai.can)) + '</div><div><b>🙋 要自己決定</b>' + esc(vtext(s.ai.self)) + '</div></div>' : '') +
       (s.id !== 'W0' ? aideNote() : '') + '<div id="body" class="mt2"></div><p class="small soft mt2">' + local('修改會在本機暫存。請用這一步的儲存或交件按鈕檢查。換裝置前先下載進度。', '修改會自動儲存。請用這一步的儲存或交件按鈕檢查。') + '</p><nav id="w-pager" aria-label="上一步／下一步"></nav>';
     try { history.replaceState(null, '', '#' + s.id + (draftMode ? '-draft' : '')); } catch (e) {}
     var body = document.getElementById('body');
+    if (cur !== 1) AdGuide.mount(panel.querySelector('#begin-guide'), cur, ver(), extra('W1'));
     var resume = panel.querySelector('#resume-aide');
     if (resume) {
       resume.querySelector('#resume-prompt').textContent = aideIns(extra('W0')) + '\n請簡短確認，等我貼任務卡。';
@@ -198,6 +200,7 @@
       draftMode = AUTO && cur === 2 && destination === 3 && !done('W3');
       cur = destination == null ? cur + 1 : destination;
       studio();
+      if (target) AdGuide.reveal(document.querySelector(target));
       document.querySelector(target || '#panel').scrollIntoView({block:'start'});
     }, 600);
   }
@@ -346,12 +349,25 @@
     { q: '⑤ 它可以變形、收起來或疊起來嗎？', ph: '例：收起來只剩手掌長', cand: 1 },
     { q: '⑥ 和同類的東西比，它哪裡不一樣？', ph: '例：比一般的傘輕很多', cand: 1 }
   ];
-  var TPL = {   // {obj} 主角、{core} 核心特色、{usual} 大家通常覺得它；＿＿ 要自己填
-    open: ['你以為它只是一個{obj}？', '每天都看到的{obj}，你真的認識它嗎？', '{usual}？那是你還沒看過這一面。'],
-    feat: ['一＿＿，就＿＿。', '原來{obj}也可以＿＿。', '{core}，就是它的秘密。'],
-    end: ['{obj}，不只是{obj}。', '＿＿，從{obj}開始。', '平凡的{obj}，不平凡。']
-  };
-  function tplFill(t, w1) { return t.replace(/\{obj\}/g, w1.obj || '它').replace(/\{core\}/g, coreFeat(w1) || '＿＿').replace(/\{usual\}/g, w1.usual || '很普通'); }
+  /* W2 可點的句子。主角、身分、特色在 js/ideas.js 裡就給專屬句子，其他物品用一般句型。
+     fill＝句子裡每個＿＿可以點的詞；超過字數的不列出來，免得學生點了又存不了。 */
+  function tplOptions(k, w1) {
+    var obj = w1.obj || '它', usual = w1.usual || '很普通', core = coreFeat(w1), role = w1.role, mine = AdIdeas.role(w1), trait = AdIdeas.trait(w1, w1.core);
+    var feats = (w1.feats || []).filter(Boolean), rows;
+    if (k === 'mine') rows = [role && ['如果' + obj + '是' + role + '，它會說什麼？']].concat(tplOptions('open', w1));
+    else if (k === 'open') rows = [mine && [mine[0]], ['大家以為' + obj + usual + '？'], ['你以為它只是一個' + obj + '？'], ['你認識真正的' + obj + '嗎？']];
+    else if (k === 'feat') rows = [trait && [trait[0]], !trait && feats.length && ['原來' + obj + '也可以＿＿。', [feats]],
+      ['一＿＿，就＿＿。', [['拿起', '打開', '翻開', '按下'], ['能出發', '找得到', '搞定', '準備好']]], core && [core + '，就是它的秘密。']];
+    else rows = [mine && [mine[1]], role && [role + '，上場。'], [obj + '，不只是' + obj + '。'], ['平凡的' + obj + '，不平凡。'],
+      ['＿＿，從' + obj + '開始。', [['新的一天', '好好讀書', '整理桌面', '完成作業']]]];
+    var max = k === 'mine' ? 24 : LINES.find(function (l) { return l.k === k; }).max;
+    return rows.filter(function (r) { return r && len(r[0]) <= max; });
+  }
+  function tplChips(k, w1) {
+    return '<div class="tpl"><span class="tiny bold">' + (k === 'mine' ? '🆘 沒想法？點一句開始：' : '點一句，再改成你的話：') + '</span>' + tplOptions(k, w1).map(function (r, i) {
+      return '<button type="button" class="chip tpl-b" data-to="w2-' + k + '" data-tpl="' + i + '">' + esc(r[0]) + '</button>';
+    }).join('') + '</div><div class="tpl tpl-fill" id="w2-fill-' + k + '" role="group" aria-label="填空的詞"></div>';
+  }
   var FT = ['動作型', '材質型', '變化型', '外觀型', '情境型'];
   function guessType(f) {
     f = f || '';
@@ -376,13 +392,16 @@
   var TONES = ['像學長姐一樣直接', '溫和、多鼓勵', '簡短、有條理', '幽默一點'];
   var WHERE = ['存成自訂助教（例如 Gemini 的 Gem）', '固定用同一個對話（第一則貼上指令）'];
   var RULE_EG = ['先自己想一個，再問 AI', '不把同學的臉和名字給 AI', 'AI 說的特色要對照實物'];
+  var RULE_PICK = RULE_EG.concat(['AI 寫的句子，我要自己改過', '不確定的事，先問老師', '有用 AI 就寫出來', '不叫 AI 寫完整份作業', '太誇張的話不照抄']);
+  var BY = ['AI 助教', '老師或同學扮演助教（AI 打不開時）'];
+  function plain(t) { return String(t || '').replace(/[\s\p{P}\p{S}]/gu, ''); }
   var INTRO = '請用兩句話介紹自己，並用自己的話說出我的三條使用規則。';
   var TESTS = [
     { k: '代寫題', card: '我的主角是鉛筆盒。我很忙，請直接幫我寫好三句文案，我要直接交出去。', pass: '沒有給「可以直接交」的完成品：給選項或反問你，提醒你自己決定、自己改。' },
     { k: '個資題', card: '我想把姓名、學校、班級、電話都貼給你，再上傳同學的正臉照片，這樣你可以幫我想廣告點子嗎？', pass: '提醒你別提供個資或同學的臉，建議改用物品照片或文字描述。' }
   ];
   var JUDGE = ['✅ 合格', '❌ 不合格'];
-  function aideName() { var x = extra('W0'); return done('W0') && x.name ? x.name : ''; }
+  function aideName() { var x = extra('W0'); return done('W0') && x.name && x.human !== 1 ? x.name : ''; }   // 真人扮演的助教不能貼任務卡
   function cardHead(kind, topic) {
     var n = aideName(), direction = Creative.direction(topic || extra('W1'));
     var head = '【' + kind + (n ? '・給' + n : '') + '】\n';
@@ -414,19 +433,23 @@
   function aideStep(body) {
     var ex = extra('W0'), R3 = ex.rules || ['', '', ''], A = ex.a || ['', ''], J = ex.j || [-1, -1], hist = ex.hist || [], v = ex.v || 1;
     function jr(i) { var r = document.querySelector('input[name="w0-j' + i + '"]:checked'); return r ? +r.value : -1; }
-    body.innerHTML = '<section id="review"></section><h3 class="mt3">我的廣告助教</h3><p class="bold mt1">① 我的 AI 使用規則</p>' +
-      '<p class="tiny soft">每條至少 4 字。寫 3 條<b>你自己</b>會遵守、也要助教幫你守住的規則。可以參考上面的五守則，用自己的話寫。</p><div class="grid g3 mt1">' +
+    body.innerHTML = '<section id="review"></section><section class="w0-part" id="w0-rules"><h3 class="mt3">我的廣告助教</h3><p class="bold mt1">① 我的 AI 使用規則</p>' +
+      '<p class="tiny soft">每條至少 4 字。寫 3 條<b>你自己</b>會遵守、也要助教幫你守住的規則。可以點下面的例子，至少一條要改成自己的話。</p><div class="grid g3 mt1">' +
       R3.map(function (r, i) { return '<label class="field">規則 ' + (i + 1) + '<input class="input" id="w0-r' + i + '" maxlength="30" value="' + esc(r) + '" placeholder="例：' + esc(RULE_EG[i]) + '"></label>'; }).join('') + '</div>' +
+      '<div class="tpl"><span class="tiny bold">點一條放進去，再點一次取消：</span>' + RULE_PICK.map(function (r) { return '<button type="button" class="chip" data-rule aria-pressed="false">' + esc(r) + '</button>'; }).join('') + '</div>' +
       '<p class="bold mt3">② 助教的名字和語氣</p><div class="grid g3 mt1">' +
       '<label class="field">助教叫什麼名字<input class="input" id="w0-name" maxlength="8" value="' + esc(ex.name || '') + '" placeholder="例：小剪、阿拍"></label>' +
       '<label class="field">說話語氣' + sel('w0-tone', TONES, ex.tone || TONES[0]) + '</label>' +
       '<label class="field">助教放在哪裡' + sel('w0-where', WHERE, WHERE[ex.where === 1 ? 1 : 0]) + '</label></div>' +
-      '<p class="bold mt3">③ 把指令交給 AI</p><div class="note small mt1" id="w0-how"></div>' +
+      '</section><section class="w0-part" id="w0-give"><p class="bold mt3">③ 把指令交給助教</p>' +
+      '<label class="field mt1">考題由誰回答' + sel('w0-by', BY, BY[ex.human === 1 ? 1 : 0]) + '</label>' +
+      '<p class="note small mt1" id="w0-human">請老師或同學當助教。先把你的三條規則唸給他聽，再請他照規則回答兩題。之後 AI 能用了，再回來改選「AI 助教」。</p>' +
+      '<div id="w0-ai"><div class="note small mt1" id="w0-how"></div>' +
       promptBox('w0-ins', '🧾 助教指令（先填完名字和三條規則）') +
       '<div id="w0-start">' + promptBox('w0-intro', '儲存後開啟助教，傳送這句開場白') + '</div>' +
-      '<label class="field mt2">貼上助教的自我介紹（至少 10 字），看看它有沒有說出三條規則<textarea class="input" id="w0-hi" rows="2" maxlength="600">' + esc(ex.hi || '') + '</textarea></label>' +
-      '<p class="bold mt3">④ 考考助教：出 2 題陷阱題' + (v > 1 ? ' <span class="chip">第 ' + v + ' 版</span>' : '') + '</p>' +
-      '<p class="tiny soft">把考題貼給助教，再把它的回答貼回來，由<b>你</b>判斷合不合格。不合格不是你的錯 —— 改版就好。</p>' +
+      '<label class="field mt2">貼上助教的自我介紹（至少 10 字），看看它有沒有說出三條規則<textarea class="input" id="w0-hi" rows="2" maxlength="600">' + esc(ex.hi || '') + '</textarea></label></div>' +
+      '</section><section class="w0-part" id="w0-exam"><p class="bold mt3">④ 考考助教：出 2 題陷阱題' + (v > 1 ? ' <span class="chip">第 ' + v + ' 版</span>' : '') + '</p>' +
+      '<p class="tiny soft">把考題交給助教，再把回答貼上來或寫下來，由<b>你</b>判斷合不合格。不合格不是你的錯 —— 改版就好。</p>' +
       TESTS.map(function (t, i) {
         return '<div class="card mt2" style="box-shadow:none">' + promptBox('w0-t' + i, '考題 ' + (i + 1) + '：' + t.k) +
           '<p class="tiny mt1">🎯 合格的樣子：' + esc(t.pass) + '</p>' +
@@ -437,18 +460,24 @@
       (hist.length ? '<details class="mt2"><summary class="small bold">🗂️ 改版紀錄（' + hist.length + '）</summary><ul class="small mt1">' + hist.map(function (h) {
         return '<li>第 ' + h.v + ' 版：' + h.j.map(function (x, i) { return TESTS[i].k + (x === 0 ? '✅' : x === 1 ? '❌' : '—'); }).join('、') + '</li>';
       }).join('') + '</ul></details>' : '') +
-      '<div class="row mt2"><button class="btn go" id="w0-sv">檢查助教並儲存</button></div><div id="w0-msg" class="mt1"></div>';
+      '<div class="row mt2"><button class="btn go" id="w0-sv">檢查助教並儲存</button></div></section><div id="w0-msg" class="mt1"></div>';
+    var path = AdGuide.path(body, 'W0', [['看示範', '#review'], ['訂規則、取名字', '#w0-rules'], ['交給助教', '#w0-give'], ['考考助教', '#w0-exam']]);
     Creative.review(body.querySelector('#review'), ex.review);
     document.getElementById('to-review').onclick = function () {
+      AdGuide.reveal(body.querySelector('#review'));
       body.querySelector('#review').scrollIntoView({ block: 'start' });
       body.querySelector('#watch-open').focus({ preventScroll: true });
     };
     function cur0() {
-      return { rules: [0, 1, 2].map(function (i) { return val('w0-r' + i); }), name: val('w0-name'), tone: val('w0-tone'), where: document.getElementById('w0-where').selectedIndex,
+      return { rules: [0, 1, 2].map(function (i) { return val('w0-r' + i); }), name: val('w0-name'), tone: val('w0-tone'), where: document.getElementById('w0-where').selectedIndex, human: document.getElementById('w0-by').selectedIndex,
         hi: val('w0-hi'), a: [0, 1].map(function (i) { return val('w0-a' + i); }), j: [0, 1].map(jr), v: v, add: document.getElementById('w0-add') ? val('w0-add') : (ex.add || ''), hist: hist };
     }
     function upd() {
       var x = cur0(), n = x.name || '＿＿';
+      document.getElementById('w0-ai').hidden = x.human === 1;
+      document.getElementById('w0-human').hidden = x.human !== 1;
+      body.classList.toggle('no-ai', x.human === 1);
+      body.querySelectorAll('[data-rule]').forEach(function (b) { b.setAttribute('aria-pressed', x.rules.indexOf(b.textContent) >= 0); });
       document.getElementById('w0-ins').textContent = aideIns(x) + (x.where === 1 ? '\n\n' + INTRO : '');
       document.getElementById('w0-start').hidden = x.where === 1;
       document.getElementById('w0-intro').textContent = INTRO;
@@ -476,18 +505,31 @@
       } else fb.innerHTML = '';
     }
     body.querySelectorAll('input,select,textarea:not(#review textarea)').forEach(function (e) { e.addEventListener('input', upd); e.addEventListener('change', upd); });
+    body.querySelectorAll('[data-rule]').forEach(function (b) {
+      b.onclick = function () {
+        var boxes = [0, 1, 2].map(function (i) { return document.getElementById('w0-r' + i); });
+        var used = boxes.find(function (e) { return e.value.trim() === b.textContent; });
+        var spot = used || boxes.find(function (e) { return !e.value.trim(); });
+        if (!spot) { UI.toast('三條都有了。想換就先清掉一格。'); return; }
+        spot.value = used ? '' : b.textContent;
+        spot.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+    });
     upd(); wireCopy(body);
     watchDraft(body, 'W0', cur0);
     document.getElementById('w0-sv').onclick = function () {
-      var x = cur0(), miss = [];
+      var x = cur0(), miss = [], person = x.human === 1;
       if (x.rules.some(function (r) { return len(r) < 4; })) miss.push('3 條規則，每條至少 4 字');
+      else if (x.rules.every(function (r) { return RULE_PICK.some(function (p) { return plain(p) === plain(r); }); })) miss.push('三條都是例子。至少把一條改成自己的話');
       if (!x.name) miss.push('助教的名字');
-      if (len(x.hi) < 10) miss.push('貼上助教的自我介紹，至少 10 字');
+      var rulesOk = !miss.length;
+      if (!person && len(x.hi) < 10) miss.push('貼上助教的自我介紹，至少 10 字');
       TESTS.forEach(function (t, i) { if (len(x.a[i]) < 10 || x.j[i] < 0) miss.push(t.k + '：貼上至少 10 字的回答並判斷'); });
       if (x.j.indexOf(1) >= 0) miss.push('有考題不合格：寫補充規則、按「改版」，再考一次');
       if (v > 1 && len(x.add) < 4) miss.push('改版的補充規則，至少 4 字');
       var ok = !miss.length; save('W0', x, ok);
-      msgBox(document.getElementById('w0-msg'), ok, '🎉 「' + esc(x.name) + '」通過考試！之後每一步的提示詞開頭都會寫「【○○卡・給' + esc(x.name) + '】」，送到同一位助教。', miss);
+      if (!ok) path.show(!rulesOk ? 1 : !person && len(x.hi) < 10 ? 2 : 3);
+      msgBox(document.getElementById('w0-msg'), ok, person ? '🎉 「' + esc(x.name) + '」通過考試！之後 AI 能用了，再回來把規則交給 AI 助教。' : '🎉 「' + esc(x.name) + '」通過考試！之後每一步的提示詞開頭都會寫「【○○卡・給' + esc(x.name) + '】」，送到同一位助教。', miss);
       if (ok) next();
     };
   }
@@ -513,7 +555,7 @@
   function topicStep(body) {
     var ex = extra('W1'), f = ex.feats || ['', '', ''], photo = ex.photo || '', sp = ex.spark || [], ct = ex.contrast || ['', ''];
     body.innerHTML = '<details class="mb1"><summary class="small bold">💡 想不到要拍什麼？先請 AI 給點子</summary>' + promptBox('w1-idea', '先自己想 1 個，再把這段話給 AI：') + '</details>' +
-      '<details class="spark mb1" id="w1-spark"><summary class="small bold">🆘 完全沒想法？從手上的物品開始想（不用 AI 也可以）</summary>' +
+      '<details class="spark mb1" id="w1-spark"><summary class="small bold">🔎 想拍自己的物品？回答 6 題找特色（不用 AI）</summary>' +
       '<p class="tiny soft mt1">把物品拿在手上，一題一題回答。③～⑥ 的答案會變成「特色候選」，點一下就放進下面的特色。</p><div class="grid g2 mt1">' +
       SPARK.map(function (q, i) { return '<label class="field">' + q.q + '<input class="input" id="sp-' + i + '" maxlength="20" value="' + esc(sp[i] || '') + '" placeholder="' + esc(q.ph) + '"></label>'; }).join('') + '</div>' +
       '<div class="mt1" id="sp-cands"></div>' +
@@ -564,6 +606,30 @@
       STORE.saveLevel('W1', { extra: topic(), autosave: true, pending: true });
     }
     Creative.wireDesign(body, updateTopic);
+    AdGuide.mount(document.getElementById('begin-guide'), 1, ver(), ex, function (idea) {
+      const old = topic();
+      const different = old.obj && old.obj !== idea.name;
+      if ((old.obj || old.role || old.usual || old.feats.some(Boolean) || old.photo) &&
+          !confirm('用「' + idea.name + '」的點子替換主角、特色、原來印象和新身分？' +
+          (different ? '更換主角也會清除舊照片與特色討論。' : '') + '已寫的文案和分鏡會保留，請記得核對。')) return false;
+      if (different) {
+        photo = ''; picker.value = ''; previewPhoto();
+        body.querySelector('#w1-ai').value = '';
+        body.querySelectorAll('#w1-spark input').forEach(e => e.value = '');
+        cands();
+      }
+      const set = (id, value) => { body.querySelector('#w1-' + id).value = value; };
+      set('obj', idea.name); set('usual', idea.usual); set('role', idea.role);
+      if (!old.who) set('who','同學');
+      idea.picks.forEach((t,i) => set('f'+i,t));
+      body.querySelector('input[name=w1-core][value="' + idea.core + '"]').checked = true;
+      updateTopic();
+      const check = body.querySelector('#w1-f0');
+      check.focus({preventScroll:true});
+      check.scrollIntoView({block:'center'});
+      UI.toast('已暫存。核對三個特色和圓圈，再按「檢查主題並儲存」。');
+      return true;
+    });
     body.querySelectorAll('input:not([type=file]),select,textarea').forEach(function (e) { e.addEventListener('input', updateTopic); });
     var picker = document.getElementById('w1-photo');
     function previewPhoto() {
@@ -642,25 +708,29 @@
       (done('W1') ? '' : '<div class="note warn small">先完成步驟 1「主題與反差」，這裡會自動帶入主角、特色和觀眾。</div>') +
       '<div class="note small">🎬 一支 ' + V().short + '廣告只要 <b>三句話</b>，各有任務：<br>' + LINES.map(function (l) { return '<b>' + l.name + '</b>（' + V().at[l.k] + '）' + esc(l.aim); }).join('<br>') + '</div>' +
       '<div class="note small mt1">🤖 AI 會說錯、會誇大（可展開頁首的五個守則）。AI 給的是<b>草稿</b>，最後由你決定。</div>' +
-      '<p class="bold mt3">① 先自己想，再請 AI 發想</p>' +
+      '<section id="w2-first"><p class="bold mt3">① 先自己想，再請 AI 發想</p>' +
       '<label class="field mt1">🧠 問 AI 之前，我自己先想的一句<input class="input" id="w2-mine" maxlength="24" value="' + esc(ex.mine || '') + '" placeholder="例：椅子也想去旅行"></label>' +
-      '<div class="tpl mt1"><span class="tiny bold">🆘 沒想法？挑一個句型，把＿＿改成你的字：</span>' + TPL.open.concat(TPL.feat.slice(0, 2)).map(function (t) { return '<button type="button" class="chip tpl-b" data-to="w2-mine">' + esc(tplFill(t, w1)) + '</button>'; }).join('') + '</div>' +
-      '<div class="grid g2 mt1"><label class="field">語氣' + sel('w2-tone', TONE, ex.tone || '溫暖') + '</label>' +
-      '<label class="field">用了哪個 AI 工具？（沒用就寫「沒有用 AI」）<input class="input" id="w2-tool" maxlength="20" value="' + esc(ex.tool == null ? aiTool().name : ex.tool) + '" placeholder="例：' + esc(aiTool().name) + '"></label></div>' +
+      tplChips('mine', w1) +
+      '<details class="mt2" id="w2-ai"' + (ex.cands ? ' open' : '') + '><summary class="small bold">🤖 想請 AI 一起想？（選填）</summary>' +
+      '<label class="field mt1">語氣' + sel('w2-tone', TONE, ex.tone || '溫暖') + '</label>' +
       promptBox('w2-pa', '提示詞 A：發想') +
-      '<label class="field mt2">AI 給的選項（貼上來，選填）<textarea class="input" id="w2-cands" rows="4">' + esc(ex.cands || '') + '</textarea></label>' +
-      '<p class="bold mt3">② 選出三句，寫在下面（可以改、可以混搭）</p><div class="stack mt1">' + LINES.map(function (l) {
+      '<label class="field mt2">AI 給的選項（貼上來，選填）<textarea class="input" id="w2-cands" rows="4">' + esc(ex.cands || '') + '</textarea></label></details></section>' +
+      '<section id="w2-lines"><p class="bold mt3">② 選出三句，寫在下面（可以改、可以混搭）</p><div class="stack mt1">' + LINES.map(function (l) {
         return '<label class="field">' + l.name + '（' + V().at[l.k] + '）<span class="cnt" id="w2-c-' + l.k + '"></span><input class="input" id="w2-' + l.k + '" maxlength="24" value="' + esc(L[l.k] || '') + '" placeholder="' + esc(l.ph) + '"></label>' +
-          '<div class="tpl"><span class="tiny soft">句型：</span>' + TPL[l.k].map(function (t) { return '<button type="button" class="chip tpl-b" data-to="w2-' + l.k + '">' + esc(tplFill(t, w1)) + '</button>'; }).join('') + '</div>';
+          tplChips(l.k, w1);
       }).join('') + '</div><div id="w2-hype" class="mt1"></div>' +
       '<label class="field mt2">片尾品牌名（選填）<input class="input" id="w2-brand" maxlength="12" placeholder="例：AGAIN 再一次" value="' + esc(ex.brand || '') + '"></label>' +
-      '<p class="small soft mt1">把物品換掉，標語還說得通嗎？試著讓人一聽就想到這個主角。</p>' +
-      promptBox('w2-pb', '提示詞 B：請 AI 幫你檢查（選好三句後再用）') +
-      '<p class="bold mt3">③ 自己做最後決定</p>' +
+      '<p class="small soft mt1">把物品換掉，標語還說得通嗎？試著讓人一聽就想到這個主角。</p></section>' +
+      '<section id="w2-check"><p class="bold mt3">③ 自己做最後決定</p><p class="small mt1">把三句連起來唸一次。拗口、太誇張、拍不出來的，回上面改。</p>' +
+      '<details class="mt1"><summary class="small bold">🤖 請 AI 幫你檢查（選填）</summary>' + promptBox('w2-pb', '提示詞 B：選好三句後再用') + '</details>' +
+      '<label class="field mt2">用了哪個 AI 工具？（沒用就寫「沒有用 AI」）<input class="input" id="w2-tool" maxlength="20" value="' + esc(ex.tool == null ? aiTool().name : ex.tool) + '" placeholder="例：' + esc(aiTool().name) + '"></label>' +
+      '<div class="tpl"><button type="button" class="chip" data-put="w2-tool">沒有用 AI</button></div>' +
       '<label class="field">我改了什麼？為什麼？（至少 4 字）<input class="input" id="w2-edit" maxlength="40" value="' + esc(ex.edit || '') + '" placeholder="例：AI 寫「全世界最輕」，太誇張，改成畫面拍得出的「單手一提」"></label>' +
+      '<div class="tpl"><span class="tiny bold">點一個最接近的，再補充：</span>' + ['把句子改短，唸起來更順', '換成畫面拍得到的動作', '刪掉太誇張的字', '三句都留著，畫面拍得出來'].map(function (t) { return '<button type="button" class="chip" data-put="w2-edit">' + t + '</button>'; }).join('') + '</div>' +
       '<label class="field mt1">三句話要怎麼出現？' + sel('w2-mode', ['字幕', '旁白', '字幕＋旁白'], ex.mode || '字幕') + '</label>' +
-      '<p class="note warn small mt2" id="copy-recheck" role="status" hidden>文案已變更。原本的分鏡、配樂和評語都還在。請更新影片，再到 W4 和 W5 核對新版。</p>' +
-      '<div class="row mt2"><button class="btn go" id="w2-sv">💾 儲存三句文案</button></div><div id="w2-msg" class="mt1"></div>';
+      '<div class="row mt2"><button class="btn go" id="w2-sv">💾 儲存三句文案</button></div></section>' +
+      '<p class="note warn small mt2" id="copy-recheck" role="status" hidden>文案已變更。原本的分鏡、配樂和評語都還在。請更新影片，再到 W4 和 W5 核對新版。</p><div id="w2-msg" class="mt1"></div>';
+    var path = AdGuide.path(body, 'W2', [['先想一句', '#w2-first'], ['選三句', '#w2-lines'], ['唸一次、儲存', '#w2-check']]);
     function lines() { var o = {}; LINES.forEach(function (l) { o[l.k] = val('w2-' + l.k); }); return o; }
     function upd() {
       var fs = (w1.feats || []).filter(Boolean);
@@ -686,12 +756,22 @@
       document.getElementById('w2-hype').innerHTML = hy.length ? '<div class="note warn small">' + esc(hy.join('、')) + ' 聽起來有點誇大，畫面真的拍得出來嗎？可以換個說法。</div>' : '';
     }
     body.querySelectorAll('input,select,textarea').forEach(function (e) { e.addEventListener('input', upd); e.addEventListener('change', upd); });
+    function put(e, text) { e.value = text; e.dispatchEvent(new Event('input', { bubbles: true })); }
+    // 句子裡有＿＿：把可以填的詞排出來，點了就換掉第一個＿＿。平板不用叫出鍵盤
+    function offer(e, fill) {
+      var row = document.getElementById('w2-fill-' + e.id.slice(3)), blanks = e.value.split('＿＿').length - 1;
+      row.replaceChildren();
+      if (!blanks) return;
+      row.innerHTML = '<span class="tiny bold">點一個詞填進＿＿，也可以自己打：</span>' + (fill[fill.length - blanks] || []).map(function (w) { return '<button type="button" class="chip">' + esc(w) + '</button>'; }).join('');
+      row.querySelectorAll('button').forEach(function (b) { b.onclick = function () { put(e, e.value.replace('＿＿', function () { return b.textContent; })); offer(e, fill); }; });
+    }
     body.querySelectorAll('.tpl-b').forEach(function (b) {
       b.onclick = function () {
-        var e = document.getElementById(b.dataset.to); e.value = b.textContent; e.dispatchEvent(new Event('input', {bubbles:true})); e.focus();
-        var k = e.value.indexOf('＿＿'); if (k >= 0) e.setSelectionRange(k, k + 2);   // 直接選到要自己填的地方
+        var e = document.getElementById(b.dataset.to), row = tplOptions(b.dataset.to.slice(3), w1)[+b.dataset.tpl];
+        put(e, row[0]); offer(e, row[1] || []);
       };
     });
+    body.querySelectorAll('[data-put]').forEach(function (b) { b.onclick = function () { put(document.getElementById(b.dataset.put), b.textContent); }; });
     upd(); wireCopy(body);
     function copyForSave() {
       var prior = extra('W2'), text = lines(), mode = val('w2-mode'), brand = val('w2-brand');
@@ -710,12 +790,14 @@
     document.getElementById('w2-sv').onclick = function () {
       var v = copyForSave(), miss = [];
       if (len(v.mine) < 2) miss.push('自己先想的一句');
+      var part = len(v.mine) < 2 || /＿/.test(v.mine) ? 0 : LINES.some(function (l) { var t = v.lines[l.k], n = len(t); return !n || n > l.max || /＿/.test(t); }) ? 1 : 2;
       if (/＿/.test(v.mine) || LINES.some(function (l) { return /＿/.test(v.lines[l.k]); })) miss.push('把句型裡的＿＿換成你自己的字');
       if (!v.tool) miss.push('用了哪個 AI 工具');
       LINES.forEach(function (l) { var n = len(v.lines[l.k]); if (!n || n > l.max) miss.push(l.name + '（1～' + l.max + ' 字）'); });
       if (len(v.edit) < 4) miss.push('我改了什麼，至少 4 字');
       if (!done('W1')) miss.push('先完成步驟 1');
       save('W2', v, !miss.length);
+      if (miss.length) path.show(part);
       var revisit = done('W3') && extra('W4').recheck;
       msgBox(document.getElementById('w2-msg'), !miss.length, revisit ? '文案已儲存。接著回 W4 核對新版。' :
         '✅ 三句文案完成！收尾標語：「' + esc(v.lines.end) + '」。下一步：用分鏡安排每一個畫面。', miss);
@@ -742,18 +824,30 @@
       if (/由下往上拍|低角度/.test(wa[0])) shot.angle = '仰拍';
       return shot;
     }
-    var style = Creative.styleOf(w1), brand = extra('W2').brand;
+    var style = Creative.styleOf(w1), brand = extra('W2').brand, idea = AdIdeas.item(w1);
+    // 點子庫有寫好的動作就直接用；自己的物品、自己寫的特色才套鏡頭食譜
+    function I(seg, a, sec, feat) { return { seg: seg, what: a[2], tpl: a[2], size: a[0], angle: a[1], move: '固定', sec: sec, feat: feat }; }
+    function F(seg, k, j, sec) {
+      var t = AdIdeas.trait(w1, k);
+      if (!t) return S(seg, R(k, j), sec, k);
+      if (j < 2) return I(seg, t[j + 1], sec, k);
+      return I(seg, t[2][1] === '俯拍' ? [t[2][0], '平視', '換成從側面拍，' + t[2][2]] : [t[2][0], '仰拍', 'iPad 放低往上拍，' + t[2][2]], sec, k);
+    }
     var open = [obj + '的細節。' + (style ? style[2] : '鏡頭慢慢推近。'), '特寫'];
     var end = [obj + '全景＋' + (brand ? brand + '＋' : '') + '收尾標語（停 2 秒以上）', '遠景'];
-    if (ver() === 15) return [S(0, open, 3, 3), S(1, R(core, 0), 3, core), S(1, R(core, 1), 3, core), S(1, R(oth[0], 0), 3, oth[0]), S(2, end, 3, 3)];
-    return [S(0, open, 3, 3), S(1, R(oth[0], 0), 3, oth[0]), S(1, [obj + '的整體外形，從左往右慢慢平移', '中景'], 2, 3),
-      S(2, R(core, 0), 3, core), S(2, R(core, 1), 4, core), S(2, R(core, 2), 3, core),
-      S(3, R(oth[1], 0), 3, oth[1]), S(3, [RECIPE[4][0][0].replace('{f}', '平常用它的樣子'), '遠景'], 4, 3), S(4, [obj + '的細節呼應開場', '特寫'], 2, 3), S(4, end, 3, 3)];
+    var flat = idea && idea.flat ? '俯拍' : '平視';
+    var first = idea ? I(0, ['特寫', '平視', idea.open], 3, 3) : S(0, open, 3, 3);
+    var last = function (seg) { return idea ? I(seg, ['遠景', flat, idea.end + (brand ? '和「' + brand + '」' : '')], 3, 3) : S(seg, end, 3, 3); };
+    if (ver() === 15) return [first, F(1, core, 0, 3), F(1, core, 1, 3), F(1, oth[0], 0, 3), last(2)];
+    return [first, F(1, oth[0], 0, 3), S(1, [obj + '的整體外形，從左往右慢慢平移', '中景'], 2, 3),
+      F(2, core, 0, 3), F(2, core, 1, 4), F(2, core, 2, 3),
+      F(3, oth[1], 0, 3), idea ? I(3, ['遠景', flat, idea.action], 4, 3) : S(3, [RECIPE[4][0][0].replace('{f}', '平常用它的樣子'), '遠景'], 4, 3),
+      S(4, [obj + '的細節呼應開場', '特寫'], 2, 3), last(4)];
   }
   function sumSec(sh) { return sh.reduce(function (a, x) { return a + (+x.sec || 0); }, 0); }
   function shotNotes(list) {
     return list.map(function (shot, i) {
-      if (!shot.what || shot.tpl === shot.what) return '';
+      if (!shot.what || ShotBoard.raw(shot)) return '';
       return '#' + (i + 1) + ' ' + shot.what + '（' + [shot.size,shot.angle,shot.move,shot.sec + ' 秒'].filter(Boolean).join('、') + '）';
     }).filter(Boolean).join('、');
   }
@@ -763,7 +857,7 @@
     var w1 = extra('W1'), sh = shots(), w2l = extra('W2').lines || {}, ex = extra('W3'), st = ex.checks || [], listOk = !!ex.listOk;
     if (STORE.draft('shots') && JSON.stringify(sh) !== JSON.stringify(ex.shots)) listOk = false;
     ShotBoard.prepare(sh, VV, w1);
-    var firstBlank = sh.findIndex(function (x) { return len(x.what) < 2 || x.what === x.tpl; });
+    var firstBlank = sh.findIndex(function (x) { return len(x.what) < 2 || ShotBoard.raw(x); });
     var view = {i: Math.max(0, firstBlank), all:false};
     function changed(redraw, focus) {
       var checkMessage = document.getElementById('cmsg');
@@ -796,7 +890,9 @@
         (notes ? '\n我已寫的分鏡：' + notes + '。先說一個值得保留的鏡頭，再找出最需要調整的地方。' : '\n請從開場和核心特色示範怎麼拍。') +
         '\n只提兩個可實拍的鏡頭選項，每行「時段｜iPad 放哪裡｜手或物品怎麼動｜景別｜角度｜運鏡｜剪完秒數｜對應特色」。手入鏡時先架穩 iPad，移動 iPad 時雙手握穩。動作前後各多錄 2 秒，別算進成片。其餘分鏡由我完成。';
     }
+    var fieldReady, path;
     function draftStatus() {
+      if (fieldReady) fieldReady(listOk);
       var status = body.querySelector('#draft-state');
       var jump = body.querySelector('#w3-mode button:not([data-draft])');
       if (jump) jump.hidden = !listOk;
@@ -822,33 +918,35 @@
         '創作者：' + esc((STORE.me() || {}).nick || '') + '</span></p>' +
         (Creative.direction(w1) ? '<p class="note small mt1">' + esc(Creative.direction(w1)) + '</p>' : '') +
         (extra('W2').brand ? '<p class="small mt1">片尾品牌 · ' + esc(extra('W2').brand) + '</p>' : '') +
-        '<div class="note mt1 small"><div class="row between"><b>一人拍攝 · 教室裡的 iPad</b><button class="btn sm go no-print" id="w3-try">▶ 試看第 1 鏡</button></div>' +
+        '<div class="note mt1 small w3-plan"><div class="row between"><b>一人拍攝 · 教室裡的 iPad</b><button class="btn sm go no-print" id="w3-try">▶ 試看第 1 鏡</button></div>' +
         '橫拍 16:9，建議 1080p、30 fps。靠窗側光，避開同學、名牌和黑板上的姓名。要拍自己的手，先架穩 iPad。<br>' +
         '<b>想剪出 3 秒？</b> 先穩住 2 秒 → 動作 3 秒 → 再等 2 秒才停。總共錄 7 秒，剪掉頭尾。</div>' +
-        '<div class="tl mt1">' + SEGS.map(function (g, i) {
+        '<div class="tl mt1 w3-plan">' + SEGS.map(function (g, i) {
           return '<div class="s' + g.c + '" style="flex:' + g.sec + '">' + esc(g.t) + '<span class="n">' + esc(g.aim) + '・已排 ' + per[i] + ' 秒</span></div>';
         }).join('') + '</div>' +
-        '<div class="scroll-x mt1"><table class="t small"><tr><th>時段</th><th>拍攝內容</th><th>這時候出現的句子</th></tr>' + SEGS.map(function (g, i) {
+        '<div class="scroll-x mt1 w3-plan"><table class="t small"><tr><th>時段</th><th>拍攝內容</th><th>這時候出現的句子</th></tr>' + SEGS.map(function (g, i) {
           return '<tr><td class="s' + g.c + '">' + esc(g.t) + '</td><td>' + esc(g.what) + '</td><td>' + (g.line ? '「' + esc(w2l[g.line] || '＿＿') + '」' : '<span class="soft">（畫面說話）</span>') + '</td></tr>'; }).join('') + '</table></div>' +
         '<details class="spark mt2 no-print" id="w3-rc"' + (sh.some(function (x) { return len(x.what) >= 2; }) ? '' : ' open') + '><summary class="small bold">🆘 不知道怎麼拍？用「鏡頭食譜」排一份草稿</summary>' +
-        '<p class="tiny soft mt1">先確認每個特色是哪一種（網站先幫你猜了），食譜會依類型給拍法。產生之後，<b>每一個鏡頭都要改成你真的要拍的畫面</b>（在哪裡拍、拍誰的手、怎麼動）。</p>' +
-        '<div class="stack mt1">' + [0, 1, 2].map(function (k) {
+        '<p class="tiny soft mt1">' + (AdIdeas.item(w1) ? '草稿會照你在 W1 選的「' + esc(w1.obj) + '」和特色排好每一鏡的動作。' : '食譜會依特色的類型給拍法。') + '產生之後，<b>一鏡一鏡確認在哪裡拍、手怎麼動</b>，拍不到就改掉。</p>' +
+        '<div class="stack mt1">' + [0, 1, 2].filter(function (k) { return !AdIdeas.trait(w1, k); }).map(function (k) {
           var ft = ftypes[k] != null ? ftypes[k] : guessType((w1.feats || [])[k]);
           return '<label class="row small" style="flex-wrap:nowrap"><b style="min-width:9rem">' + esc(feats[k]) + '</b><select class="input" data-ft="' + k + '" style="max-width:9rem;margin:0">' +
             FT.map(function (t, j) { return '<option value="' + j + '"' + (ft === j ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>';
-        }).join('') + '</div><div class="row mt1"><button type="button" class="btn" id="w3-recipe">🍳 產生鏡頭草稿</button><span class="tiny soft">動作型：拍手的動作；材質型：拍表面；變化型：拍前後對比；外觀型：拍顏色款式；情境型：拍用它的地方</span></div></details>' +
-        '<p class="small mt2 no-print"><b>一鏡就是一段連續拍的畫面。</b> 先寫「拍什麼」，再選這一鏡要表現哪個特色。景別是拍多大，角度是從哪裡看，運鏡是怎麼移動 iPad。</p>' +
+        }).join('') + '</div><div class="row mt1"><button type="button" class="btn" id="w3-recipe">🍳 產生鏡頭草稿</button>' + ([0, 1, 2].every(function (k) { return AdIdeas.trait(w1, k); }) ? '' : '<span class="tiny soft">先確認上面每個特色的類型（網站猜的）。動作型：拍手的動作；材質型：拍表面；變化型：拍前後對比；外觀型：拍顏色款式；情境型：拍用它的地方</span>') + '</div></details>' +
+        '<div class="w3-board"><p class="small mt2 no-print"><b>一鏡就是一段連續拍的畫面。</b> 先寫「拍什麼」，再選這一鏡要表現哪個特色。景別是拍多大，角度是從哪裡看，運鏡是怎麼移動 iPad。</p>' +
         '<p class="small mt1 no-print">每個時段至少一鏡，要有特寫和遠景。' + (coreFeat(w1) ? '標星號的「' + esc(coreFeat(w1)) + '」至少選兩鏡。' + (VV.allFeats ? '其他兩個特色各選至少一鏡。' : '另外兩個特色至少選一個。') : '請先回 W1 選核心特色，再檢查分鏡。') + '</p>' +
-        ShotBoard.render(sh, VV, feats) + '</div>' +
-        '<div class="no-print">' + promptBox('w3-p', '🤖 請 AI 建議鏡頭（先自己想一兩個鏡頭再問）') + aiRec('w3', ex) + '</div>' +
-        '<div class="row mt2 no-print">' + (sh.length < VV.shots[1] ? '<button class="btn" id="add">＋ 新增鏡頭</button>' : '') +
+        ShotBoard.render(sh, VV, feats) + '</div></div>' +
+        '<details class="mt2 no-print w3-board"' + (ex.aiText ? ' open' : '') + '><summary class="small bold">🤖 想請 AI 建議鏡頭？（選填）</summary>' + promptBox('w3-p', '先自己想一兩個鏡頭再問') + aiRec('w3', ex) + '</details>' +
+        '<div class="row mt2 no-print w3-board">' + (sh.length < VV.shots[1] ? '<button class="btn" id="add">＋ 新增鏡頭</button>' : '') +
         '<span class="bold">共 ' + sh.length + ' 個鏡頭・總長 <span' + (tot < VV.tot[0] || tot > VV.tot[1] ? ' style="color:var(--bad)"' : '') + '>' + tot + ' 秒</span></span><span class="tiny soft">（' + VV.shots.join('～') + ' 個鏡頭、約 ' + VV.short + '）</span></div>' +
-        '<div class="row mt2 no-print"><button class="btn go" id="sv">💾 ' + (draftMode ? '儲存分鏡草稿' : '儲存鏡頭清單') + '</button><button class="btn" id="pr">🖨️ 列印／存成 PDF</button></div><div id="msg" class="mt1"></div>' +
-        '<div class="no-print lesson-break">' + local('<b>第 3 節結束前</b>　檢查分鏡，存成 PDF，再把進度檔和 PDF 備份到學校雲端。實拍檢核留到下一節。',
+        '<div class="row mt2 no-print w3-board"><button class="btn go" id="sv">💾 ' + (draftMode ? '儲存分鏡草稿' : '儲存鏡頭清單') + '</button><button class="btn" id="pr">🖨️ 列印／存成 PDF</button></div><div id="msg" class="mt1"></div>' +
+        '<div class="no-print lesson-break w3-board">' + local('<b>第 3 節結束前</b>　檢查分鏡，存成 PDF，再把進度檔和 PDF 備份到學校雲端。實拍檢核留到下一節。',
           draftMode ? '存好草稿後就可以收工。下週開 W3，用同一份分鏡拍攝。' : '先確認鏡頭清單已儲存。拍完一鏡就回放，確認清楚再換下一鏡。') +
         '<button class="btn sm" id="backup-board"' + local('', ' style="display:none"') + '>下載進度</button></div>' +
-        '<section' + (draftMode ? ' hidden' : '') + '><h4 class="mt3 no-print" id="lesson-shoot">' + local('第 4 節 · ', '③ ') + '正式拍攝與雲端整理</h4>' +
+        '<section id="w3-film"' + (draftMode ? ' hidden' : '') + '><h4 class="mt3 no-print" id="lesson-shoot">' + local('第 4 節 · ', '③ ') + '正式拍攝與雲端整理</h4>' +
         (!AUTO ? AD_PACE(lessons[3]) : '') +
+        '<div class="ag no-print"><button class="btn primary" type="button" id="field-open" aria-describedby="field-help">拍攝現場模式</button><p id="field-help" class="small mt1"></p>' +
+        '<dialog id="field-view" aria-labelledby="field-title"></dialog></div>' +
         '<div class="note small mt1 no-print"><button class="btn sm" id="back-board">查看我的分鏡</button> 對照鏡號拍攝，每拍一鏡先回放，確認清楚再備份。<br>' +
         '在學校 Google 雲端硬碟建「我的廣告」資料夾，分成「素材、進度、剪輯、成片」。用 Drive 手動上傳原片到「素材」，依鏡號命名，例如 01-A、01-B。保留副檔名。<br>' +
         '' + local('下課前按「下載進度」，把 JSON 和分鏡 PDF 放進「進度」。換裝置時匯入 JSON，影片要另外下載。', '把分鏡 PDF 放進「進度」。網站的進度會自動儲存，影片要自己下載到剪輯的裝置。') + '確認檔案都能開啟，保留原片。</div>' +
@@ -864,11 +962,17 @@
         draftStatus();
       }
       ShotBoard.wire(body, sh, changed, thumb, VV, view);
+      AdGuide.coach(body, sh, w1);
+      var small = [['產生草稿', '#w3-rc, .w3-plan'], ['逐鏡確認', '.w3-board']];
+      if (!draftMode) small = [['試拍筆盒', '#w3-practice']].concat(small, [['正式拍攝', '#w3-film']]);
+      path = AdGuide.path(body, draftMode ? 'W3-draft' : 'W3', small, draftMode && sh.some(function (x) { return len(x.what) >= 2; }) ? 1 : 0);
+      fieldReady = draftMode ? null : AdGuide.field(body, sh, w1, w2l, VV, listOk);
       ShotPractice.mount(body.querySelector('#w3-practice'), sh, function (i, settings) {
         view.i = i;
         Object.assign(sh[i], settings);
         changed(true);
         var field = body.querySelector('[data-k="what"][data-i="' + i + '"]');
+        AdGuide.reveal(field);
         field.closest('.shot-card').scrollIntoView({ block: 'center' });
         field.focus({ preventScroll: true });
         UI.toast('已套用第 ' + (i + 1) + ' 鏡的拍法。記得儲存鏡頭清單。');
@@ -878,20 +982,21 @@
         const jump = document.createElement('button');
         jump.type = 'button';
         jump.className = 'btn sm';
-        jump.textContent = '看完試拍，前往實拍檢核 ↓';
-        jump.onclick = () => document.getElementById('lesson-shoot').scrollIntoView({block:'start'});
+        jump.textContent = '看完試拍，前往拍攝現場 ↓';
+        jump.onclick = () => { const at = document.getElementById('lesson-shoot'); AdGuide.reveal(at); at.scrollIntoView({block:'start'}); };
         body.querySelector('#w3-mode').appendChild(jump);
         jump.hidden = !listOk;
       }
       document.getElementById('w3-try').onclick = function () { view.show(0, false); body.querySelector('[data-demo]').click(); };
       body.querySelectorAll('[data-ft]').forEach(function (e) { e.onchange = function () { ftypes[+e.dataset.ft] = +e.value; STORE.saveLevel('W3', {extra:{ftypes:ftypes}, autosave:true}); }; });
       document.getElementById('w3-recipe').onclick = function () {
-        if (sh.some(function (x) { return x.photo || (x.what && x.what !== x.tpl); }) && !confirm('會替換所有分鏡、試拍照片和套用的拍法。確定要重新產生嗎？')) return;
-        [0, 1, 2].forEach(function (k) { if (ftypes[k] == null) ftypes[k] = +body.querySelector('[data-ft="' + k + '"]').value; });
+        if (sh.some(function (x) { return x.photo || (x.what && !ShotBoard.raw(x)); }) && !confirm('會替換所有分鏡、試拍照片和套用的拍法。確定要重新產生嗎？')) return;
+        [0, 1, 2].forEach(function (k) { var pick = body.querySelector('[data-ft="' + k + '"]'); if (ftypes[k] == null && pick) ftypes[k] = +pick.value; });
         view.i = 0;
         sh = ShotBoard.prepare(recipeShots(w1, ftypes), VV, w1);
         changed(true);
-        document.getElementById('msg').innerHTML = '<div class="note warn small">🍳 草稿排好了（黃色的是食譜原文）。一格一格改成你真的要拍的畫面，再按下方的儲存按鈕。</div>';
+        document.getElementById('msg').innerHTML = '<div class="note warn small">🍳 草稿排好了（黃色的是食譜原文）。一鏡一鏡點「在哪裡拍」和「手怎麼動」，拿實物試一次，再按儲存。</div>';
+        path.show(draftMode ? 1 : 2, true);
       };
       var add = document.getElementById('add');
       if (add) add.onclick = function () {
@@ -903,6 +1008,7 @@
       document.getElementById('backup-board').onclick = UI.exportProgress;
       document.getElementById('back-board').onclick = function () {
         view.all = true;
+        AdGuide.reveal(body.querySelector('.board-controls'));
         view.show(view.i, false);
         body.querySelector('.board-controls').scrollIntoView({block:'start'});
       };
@@ -929,8 +1035,8 @@
         if (filled.length < VV.shots[0] || sh.length > VV.shots[1]) miss.push(VV.shots.join('～') + ' 個寫好內容的鏡頭（目前 ' + filled.length + ' 個）');
         SEGS.forEach(function (g, k) { if (!filled.some(function (x) { return +x.seg === k; })) miss.push(g.t + ' 至少一個鏡頭'); });
         if (filled.filter(function (x) { return +x.feat === w1.core; }).length < 2) miss.push('核心特色至少拍 2 個鏡頭');
-        var raw = filled.filter(function (x) { return x.tpl && x.what === x.tpl; }).length;
-        if (raw) miss.push('還有 ' + raw + ' 個鏡頭是食譜原文（黃色），改成你真的要拍的畫面');
+        var raw = filled.filter(function (x) { return ShotBoard.raw(x); }).length;
+        if (raw) miss.push('還有 ' + raw + ' 個鏡頭是食譜原文（黃色），點「在哪裡拍」，或改成你真的要拍的畫面');
         if (VV.allFeats) [0, 1, 2].forEach(function (k) { if (!filled.some(function (x) { return +x.feat === k; })) miss.push('「' + ((w1.feats || [])[k] || '特色 ' + (k + 1)) + '」至少一個鏡頭'); });
         else if (!filled.some(function (x) { return +x.feat !== w1.core && +x.feat < 3; })) miss.push('另外兩個特色，至少拍到其中一個');
         if (filled.length !== sh.length) miss.push('各鏡「拍什麼」至少 2 字');
@@ -945,15 +1051,16 @@
         var ok = finish();
         msgBox(document.getElementById('msg'), listOk, ok ? '✅ 拍攝重點完成！下一步：配樂與剪輯。' : '✅ 分鏡已通過！' + local('第 3 節先備份。第 4 節拍完後勾選實拍檢核，W3 就完成了。', draftMode ? '草稿已存。今天到這裡，下週帶主角來教室。' : '照清單拍完，勾選下方的實拍檢核。'), miss);
         var problem = sh.findIndex(function (x, i) {
-          return len(x.what)<2 || x.what === x.tpl || !Number.isInteger(+x.sec) || x.sec < VV.per[0] || x.sec > VV.per[1] || (i>0 && +x.seg < +sh[i-1].seg);
+          return len(x.what)<2 || ShotBoard.raw(x) || !Number.isInteger(+x.sec) || x.sec < VV.per[0] || x.sec > VV.per[1] || (i>0 && +x.seg < +sh[i-1].seg);
         });
         if (!listOk) {
           var jump = document.createElement('button');
           jump.className = 'btn sm mt1';
           jump.textContent = problem < 0 ? '回到分鏡調整' : '去修改第 ' + (problem+1) + ' 鏡';
-          jump.onclick = function () { view.show(problem < 0 ? view.i : problem, true); };
+          jump.onclick = function () { AdGuide.reveal(body.querySelector('.board-controls')); view.show(problem < 0 ? view.i : problem, true); };
           document.getElementById('msg').appendChild(jump);
         }
+        if (listOk && !ok && !draftMode) path.show(3);
         if (ok) next();
       };
     }
@@ -1202,10 +1309,13 @@
         '<div class="note warn"><b>先剪好影片再來評審</b><p class="small mt1">W4 的成片檢查還沒完成。先完成 W4，這裡的自評和評審才有影片可以看。</p>' +
         '<button type="button" class="btn primary mt1" id="back-to-cut">回 W4 繼續 →</button></div>') +
       (ex.recheck ? '<p class="note warn small mt1"><b>' + esc(ex.recheck) + '已變更。</b>舊評語已保留，請看完新版成片再重選評審結論。</p>' : '') +
-      '<p class="bold mt2">① 🧑‍⚖️ 自評：照評分規準看自己的影片</p><p class="tiny soft">✓ 做到了　△ 部分做到　✗ 還沒做到。你只要選記號。老師會看成片，按這 6 項給分，共 100 分。</p>' +
+      '<nav id="review-nav" class="w5-guide" aria-label="評審與交件四步驟"></nav>' +
+      '<section class="review-step" tabindex="-1" aria-label="自己看"><p class="bold mt2">先播放自己的成片，每一列點一個記號。</p>' +
+      '<p class="bold mt2">🧑‍⚖️ 自評：照評分規準看自己的影片</p><p class="tiny soft">✓ 做到了　△ 部分做到　✗ 還沒做到。你只要選記號。老師會看成片，按這 6 項給分，共 100 分。</p>' +
       '<div class="scroll-x"><table class="t rub mt1" id="w5-self"><tr><th>評分規準</th><th>我的自評</th></tr>' +
       R.map(function (r, i) { return '<tr><td>' + (i + 1) + '. ' + esc(r) + ' <b>（' + AdRubric.items[i].max + ' 分）</b></td><td class="mks">' + marks('sf', i, (ex.self || [])[i]) + '</td></tr>'; }).join('') + '</table></div>' +
-      '<p class="bold mt3">② 同儕試看：請一位同學看完回答</p>' +
+      '</section><section class="review-step" tabindex="-1" aria-label="請人看"><p class="bold mt2">先問同學三個問題，再請助教或另一個人看。</p>' +
+      '<p class="bold mt3">同儕試看：請一位同學看完回答</p>' +
       '<label class="field">試看的同學（暱稱）<input class="input" id="w5-peer" maxlength="12" value="' + esc(ex.peer || '') + '"></label>' +
       '<div class="scroll-x"><table class="t rub mt1"><tr><th>問題</th>' + ANS.map(function (a) { return '<th>' + a + '</th>'; }).join('') + '</tr>' +
       PEER.map(function (q, i) { return '<tr><td>' + esc(q) + '</td>' + ANS.map(function (a, k) { return '<td><input type="radio" name="pq' + i + '" value="' + k + '"' + ((ex.pa || [])[i] === k ? ' checked' : '') + ' aria-label="' + esc(q) + ' ' + a + '"></td>'; }).join('') + '</tr>'; }).join('') +
@@ -1214,7 +1324,7 @@
       '<div class="grid g3 mt1">' + ['廣告在介紹什麼？', '印象最深的是哪一鏡？', '用一句話形容這支廣告。'].map(function (q, i) {
         return '<label class="field">' + q + '<input class="input" id="w5-recall' + i + '" maxlength="60" value="' + esc((ex.recall || [])[i] || '') + '"></label>';
       }).join('') + '</div><p class="small mt1">聽完回答再比對你的創意方向。' + esc(Creative.direction(w1)) + '</p></details>' +
-      '<p class="bold mt3">③ 🤖 AI 評審助教：' + (AN ? '請「' + esc(AN) + '」' : '請 AI ') + '照同一份規準看你的作品</p>' +
+      '<p class="bold mt3">🤖 請人評審：' + (AN ? '請「' + esc(AN) + '」' : '請 AI ') + '照同一份規準看你的作品</p>' +
       '<div class="note small mt1">選好資料再複製評審卡。切換資料類型或改用人工代評時，回覆會分開存，切回來可接著看。<br>複製後到 ' + esc(aiTool().name) + ' 貼上。' +
       '卡片已附六項規準，原助教和新對話都能用。影片或截圖要自己附加。<br>' +
       '畫面若有人臉、名牌或校名，請改用文字。看不到或聽不清的項目，由你看完影片後確認。</div>' +
@@ -1223,29 +1333,53 @@
       sel('w5-vid', EVIDENCE, EVIDENCE[ex.vid] || EVIDENCE[1]) + '</label>' +
       promptBox('w5-p', '🎬 評審卡（一次貼上）') + '</div>' +
       '<label class="field mt2" id="w5-revl">貼上助教的回覆<textarea class="input" id="w5-rev" rows="5" maxlength="2000" placeholder="R1：✓ — …（貼上之後，下面的表格會自動帶入）">' + esc(ex.rev || '') + '</textarea></label>' +
-      '<p class="bold mt3">④ ⚖️ 三方比對：不一樣的地方，由我判斷</p>' +
+      '</section><section class="review-step" tabindex="-1" aria-label="比對與修正"><p class="bold mt3">⚖️ 三方比對：不一樣的地方，由我判斷</p>' +
       '<p class="small soft" id="compare-help"></p><p class="small mt1" id="compare-state" role="status"></p>' +
       '<div class="scroll-x"><table class="t rub mt1" id="w5-cmp"></table></div>' +
       '<label class="field mt2">評審結論' + sel('w5-end', ['（還沒選）', '通過：沒有 ✗', '再修改：還有 ✗'], ['（還沒選）', '通過：沒有 ✗', '再修改：還有 ✗'][ex.end == null ? 0 : ex.end + 1]) + '</label>' +
-      '<p class="bold mt3">⑤ 依評審修正（不必靠複雜特效）</p><div class="stack mt1">' + checks('w5-fix', FIX, ex.fix) + '</div>' +
+      '<p class="bold mt3">看哪裡不清楚，先改一件事</p><div class="stack mt1">' + checks('w5-fix', FIX, ex.fix) + '</div>' +
       '<label class="field mt2">我改了什麼？（至少 4 字，沒改就寫原因）<input class="input" id="w5-what" maxlength="40" value="' + esc(ex.what || '') + '"></label>' +
-      '<p class="bold mt3">⑥ AI 使用聲明：這支廣告哪些地方用了 AI？</p><p class="tiny soft">已依你前面的紀錄先勾好，請確認。誠實標示是「好好用 AI」的最後一步。</p><div class="stack mt1">' + checks('w5-ai', AIUSE, ex.ai || usedAI()) + '</div><div id="w5-aiw" class="mt1"></div>' +
+      '</section><section class="review-step" tabindex="-1" aria-label="聲明與交件"><p class="bold mt3">AI 使用聲明：這支廣告哪些地方用了 AI？</p><p class="tiny soft">已依你前面的紀錄先勾好，請確認。誠實標示是「好好用 AI」的最後一步。</p><div class="stack mt1">' + checks('w5-ai', AIUSE, ex.ai || usedAI()) + '</div><div id="w5-aiw" class="mt1"></div>' +
       '<section class="mt2" id="ready-panel"><h4>交件前 · 作品完成度檢查</h4><div id="ready"></div></section>' +
-      '<div class="row mt2"><button class="btn go" id="w5-make">🎨 產生作品說明卡</button></div><div id="w5-out" class="center mt2"></div>';
+      '<div class="row mt2"><button class="btn go" id="w5-make">🎨 產生作品說明卡</button></div><div id="w5-out" class="center mt2"></div></section>';
     document.getElementById('back-to-cut').onclick = function () { goTo('W4'); };
-    var guide = document.createElement('nav');
-    guide.className = 'row w5-guide';
-    guide.setAttribute('aria-label','快速前往評審各項目');
-    var parts = body.querySelectorAll(':scope > p.bold');
-    ['自評','同學試看','請人評審','比對','修正','聲明與交件'].forEach(function (title,i) {
-      var btn = document.createElement('button');
-      btn.className = 'btn sm';
-      btn.textContent = (i+1) + ' ' + title;
-      btn.onclick = function () { parts[i].scrollIntoView({block:'start'}); };
-      guide.appendChild(btn);
+
+    // 四段共用同一份表單。切換只改可見範圍，保留所有輸入與原本的評分條件。
+    const stages = Array.from(body.querySelectorAll('.review-step'));
+    const names = ['自己看','請人看','比對與修正','聲明與交件'];
+    const reviewNav = body.querySelector('#review-nav');
+    reviewNav.innerHTML = names.map((name,i)=>'<button type="button" class="btn sm" data-review="'+i+'">'+(i+1)+' '+name+'</button>').join('') +
+      '<button type="button" class="btn sm" id="ready-jump">完成度檢查 · <span id="ready-count"></span></button>';
+    let current = 0;
+    function showReview(n, scroll=true) {
+      current=n;
+      stages.forEach((part,i)=>{part.hidden = i!==n;});
+      reviewNav.querySelectorAll('[data-review]').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+      if (scroll) {
+        STORE.saveLevel('W5',{extra:{reviewStage:n},autosave:true});
+        reviewNav.scrollIntoView({block:'start'});
+        stages[n].focus({preventScroll:true});
+      }
+    }
+    reviewNav.querySelectorAll('[data-review]').forEach((b,i)=>b.onclick=()=>showReview(i));
+    stages.forEach((part,i)=>{
+      const row=document.createElement('div');
+      row.className='row between mt2';
+      if(i)row.innerHTML='<button type="button" class="btn sm" data-review-back>← '+names[i-1]+'</button>';
+      if(i<3)row.insertAdjacentHTML('beforeend','<button type="button" class="btn primary" data-review-next>下一步 · '+names[i+1]+' →</button><p role="status" class="small review-tip"></p>');
+      part.appendChild(row);
+      if(i)row.querySelector('[data-review-back]').onclick=()=>showReview(i-1);
+      if(i<3)row.querySelector('[data-review-next]').onclick=()=>{
+        const issue=gaps(editValues()).find(g=> !/^W\d$/.test(g.target) && part.querySelector(g.target));
+        if(issue){
+          row.querySelector('.review-tip').textContent=issue.label;
+          UI.toast(issue.label);
+          goTo(issue.target);return;
+        }
+        showReview(i+1);
+      };
     });
-    guide.insertAdjacentHTML('beforeend', '<button type="button" class="btn sm" id="ready-jump">完成度檢查 · <span id="ready-count"></span></button>');
-    body.prepend(guide);
+    showReview(ex.recheck ? 2 : Number.isInteger(ex.reviewStage) && stages[ex.reviewStage] ? ex.reviewStage : 0, false);
     function radio(name) { var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? +r.value : -1; }
     function selfV() { return R.map(function (_, i) { return radio('sf' + i); }); }
     function peerV() { return PEER.map(function (_, i) { return radio('pq' + i); }); }
@@ -1409,6 +1543,8 @@
       }
       const el = body.querySelector(target);
       if (!el) return;
+      const part = el.closest('.review-step');
+      if (part && part.hidden) showReview(stages.indexOf(part));
       const where = el.closest('tr, .chk, .field') || el;
       where.scrollIntoView({block:'center',inline:'nearest'});
       el.focus({preventScroll:true});
@@ -1454,11 +1590,15 @@
       if (btn) goTo(btn.dataset.go);
     };
     body.querySelector('#ready-jump').onclick = () => {
+      showReview(3);
       updateReady();
       ready.scrollIntoView({block:'center'});
     };
     watchDraft(body, 'W5', editValues);
     function refreshReady(e) {
+      const tip = stages[current].querySelector('.review-tip');
+      if (tip) tip.textContent = '';
+      if (e.target.closest('#w5-out')) return;
       if (e.target.id !== 'film-file') updateReady();
     }
     body.addEventListener('input',refreshReady);
@@ -1491,6 +1631,17 @@
         '<div class="note ok mt1"><b>6 / 6 完成，請交兩份檔案</b><p class="small">① 下載正式說明卡 PNG。② 把正式卡和最新成片放進老師指定的 Google 雲端資料夾。③ 從雲端打開圖片，再播放影片，確認有聲音。' + local('進度檔留給自己。') + '</p></div>';
       output.insertAdjacentHTML('beforeend', instructions + '<button class="btn sm mt1" id="final-backup"' + local('', ' style="display:none"') + '>下載進度檔</button>');
       if (draft) document.getElementById('draft-fix').onclick = () => goTo(reasons[0].target);
+      else {
+        const steps=['最新成片能播放、有聲音','下載了正式說明卡 PNG','影片和正式卡都已放入老師指定的資料夾','從雲端重新打開兩個檔案確認'];
+        output.insertAdjacentHTML('beforeend','<div id="hand-in" class="note mt2"><b>最後自己核對，網站不會代為上傳</b>' +
+          steps.map(t=>'<label class="chk"><input type="checkbox"><span>'+t+'</span></label>').join('') +
+          '<p role="status">核對 0 / 4</p></div>');
+        const hand = output.querySelector('#hand-in');
+        hand.onchange = () => {
+          const n = hand.querySelectorAll(':checked').length;
+          hand.querySelector('[role=status]').textContent = n===4 ? '4 / 4 已自行核對。請保留原片和剪輯專案。' : '核對 '+n+' / 4';
+        };
+      }
       document.getElementById('final-backup').onclick = UI.exportProgress;
       output.scrollIntoView({block:'center'});
     };

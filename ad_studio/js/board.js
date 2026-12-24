@@ -15,6 +15,11 @@ window.ShotBoard = (function () {
     }
     return shot;
   }
+  // 還是食譜原文嗎？只加句號、空格或換行不算改過
+  function raw(shot) {
+    const plain = s => String(s || '').replace(/[\s\p{P}\p{S}]/gu, '');
+    return !!shot.tpl && plain(shot.what) === plain(shot.tpl);
+  }
   function defaultRef(shot, segment) {
     if (segment.line === 'end') return 'end';
     if (shot.angle === '俯拍') return 'plan';
@@ -60,7 +65,7 @@ window.ShotBoard = (function () {
     const start = list.slice(0, i).reduce((total, s) => total + Number(s.sec), 0);
     const time = Creative.clock(start) + ' – ' + Creative.clock(start + Number(shot.sec));
     const title = '第 ' + (i + 1) + ' 鏡';
-    const original = shot.tpl && shot.what === shot.tpl;
+    const original = raw(shot);
     const select = (label, key, names, current) => `<label>${label}<select class="input" data-k="${key}" data-i="${i}">${options(names, current)}</select></label>`;
     return `<article class="shot-card${original ? ' unfinished' : ''}" aria-label="${title}">
       <div class="shot-head s${seg.c}"><b>#${i + 1}　${seg.aim}</b><span>${time}</span></div>
@@ -123,7 +128,7 @@ window.ShotBoard = (function () {
     const prev = root.querySelector('#board-prev'), next = root.querySelector('#board-next');
     const toggle = root.querySelector('#board-all');
     function position() {
-      const written = list.filter(s => Array.from((s.what || '').replace(/\s/g,'')).length >= 2 && s.what !== s.tpl).length;
+      const written = list.filter(s => Array.from((s.what || '').replace(/\s/g,'')).length >= 2 && !raw(s)).length;
       root.querySelector('#board-position').textContent = (view.all ? '全部' : '第 ' + (view.i+1) + ' 鏡') + ' · 已寫 ' + written + '/' + list.length;
     }
     view.show = function (index, scroll) {
@@ -171,7 +176,7 @@ window.ShotBoard = (function () {
         if (key === 'what') {
           const card = el.closest('.shot-card');
           position();
-          card.classList.toggle('unfinished', !!shot.tpl && shot.what === shot.tpl);
+          card.classList.toggle('unfinished', raw(shot));
           card.querySelector('.shot-print b').textContent = el.value || '＿＿';
         }
         changed(false);
@@ -209,5 +214,5 @@ window.ShotBoard = (function () {
       changed(true);
     });
   }
-  return { normalize, prepare, render, wire };
+  return { normalize, prepare, render, wire, raw };
 })();
