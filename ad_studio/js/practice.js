@@ -5,7 +5,7 @@ window.ShotPractice = (function () {
       title: '拍開盒動作', size: '中景', angle: '平視',
       set: '讓後鏡頭跟筆盒差不多高，架穩 iPad，畫面上方留空間。',
       action: '慢慢打開筆盒', check: '手沒擋住扣子，盒蓋打開也沒超出畫面。',
-      fallback: '沒有支架？雙手拿穩，分別拍盒蓋關上和打開的樣子。'
+      fallback: '沒有支架？用書撐住 iPad 沒有鏡頭的那一端，兩手就能空出來。'
     },
     {
       title: '拍扣子特寫', size: '特寫', angle: '平視',

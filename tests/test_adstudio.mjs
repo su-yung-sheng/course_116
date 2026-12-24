@@ -247,6 +247,10 @@ console.log('六、完全沒想法：只靠點選走到分鏡通過');
     for (const x of AD_IDEAS) { for (const [k, v] of Object.entries(x.roles)) if (L(v[0]) > 15 || L(v[1]) > 12 || H.test(v.join())) out.push(x.name + k);
       for (const [k, v] of Object.entries(x.traits)) if (L(v[0]) > 15 || H.test(v[0]) || v.length !== 3) out.push(x.name + k); } return AD_IDEAS.length === 12 ? out : ['不是 12 種']; });
   ok(!bad12.length, '點子庫 12 種物品：開場句、特色句、標語都在字數內，沒有誇大用詞', bad12.join());
+  const rigs = await p.evaluate(() => { const out = []; for (const x of AD_IDEAS) { const f = x.flat ? ['近景', '俯拍'] : ['中景', '平視'], A = [['特寫', '平視', x.open], ['遠景', x.flat ? '俯拍' : '平視', x.end], [...f, x.action], ...Object.values(x.traits).flatMap(v => [v[1], v[2]])];
+      for (const [size, angle, what] of A) if (ShootDemo.rig({ size, angle, what, move: '固定' }).warn) out.push(x.name + '：' + what); } return out; });
+  ok(!rigs.length, '點子庫每個動作的機位，一個人都架得起來', rigs.join());
+  ok(await p.evaluate(() => { const R = o => ShootDemo.rig(Object.assign({ size: '近景', angle: '俯拍', move: '固定', what: '手翻開課本' }, o)); return !R({}).warn && R({ size: '遠景' }).warn && R({ move: '推近' }).warn && !R({ size: '遠景', what: '筆盒放在右邊' }).warn && !R(Object.assign({ size: '遠景' }, R({ size: '遠景' }).fix)).warn; }), '雙手拿 iPad 又要手入鏡 → 提醒一個人拍不到，修正後就沒有提醒');
   ok(await p.isVisible('#review') && !await p.isVisible('#w0-name') && !await p.isVisible('#w0-sv'), '跟著做：W0 一次只看到一小步');
   await p.click('.ag-foot .primary'); for (let i = 0; i < 3; i++) await p.click(`[data-rule] >> nth=${i}`); await p.fill('#w0-name', '小剪');
   await part(2); await p.selectOption('#w0-by', { index: 1 }); ok(!await p.isVisible('#w0-hi') && await p.isVisible('#w0-human'), 'AI 打不開 → 真人扮演助教，不用貼自我介紹');
@@ -266,6 +270,8 @@ console.log('六、完全沒想法：只靠點選走到分鏡通過');
     await step(3); await part(1); if (!await p.isVisible('#w3-recipe')) await p.click('#w3-rc > summary'); await p.click('#w3-recipe'); await p.waitForTimeout(100);
     if (!k) { await p.click('#board-all'); for (let i = 0; i < 5; i++) { const q = `[data-k=what][data-i="${i}"]`; await p.fill(q, await p.inputValue(q) + ' 。'); }
       await p.click('#sv'); ok((await p.textContent('#msg')).includes('食譜原文'), '草稿只加句號和空格 → 仍算原文'); await p.click('#board-all'); }
+    if (!k) { await p.click('#board-next'); await p.selectOption('[data-k=angle]:visible', '俯拍'); await p.selectOption('[data-k=size]:visible', '遠景'); ok(await p.isVisible('[data-rigfix]'), '遠景俯拍＋手入鏡：卡片提醒一個人拍不到'); await p.click('[data-rigfix]:visible'); ok(!await p.isVisible('[data-rigfix]') && await p.inputValue('[data-k=size]:visible') === '近景', '按一下改成近景，提醒消失');
+      await p.click('[data-demo]:visible'); const T = await p.innerText('.shoot-demo'); ok(T.includes('斜靠書堆') && T.includes('這一鏡要拍') && !T.includes('推小車') && !T.includes('扣子'), '看怎麼拍：寫這一鏡的動作和架法，不再叫學生推小車'); await p.click('#demo-close'); await p.click('#board-prev'); }
     if (!k) { await p.click('[data-place]:visible >> nth=0'); await p.click('[data-place]:visible >> nth=1'); const t = await p.inputValue('[data-k=what][data-i="0"]'); ok(t.startsWith('窗邊的桌上，') && !t.includes('課桌'), '換地點會取代前一個，不會疊字', t); await p.click('[data-place]:visible >> nth=1'); }
     for (let i = 0; i < 5; i++) { await p.click(`[data-place]:visible >> nth=${i % 4}`); if (i < 4) await p.click(`[data-pace]:visible >> nth=${i % 3}`); await p.click('[data-done]:visible'); }
     await p.click('#sv'); if (!(await p.textContent('#msg')).includes('分鏡已通過') || !(await now()).includes('正式拍攝')) fail.push(k + (await p.textContent('#msg')).slice(0, 40));

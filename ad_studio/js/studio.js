@@ -841,7 +841,7 @@
     if (ver() === 15) return [first, F(1, core, 0, 3), F(1, core, 1, 3), F(1, oth[0], 0, 3), last(2)];
     return [first, F(1, oth[0], 0, 3), S(1, [obj + '的整體外形，從左往右慢慢平移', '中景'], 2, 3),
       F(2, core, 0, 3), F(2, core, 1, 4), F(2, core, 2, 3),
-      F(3, oth[1], 0, 3), idea ? I(3, ['遠景', flat, idea.action], 4, 3) : S(3, [RECIPE[4][0][0].replace('{f}', '平常用它的樣子'), '遠景'], 4, 3),
+      F(3, oth[1], 0, 3), idea ? I(3, idea.flat ? ['近景', '俯拍', idea.action] : ['中景', '平視', idea.action], 4, 3) : S(3, [RECIPE[4][0][0].replace('{f}', '平常用它的樣子'), '遠景'], 4, 3),
       S(4, [obj + '的細節呼應開場', '特寫'], 2, 3), last(4)];
   }
   function sumSec(sh) { return sh.reduce(function (a, x) { return a + (+x.sec || 0); }, 0); }
@@ -888,7 +888,7 @@
         '\n時段：' + timing.join('、') + '。' + (extra('W2').brand ? '片尾品牌「' + extra('W2').brand + '」。' : '') +
         '\n全片目標 ' + VV.shots.join('～') + ' 鏡，每鏡 ' + VV.per.join('～') + ' 秒。每時段至少一鏡，核心特色至少兩鏡，' + coverage + '，要有特寫和遠景。' +
         (notes ? '\n我已寫的分鏡：' + notes + '。先說一個值得保留的鏡頭，再找出最需要調整的地方。' : '\n請從開場和核心特色示範怎麼拍。') +
-        '\n只提兩個可實拍的鏡頭選項，每行「時段｜iPad 放哪裡｜手或物品怎麼動｜景別｜角度｜運鏡｜剪完秒數｜對應特色」。手入鏡時先架穩 iPad，移動 iPad 時雙手握穩。動作前後各多錄 2 秒，別算進成片。其餘分鏡由我完成。';
+        '\n只提兩個可實拍的鏡頭選項，每行「時段｜iPad 放哪裡｜手或物品怎麼動｜景別｜角度｜運鏡｜剪完秒數｜對應特色」。只有我一個人拍：手要入鏡時，iPad 靠書固定在桌上，用特寫、近景或中景。移動 iPad，或從高處俯拍整張桌子時，雙手要拿 iPad，手不能入鏡。動作前後各多錄 2 秒，別算進成片。其餘分鏡由我完成。';
     }
     var fieldReady, path;
     function draftStatus() {
@@ -919,7 +919,7 @@
         (Creative.direction(w1) ? '<p class="note small mt1">' + esc(Creative.direction(w1)) + '</p>' : '') +
         (extra('W2').brand ? '<p class="small mt1">片尾品牌 · ' + esc(extra('W2').brand) + '</p>' : '') +
         '<div class="note mt1 small w3-plan"><div class="row between"><b>一人拍攝 · 教室裡的 iPad</b><button class="btn sm go no-print" id="w3-try">▶ 試看第 1 鏡</button></div>' +
-        '橫拍 16:9，建議 1080p、30 fps。靠窗側光，避開同學、名牌和黑板上的姓名。要拍自己的手，先架穩 iPad。<br>' +
+        '橫拍 16:9，建議 1080p、30 fps。靠窗側光，避開同學、名牌和黑板上的姓名。要拍自己的手，先用書把 iPad 撐好。每人準備約 10 公分高的書。<br>' +
         '<b>想剪出 3 秒？</b> 先穩住 2 秒 → 動作 3 秒 → 再等 2 秒才停。總共錄 7 秒，剪掉頭尾。</div>' +
         '<div class="tl mt1 w3-plan">' + SEGS.map(function (g, i) {
           return '<div class="s' + g.c + '" style="flex:' + g.sec + '">' + esc(g.t) + '<span class="n">' + esc(g.aim) + '・已排 ' + per[i] + ' 秒</span></div>';

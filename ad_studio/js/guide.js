@@ -249,9 +249,6 @@ window.AdGuide = (function () {
     }
     function draw(focus) {
       const shot=list[index], sec=Number(shot.sec);
-      const camera={平視:'後鏡頭和主角一樣高',俯拍:'從上往下拍，把桌面整理乾淨',仰拍:'後鏡頭靠近桌面，向上微傾，避開人臉'};
-      const sizes={特寫:'只拍一個細節',近景:'靠近主角，留下手的空間',中景:'讓主角和整個動作入鏡',遠景:'退後拍進整張桌子'};
-      const movement={固定:'架穩再動手',推近:'雙手拿穩，慢慢靠近',拉遠:'雙手拿穩，慢慢離開主角',平移:'保持距離，平穩左右移動',跟拍:'雙手跟著移動的物品，不能同時操作物品就改用固定鏡頭'};
       const line=lines[version.segs[shot.seg]?.line];
       const photo=/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(shot.photo||'');
       popup.innerHTML=`<div class="row between"><b id="field-title">拍攝現場 · 第 ${index+1} 鏡／共 ${total} 鏡</b>${btn('data-exit','回分鏡')}</div>
@@ -260,7 +257,7 @@ window.AdGuide = (function () {
         ${photo?`<img class="ag-photo" alt="這一鏡的試拍" src="${shot.photo}">`:''}
         <h3 tabindex="-1">${esc(shot.what)}</h3>
         <p>${esc([shot.size,shot.angle,shot.move].join(' · '))}</p>
-        <p>${esc([camera[shot.angle],sizes[shot.size],movement[shot.move]].filter(Boolean).join('，'))}。</p>
+        <div class="shot-rig">${ShootDemo.rigHTML(shot)}</div>
         ${line?`<p class="small">這段文案　${esc(line)}</p>`:''}
         <div class="ag-task"><b>橫拍 ${sec+4} 秒</b>　先等 2 秒 → 動作 ${sec} 秒 → 再等 2 秒。剪輯只留中間 ${sec} 秒。</div>
         <p class="small">去 iPad「相機」錄影。回放時確認畫面穩、動作完整，避開姓名與人臉。此頁只記進度。</p>

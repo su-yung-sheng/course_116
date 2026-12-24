@@ -59,6 +59,12 @@ window.ShotBoard = (function () {
     const source = own ? shot.photo : AD_MEDIA + ref.id + '.jpg';
     return { source, ref, own };
   }
+  // 卡片上只寫怎麼架；一個人拍不到時才展開原因和修正按鈕
+  function rigNote(shot, i) {
+    const g = ShootDemo.rig(shot);
+    return `<p>一個人這樣架　<b>${g.title}</b></p>` + (g.warn ? `<p class="rig-warn"><b>一個人拍不到。</b>${g.warn}可以請同學幫忙拿，或
+      <button type="button" class="btn sm" data-rigfix="${i}">${g.fixText}</button></p>` : '');
+  }
   function card(shot, i, list, version, features) {
     const seg = version.segs[shot.seg];
     const { source, ref, own } = preview(shot, seg);
@@ -93,6 +99,7 @@ window.ShotBoard = (function () {
           ${select('運鏡', 'move', moves, shot.move)}
         </div>
         <button type="button" class="btn sm" data-demo="${i}" aria-label="▶ 看怎麼拍 · ${esc(shot.move)}，${title}">▶ 看怎麼拍 · ${esc(shot.move)}</button>
+        <div class="shot-rig" data-rig="${i}">${rigNote(shot, i)}</div>
         <div class="shot-tools">
           <button class="btn sm" data-shift="-1" data-index="${i}" aria-label="← 前移，${title}" ${i === 0 ? 'disabled' : ''}>← 前移</button>
           <button class="btn sm" data-shift="1" data-index="${i}" aria-label="後移 →，${title}" ${i === list.length - 1 ? 'disabled' : ''}>後移 →</button>
@@ -160,6 +167,12 @@ window.ShotBoard = (function () {
         changed(true, '[data-demo="' + i + '"]');
       });
     });
+    root.querySelectorAll('[data-rig]').forEach(box => box.onclick = e => {
+      if (!e.target.closest('[data-rigfix]')) return;
+      const i = +box.dataset.rig;
+      Object.assign(list[i], ShootDemo.rig(list[i]).fix);
+      changed(true, '[data-demo="' + i + '"]');
+    });
     root.querySelectorAll('[data-jump]').forEach(button => button.onclick = () => {
       view.show(+button.dataset.jump, true);
     });
@@ -178,6 +191,7 @@ window.ShotBoard = (function () {
           position();
           card.classList.toggle('unfinished', raw(shot));
           card.querySelector('.shot-print b').textContent = el.value || '＿＿';
+          card.querySelector('[data-rig]').innerHTML = rigNote(shot, +el.dataset.i);
         }
         changed(false);
       };

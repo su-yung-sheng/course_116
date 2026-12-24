@@ -1,7 +1,7 @@
 /* 拍法練習。兩個畫面共用同一組相機與主角座標，試看時不改分鏡。 */
 window.ShootDemo = (function () {
   const moves = {
-    固定: '用支架固定 iPad。空出手推小車，讓它從畫面左邊滑到右邊。',
+    固定: 'iPad 靠書站好，不移動。',
     推近: '主角不動。雙手橫握 iPad，手肘靠身體，身體慢慢往前傾。模糊就退一點。',
     拉遠: '先對準一個細節，再把雙手慢慢收回胸前，讓桌面出現在畫面裡。',
     平移: '主角不動。雙手把 iPad 從左移到右，鏡頭朝前，不要原地轉方向。',
@@ -13,16 +13,46 @@ window.ShootDemo = (function () {
     俯拍: '雙手抬高 iPad，從斜上方往下拍。',
     仰拍: '鏡頭靠近桌面，稍微往上仰。'
   };
-  const tips = {
-    texture: '把橡皮擦靠近鏡頭，點一下有紋路的位置對焦。太糊就退一點。',
-    leg: '先只拍筆蓋。再補一鏡整支筆，剪在後面揭曉答案。',
-    corner: '把水壺移到窗邊，讓窗戶在側面。轉動瓶身，找到一道亮邊再拍。',
-    plan: '把三枝筆排在桌面。雙手拿穩 iPad，由上往下拍，讓筆尖對齊畫面上緣。',
-    touch: '先架穩 iPad，對準筆盒的扣子。開始錄影後伸手按開，手離開再停。',
-    low: '讓後鏡頭靠近桌面，朝水壺蓋微微向上拍。看看水壺是不是變高大了？',
-    frame: '先把膠帶圈直立固定在兩本書中間。隔著圓孔拍後面的橡皮擦。',
-    wide: '把主角放在乾淨的桌上。取景時連桌角和窗戶一起拍進去，避開同學。',
-    end: '把主角放在左邊，右邊留白。停穩至少兩秒，剪輯時把標語放進空白處。'
+  /* 一個人在教室架得起來的位置。手要入鏡，iPad 就得自己站著；雙手拿 iPad，手就不能入鏡。
+     回傳 kind（示意圖）、title、steps；一個人拍不到時多給 warn，和一鍵修正 fix。 */
+  const handed = text => /手(?!機)|指|掌/.test(text || '');
+  function rig(shot) {
+    const {size, angle, move} = shot, near = size === '特寫' || size === '近景', hand = handed(shot.what);
+    const zoom = size === '特寫' ? '畫面太大就放大到 2 倍。太糊就退一點。' : '';
+    if (move !== '固定') return {
+      kind: 'move', title: '雙手拿著 iPad 移動',
+      steps: [move === '跟拍' ? '主角要會自己動，例如滾動的膠帶或小車。' : '主角先放好，不會動。', '雙手橫握，手肘靠著身體。', angles[angle]],
+      warn: hand ? '你的雙手要拿 iPad，沒有手做動作。' : '', fix: {move: '固定'}, fixText: '改成固定，iPad 靠書站好'
+    };
+    if (angle === '俯拍' && !near) return {
+      kind: 'hold', title: '雙手拿著 iPad，站著往下拍',
+      steps: ['主角和道具先擺好，不會動。', '站在桌邊，雙手橫握，手肘靠著身體。', '拍的時候停住，不要跟著呼吸晃。'],
+      warn: hand ? '這麼高的位置要雙手拿 iPad，沒有手做動作。' : '', fix: {size: '近景'}, fixText: '改成近景，iPad 靠書站好'
+    };
+    if (angle === '俯拍') return {
+      kind: 'lean', title: 'iPad 斜靠書堆，兩手空出來',
+      steps: ['書疊到約 10 公分高，放在你和主角中間。', 'iPad 橫放，鏡頭轉到上面那一角。上緣往前靠在書堆，底邊用一本書擋住，不讓它滑。',
+        '書只撐沒有鏡頭的那一端。畫面拍到書，就把書往外移。', '主角放在書堆另一側，手從旁邊伸進去。' + zoom]
+    };
+    if (angle === '仰拍') return {
+      kind: 'low', title: '主角墊高，鏡頭貼近桌面',
+      steps: ['主角放在兩本厚書上。', 'iPad 橫放立直，鏡頭轉到下面那一角。', '用書撐住沒有鏡頭的那一端。避開後面同學的臉。' + zoom]
+    };
+    if (near) return {
+      kind: 'stand', title: 'iPad 立在主角前面，兩手空出來',
+      steps: ['iPad 橫放立直，鏡頭轉到下面那一角。', '用書撐住沒有鏡頭的那一端，不要擋到鏡頭。', 'iPad 底下墊書，墊到鏡頭和要拍的地方一樣高。',
+        (size === '特寫' ? '離主角約 15 公分。' : '離主角約 25 公分。') + '手從旁邊伸進畫面。' + zoom]
+    };
+    return {
+      kind: size === '中景' ? 'mid' : 'far', title: size === '中景' ? 'iPad 立在桌子一頭，主角放另一頭' : 'iPad 立在隔壁桌',
+      steps: [size === '中景' ? '離主角約 50 公分。桌子不夠長就併桌。' : '離主角約 90 公分，整張桌子都入鏡。', 'iPad 橫放立直，用書撐住沒有鏡頭的那一端。底下墊書，和主角一樣高。',
+        hand || size === '遠景' ? '先按錄影，走到主角旁邊，停 2 秒再開始。走路那段會剪掉。' : '手從旁邊伸進畫面，不要擋住主角。']
+    };
+  }
+  const rigHTML = shot => {
+    const g = rig(shot);
+    return `<b>一個人這樣架　${g.title}</b><ol>${g.steps.map(t => '<li>' + t + '</li>').join('')}</ol>` +
+      (g.warn ? `<p class="rig-warn"><b>一個人拍不到。</b>${g.warn}可以請同學幫忙拿，或換位置。</p>` : '');
   };
 
   // 相機沿桌面左右移動或沿光軸進退。動作前後各留兩秒供剪輯。
@@ -194,6 +224,49 @@ window.ShootDemo = (function () {
     ctx.fillText('iPad',x,top?y+41:308);
     ctx.textAlign='left';
   }
+  // 固定鏡頭的側面示意。左邊是學生（看得到螢幕），右邊是主角；約 9 px = 1 cm。
+  function place(ctx, kind) {
+    const desk = 296, long = 162;
+    const box = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+    const text = (t, x, y, color = '#fff') => { ctx.fillStyle = color; ctx.fillText(t, x, y); };
+    const book = (x, y, w, n) => { for (let i = 0; i < n; i++) { box(['#d8786a','#77b2a5','#e2b45d','#8798cf'][i % 4], x, y - 18 * (i + 1), w, 16); } };
+    box('#152d46', 0, 0, 640, 360);
+    ctx.font = 'bold 23px sans-serif'; ctx.textAlign = 'left';
+    text('從側面看', 24, 36, '#e5f2ff');
+    if (kind === 'far') { box('#aac4d5', 30, desk, 190, 10); box('#aac4d5', 340, desk, 280, 10); text('隔壁桌', 85, 338); text('主角的桌子', 420, 338); }
+    else box('#aac4d5', 20, desk, 600, 10);
+    // 每種位置：iPad 底邊、和桌面的夾角、鏡頭離底邊多遠、看往哪裡
+    const p = { stand: [230, 84, 14, 400], mid: [90, 84, 14, 500], far: [120, 84, 14, 470], low: [230, 90, 14, 410], lean: [165, 50, 150, 402], hold: [215, 50, 150, 440] }[kind];
+    const lift = kind === 'low' || kind === 'lean' ? 0 : kind === 'hold' ? 150 : 36, a = p[1] * Math.PI / 180;
+    const base = desk - lift, at = n => [p[0] + n * Math.cos(a), base - n * Math.sin(a)];
+    const up = kind === 'low' ? 36 : 0, target = [p[3], desk - up - 26], lens = at(p[2]);
+    if (up) book(p[3] - 62, desk, 130, 2);
+    if (lift === 36) book(p[0] - 46, desk, 100, 2);
+    if (kind !== 'hold') {   // 撐在沒有鏡頭的那一端，畫成半透明表示不在鏡頭正前方
+      ctx.globalAlpha = .5; const n = kind === 'lean' ? 5 : 4, h = n * 18, edge = at((kind === 'lean' ? 90 : 72) / Math.sin(a))[0];
+      book(edge + 4, base, kind === 'far' ? 60 : 78, n); ctx.globalAlpha = 1;
+    }
+    if (kind === 'lean') { box('#e2b45d', p[0] - 40, desk - 16, 34, 16); }
+    // 取景範圍
+    const dir = Math.atan2(target[1] - lens[1], target[0] - lens[0]), d = Math.hypot(target[0] - lens[0], target[1] - lens[1]), spread = Math.min(.34, 60 / d);
+    ctx.beginPath(); ctx.moveTo(...lens);
+    for (const q of [-spread, spread]) ctx.lineTo(lens[0] + d * Math.cos(dir + q), lens[1] + d * Math.sin(dir + q));
+    ctx.closePath(); ctx.fillStyle = '#8eeee842'; ctx.fill();
+    ctx.strokeStyle = '#72dfd6'; ctx.lineWidth = 3; ctx.setLineDash([8,7]);
+    ctx.beginPath(); ctx.moveTo(...lens); ctx.lineTo(...target); ctx.stroke(); ctx.setLineDash([]);
+    box('#ffbd32', p[3] - 46, desk - up - 46, 92, 46);
+    text('主角', p[3] - 23, desk - up - 15, '#163651');
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#ddf6ff'; ctx.lineWidth = 13;
+    ctx.beginPath(); ctx.moveTo(...at(4)); ctx.lineTo(...at(long - 4)); ctx.stroke();
+    ctx.fillStyle = '#ff604d'; ctx.beginPath(); ctx.arc(lens[0] + 5, lens[1] + 2, 8, 0, 2 * Math.PI); ctx.fill();
+    if (kind === 'hold') {
+      ctx.fillStyle = '#f6ad77'; ctx.beginPath(); ctx.arc(...at(30), 17, 0, 2 * Math.PI); ctx.fill();
+      text('雙手握穩', 90, 215); text('畫面裡不要有手', 400, 210);
+    } else text(kind === 'lean' ? '書疊約 10 公分' : '書撐住一端', kind === 'lean' ? 300 : p[0] + (kind === 'far' ? -100 : 30), kind === 'lean' ? 190 : 105);
+    ctx.lineCap = 'butt';
+    ctx.fillStyle = '#ff604d'; ctx.beginPath(); ctx.arc(530, 30, 8, 0, 2 * Math.PI); ctx.fill(); text('鏡頭', 546, 38);
+  }
+
   function open(root, shot, number, ref, per, apply) {
     const dialog = document.createElement('dialog');
     dialog.className = 'shoot-demo no-print';
@@ -205,14 +278,15 @@ window.ShootDemo = (function () {
       Object.keys(items).map(k => '<option' + (shot[key] === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></label>';
     dialog.innerHTML = `
       <div class="row between"><h3 id="demo-title">第 ${number} 鏡 · 看怎麼拍</h3><button class="btn sm" id="demo-close">關閉</button></div>
+      ${shot.what ? `<p class="mt1">這一鏡要拍　<b>${UI.esc(shot.what)}</b></p>` : ''}
       <div class="demo-fields small bold">
         ${field('size','景別 · 拍多大',sizes)}${field('angle','角度 · 放多高',angles)}${field('move','運鏡 · 怎麼動',moves)}
       </div>
       <div class="demo-screens">
         <figure><figcaption>iPad 放哪裡</figcaption><canvas width="640" height="360" aria-label="拍攝位置示意"></canvas></figure>
-        <figure><figcaption>拍到的畫面 · 玩具車模擬</figcaption><canvas width="640" height="360" aria-label="橫式取景模擬"></canvas></figure>
+        <figure><figcaption>拍到的範圍 · 小車代表你的主角</figcaption><canvas width="640" height="360" aria-label="橫式取景模擬"></canvas></figure>
       </div>
-      <p class="mt1 small" id="demo-tip"></p>
+      <div class="mt1 small shot-rig" id="demo-tip"></div>
       ${valid ? '' : '<p class="small">這鏡的秒數超出範圍，先示範 3 秒。請回分鏡調整。</p>'}
       <div class="demo-timing small bold" style="grid-template-columns:2fr ${sec}fr 2fr">
         <span>先穩住 2 秒</span><span>保留 ${sec} 秒</span><span>再等 2 秒</span>
@@ -224,7 +298,7 @@ window.ShootDemo = (function () {
       </div>
       <div class="demo-ref mt2">
         <img src="${AD_MEDIA}${ref.id}.jpg" alt="${ref.name}參考圖">
-        <div><b>構圖參考 · ${ref.name}</b><p class="small">${tips[ref.id]}</p>
+        <div><b>構圖參考 · ${ref.name}</b><p class="small">${ref.tip}</p>
         <p class="tiny soft mt1">示範影片 ${ref.time} 附近有這個鏡頭</p></div>
       </div>
       `;
@@ -241,7 +315,7 @@ window.ShootDemo = (function () {
       slider.value = time;
       const {size, angle, move} = settings();
       const state = scene(move, size, angle, Math.min(1, Math.max(0, (time-2)/sec)));
-      setup(layout, state, move);
+      if (move === '固定') place(layout, rig({size, angle, move}).kind); else setup(layout, state, move);
       view(lens, state);
       get('#demo-clock').textContent = time.toFixed(1) + ' / ' + total + ' 秒';
       dialog.querySelectorAll('.demo-timing span').forEach((el,i) => {
@@ -267,9 +341,8 @@ window.ShootDemo = (function () {
       frame = requestAnimationFrame(tick);
     }
     function refresh() {
-      const {move,angle} = settings();
-      get('#demo-tip').textContent = angles[angle] + moves[move] +
-        (move === '固定' && angle === '俯拍' ? '沒有俯拍支架就改拍靜物，雙手拿穩。' : '');
+      const now = Object.assign({what: shot.what}, settings());
+      get('#demo-tip').innerHTML = rigHTML(now) + (now.move === '固定' ? '' : '<p>' + moves[now.move] + '</p>');
       stop(0);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) run();
     }
@@ -288,5 +361,5 @@ window.ShootDemo = (function () {
     dialog.showModal();
     refresh();
   }
-  return { open };
+  return { open, rig, rigHTML };
 })();
